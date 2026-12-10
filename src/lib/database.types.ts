@@ -77,6 +77,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"device_tokens": {
+                  Row: {
+                    "app_version": string | null,"created_at": string,"disabled_at": string | null,"estate_id": string | null,"id": string,"last_seen_at": string,"platform": Database["public"]['Enums']["device_platform"],"token": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_version"?: string | null,"created_at"?: string,"disabled_at"?: string | null,"estate_id"?: string | null,"id"?: string,"last_seen_at"?: string,"platform": Database["public"]['Enums']["device_platform"],"token": string,"user_id": string
+                  }
+                  Update: {
+                    "app_version"?: string | null,"created_at"?: string,"disabled_at"?: string | null,"estate_id"?: string | null,"id"?: string,"last_seen_at"?: string,"platform"?: Database["public"]['Enums']["device_platform"],"token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_tokens_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"estate_settings": {
                   Row: {
                     "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_due_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
@@ -214,6 +234,40 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"notification_preferences": {
+                  Row: {
+                    "category": string,"push_enabled": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"push_enabled"?: boolean,"user_id": string
+                  }
+                  Update: {
+                    "category"?: string,"push_enabled"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"data": NonNullable<Json>,"estate_id": string,"id": string,"link": string | null,"priority": string,"push_error": string | null,"push_requested": boolean,"push_sent_at": string | null,"read_at": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category": string,"created_at"?: string,"data"?: NonNullable<Json>,"estate_id": string,"id"?: string,"link"?: string | null,"priority"?: string,"push_error"?: string | null,"push_requested"?: boolean,"push_sent_at"?: string | null,"read_at"?: string | null,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"estate_id"?: string,"id"?: string,"link"?: string | null,"priority"?: string,"push_error"?: string | null,"push_requested"?: boolean,"push_sent_at"?: string | null,"read_at"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -387,6 +441,12 @@ isOneToOne: false
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
+                           },
+"mark_all_notifications_read":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"mark_notification_read":
+{ Args: { "p_id": string }; Returns: undefined
                            }
           }
           Enums: {

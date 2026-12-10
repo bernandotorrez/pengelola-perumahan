@@ -3,6 +3,10 @@ import { RouteErrorBoundary } from '@/components/common/RouteErrorBoundary';
 import { WargaAppShell } from '@/components/layout/AppShell';
 import { resolveGuard } from '@/features/auth/guards';
 import { ensureAuthLoaded } from '@/features/auth/session';
+import {
+  useNotificationsRealtime,
+  useUnreadNotificationsCount,
+} from '@/features/notifications/useNotifications';
 
 export const Route = createFileRoute('/_warga')({
   beforeLoad: async ({ location }) => {
@@ -17,8 +21,11 @@ export const Route = createFileRoute('/_warga')({
 });
 
 function WargaLayout() {
+  useNotificationsRealtime();
+  const { data: unreadCount = 0 } = useUnreadNotificationsCount();
+
   return (
-    <WargaAppShell>
+    <WargaAppShell unreadNotifications={unreadCount}>
       <Outlet />
     </WargaAppShell>
   );

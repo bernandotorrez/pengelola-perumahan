@@ -272,5 +272,31 @@
     "preview_title": "Pratinjau teks",
     "preview_body": "Tagihan IPL bulan ini sebesar Rp 150.000 jatuh tempo tanggal 10.",
     "saved": "Pengaturan tampilan disimpan."
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "subtitle": "Pemberitahuan tagihan, keluarga, pengumuman, dan aktivitas akun Anda.",
+    "filter_all": "Semua",
+    "filter_unread": "Belum dibaca",
+    "mark_all_read": "Tandai semua dibaca",
+    "marked_all_read": "Semua notifikasi ditandai sudah dibaca.",
+    "empty": "Belum ada notifikasi.",
+    "empty_unread": "Semua notifikasi sudah dibaca.",
+    "preferences_title": "Preferensi Push Notifikasi",
+    "preferences_locked": "Wajib aktif demi keamanan dan tagihan",
+    "preferences_saved": "Preferensi notifikasi diperbarui.",
+    "categories": {
+      "panic": "Darurat / Panic",
+      "billing": "Tagihan IPL",
+      "payment": "Pembayaran",
+      "announcement": "Pengumuman",
+      "visitor": "Tamu & Keamanan",
+      "report": "Laporan Warga",
+      "loan": "Peminjaman Aset",
+      "event": "Kegiatan",
+      "poll": "Voting",
+      "security": "Tugas Security",
+      "system": "Akun & Sistem"
+    }
   }
 }
