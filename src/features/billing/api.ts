@@ -4,6 +4,75 @@ import { supabase } from '@/lib/supabase';
 export type BillRow = Database['public']['Tables']['bills']['Row'];
 export type BillingRateRow = Database['public']['Tables']['billing_rates']['Row'];
 export type BillStatus = Database['public']['Enums']['bill_status'];
+export type PaymentRow = Database['public']['Tables']['payments']['Row'];
+export type ReceiptRow = Database['public']['Tables']['receipts']['Row'];
+
+export interface UnitOption {
+  id: string;
+  label: string;
+  rt_id: string;
+}
+
+export interface UnitBalanceSummary {
+  unit_id: string;
+  unpaid_count: number;
+  unpaid_total: number;
+  pending_total: number;
+  waiver_pending_total: number;
+  credit_balance: number;
+}
+
+export interface ResidentPaymentItem extends PaymentRow {
+  receipt: Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'> | null;
+}
+
+export async function listMyBillingUnits(): Promise<UnitOption[]> {
+  const { data, error } = await supabase.from('units').select('id, label, rt_id').order('label');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getUnitBalance(unitId: string): Promise<UnitBalanceSummary> {
+  const { data, error } = await supabase.rpc('get_unit_balance', { p_unit_id: unitId });
+  if (error) throw error;
+  return data as unknown as UnitBalanceSummary;
+}
+
+export async function listUnitBills(unitId: string): Promise<BillRow[]> {
+  const { data, error } = await supabase
+    .from('bills')
+    .select('*')
+    .eq('unit_id', unitId)
+    .order('period', { ascending: false, nullsFirst: false })
+    .order('due_date', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function listUnitPayments(unitId: string): Promise<ResidentPaymentItem[]> {
+  const { data, error } = await supabase
+    .from('payments')
+    .select('*, receipts(id, number, public_code, voided_at)')
+    .eq('unit_id', unitId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+
+  type JoinedPayment = PaymentRow & {
+    receipts?: Array<Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'>> | Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'> | null;
+  };
+  return ((data ?? []) as unknown as JoinedPayment[]).map((row) => {
+    const rec = Array.isArray(row.receipts) ? (row.receipts[0] ?? null) : (row.receipts ?? null);
+    return {
+      ...row,
+      receipt: rec,
+    };
+  });
+}
+
+export async function cancelPendingPayment(paymentId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_payment', { p_payment_id: paymentId });
+  if (error) throw error;
+}
 
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase

@@ -956,6 +956,9 @@ isOneToOne: false
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"cancel_payment":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
 "create_advance_bills":
 { Args: { "p_months": number,"p_unit_id": string }; Returns: {
               "amount": number,
@@ -1007,6 +1010,9 @@ isOneToOne: false
                            },
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
+                           },
+"get_unit_balance":
+{ Args: { "p_unit_id": string }; Returns: Json
                            },
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {
