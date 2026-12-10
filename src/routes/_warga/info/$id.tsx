@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AnnouncementDetailPage } from '@/features/announcements/AnnouncementDetailPage';
+
+function InfoDetailRoute() {
+  const { id } = Route.useParams();
+  return <AnnouncementDetailPage announcementId={id} />;
+}
 
 export const Route = createFileRoute('/_warga/info/$id')({
-  component: () => <PlaceholderPage title="Detail Pengumuman" backTo="/info" />,
+  component: InfoDetailRoute,
 });
