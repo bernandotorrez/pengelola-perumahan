@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { makeAuthState, makeClaims } from '@/test/factories';
+import { resolveGuard } from './guards';
+
+describe('resolveGuard', () => {
+  it('redirects unauthenticated users to /masuk with redirect param', () => {
+    expect(resolveGuard({ session: null, claims: null, nextAal: null }, 'warga', '/tagihan')).toEqual({
+      redirect: '/masuk?redirect=%2Ftagihan',
+    });
+  });
+
+  it('redirects users without estate_id to /daftar/kode', () => {
+    const auth = makeAuthState({ claims: makeClaims({ estate_id: null, roles: [] }) });
+    expect(resolveGuard(auth, 'warga', '/')).toEqual({ redirect: '/daftar/kode' });
+  });
+
+  it('redirects pending residents in warga area to /menunggu-verifikasi', () => {
+    const auth = makeAuthState({ claims: makeClaims({ roles: [] }) });
+    expect(resolveGuard(auth, 'warga', '/')).toEqual({ redirect: '/menunggu-verifikasi' });
+  });
+
+  it('allows board/security/warga into warga area', () => {
+    const auth = makeAuthState({ claims: makeClaims({ roles: ['warga'] }) });
+    expect(resolveGuard(auth, 'warga', '/')).toBeNull();
+  });
+
+  it('redirects non-board users out of admin to /403 and aal1 board users to MFA setup/challenge', () => {
+    const warga = makeAuthState({ claims: makeClaims({ roles: ['warga'] }) });
+    expect(resolveGuard(warga, 'admin', '/admin')).toEqual({ redirect: '/403' });
+
+    const rtAal1 = makeAuthState({
+      claims: makeClaims({ roles: ['ketua_rt'], aal: 'aal1' }),
+      nextAal: 'aal1',
+    });
+    expect(resolveGuard(rtAal1, 'admin', '/admin')).toEqual({
+      redirect: '/akun/keamanan/mfa?redirect=%2Fadmin',
+    });
+
+    const rtWithFactor = makeAuthState({
+      claims: makeClaims({ roles: ['ketua_rt'], aal: 'aal1' }),
+      nextAal: 'aal2',
+    });
+    expect(resolveGuard(rtWithFactor, 'admin', '/admin')).toEqual({
+      redirect: '/mfa-verifikasi?redirect=%2Fadmin',
+    });
+
+    const rtAal2 = makeAuthState({
+      claims: makeClaims({ roles: ['ketua_rt'], aal: 'aal2' }),
+      nextAal: 'aal2',
+    });
+    expect(resolveGuard(rtAal2, 'admin', '/admin')).toBeNull();
+  });
+
+  it('allows only security or koordinator_security in security area', () => {
+    const warga = makeAuthState({ claims: makeClaims({ roles: ['warga'] }) });
+    expect(resolveGuard(warga, 'security', '/security')).toEqual({ redirect: '/403' });
+
+    const sec = makeAuthState({ claims: makeClaims({ roles: ['security'] }) });
+    expect(resolveGuard(sec, 'security', '/security')).toBeNull();
+  });
+});

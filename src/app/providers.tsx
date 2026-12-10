@@ -1,17 +1,32 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { useCallback } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { AuthState } from '@/features/auth/types';
+import { AuthProvider } from '@/features/auth/useAuth';
 import { queryClient } from './queryClient';
 import { router } from './router';
 
 export function Providers() {
+  const handleAuthChange = useCallback((auth: AuthState) => {
+    router.update({
+      context: {
+        queryClient,
+        auth,
+      },
+    });
+    void router.invalidate();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <RouterProvider router={router} />
-        <Toaster />
-      </TooltipProvider>
+      <AuthProvider onAuthChange={handleAuthChange}>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+          <Toaster />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

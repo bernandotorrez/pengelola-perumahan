@@ -284,13 +284,24 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      "template": {
+        "invite": {
+          "subject": "Undangan Akun Warga KIR",
+          "content_path": "./supabase/templates/invite.html"
+        },
+        "confirmation": {
+          "subject": "Konfirmasi Email Warga KIR",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Atur Ulang Kata Sandi Warga KIR",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "magic_link": {
+          "subject": "Tautan Masuk Warga KIR",
+          "content_path": "./supabase/templates/magic_link.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

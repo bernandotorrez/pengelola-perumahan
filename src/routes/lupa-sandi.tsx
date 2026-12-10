@@ -1,6 +1,21 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordForm';
 
 export const Route = createFileRoute('/lupa-sandi')({
-  component: () => <PlaceholderPage title="Lupa Kata Sandi" />,
+  component: LupaSandiPage,
 });
+
+function LupaSandiPage() {
+  return (
+    <main id="main" className="mx-auto max-w-md px-4 py-8">
+      <PageHeader title="Lupa Kata Sandi" backTo="/masuk" />
+      <Card>
+        <CardContent>
+          <ForgotPasswordForm />
+        </CardContent>
+      </Card>
+    </main>
+  );
+}

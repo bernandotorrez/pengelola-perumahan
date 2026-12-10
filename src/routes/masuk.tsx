@@ -1,6 +1,31 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { SignInForm } from '@/features/auth/components/SignInForm';
 
 export const Route = createFileRoute('/masuk')({
-  component: () => <PlaceholderPage title="Masuk" />,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
+    typeof search.redirect === 'string' ? { redirect: search.redirect } : {},
+  component: MasukPage,
 });
+
+function MasukPage() {
+  const { redirect } = Route.useSearch();
+
+  return (
+    <main id="main" className="mx-auto max-w-md px-4 py-8">
+      <PageHeader title="Masuk" subtitle="Masuk ke akun Warga KIR Anda" />
+      <Card>
+        <CardContent>
+          <SignInForm redirectTo={redirect} />
+          <p className="mt-4 text-center text-sm text-text-muted">
+            Belum punya akun?{' '}
+            <Link to="/daftar" className="font-semibold text-action underline">
+              Daftar di sini
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}

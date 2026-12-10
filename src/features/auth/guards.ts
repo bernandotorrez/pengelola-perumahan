@@ -1,0 +1,50 @@
+import { hasAnyRole, hasRole, isBoard } from '@/lib/permissions';
+import type { AuthState } from './types';
+
+export type GuardArea = 'warga' | 'admin' | 'security';
+
+export function resolveGuard(
+  auth: Pick<AuthState, 'session' | 'claims' | 'nextAal'>,
+  area: GuardArea,
+  pathname: string,
+): { redirect: string } | null {
+  if (!auth.session) {
+    return { redirect: `/masuk?redirect=${encodeURIComponent(pathname)}` };
+  }
+
+  if (!auth.claims || auth.claims.estate_id === null) {
+    return { redirect: '/daftar/kode' };
+  }
+
+  if (area === 'warga') {
+    const allowed =
+      hasRole(auth.claims, 'warga') || isBoard(auth.claims) || hasRole(auth.claims, 'security');
+    if (!allowed) {
+      return { redirect: '/menunggu-verifikasi' };
+    }
+    return null;
+  }
+
+  if (area === 'admin') {
+    if (!isBoard(auth.claims)) {
+      return { redirect: '/403' };
+    }
+    if (auth.claims.aal !== 'aal2') {
+      const encoded = encodeURIComponent(pathname);
+      if (auth.nextAal === 'aal2') {
+        return { redirect: `/mfa-verifikasi?redirect=${encoded}` };
+      }
+      return { redirect: `/akun/keamanan/mfa?redirect=${encoded}` };
+    }
+    return null;
+  }
+
+  if (area === 'security') {
+    if (!hasAnyRole(auth.claims, ['security', 'koordinator_security'])) {
+      return { redirect: '/403' };
+    }
+    return null;
+  }
+
+  return null;
+}
