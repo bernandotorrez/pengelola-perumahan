@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SecurityPostContact } from '@/features/home/SecurityPostContact';
 
 export interface SidebarItem {
   to: string;
@@ -206,10 +207,11 @@ export function Sidebar({
         </div>
         {renderLinks(collapsed)}
         {!collapsed ? (
-          <div className="border-t border-divider p-3 text-xs text-text-muted">
-            <Link to="/akun/privasi" className="focus-ring block py-1 underline">
-              {t('common.help')} &amp; Privasi
+          <div className="space-y-2 border-t border-divider p-3 text-xs text-text-muted">
+            <Link to="/akun" className="focus-ring inline-flex min-h-[44px] items-center underline">
+              {t('common.help')}
             </Link>
+            <SecurityPostContact />
           </div>
         ) : null}
       </aside>

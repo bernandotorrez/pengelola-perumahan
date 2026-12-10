@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AccountPage } from '@/features/settings/account/AccountPage';
 
-export const Route = createFileRoute('/_warga/akun/')({
-  component: () => <PlaceholderPage title="Akun" />,
-});
+export const Route = createFileRoute('/_warga/akun/')({ component: AccountPage });

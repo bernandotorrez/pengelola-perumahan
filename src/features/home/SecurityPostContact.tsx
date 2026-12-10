@@ -19,11 +19,12 @@ export function SecurityPostContact() {
   if (!/^\+?\d{3,15}$/.test(phone)) {
     return <p className="text-sm text-text-muted">{t('home.noPhone')}</p>;
   }
+  const dialNumber = phone.startsWith('62') ? `+${phone}` : phone;
   return (
     <Button asChild variant="outline" className="h-auto whitespace-normal">
-      <a href={`tel:${phone}`}>
+      <a href={`tel:${dialNumber}`}>
         <Phone className="size-4 shrink-0" aria-hidden="true" />
-        {t('home.callPost', { phone })}
+        {t('home.callPost', { phone: dialNumber })}
       </a>
     </Button>
   );

@@ -40,6 +40,17 @@
   outline-offset: 2px;
 }
 
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  background: var(--wk-surface);
+  border-color: var(--wk-divider);
+  color: var(--wk-text);
+  transition-property: transform, height, box-shadow;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--wk-text-muted);
+}
+
 [data-sonner-toast] [data-close-button] {
   width: 28px !important;
   height: 28px !important;
