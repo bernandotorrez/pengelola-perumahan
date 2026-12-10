@@ -4,12 +4,17 @@ import './app/i18n';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Providers } from './app/providers';
+import { initSentry } from './app/sentry';
 
-const rootEl = document.getElementById('root');
-if (rootEl) {
-  createRoot(rootEl).render(
-    <StrictMode>
-      <Providers />
-    </StrictMode>,
-  );
+initSentry();
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('Root element #root not found');
 }
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <Providers />
+  </StrictMode>,
+);
