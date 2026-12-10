@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.temp/
+
+# Testing
+playwright-report/
+test-results/
+coverage/
+
+# IDE & OS
+.DS_Store
+*.local
