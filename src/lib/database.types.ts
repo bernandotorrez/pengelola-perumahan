@@ -1,0 +1,512 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "app_config": {
+                  Row: {
+                    "key": string,"updated_at": string,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"updated_at"?: string,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"estate_id": string | null,"id": number,"new_data": Json | null,"old_data": Json | null,"record_id": string | null,"table_name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"estate_id"?: string | null,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"estate_id"?: string | null,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"blocks": {
+                  Row: {
+                    "code": string,"created_at": string,"estate_id": string,"id": string,"map_image_path": string | null,"name": string | null,"rt_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"estate_id": string,"id"?: string,"map_image_path"?: string | null,"name"?: string | null,"rt_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"map_image_path"?: string | null,"name"?: string | null,"rt_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"estate_settings": {
+                  Row: {
+                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_due_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"ipl_due_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                  }
+                  Update: {
+                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"ipl_due_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "estate_settings_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: true
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"estates": {
+                  Row: {
+                    "address": string | null,"city": string | null,"created_at": string,"id": string,"logo_path": string | null,"name": string,"short_code": string,"slug": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name": string,"short_code": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"short_code"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"household_invites": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"estate_id": string,"expires_at": string,"household_id": string,"id": string,"resident_id": string,"revoked_at": string | null,"token_hash": string,"used_at": string | null,"used_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id": string,"expires_at"?: string,"household_id": string,"id"?: string,"resident_id": string,"revoked_at"?: string | null,"token_hash": string,"used_at"?: string | null,"used_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"expires_at"?: string,"household_id"?: string,"id"?: string,"resident_id"?: string,"revoked_at"?: string | null,"token_hash"?: string,"used_at"?: string | null,"used_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "household_invites_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "household_invites_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "household_invites_resident_id_fkey"
+      columns: ["resident_id"]
+isOneToOne: false
+      referencedRelation: "residents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"households": {
+                  Row: {
+                    "created_at": string,"estate_id": string,"head_resident_id": string | null,"id": string,"kk_number_masked": string | null,"move_in_date": string | null,"move_out_date": string | null,"occupancy": Database["public"]['Enums']["household_occupancy"],"rejection_reason": string | null,"rt_id": string,"status": Database["public"]['Enums']["household_status"],"submitted_by": string | null,"unit_id": string,"updated_at": string,"verified_at": string | null,"verified_by": string | null,"voting_delegate_resident_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"estate_id": string,"head_resident_id"?: string | null,"id"?: string,"kk_number_masked"?: string | null,"move_in_date"?: string | null,"move_out_date"?: string | null,"occupancy": Database["public"]['Enums']["household_occupancy"],"rejection_reason"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["household_status"],"submitted_by"?: string | null,"unit_id": string,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"voting_delegate_resident_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"estate_id"?: string,"head_resident_id"?: string | null,"id"?: string,"kk_number_masked"?: string | null,"move_in_date"?: string | null,"move_out_date"?: string | null,"occupancy"?: Database["public"]['Enums']["household_occupancy"],"rejection_reason"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["household_status"],"submitted_by"?: string | null,"unit_id"?: string,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"voting_delegate_resident_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "households_delegate_fk"
+      columns: ["voting_delegate_resident_id"]
+isOneToOne: false
+      referencedRelation: "residents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "households_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "households_head_fk"
+      columns: ["head_resident_id"]
+isOneToOne: false
+      referencedRelation: "residents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "households_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "households_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invite_attempts": {
+                  Row: {
+                    "attempted_at": string,"id": number,"ip": unknown,"success": boolean,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempted_at"?: string,"id"?: never,"ip"?: unknown,"success": boolean,"user_id"?: string | null
+                  }
+                  Update: {
+                    "attempted_at"?: string,"id"?: never,"ip"?: unknown,"success"?: boolean,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"job_runs": {
+                  Row: {
+                    "error": string | null,"estate_id": string | null,"finished_at": string | null,"id": number,"job_name": string,"rows_affected": number | null,"started_at": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"estate_id"?: string | null,"finished_at"?: string | null,"id"?: never,"job_name": string,"rows_affected"?: number | null,"started_at"?: string,"status"?: string
+                  }
+                  Update: {
+                    "error"?: string | null,"estate_id"?: string | null,"finished_at"?: string | null,"id"?: never,"job_name"?: string,"rows_affected"?: number | null,"started_at"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "anonymized_at": string | null,"avatar_path": string | null,"claims_version": number,"created_at": string,"estate_id": string | null,"full_name": string,"id": string,"last_seen_at": string | null,"phone": string | null,"privacy_consent_at": string | null,"privacy_consent_version": string | null,"text_scale": number,"theme": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymized_at"?: string | null,"avatar_path"?: string | null,"claims_version"?: number,"created_at"?: string,"estate_id"?: string | null,"full_name": string,"id": string,"last_seen_at"?: string | null,"phone"?: string | null,"privacy_consent_at"?: string | null,"privacy_consent_version"?: string | null,"text_scale"?: number,"theme"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "anonymized_at"?: string | null,"avatar_path"?: string | null,"claims_version"?: number,"created_at"?: string,"estate_id"?: string | null,"full_name"?: string,"id"?: string,"last_seen_at"?: string | null,"phone"?: string | null,"privacy_consent_at"?: string | null,"privacy_consent_version"?: string | null,"text_scale"?: number,"theme"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"residents": {
+                  Row: {
+                    "birth_date": string | null,"created_at": string,"estate_id": string,"full_name": string,"gender": Database["public"]['Enums']["gender"] | null,"household_id": string,"id": string,"is_active": boolean,"joined_at": string | null,"left_at": string | null,"nickname": string | null,"nik_masked": string | null,"occupation": string | null,"phone": string | null,"relationship": Database["public"]['Enums']["relationship"],"religion": string | null,"residency_status": Database["public"]['Enums']["residency_status"],"rt_id": string,"unit_id": string,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birth_date"?: string | null,"created_at"?: string,"estate_id": string,"full_name": string,"gender"?: Database["public"]['Enums']["gender"] | null,"household_id": string,"id"?: string,"is_active"?: boolean,"joined_at"?: string | null,"left_at"?: string | null,"nickname"?: string | null,"nik_masked"?: string | null,"occupation"?: string | null,"phone"?: string | null,"relationship": Database["public"]['Enums']["relationship"],"religion"?: string | null,"residency_status"?: Database["public"]['Enums']["residency_status"],"rt_id": string,"unit_id": string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "birth_date"?: string | null,"created_at"?: string,"estate_id"?: string,"full_name"?: string,"gender"?: Database["public"]['Enums']["gender"] | null,"household_id"?: string,"id"?: string,"is_active"?: boolean,"joined_at"?: string | null,"left_at"?: string | null,"nickname"?: string | null,"nik_masked"?: string | null,"occupation"?: string | null,"phone"?: string | null,"relationship"?: Database["public"]['Enums']["relationship"],"religion"?: string | null,"residency_status"?: Database["public"]['Enums']["residency_status"],"rt_id"?: string,"unit_id"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "residents_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "residents_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "residents_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "residents_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rts": {
+                  Row: {
+                    "created_at": string,"estate_id": string,"id": string,"name": string | null,"number": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"estate_id": string,"id"?: string,"name"?: string | null,"number": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"estate_id"?: string,"id"?: string,"name"?: string | null,"number"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"unit_owners": {
+                  Row: {
+                    "created_at": string,"email": string | null,"estate_id": string,"full_name": string,"id": string,"is_primary": boolean,"phone": string | null,"since": string | null,"unit_id": string,"until": string | null,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"estate_id": string,"full_name": string,"id"?: string,"is_primary"?: boolean,"phone"?: string | null,"since"?: string | null,"unit_id": string,"until"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"estate_id"?: string,"full_name"?: string,"id"?: string,"is_primary"?: boolean,"phone"?: string | null,"since"?: string | null,"unit_id"?: string,"until"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "unit_owners_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_owners_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"units": {
+                  Row: {
+                    "billing_party": Database["public"]['Enums']["billing_party"],"block_id": string,"created_at": string,"estate_id": string,"id": string,"invite_code_created_at": string | null,"invite_code_hash": string | null,"is_billable": boolean,"label": string,"map_x": number | null,"map_y": number | null,"notes": string | null,"number": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_party"?: Database["public"]['Enums']["billing_party"],"block_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"invite_code_created_at"?: string | null,"invite_code_hash"?: string | null,"is_billable"?: boolean,"label": string,"map_x"?: number | null,"map_y"?: number | null,"notes"?: string | null,"number": string,"occupancy_status"?: Database["public"]['Enums']["occupancy_status"],"rt_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "billing_party"?: Database["public"]['Enums']["billing_party"],"block_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"invite_code_created_at"?: string | null,"invite_code_hash"?: string | null,"is_billable"?: boolean,"label"?: string,"map_x"?: number | null,"map_y"?: number | null,"notes"?: string | null,"number"?: string,"occupancy_status"?: Database["public"]['Enums']["occupancy_status"],"rt_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "units_block_id_fkey"
+      columns: ["block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "units_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "units_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_roles": {
+                  Row: {
+                    "estate_id": string,"granted_at": string,"granted_by": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["app_role"],"rt_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role": Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "estate_id"?: string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_roles_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            "announcement_category": "general"|"finance"|"security"|"event"|"cleanliness"|"emergency"|"other","app_role": "super_admin"|"ketua_rw"|"ketua_rt"|"bendahara"|"sekretaris"|"koordinator_security"|"security","asset_condition": "good"|"fair"|"damaged"|"lost","asset_kind": "item"|"space","audience_type": "all"|"rts"|"blocks"|"roles","bill_status": "unpaid"|"pending_verification"|"waiver_pending"|"paid"|"waived"|"cancelled","bill_type": "ipl"|"levy"|"asset_rental","billing_party": "owner"|"tenant","business_category": "food_beverage"|"snacks_cakes"|"services"|"fashion"|"crafts"|"health_beauty"|"electronics_repair"|"tutoring"|"other","business_status": "draft"|"pending_review"|"active"|"rejected"|"inactive","camera_visibility": "public"|"internal","cash_account_type": "bank"|"cash","cash_direction": "in"|"out","cash_tx_status": "pending_approval"|"posted"|"rejected"|"void","content_visibility": "private"|"public","contract_status": "draft"|"active"|"expired"|"terminated","device_platform": "android"|"web"|"ios_pwa","doc_access_level": "residents"|"board"|"restricted","event_category": "sports"|"gathering"|"religious"|"social"|"community_service"|"celebration"|"education"|"meeting"|"other","event_kind": "board_meeting"|"community_activity","event_status": "scheduled"|"cancelled"|"completed","facility_condition": "good"|"needs_attention"|"broken","facility_type": "park"|"road"|"street_light"|"drainage"|"security_post"|"community_hall"|"field"|"gate"|"water_pump"|"waste_bin"|"other","gender": "male"|"female","host_decision": "approved"|"rejected"|"security_decided","household_occupancy": "owner"|"tenant"|"owner_family"|"other","household_status": "pending_verification"|"verified"|"rejected"|"moved_out","loan_status": "requested"|"approved"|"rejected"|"borrowed"|"returned"|"cancelled"|"overdue","maintenance_interval": "weekly"|"monthly"|"quarterly"|"semiannual"|"yearly","occupancy_status": "owner_occupied"|"rented"|"vacant"|"renovation"|"not_handed_over","panic_stage": "initial"|"neighbors"|"escalation","panic_status": "active"|"acknowledged"|"resolved"|"false_alarm"|"cancelled","panic_type": "general"|"fire"|"crime"|"medical"|"other","payment_method": "transfer"|"cash"|"gateway"|"credit","payment_status": "pending"|"approved"|"rejected"|"cancelled","poll_status": "draft"|"open"|"closed"|"cancelled","poll_type": "single_choice"|"multiple_choice"|"yes_no","publish_status": "draft"|"scheduled"|"published"|"archived","relationship": "head"|"husband"|"wife"|"child"|"child_in_law"|"grandchild"|"parent"|"parent_in_law"|"sibling"|"other_relative"|"domestic_worker"|"other","report_category": "cleanliness"|"security"|"broken_facility"|"street_light"|"drainage"|"public_order"|"noise"|"animal"|"other","report_status": "new"|"in_progress"|"resolved"|"rejected","residency_status": "permanent"|"contract"|"staying_with"|"temporary","results_visibility": "after_close"|"live","rsvp_status": "yes"|"no"|"maybe","series_frequency": "weekly"|"monthly_by_date"|"monthly_by_weekday","shift_status": "scheduled"|"on_duty"|"completed"|"absent"|"cancelled","swap_status": "pending_peer"|"pending_coordinator"|"approved"|"rejected"|"cancelled","ticket_priority": "low"|"medium"|"high"|"urgent","ticket_status": "open"|"scheduled"|"in_progress"|"done"|"cancelled","vendor_category": "cleaning"|"security"|"electrical"|"landscaping"|"building_repair"|"waste_collection"|"water"|"other","vendor_status": "active"|"inactive"|"blocked","visitor_log_status": "awaiting_host"|"checked_in"|"checked_out"|"denied","visitor_pass_status": "active"|"used"|"expired"|"cancelled","visitor_type": "guest"|"family"|"courier"|"ride_hailing"|"worker"|"other","voting_right": "occupant"|"owner"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "announcement_category": ["general", "finance", "security", "event", "cleanliness", "emergency", "other"],"app_role": ["super_admin", "ketua_rw", "ketua_rt", "bendahara", "sekretaris", "koordinator_security", "security"],"asset_condition": ["good", "fair", "damaged", "lost"],"asset_kind": ["item", "space"],"audience_type": ["all", "rts", "blocks", "roles"],"bill_status": ["unpaid", "pending_verification", "waiver_pending", "paid", "waived", "cancelled"],"bill_type": ["ipl", "levy", "asset_rental"],"billing_party": ["owner", "tenant"],"business_category": ["food_beverage", "snacks_cakes", "services", "fashion", "crafts", "health_beauty", "electronics_repair", "tutoring", "other"],"business_status": ["draft", "pending_review", "active", "rejected", "inactive"],"camera_visibility": ["public", "internal"],"cash_account_type": ["bank", "cash"],"cash_direction": ["in", "out"],"cash_tx_status": ["pending_approval", "posted", "rejected", "void"],"content_visibility": ["private", "public"],"contract_status": ["draft", "active", "expired", "terminated"],"device_platform": ["android", "web", "ios_pwa"],"doc_access_level": ["residents", "board", "restricted"],"event_category": ["sports", "gathering", "religious", "social", "community_service", "celebration", "education", "meeting", "other"],"event_kind": ["board_meeting", "community_activity"],"event_status": ["scheduled", "cancelled", "completed"],"facility_condition": ["good", "needs_attention", "broken"],"facility_type": ["park", "road", "street_light", "drainage", "security_post", "community_hall", "field", "gate", "water_pump", "waste_bin", "other"],"gender": ["male", "female"],"host_decision": ["approved", "rejected", "security_decided"],"household_occupancy": ["owner", "tenant", "owner_family", "other"],"household_status": ["pending_verification", "verified", "rejected", "moved_out"],"loan_status": ["requested", "approved", "rejected", "borrowed", "returned", "cancelled", "overdue"],"maintenance_interval": ["weekly", "monthly", "quarterly", "semiannual", "yearly"],"occupancy_status": ["owner_occupied", "rented", "vacant", "renovation", "not_handed_over"],"panic_stage": ["initial", "neighbors", "escalation"],"panic_status": ["active", "acknowledged", "resolved", "false_alarm", "cancelled"],"panic_type": ["general", "fire", "crime", "medical", "other"],"payment_method": ["transfer", "cash", "gateway", "credit"],"payment_status": ["pending", "approved", "rejected", "cancelled"],"poll_status": ["draft", "open", "closed", "cancelled"],"poll_type": ["single_choice", "multiple_choice", "yes_no"],"publish_status": ["draft", "scheduled", "published", "archived"],"relationship": ["head", "husband", "wife", "child", "child_in_law", "grandchild", "parent", "parent_in_law", "sibling", "other_relative", "domestic_worker", "other"],"report_category": ["cleanliness", "security", "broken_facility", "street_light", "drainage", "public_order", "noise", "animal", "other"],"report_status": ["new", "in_progress", "resolved", "rejected"],"residency_status": ["permanent", "contract", "staying_with", "temporary"],"results_visibility": ["after_close", "live"],"rsvp_status": ["yes", "no", "maybe"],"series_frequency": ["weekly", "monthly_by_date", "monthly_by_weekday"],"shift_status": ["scheduled", "on_duty", "completed", "absent", "cancelled"],"swap_status": ["pending_peer", "pending_coordinator", "approved", "rejected", "cancelled"],"ticket_priority": ["low", "medium", "high", "urgent"],"ticket_status": ["open", "scheduled", "in_progress", "done", "cancelled"],"vendor_category": ["cleaning", "security", "electrical", "landscaping", "building_repair", "waste_collection", "water", "other"],"vendor_status": ["active", "inactive", "blocked"],"visitor_log_status": ["awaiting_host", "checked_in", "checked_out", "denied"],"visitor_pass_status": ["active", "used", "expired", "cancelled"],"visitor_type": ["guest", "family", "courier", "ride_hailing", "worker", "other"],"voting_right": ["occupant", "owner"]
+          }
+        }
+} as const
