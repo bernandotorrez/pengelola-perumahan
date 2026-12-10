@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow local-only Supabase demo keys and seed test data"
+paths = [
+  '''supabase/seed\.sql$''',
+  '''\.github/workflows/ci\.yml$''',
+  '''\.env\.example$''',
+]
