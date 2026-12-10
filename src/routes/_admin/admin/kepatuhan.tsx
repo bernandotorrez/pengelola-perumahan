@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { ComplianceDashboardPage } from '@/features/finance/ComplianceDashboardPage';
 
 export const Route = createFileRoute('/_admin/admin/kepatuhan')({
-  component: () => <PlaceholderPage title="Kepatuhan Pembayaran" />,
+  component: ComplianceDashboardPage,
 });

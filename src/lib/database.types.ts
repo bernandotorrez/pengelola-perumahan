@@ -1125,8 +1125,14 @@ isOneToOne: false
 "get_announcement_read_stats":
 { Args: { "p_id": string }; Returns: Json
                            },
+"get_arrears":
+{ Args: { "p_cursor"?: string,"p_limit"?: number,"p_min_months"?: number,"p_rt_id"?: string }; Returns: Json
+                           },
 "get_cash_summary":
 { Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"get_compliance_dashboard":
+{ Args: { "p_block_id"?: string,"p_period": string,"p_rt_id"?: string }; Returns: Json
                            },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
@@ -1216,6 +1222,9 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
             }[]
+                           },
+"send_payment_reminders":
+{ Args: { "p_unit_ids": (string)[] }; Returns: number
                            },
 "set_billing_rate":
 { Args: { "p_amount": number,"p_effective_from": string,"p_note"?: string }; Returns: string

@@ -379,3 +379,91 @@ export async function getResidentCashSummary(
   if (error) throw error;
   return data as unknown as ResidentCashSummary;
 }
+
+export interface ComplianceDashboardData {
+  period: string;
+  kpi: {
+    billable_units: number;
+    paid_units: number;
+    pending_units: number;
+    unpaid_units: number;
+    billed_amount: number;
+    collected_amount: number;
+    compliance_percent: number;
+  };
+  trend_12m: Array<{
+    period: string;
+    billable_units: number;
+    paid_units: number;
+    compliance_percent: number;
+  }>;
+  heatmap: Array<{
+    block_id: string;
+    block_code: string;
+    sort_order: number;
+    period: string;
+    billable_units: number;
+    paid_units: number;
+    compliance_percent: number | null;
+  }>;
+  per_rt: Array<{
+    rt_id: string;
+    rt_number: number;
+    billable_units: number;
+    paid_units: number;
+    billed_amount: number;
+    collected_amount: number;
+    compliance_percent: number;
+  }>;
+  per_block: Array<{
+    block_id: string;
+    block_code: string;
+    rt_number: number;
+    billable_units: number;
+    paid_units: number;
+    billed_amount: number;
+    collected_amount: number;
+    compliance_percent: number;
+  }>;
+}
+
+export interface ArrearItem {
+  unit_id: string;
+  unit_label: string;
+  rt_number: number;
+  billing_party: 'owner' | 'tenant';
+  responsible_name: string;
+  months_unpaid: number;
+  total_arrears: number;
+  last_paid_period: string | null;
+}
+
+export async function getComplianceDashboard(
+  period: string,
+  rtId?: string,
+): Promise<ComplianceDashboardData> {
+  const { data, error } = await supabase.rpc('get_compliance_dashboard', {
+    p_period: period,
+    p_rt_id: rtId && rtId !== 'all' ? rtId : undefined,
+  });
+  if (error) throw error;
+  return data as unknown as ComplianceDashboardData;
+}
+
+export async function getArrearsList(minMonths: number, rtId?: string): Promise<ArrearItem[]> {
+  const { data, error } = await supabase.rpc('get_arrears', {
+    p_min_months: minMonths,
+    p_rt_id: rtId && rtId !== 'all' ? rtId : undefined,
+    p_limit: 200,
+  });
+  if (error) throw error;
+  return (data as unknown as ArrearItem[]) ?? [];
+}
+
+export async function sendPaymentReminders(unitIds: string[]): Promise<number> {
+  const { data, error } = await supabase.rpc('send_payment_reminders', {
+    p_unit_ids: unitIds,
+  });
+  if (error) throw error;
+  return data;
+}
