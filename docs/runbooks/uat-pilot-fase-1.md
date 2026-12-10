@@ -28,4 +28,7 @@ Untuk setiap responden, kurangi 1 dari jawaban ganjil dan kurangi jawaban genap 
 
 ## Materi panduan
 
-Siapkan PDF bergambar dan video pendek dari tampilan rilis pilot. Urutan materi mengikuti alur warga yang diuji, yaitu daftar dengan kode rumah, cek status pengajuan, bayar IPL, lalu buka kuitansi. Gunakan contoh sintetis dan sembunyikan kode undangan, alamat email, serta bukti transfer sebelum mengambil gambar.
+Panduan ini memakai tangkapan layar dan akun sintetis dari aplikasi lokal. Periksa kembali label layar saat menyiapkan rilis pilot.
+
+- [Panduan warga bergambar](../pilot/panduan-warga-kir.pdf) mencakup pendaftaran, verifikasi Ketua RT, bayar IPL, dan unduh kuitansi.
+- [Video panduan warga](../pilot/panduan-warga-kir.mp4) berdurasi sekitar 58 detik dengan narasi dan teks Bahasa Indonesia.
