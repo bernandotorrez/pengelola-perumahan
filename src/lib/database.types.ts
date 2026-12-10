@@ -953,6 +953,9 @@ isOneToOne: false
 "apply_unit_credits":
 { Args: { "p_unit_id"?: string }; Returns: number
                            },
+"approve_cash_transaction":
+{ Args: { "p_id": string,"p_note"?: string }; Returns: undefined
+                           },
 "approve_payment":
 { Args: { "p_allocations"?: Json,"p_payment_id": string }; Returns: {
               "estate_id": string,
@@ -1086,8 +1089,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_cash_transaction":
+{ Args: { "p_amount": number,"p_attachment_paths"?: (string)[],"p_cash_account_id": string,"p_category_id": string,"p_description": string,"p_direction": Database["public"]['Enums']["cash_direction"],"p_ticket_id"?: string,"p_trx_date": string,"p_vendor_id"?: string }; Returns: string
+                           },
 "redeem_unit_invite_code":
 { Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
+                           },
+"reject_cash_transaction":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
 "reject_payment":
 { Args: { "p_payment_id": string,"p_reason_code": string,"p_reason_text"?: string }; Returns: undefined
@@ -1124,6 +1133,9 @@ isOneToOne: false
 "submit_payment":
 { Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id"?: string,"p_payment_id": string,"p_proof_paths"?: (string)[],"p_sender_bank"?: string,"p_transfer_date": string,"p_unit_id": string }; Returns: string
                            },
+"transfer_between_cash_accounts":
+{ Args: { "p_amount": number,"p_date": string,"p_from": string,"p_note"?: string,"p_to": string }; Returns: undefined
+                           },
 "update_finance_settings":
 { Args: { "p_patch": Json }; Returns: undefined
                            },
@@ -1144,6 +1156,9 @@ isOneToOne: false
                            },
 "verify_receipt_public":
 { Args: { "p_code": string,"p_ip"?: string }; Returns: Json
+                           },
+"void_cash_transaction":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "void_receipt":
 { Args: { "p_reason": string,"p_receipt_id": string }; Returns: undefined

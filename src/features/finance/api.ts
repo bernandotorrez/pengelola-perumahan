@@ -122,3 +122,120 @@ export async function updateFinanceSettings(patch: {
   });
   if (error) throw error;
 }
+
+export type CashTransactionRow = Database['public']['Tables']['cash_transactions']['Row'];
+
+export interface CashTransactionItem extends CashTransactionRow {
+  account_name: string;
+  category_name: string;
+}
+
+export async function listCashTransactions(filters?: {
+  cashAccountId?: string;
+  status?: string;
+}): Promise<CashTransactionItem[]> {
+  let query = supabase
+    .from('cash_transactions')
+    .select('*, cash_accounts!inner(name), cash_categories!inner(name)')
+    .order('trx_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (filters?.cashAccountId && filters.cashAccountId !== 'all') {
+    query = query.eq('cash_account_id', filters.cashAccountId);
+  }
+  if (filters?.status && filters.status !== 'all') {
+    query = query.eq('status', filters.status as CashTransactionRow['status']);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  type JoinedTx = CashTransactionRow & {
+    cash_accounts?: { name: string } | null;
+    cash_categories?: { name: string } | null;
+  };
+  return ((data ?? []) as unknown as JoinedTx[]).map((row) => ({
+    ...row,
+    account_name: row.cash_accounts?.name ?? '',
+    category_name: row.cash_categories?.name ?? '',
+  }));
+}
+
+export async function uploadCashTxAttachment(estateId: string, file: File): Promise<string> {
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+  const path = `${estateId}/cash-tx/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from('documents').upload(path, file, {
+    contentType: file.type || 'application/octet-stream',
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function recordCashTransaction(input: {
+  cashAccountId: string;
+  categoryId: string;
+  direction: CashDirection;
+  amount: number;
+  trxDate: string;
+  description: string;
+  attachmentPaths?: string[];
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('record_cash_transaction', {
+    p_cash_account_id: input.cashAccountId,
+    p_category_id: input.categoryId,
+    p_direction: input.direction,
+    p_amount: input.amount,
+    p_trx_date: input.trxDate,
+    p_description: input.description,
+    p_attachment_paths: input.attachmentPaths ?? [],
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function decideCashTransaction(
+  id: string,
+  approve: boolean,
+  note?: string,
+): Promise<void> {
+  if (approve) {
+    const { error } = await supabase.rpc('approve_cash_transaction', {
+      p_id: id,
+      p_note: note?.trim() || undefined,
+    });
+    if (error) throw error;
+    return;
+  }
+  const { error } = await supabase.rpc('reject_cash_transaction', {
+    p_id: id,
+    p_note: note?.trim() || 'Ditolak Ketua RW',
+  });
+  if (error) throw error;
+}
+
+export async function voidCashTransaction(id: string, reason: string): Promise<void> {
+  const { error } = await supabase.rpc('void_cash_transaction', {
+    p_id: id,
+    p_reason: reason,
+  });
+  if (error) throw error;
+}
+
+export async function transferBetweenCashAccounts(input: {
+  fromId: string;
+  toId: string;
+  amount: number;
+  trxDate: string;
+  note?: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('transfer_between_cash_accounts', {
+    p_from: input.fromId,
+    p_to: input.toId,
+    p_amount: input.amount,
+    p_date: input.trxDate,
+    p_note: input.note?.trim() || undefined,
+  });
+  if (error) throw error;
+}
