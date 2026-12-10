@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-10 — Fase 1
+- `2026-12-10 · 07-api-backend.md · Catat RPC kontak perumahan, validasi cakupan peran, serta penolakan undangan untuk email terdaftar · Perubahan perumahan atomik dan akun yang ada dikelola melalui pemberian peran · Builder [T1.29].`
+
 ## 2026-12-10 — v1.1 (T1.04 JSONB reveal audit fix)
 - `2026-12-10 · 05-security.md, 07-api-backend.md · Mengubah return type RPC reveal_resident_identity & reveal_household_kk_number dari text menjadi jsonb ({ok, value?, error?}) · Agar insert audit log gagal (sensitive_access_logs.success = false) tetap tersimpan (commit) dan tidak ikut ter-rollback saat exception dilempar Postgres · Builder [T1.04].`
 

@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { requireEstateAdmin } from '@/features/settings/administration/api';
+import { EstateSettingsPage } from '@/features/settings/administration/EstateSettingsPage';
 
 export const Route = createFileRoute('/_admin/admin/pengaturan/')({
-  component: () => <PlaceholderPage title="Pengaturan Perumahan" />,
+  beforeLoad: requireEstateAdmin,
+  component: EstateSettingsPage,
 });

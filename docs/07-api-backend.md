@@ -31,7 +31,8 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `accept_household_invite` | `p_token` | void | authenticated; token valid | `invite.expired`, `invite.used` |
 | `get_population_stats` | `p_rt_id?, p_block_id?` | jsonb (total rumah per status hunian, KK, jiwa, hubungan, status tinggal, kelompok umur, gender, verifikasi) | BOARD (RT dibatasi rt_scopes); warga: tanpa parameter → hanya agregat perumahan | |
 | `search_units` | `p_query text, p_limit int` | `{unit_id,label,rt_number,head_name}` | BOARD, security (head_name hanya nama depan + inisial untuk security) | |
-| `grant_role` / `revoke_role` | `p_user_id, p_role, p_rt_id?` | void | super_admin fresh, aal2 | `roles.last_super_admin` |
+| `grant_role` / `revoke_role` | `p_user_id, p_role, p_rt_id?` | void | super_admin fresh, aal2 | `roles.last_super_admin`, `roles.invalid_scope` |
+| `update_estate_contact` | `p_name, p_address, p_city, p_security_post_phone` | void | super_admin fresh, aal2 | Menyimpan profil dan nomor pos perumahan dalam satu transaksi. |
 
 ### 2.2 Keuangan & E-IPL
 | RPC | Parameter | Hasil | Siapa | Catatan |
@@ -150,7 +151,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `receipt-verify-public` | publik + rate limit | `GET ?code=` | cari `receipts.public_code` | `{estate_name, number, issued_at, total, status: valid|void}` |
 | `export-my-data` | JWT | — | kumpulkan profil, KK (NIK tersamar), tagihan, pembayaran, laporan, tamu milik pengguna | file JSON (signed URL 5 mnt) |
 | `delete-my-account` | JWT + konfirmasi password ulang di klien | — | **soft delete** sesuai `05` §9: anonimisasi profil & resident, hapus identitas private & device token, `auth.admin.updateUserById(id, {ban_duration:'876000h', email:'deleted+<uuid>@invalid.local'})`, `auth.admin.signOut` — **tanpa** `deleteUser` | 204 |
-| `invite-staff` | JWT super_admin, aal2 (cek fresh) | `{email, full_name, phone?, roles:[{role, rt_id?}]}` | `auth.admin.inviteUserByEmail` (redirect ke `/atur-sandi`), buat `profiles(estate_id)`, insert `user_roles`; jika email sudah terdaftar di estate lain → tolak | `{user_id}` |
+| `invite-staff` | JWT super_admin, aal2 (cek fresh) | `{email, full_name, phone?, roles:[{role, rt_id?}]}` | `auth.admin.inviteUserByEmail` (redirect ke `/atur-sandi`), buat `profiles(estate_id)`, insert `user_roles`; tolak email yang sudah terdaftar (akun di estate yang sama dapat diatur lewat manajemen peran) | `{user_id}` |
 | `admin-signout-user` | JWT super_admin aal2 | `{user_id}` | `auth.admin.signOut` semua sesi | 204 |
 | `payment-webhook` (Fase 5) | signature provider | payload | verifikasi signature, simpan `payment_gateway_events` (idempoten), approve payment via RPC internal | 200 |
 | `create-gateway-invoice` (Fase 5) | JWT | `{bill_ids}` | buat payment `pending` method gateway, panggil API provider | `{redirect_url}` |

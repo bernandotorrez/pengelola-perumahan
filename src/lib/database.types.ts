@@ -1148,6 +1148,9 @@ isOneToOne: false
 "get_unit_balance":
 { Args: { "p_unit_id": string }; Returns: Json
                            },
+"grant_role":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "rt_number": number,"unit_id": string,"unit_label": string
@@ -1164,6 +1167,9 @@ isOneToOne: false
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"prepare_staff_invite":
+{ Args: { "p_email": string,"p_full_name": string,"p_phone": string,"p_roles": Json }; Returns: string
                            },
 "preview_finance_period":
 { Args: { "p_period": string }; Returns: Json
@@ -1218,6 +1224,9 @@ isOneToOne: false
 "reveal_resident_identity":
 { Args: { "p_reason_code": string,"p_reason_text"?: string,"p_resident_id": string }; Returns: Json
                            },
+"revoke_role":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
 "search_units":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
@@ -1243,6 +1252,9 @@ isOneToOne: false
                            },
 "transfer_between_cash_accounts":
 { Args: { "p_amount": number,"p_date": string,"p_from": string,"p_note"?: string,"p_to": string }; Returns: undefined
+                           },
+"update_estate_contact":
+{ Args: { "p_address": string,"p_city": string,"p_name": string,"p_security_post_phone": string }; Returns: undefined
                            },
 "update_finance_settings":
 { Args: { "p_patch": Json }; Returns: undefined

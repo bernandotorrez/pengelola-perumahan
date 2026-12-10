@@ -473,6 +473,9 @@
   },
 
   "functions": {
+    "invite-staff": {
+      "verify_jwt": true
+    },
     "receipt-verify-public": {
       "verify_jwt": false
     }

@@ -93,6 +93,45 @@
     "terms": "Syarat Penggunaan",
     "downloadData": "Unduh data saya"
   },
+  "roles": {
+    "title": "Manajemen peran",
+    "existing": "Peran akun terdaftar",
+    "find_account": "Cari nama akun",
+    "account": "Akun",
+    "choose_account": "Pilih akun",
+    "no_account": "Tidak ada akun yang cocok.",
+    "no_roles": "Belum ada peran pengurus atau petugas.",
+    "role": "Peran",
+    "rt": "Cakupan RT",
+    "choose_rt": "Pilih RT",
+    "rt_name": "RT {{number}}",
+    "reload_rts": "Muat ulang daftar RT",
+    "reload_roles": "Muat ulang peran",
+    "grant": "Beri peran",
+    "revoke": "Cabut peran",
+    "revoke_label": "Cabut peran {{role}}",
+    "revoke_confirm": "Akun ini akan kehilangan hak akses sebagai {{role}}.",
+    "granted": "Peran tersimpan.",
+    "revoked": "Peran dicabut.",
+    "last_super_admin": "Admin Sistem terakhir tidak bisa dicabut. Beri peran Admin Sistem ke akun lain terlebih dahulu.",
+    "invalid_scope": "Pilih RT yang sesuai dengan peran.",
+    "invite_staff": "Undang staf non-warga",
+    "send_invitation": "Kirim undangan",
+    "invite_sent": "Undangan staf dikirim.",
+    "invalid_invite": "Periksa email, nama, nomor HP, dan peran staf.",
+    "invite_pending": "Undangan untuk email ini sedang diproses. Coba lagi setelah beberapa menit.",
+    "email_exists": "Email ini sudah terdaftar. Jika akunnya ada di perumahan ini, gunakan pengaturan peran akun terdaftar.",
+    "invite_failed": "Undangan gagal dikirim. Coba lagi.",
+    "settings": "Pengaturan Perumahan",
+    "settings_saved": "Pengaturan perumahan tersimpan.",
+    "settings_failed": "Pengaturan perumahan gagal disimpan. Coba lagi.",
+    "estate_name": "Nama perumahan",
+    "invalid_name": "Masukkan nama perumahan antara 2 dan 120 karakter.",
+    "address": "Alamat",
+    "city": "Kota",
+    "post_phone": "Nomor Pos Security",
+    "invalid_post_phone": "Masukkan nomor telepon Pos Security yang valid."
+  },
   "common": {
     "save": "Simpan",
     "saving": "Menyimpan…",
@@ -230,9 +269,6 @@
   },
   "receipts": {
     "immutable": "Data kuitansi tidak dapat diubah setelah diterbitkan."
-  },
-  "roles": {
-    "last_super_admin": "Tidak dapat mencabut peran Admin Sistem terakhir."
   },
   "announcements": {
     "max_pinned": "Maksimal 3 pengumuman aktif yang dapat disematkan sekaligus."

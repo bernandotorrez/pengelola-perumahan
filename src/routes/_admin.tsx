@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { RouteErrorBoundary } from '@/components/common/RouteErrorBoundary';
 import { AdminAppShell } from '@/components/layout/AppShell';
 import { resolveGuard } from '@/features/auth/guards';
+import { useNotificationsRealtime } from '@/features/notifications/useNotifications';
 import { ensureAuthLoaded } from '@/features/auth/session';
 
 export const Route = createFileRoute('/_admin')({
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/_admin')({
 });
 
 function AdminLayout() {
+  useNotificationsRealtime();
   return (
     <AdminAppShell>
       <Outlet />
