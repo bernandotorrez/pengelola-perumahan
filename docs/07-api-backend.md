@@ -59,7 +59,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `preview_finance_period` / `close_finance_period` | `p_period[, p_document_id]` | jsonb / void | bendahara fresh, aal2 | |
 | `get_cash_summary` | `p_from, p_to, p_cash_account_id?` | jsonb (saldo, in/out per kategori per bulan) | semua warga estate (agregat) | |
 | `get_compliance_dashboard` | `p_period, p_rt_id?, p_block_id?` | jsonb: kpi, trend 12 bln, heatmap block×month, per_rt, per_block | bendahara, ketua_rw, super_admin; ketua_rt (RT) | baca `v_unit_ipl_status` |
-| `get_arrears` | `p_min_months int, p_rt_id?, p_limit, p_cursor` | rows (unit, penanggung, months, total, last_paid) | sama | |
+| `get_arrears` | `p_min_months int, p_rt_id?, p_limit?, p_cursor?, p_block_id?, p_status?, p_period?` | rows (unit, penanggung, months, total, last_paid) | sama | Cursor adalah label rumah terakhir. Urutan: total tunggakan menurun, lalu label rumah. `p_period` membatasi tagihan sampai bulan yang dipilih. |
 | `send_payment_reminders` | `p_unit_ids uuid[]` | int | bendahara, ketua_rt (RT) | maks 1×/unit/3 hari |
 | `get_unit_balance` | `p_unit_id` | jsonb (tunggakan, deposit) | anggota unit, bendahara | |
 | `next_number` (private) | `p_estate_id, p_scope` | bigint | internal | `insert … on conflict do update set last_value = last_value + 1 returning` |

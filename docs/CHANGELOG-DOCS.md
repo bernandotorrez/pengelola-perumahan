@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-10 — Fase 1
+- `2026-12-10 · 07-api-backend.md · Rekap kepatuhan memakai filter blok. Daftar tunggakan menerima filter blok, status, periode, dan cursor label rumah · Memenuhi F13 dan mendukung paginasi serta ekspor · Builder [T1.24].`
 - `2026-12-10 · 07-api-backend.md · Catat RPC kontak perumahan, validasi cakupan peran, serta penolakan undangan untuk email terdaftar · Perubahan perumahan atomik dan akun yang ada dikelola melalui pemberian peran · Builder [T1.29].`
 
 ## 2026-12-10 — v1.1 (T1.04 JSONB reveal audit fix)

@@ -319,7 +319,10 @@ export async function previewFinancePeriod(period: string): Promise<FinancePerio
   return data as unknown as FinancePeriodPreview;
 }
 
-export async function closeFinancePeriod(period: string, documentId?: string | null): Promise<string> {
+export async function closeFinancePeriod(
+  period: string,
+  documentId?: string | null,
+): Promise<string> {
   const { data, error } = await supabase.rpc('close_finance_period', {
     p_period: period,
     p_document_id: documentId ?? undefined,
@@ -390,11 +393,15 @@ export interface ComplianceDashboardData {
     billed_amount: number;
     collected_amount: number;
     compliance_percent: number;
+    pending_payments: number;
+    arrears_amount: number;
+    three_month_arrears: number;
   };
   trend_12m: Array<{
     period: string;
     billable_units: number;
     paid_units: number;
+    collected_amount: number;
     compliance_percent: number;
   }>;
   heatmap: Array<{
@@ -411,6 +418,8 @@ export interface ComplianceDashboardData {
     rt_number: number;
     billable_units: number;
     paid_units: number;
+    pending_units: number;
+    unpaid_units: number;
     billed_amount: number;
     collected_amount: number;
     compliance_percent: number;
@@ -421,6 +430,8 @@ export interface ComplianceDashboardData {
     rt_number: number;
     billable_units: number;
     paid_units: number;
+    pending_units: number;
+    unpaid_units: number;
     billed_amount: number;
     collected_amount: number;
     compliance_percent: number;
@@ -441,20 +452,39 @@ export interface ArrearItem {
 export async function getComplianceDashboard(
   period: string,
   rtId?: string,
+  blockId?: string,
 ): Promise<ComplianceDashboardData> {
   const { data, error } = await supabase.rpc('get_compliance_dashboard', {
     p_period: period,
     p_rt_id: rtId && rtId !== 'all' ? rtId : undefined,
+    p_block_id: blockId && blockId !== 'all' ? blockId : undefined,
   });
   if (error) throw error;
   return data as unknown as ComplianceDashboardData;
 }
 
-export async function getArrearsList(minMonths: number, rtId?: string): Promise<ArrearItem[]> {
+export const arrearsPageSize = 20;
+export type ArrearsFilters = {
+  minMonths: number;
+  rtId: string;
+  blockId: string;
+  status: 'all' | 'unpaid' | 'pending_verification';
+  period: string;
+};
+
+export async function getArrearsList(
+  filters: ArrearsFilters,
+  cursor?: string,
+  limit = arrearsPageSize + 1,
+): Promise<ArrearItem[]> {
   const { data, error } = await supabase.rpc('get_arrears', {
-    p_min_months: minMonths,
-    p_rt_id: rtId && rtId !== 'all' ? rtId : undefined,
-    p_limit: 200,
+    p_min_months: filters.minMonths,
+    p_rt_id: filters.rtId === 'all' ? undefined : filters.rtId,
+    p_block_id: filters.blockId === 'all' ? undefined : filters.blockId,
+    p_status: filters.status === 'all' ? undefined : filters.status,
+    p_period: filters.period,
+    p_cursor: cursor,
+    p_limit: limit,
   });
   if (error) throw error;
   return (data as unknown as ArrearItem[]) ?? [];

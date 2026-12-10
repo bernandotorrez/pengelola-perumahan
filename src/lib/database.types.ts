@@ -998,7 +998,7 @@ isOneToOne: false
                   ]
                 },"v_unit_ipl_status": {
                   Row: {
-                    "amount": number | null,"block_id": string,"estate_id": string,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
+                    "amount": number | null,"block_id": string,"collected_amount": number | null,"estate_id": string,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1126,7 +1126,7 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: Json
                            },
 "get_arrears":
-{ Args: { "p_cursor"?: string,"p_limit"?: number,"p_min_months"?: number,"p_rt_id"?: string }; Returns: Json
+{ Args: { "p_block_id"?: string,"p_cursor"?: string,"p_limit"?: number,"p_min_months"?: number,"p_period"?: string,"p_rt_id"?: string,"p_status"?: Database["public"]['Enums']["bill_status"] }; Returns: Json
                            },
 "get_cash_summary":
 { Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json

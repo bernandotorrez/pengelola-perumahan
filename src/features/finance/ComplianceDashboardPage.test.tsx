@@ -5,13 +5,22 @@ import { describe, expect, it, vi } from 'vitest';
 import { ComplianceDashboardPage } from './ComplianceDashboardPage';
 import * as financeApi from './api';
 
+vi.mock('@/features/auth/useAuth', () => ({
+  useAuth: () => ({
+    claims: { estate_id: 'estate-1', roles: ['bendahara'], rt_scopes: [] },
+    session: { user: { id: 'treasurer-1' } },
+  }),
+}));
+
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     from: vi.fn(() => ({
       select: () => ({
-        order: async () => ({
-          data: [{ id: 'rt-3', number: 3, name: 'RT 03' }],
-          error: null,
+        eq: () => ({
+          order: async () => ({
+            data: [],
+            error: null,
+          }),
         }),
       }),
     })),
@@ -19,6 +28,7 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 vi.mock('./api', () => ({
+  arrearsPageSize: 20,
   getComplianceDashboard: vi.fn(async () => ({
     period: '2026-12-01',
     kpi: {
@@ -29,8 +39,19 @@ vi.mock('./api', () => ({
       billed_amount: 9000000,
       collected_amount: 6750000,
       compliance_percent: 75,
+      arrears_amount: 300000,
+      three_month_arrears: 1,
+      pending_payments: 5,
     },
-    trend_12m: [{ period: '2026-12-01', billable_units: 60, paid_units: 45, compliance_percent: 75 }],
+    trend_12m: [
+      {
+        period: '2026-12-01',
+        billable_units: 60,
+        paid_units: 45,
+        collected_amount: 6750000,
+        compliance_percent: 75,
+      },
+    ],
     heatmap: [
       {
         block_id: 'blk-c',
