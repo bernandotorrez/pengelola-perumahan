@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
@@ -29,6 +29,7 @@ export const Route = createFileRoute('/daftar/keluarga')({
 
 function DaftarKeluargaPage() {
   const { session, refresh } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { unitId } = Route.useSearch();
   const userId = session?.user.id ?? '';
@@ -122,6 +123,7 @@ function DaftarKeluargaPage() {
         defaultHeadName={defaultName}
         existingHousehold={existing}
         onCompleted={async () => {
+          await queryClient.invalidateQueries({ queryKey: ['onboarding'] });
           await refresh();
           await navigate({ to: '/menunggu-verifikasi' });
         }}

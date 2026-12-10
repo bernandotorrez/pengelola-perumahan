@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { HouseholdVerifyPage } from '@/features/residents/HouseholdVerifyPage';
 
 export const Route = createFileRoute('/_admin/admin/warga/verifikasi')({
-  component: () => <PlaceholderPage title="Verifikasi KK" backTo="/admin/warga" />,
+  component: HouseholdVerifyPage,
 });

@@ -498,6 +498,9 @@ isOneToOne: false
                            },
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
+                           },
+"verify_household":
+{ Args: { "p_decision": string,"p_household_id": string,"p_reason"?: string,"p_replace_household_id"?: string }; Returns: undefined
                            }
           }
           Enums: {

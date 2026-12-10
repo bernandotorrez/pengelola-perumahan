@@ -27,6 +27,8 @@ function MenungguVerifikasiPage() {
     queryKey: ['onboarding', 'submitted-household', userId],
     queryFn: () => getMySubmittedHousehold(userId),
     enabled: Boolean(userId),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   const hh = hhQuery.data;
