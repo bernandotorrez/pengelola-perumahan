@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(4);
+select plan(5);
 
 do $$
 declare
@@ -57,6 +57,12 @@ select is(
   (position('Bu Sari' in (public.get_cash_summary((date_trunc('month', current_date))::date, current_date))::text)),
   0,
   'get_cash_summary never exposes individual payer names'
+);
+
+select tests.authenticate_as('11111111-1111-1111-1111-111111111112', 'aal1');
+select throws_ok(
+  $$select public.get_cash_summary(current_date, current_date)$$,
+  '42501', 'common.forbidden', 'Applicants waiting for verification cannot read the cash summary'
 );
 
 select tests.clear_auth();

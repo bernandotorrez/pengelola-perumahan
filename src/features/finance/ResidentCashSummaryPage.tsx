@@ -1,7 +1,9 @@
+import { formatInTimeZone } from 'date-fns-tz';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { FileText, Table2, TrendingUp, Wallet } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -24,17 +26,14 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { getResidentCashSummary } from './api';
 
 function currentMonthRange() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
-  return {
-    from: `${y}-${m}-01`,
-    to: `${y}-${m}-${String(lastDay).padStart(2, '0')}`,
-  };
+  const month = formatInTimeZone(new Date(), 'Asia/Jakarta', 'yyyy-MM');
+  const year = Number(month.slice(0, 4));
+  const lastDay = new Date(Date.UTC(year, Number(month.slice(5)), 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${lastDay}` };
 }
 
 export function ResidentCashSummaryPage() {
+  const { t } = useTranslation();
   const initial = currentMonthRange();
   const [fromDate, setFromDate] = useState(initial.from);
   const [toDate, setToDate] = useState(initial.to);
@@ -96,7 +95,7 @@ export function ResidentCashSummaryPage() {
           </div>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-action" aria-hidden="true" />
                 <CardTitle className="text-base">Tren Pemasukan & Pengeluaran 12 Bulan</CardTitle>
@@ -113,7 +112,13 @@ export function ResidentCashSummaryPage() {
             </CardHeader>
             <CardContent>
               {showTable ? (
-                <div className="overflow-x-auto">
+                <div
+                  className="focus-ring overflow-x-auto"
+                  role="region"
+                  aria-label={t('cashSummary.trendTable')}
+                  // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
+                  tabIndex={0}
+                >
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-divider text-text-muted">
@@ -138,7 +143,7 @@ export function ResidentCashSummaryPage() {
                   </table>
                 </div>
               ) : (
-                <div className="h-64 w-full" aria-label="Grafik tren kas 12 bulan">
+                <div className="h-64 w-full" role="group" aria-label={t('cashSummary.trendChart')}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={data.monthly_trend.map((r) => ({
@@ -152,8 +157,12 @@ export function ResidentCashSummaryPage() {
                       <YAxis tickFormatter={(v: number) => `${Math.round(v / 1000)}rb`} />
                       <Tooltip formatter={(val) => formatRupiah(Number(val ?? 0))} />
                       <Legend />
-                      <Bar dataKey="Pemasukan" fill="#0B7A64" />
-                      <Bar dataKey="Pengeluaran" fill="#B91C1C" />
+                      <Bar dataKey="Pemasukan" fill="var(--wk-action)" isAnimationActive={false} />
+                      <Bar
+                        dataKey="Pengeluaran"
+                        fill="var(--wk-danger-solid)"
+                        isAnimationActive={false}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -161,15 +170,60 @@ export function ResidentCashSummaryPage() {
             </CardContent>
           </Card>
 
+          <section aria-labelledby="cash-categories" className="space-y-3">
+            <h2 id="cash-categories" className="text-lg font-semibold">
+              {t('cashSummary.categories')}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(['in', 'out'] as const).map((direction) => {
+                const categories = data.by_category.filter((row) => row.direction === direction);
+                return (
+                  <Card key={direction}>
+                    <CardHeader>
+                      <h3 className="font-semibold">{t(`cashSummary.${direction}`)}</h3>
+                    </CardHeader>
+                    <CardContent>
+                      {categories.length ? (
+                        <dl className="divide-y divide-divider">
+                          {categories.map((row) => (
+                            <div
+                              key={row.category_name}
+                              className="flex flex-wrap justify-between gap-2 py-2"
+                            >
+                              <dt>{row.category_name}</dt>
+                              <dd className="num font-semibold">
+                                <Money amount={row.total} />
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="text-sm text-text-muted">{t('common.no_data')}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Rincian Pengeluaran Operasional</CardTitle>
             </CardHeader>
             <CardContent>
               {data.expenses.length === 0 ? (
-                <p className="text-sm text-text-muted">Belum ada pengeluaran pada rentang tanggal ini.</p>
+                <p className="text-sm text-text-muted">
+                  Belum ada pengeluaran pada rentang tanggal ini.
+                </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div
+                  className="focus-ring overflow-x-auto"
+                  role="region"
+                  aria-label={t('cashSummary.expenseTable')}
+                  // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
+                  tabIndex={0}
+                >
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-divider text-text-muted">
@@ -182,7 +236,9 @@ export function ResidentCashSummaryPage() {
                     <tbody>
                       {data.expenses.map((exp) => (
                         <tr key={exp.id} className="border-b border-divider last:border-b-0">
-                          <td className="py-2 pr-3 whitespace-nowrap">{formatDate(exp.trx_date)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            {formatDate(exp.trx_date)}
+                          </td>
                           <td className="py-2 pr-3">{exp.category_name}</td>
                           <td className="py-2 pr-3">{exp.description}</td>
                           <td className="num py-2 font-semibold text-danger-text">

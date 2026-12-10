@@ -5,9 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ResidentCashSummaryPage } from './ResidentCashSummaryPage';
 
 vi.mock('@tanstack/react-router', async () => {
-  const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
-    '@tanstack/react-router',
-  );
+  const actual =
+    await vi.importActual<typeof import('@tanstack/react-router')>('@tanstack/react-router');
   return {
     ...actual,
     Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
@@ -18,9 +17,7 @@ vi.mock('@tanstack/react-router', async () => {
 
 vi.mock('./api', () => ({
   getResidentCashSummary: vi.fn(async () => ({
-    balances: [
-      { cash_account_id: 'acc-1', name: 'BCA KIR 2', type: 'bank', balance: 25150000 },
-    ],
+    balances: [{ cash_account_id: 'acc-1', name: 'BCA KIR 2', type: 'bank', balance: 25150000 }],
     monthly_trend: [{ period: '2026-12-01', total_in: 1500000, total_out: 400000 }],
     by_category: [{ direction: 'out', category_name: 'Kebersihan & Sampah', total: 400000 }],
     expenses: [
@@ -47,6 +44,10 @@ describe('ResidentCashSummaryPage', () => {
 
     expect(await screen.findByText('BCA KIR 2')).toBeInTheDocument();
     expect(screen.getByText('Angkut sampah bulanan')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Pemasukan dan pengeluaran per kategori' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Kebersihan & Sampah')).toHaveLength(2);
 
     await user.click(screen.getByRole('button', { name: 'Lihat sebagai tabel' }));
     expect(await screen.findByText('2026-12')).toBeInTheDocument();
