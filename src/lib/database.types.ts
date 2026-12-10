@@ -471,6 +471,9 @@ isOneToOne: false
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
                            },
+"get_population_stats":
+{ Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
+                           },
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "rt_number": number,"unit_id": string,"unit_label": string

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PopulationStatsPage } from '@/features/residents/PopulationStatsPage';
 
 export const Route = createFileRoute('/_admin/admin/statistik')({
-  component: () => <PlaceholderPage title="Statistik Kependudukan" />,
+  component: PopulationStatsPage,
 });
