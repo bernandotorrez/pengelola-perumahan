@@ -39,6 +39,28 @@
     "noPhone": "Nomor Pos Security belum diatur.",
     "phoneRetry": "Muat ulang nomor Pos Security"
   },
+  "adminHome": {
+    "title": "Dasbor Pengurus",
+    "queues": "Antrean pengurus",
+    "households": {
+      "title": "Keluarga menunggu verifikasi",
+      "action": "Verifikasi keluarga"
+    },
+    "payments": {
+      "title": "Pembayaran menunggu verifikasi",
+      "action": "Verifikasi pembayaran"
+    },
+    "expenses": {
+      "title": "Pengeluaran menunggu persetujuan",
+      "action": "Tinjau transaksi kas"
+    },
+    "announcements": {
+      "title": "Draf pengumuman Anda",
+      "action": "Kelola pengumuman"
+    },
+    "compliance": "Kepatuhan pembayaran IPL",
+    "seeCompliance": "Lihat dasbor kepatuhan"
+  },
   "common": {
     "save": "Simpan",
     "saving": "Menyimpan…",

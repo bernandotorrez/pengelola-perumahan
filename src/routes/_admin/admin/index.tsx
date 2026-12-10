@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AdminHomePage } from '@/features/home/AdminHomePage';
 
-export const Route = createFileRoute('/_admin/admin/')({
-  component: () => <PlaceholderPage title="Dasbor Pengurus" />,
-});
+export const Route = createFileRoute('/_admin/admin/')({ component: AdminHomePage });

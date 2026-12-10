@@ -1,10 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoA11yViolations } from './helpers/axe';
-import { loginWithMfa } from './helpers/mfa';
-
-const SUPABASE_URL = 'http://127.0.0.1:54321';
-const SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
+import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
 
 async function signInBasic(page: Page, email: string, password = 'Password123!') {
   await page.goto('/masuk');
@@ -12,32 +8,6 @@ async function signInBasic(page: Page, email: string, password = 'Password123!')
   await page.getByLabel(/Kata sandi/).fill(password);
   await page.getByRole('button', { name: 'Masuk' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/masuk'), { timeout: 15_000 });
-}
-
-async function unenrollCurrentUserFactors(page: Page) {
-  await page.evaluate(
-    async ({ url, key }) => {
-      const storageKey = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'));
-      if (!storageKey) return;
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) return;
-      const session = JSON.parse(raw) as { access_token?: string };
-      if (!session.access_token) return;
-
-      const res = await fetch(`${url}/auth/v1/user`, {
-        headers: { Authorization: `Bearer ${session.access_token}`, apikey: key },
-      });
-      if (!res.ok) return;
-      const user = (await res.json()) as { factors?: Array<{ id: string }> };
-      for (const f of user.factors ?? []) {
-        await fetch(`${url}/auth/v1/factors/${f.id}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${session.access_token}`, apikey: key },
-        });
-      }
-    },
-    { url: SUPABASE_URL, key: SUPABASE_ANON_KEY },
-  );
 }
 
 async function assertReflowAndFocusClear(page: Page) {
