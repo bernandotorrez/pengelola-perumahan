@@ -14,7 +14,7 @@
 
 ## Restore — kasus umum
 1. **Salah hapus/ubah data sebagian** (mis. impor rumah keliru): pakai PITR ke **project baru** (bukan menimpa produksi) pada waktu sebelum kejadian → ekspor baris yang dibutuhkan → impor ke produksi via SQL terkontrol → catat di audit.
-2. **Kerusakan menyeluruh**: Dashboard → Database → Backups → Restore (PITR/harian) ke produksi setelah pengumuman pemeliharaan. Setelah restore: jalankan `supabase db push --dry-run` untuk memastikan migration sinkron, cek cron (`select * from cron.job`), cek hook auth aktif, uji login & alur kritis (bayar, panic).
+2. **Kerusakan menyeluruh**: Dashboard → Database → Backups → Restore (PITR/harian) ke produksi setelah pengumuman pemeliharaan. Setelah restore: jalankan `pnpm exec supabase db push --remote="<project-ref>" --dry-run --skip-vault` untuk memastikan migration sinkron, cek cron (`select * from cron.job`), cek hook auth aktif, uji login & alur kritis (bayar, panic).
 3. **Project hilang**: buat project baru (region Singapore) → `supabase db push` migration → restore dump mingguan → set Vault (kunci dari pengelola rahasia, nama sama) → konfigurasi Auth (hook, SMTP, template) → restore storage → ganti env frontend & secret Edge Functions → deploy.
 
 ## Uji restore triwulanan (checklist)
@@ -23,3 +23,9 @@
 - [ ] Satu NIK bisa dibuka oleh akun Ketua RT uji (membuktikan kunci Vault benar).
 - [ ] Saldo `v_cash_balances` sama dengan laporan bulan terakhir yang ditutup.
 - [ ] Hapus project uji; catat hasil & durasi di log pemeliharaan.
+
+## Latihan restore lokal
+
+Jalankan `bash scripts/rehearse-local-restore.sh` dari root repo saat stack Supabase lokal menggunakan seed sintetis dan tidak sedang menjalankan alur yang menulis data. Skrip membuat arsip sementara dan memulihkannya ke database terpisah pada kontainer lokal. Database uji, arsip, dan berkas sementara dibersihkan setelah latihan. Pemeriksaan membandingkan jumlah baris, kebijakan RLS, dan saldo kas. Arsip mengeluarkan Vault serta sesi aktif. Latihan ini mencakup metadata Storage. Checklist produksi di atas mencakup PITR, pemulihan kunci, izin layanan, cron, serta objek Storage.
+
+**Catatan 11 Desember 2026** — Latihan lokal lulus. Hasil restore cocok untuk 60 rumah, 8 KK, 11 warga, 6 tagihan, 4 pembayaran, 4 kuitansi, 4 transaksi kas, 60 kebijakan RLS, dan saldo Rp 28.100.000. Data yang dipakai berasal dari seed dan pengujian lokal.
