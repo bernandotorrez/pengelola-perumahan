@@ -953,6 +953,26 @@ isOneToOne: false
 "apply_unit_credits":
 { Args: { "p_unit_id"?: string }; Returns: number
                            },
+"approve_payment":
+{ Args: { "p_allocations"?: Json,"p_payment_id": string }; Returns: {
+              "estate_id": string,
+"id": string,
+"issued_at": string,
+"issued_by": string | null,
+"number": string,
+"payment_id": string,
+"public_code": string,
+"snapshot": NonNullable<Json>,
+"unit_id": string,
+"void_reason": string | null,
+"voided_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receipts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
@@ -1036,6 +1056,9 @@ isOneToOne: false
                            },
 "redeem_unit_invite_code":
 { Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
+                           },
+"reject_payment":
+{ Args: { "p_payment_id": string,"p_reason_code": string,"p_reason_text"?: string }; Returns: undefined
                            },
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined

@@ -143,6 +143,100 @@ export async function submitPayment(input: {
   return data;
 }
 
+export interface PendingPaymentQueueItem extends PaymentRow {
+  unit_label: string;
+  rt_id: string;
+  rt_number: number;
+  payer_name: string;
+  allocations: Array<{
+    bill_id: string;
+    amount: number;
+    description: string | null;
+    period: string | null;
+  }>;
+}
+
+export async function listPendingPaymentsQueue(): Promise<PendingPaymentQueueItem[]> {
+  const { data, error } = await supabase
+    .from('payments')
+    .select(
+      '*, units!inner(label), rts!inner(number), payment_allocations(bill_id, amount, bills(description, period))',
+    )
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+
+  type JoinedQueue = PaymentRow & {
+    units?: { label: string } | null;
+    rts?: { number: number } | null;
+    payment_allocations?: Array<{
+      bill_id: string;
+      amount: number;
+      bills?: { description: string | null; period: string | null } | null;
+    }>;
+  };
+  const rows = (data ?? []) as unknown as JoinedQueue[];
+
+  const submitterIds = Array.from(
+    new Set(rows.map((r) => r.submitted_by).filter((id): id is string => Boolean(id))),
+  );
+  const nameMap = new Map<string, string>();
+  if (submitterIds.length > 0) {
+    const { data: names } = await supabase.rpc('get_display_names', { p_user_ids: submitterIds });
+    for (const row of (names ?? []) as Array<{ user_id: string; full_name: string }>) {
+      nameMap.set(row.user_id, row.full_name);
+    }
+  }
+
+  return rows.map((r) => ({
+    ...r,
+    unit_label: r.units?.label ?? '',
+    rt_number: r.rts?.number ?? 0,
+    payer_name: (r.submitted_by && nameMap.get(r.submitted_by)) || 'Warga',
+    allocations: (r.payment_allocations ?? []).map((a) => ({
+      bill_id: a.bill_id,
+      amount: a.amount,
+      description: a.bills?.description ?? null,
+      period: a.bills?.period ?? null,
+    })),
+  }));
+}
+
+export async function createPaymentProofSignedUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from('payment-proofs')
+    .createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) {
+    throw error ?? new Error('common.not_found');
+  }
+  return data.signedUrl;
+}
+
+export async function approvePayment(
+  paymentId: string,
+  allocations?: Array<{ bill_id: string }> | null,
+): Promise<ReceiptRow> {
+  const { data, error } = await supabase.rpc('approve_payment', {
+    p_payment_id: paymentId,
+    p_allocations: allocations ?? undefined,
+  });
+  if (error) throw error;
+  return data as unknown as ReceiptRow;
+}
+
+export async function rejectPayment(
+  paymentId: string,
+  reasonCode: string,
+  reasonText?: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('reject_payment', {
+    p_payment_id: paymentId,
+    p_reason_code: reasonCode,
+    p_reason_text: reasonText?.trim() || undefined,
+  });
+  if (error) throw error;
+}
+
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase
     .from('billing_rates')
