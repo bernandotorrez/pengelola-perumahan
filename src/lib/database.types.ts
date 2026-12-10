@@ -514,8 +514,14 @@ isOneToOne: false
 "update_household":
 { Args: { "p_household_id": string,"p_patch": Json }; Returns: undefined
                            },
+"update_unit_billing_party":
+{ Args: { "p_billing_party": Database["public"]['Enums']["billing_party"],"p_unit_id": string }; Returns: undefined
+                           },
 "upsert_resident":
 { Args: { "p_household_id": string,"p_resident": Json }; Returns: string
+                           },
+"upsert_unit_owner":
+{ Args: { "p_billing_party"?: Database["public"]['Enums']["billing_party"],"p_email"?: string,"p_full_name": string,"p_phone"?: string,"p_unit_id": string,"p_user_id"?: string }; Returns: string
                            },
 "verify_household":
 { Args: { "p_decision": string,"p_household_id": string,"p_reason"?: string,"p_replace_household_id"?: string }; Returns: undefined

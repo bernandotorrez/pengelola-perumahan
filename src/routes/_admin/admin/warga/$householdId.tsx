@@ -12,6 +12,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { IdentityRevealDialog } from '@/features/residents/IdentityRevealDialog';
+import { UnitOwnerSection } from '@/features/residents/UnitOwnerSection';
+import type { Database } from '@/lib/database.types';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -151,6 +153,15 @@ function HouseholdDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      {unitRel?.id ? (
+        <UnitOwnerSection
+          unitId={unitRel.id}
+          unitLabel={unitRel.label ?? '-'}
+          currentBillingParty={(unitRel.billing_party ?? 'owner') as Database['public']['Enums']['billing_party']}
+          canEdit={Boolean(claims?.roles.includes('super_admin') || canReveal)}
+        />
+      ) : null}
 
       <div className="overflow-x-auto rounded-[14px] border border-divider bg-surface">
         <table className="w-full text-left text-sm">
