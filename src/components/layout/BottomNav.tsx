@@ -32,7 +32,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface pb-[env(safe-area-inset-bottom)] shadow-sm md:hidden"
+      className="z-40 shrink-0 border-t border-divider bg-surface pb-[env(safe-area-inset-bottom)] shadow-sm md:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-1">
         {items.slice(0, 2).map((item, idx) => {

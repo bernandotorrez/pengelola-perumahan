@@ -40,6 +40,11 @@
   outline-offset: 2px;
 }
 
+[data-sonner-toast] [data-close-button] {
+  width: 28px !important;
+  height: 28px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

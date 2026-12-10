@@ -26,8 +26,8 @@ export function WargaAppShell({
   ];
 
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <header className="sticky top-0 z-30 border-b border-divider bg-surface/95 backdrop-blur">
+    <div className="flex h-dvh flex-col bg-bg text-text md:block md:h-auto md:min-h-screen">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-divider bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4">
           <Link to="/" className="focus-ring text-lg font-bold text-text no-underline">
             {t('app.name')}
@@ -85,7 +85,10 @@ export function WargaAppShell({
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-[1120px] px-4 pt-4 pb-24 md:pb-8">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-[1120px] flex-1 overflow-y-auto px-4 pt-4 pb-6 md:overflow-visible md:pb-8"
+      >
         {children}
       </main>
 

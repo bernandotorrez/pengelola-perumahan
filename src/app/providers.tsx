@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { AuthState } from '@/features/auth/types';
 import { AuthProvider } from '@/features/auth/useAuth';
+import { AppearanceProvider } from '@/features/settings/appearance/useAppearance';
 import { queryClient } from './queryClient';
 import { router } from './router';
 
@@ -23,11 +24,13 @@ export function Providers() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider onAuthChange={handleAuthChange}>
-        <TooltipProvider>
-          <RouterProvider router={router} />
-          <Toaster />
-          <PwaUpdatePrompt />
-        </TooltipProvider>
+        <AppearanceProvider>
+          <TooltipProvider>
+            <RouterProvider router={router} />
+            <Toaster />
+            <PwaUpdatePrompt />
+          </TooltipProvider>
+        </AppearanceProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

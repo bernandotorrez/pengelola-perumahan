@@ -257,5 +257,20 @@
       "board": "Pengurus",
       "restricted": "Terbatas"
     }
+  },
+  "appearance": {
+    "title": "Tampilan & Ukuran Teks",
+    "subtitle": "Sesuaikan tema warna dan ukuran huruf agar nyaman dibaca.",
+    "theme_label": "Tema tampilan",
+    "theme_system": "Ikuti perangkat",
+    "theme_light": "Terang",
+    "theme_dark": "Gelap",
+    "scale_label": "Ukuran teks",
+    "scale_100": "Normal (100%)",
+    "scale_112": "Sedang (112,5%)",
+    "scale_125": "Besar — ramah lansia (125%)",
+    "preview_title": "Pratinjau teks",
+    "preview_body": "Tagihan IPL bulan ini sebesar Rp 150.000 jatuh tempo tanggal 10.",
+    "saved": "Pengaturan tampilan disimpan."
   }
 }
