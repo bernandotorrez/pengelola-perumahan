@@ -440,9 +440,17 @@ isOneToOne: false
             "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"generate_unit_invite_code":
+{ Args: { "p_unit_id": string }; Returns: string
+                           },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string
+            }[]
+                           },
+"list_my_unit_claims":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "rt_number": number,"unit_id": string,"unit_label": string
             }[]
                            },
 "mark_all_notifications_read":
@@ -450,6 +458,9 @@ isOneToOne: false
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"redeem_unit_invite_code":
+{ Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
                            },
 "search_units":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {

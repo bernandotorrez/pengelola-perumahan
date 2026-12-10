@@ -88,3 +88,34 @@ export async function bulkImportUnits(rows: UnitImportRow[]) {
   if (error) throw error;
   return data as { rts_created: number; blocks_created: number; units_upserted: number };
 }
+
+export async function generateUnitInviteCode(unitId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('generate_unit_invite_code', {
+    p_unit_id: unitId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export interface RedeemInviteResult {
+  ok: boolean;
+  error?: string;
+  unit_id?: string;
+  unit_label?: string;
+  rt_number?: number;
+  has_active_household?: boolean;
+}
+
+export async function redeemUnitInviteCode(code: string): Promise<RedeemInviteResult> {
+  const { data, error } = await supabase.rpc('redeem_unit_invite_code', {
+    p_code: code,
+  });
+  if (error) throw error;
+  return data as unknown as RedeemInviteResult;
+}
+
+export async function listMyUnitClaims() {
+  const { data, error } = await supabase.rpc('list_my_unit_claims');
+  if (error) throw error;
+  return data ?? [];
+}

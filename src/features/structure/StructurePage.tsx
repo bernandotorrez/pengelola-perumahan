@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Plus, Upload } from 'lucide-react';
+import { Building2, Check, Copy, FileDown, KeyRound, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -31,10 +32,12 @@ import {
   createBlock,
   createRt,
   createUnit,
+  generateUnitInviteCode,
   listBlocks,
   listRts,
   listUnits,
   updateUnit,
+  type UnitRow,
 } from './api';
 import { UnitCsvImportDialog } from './UnitCsvImportDialog';
 
@@ -44,11 +47,22 @@ export function StructurePage() {
   const queryClient = useQueryClient();
   const estateId = claims?.estate_id ?? '';
   const canEdit = claims?.roles.includes('super_admin') ?? false;
+  const isKetuaRt = claims?.roles.includes('ketua_rt') ?? false;
+  const rtScopes = new Set(claims?.rt_scopes ?? []);
 
   const [tab, setTab] = useState<'units' | 'blocks' | 'rts'>('units');
   const [search, setSearch] = useState('');
   const [rtFilter, setRtFilter] = useState<string>('all');
   const [csvOpen, setCsvOpen] = useState(false);
+
+  const [inviteResult, setInviteResult] = useState<{
+    unitLabel: string;
+    rtNumber: number;
+    code: string;
+  } | null>(null);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const [inviteBusyUnitId, setInviteBusyUnitId] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const [rtDialog, setRtDialog] = useState(false);
   const [rtNum, setRtNum] = useState('');
@@ -148,6 +162,49 @@ export function StructurePage() {
     }
   }
 
+  function canGenerateInviteFor(unit: UnitRow): boolean {
+    if (canEdit) return true;
+    return isKetuaRt && rtScopes.has(unit.rt_id);
+  }
+
+  async function handleGenerateInvite(unit: UnitRow) {
+    setInviteBusyUnitId(unit.id);
+    try {
+      const code = await generateUnitInviteCode(unit.id);
+      const rt = rtById.get(unit.rt_id);
+      setInviteResult({
+        unitLabel: unit.label,
+        rtNumber: rt?.number ?? 1,
+        code,
+      });
+      setInviteCopied(false);
+      invalidateAll();
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setInviteBusyUnitId(null);
+    }
+  }
+
+  async function handleDownloadInvitePdf() {
+    if (!inviteResult) return;
+    setPdfBusy(true);
+    try {
+      const { generateInvitePdfBlob } = await import('./InviteSheetPdf');
+      const blob = await generateInvitePdfBlob([inviteResult], window.location.origin);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `undangan-${inviteResult.unitLabel}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   const isLoading = rtsQuery.isLoading || blocksQuery.isLoading || unitsQuery.isLoading;
 
   return (
@@ -218,6 +275,7 @@ export function StructurePage() {
                     <th className="px-4 py-3 font-semibold">Status Hunian</th>
                     <th className="px-4 py-3 font-semibold">Penanggung</th>
                     <th className="px-4 py-3 font-semibold">Ditagih IPL</th>
+                    <th className="px-4 py-3 font-semibold">Undangan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-divider">
@@ -249,6 +307,22 @@ export function StructurePage() {
                             'Aktif'
                           ) : (
                             'Nonaktif'
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {canGenerateInviteFor(unit) ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              loading={inviteBusyUnitId === unit.id}
+                              onClick={() => handleGenerateInvite(unit)}
+                            >
+                              <KeyRound className="h-4 w-4" aria-hidden="true" />
+                              <span>Buat Kode</span>
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-text-subtle">-</span>
                           )}
                         </td>
                       </tr>
@@ -312,6 +386,59 @@ export function StructurePage() {
       </Tabs>
 
       <UnitCsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImported={invalidateAll} />
+
+      <Dialog
+        open={Boolean(inviteResult)}
+        onOpenChange={(open) => {
+          if (!open) setInviteResult(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Kode Undangan Rumah {inviteResult?.unitLabel}</DialogTitle>
+          </DialogHeader>
+          {inviteResult ? (
+            <div className="space-y-4">
+              <Alert variant="warning" title="Simpan atau cetak kode sekarang">
+                Kode hanya ditampilkan satu kali. Membuat kode baru akan menggantikan kode lama.
+              </Alert>
+              <div className="flex items-center justify-between gap-2 rounded-[10px] border border-divider bg-surface-subtle p-3">
+                <code
+                  data-testid="unit-invite-code"
+                  className="text-lg font-bold tracking-wider text-text"
+                >
+                  {inviteResult.code}
+                </code>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(inviteResult.code);
+                    setInviteCopied(true);
+                  }}
+                >
+                  {inviteCopied ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{inviteCopied ? t('common.copied') : t('common.copy')}</span>
+                </Button>
+              </div>
+              <Button
+                type="button"
+                className="w-full"
+                loading={pdfBusy}
+                onClick={handleDownloadInvitePdf}
+              >
+                <FileDown className="h-4 w-4" aria-hidden="true" />
+                <span>Unduh Kartu Undangan (PDF + QR)</span>
+              </Button>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={rtDialog} onOpenChange={setRtDialog}>
         <DialogContent>
