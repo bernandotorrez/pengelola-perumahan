@@ -3,6 +3,42 @@
     "name": "Warga KIR",
     "subtitle": "Perumahan KIR 2"
   },
+  "home": {
+    "greeting": {
+      "morning": "Selamat pagi, {{name}}",
+      "afternoon": "Selamat siang, {{name}}",
+      "lateAfternoon": "Selamat sore, {{name}}",
+      "evening": "Selamat malam, {{name}}"
+    },
+    "address": "Blok {{unit}} · RT {{rt}}",
+    "ipl": "IPL {{period}}",
+    "due": "Jatuh tempo {{date}}",
+    "pay": "Bayar sekarang",
+    "seeBills": "Lihat tagihan",
+    "noCurrentBill": "Belum ada tagihan IPL untuk bulan ini.",
+    "noHome": "Belum ada rumah terhubung.",
+    "billingRetry": "Muat ulang tagihan",
+    "shortcuts": "Akses cepat",
+    "shortcut": {
+      "guest": "Tamu",
+      "report": "Lapor",
+      "borrow": "Pinjam",
+      "vote": "Voting",
+      "cctv": "CCTV",
+      "business": "UMKM",
+      "events": "Kegiatan",
+      "cash": "Kas"
+    },
+    "latest": "Pengumuman terbaru",
+    "allNews": "Lihat semua pengumuman",
+    "pinned": "Disematkan",
+    "noNews": "Belum ada pengumuman.",
+    "newsRetry": "Muat ulang pengumuman",
+    "emergencyHelp": "Untuk bantuan sekarang, hubungi Pos Security.",
+    "callPost": "Telepon Pos Security {{phone}}",
+    "noPhone": "Nomor Pos Security belum diatur.",
+    "phoneRetry": "Muat ulang nomor Pos Security"
+  },
   "common": {
     "save": "Simpan",
     "saving": "Menyimpan…",

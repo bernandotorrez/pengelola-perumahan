@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { ResidentHomePage } from '@/features/home/ResidentHomePage';
 
-export const Route = createFileRoute('/_warga/')({
-  component: () => <PlaceholderPage title="Beranda" />,
-});
+export const Route = createFileRoute('/_warga/')({ component: ResidentHomePage });
