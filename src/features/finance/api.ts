@@ -239,3 +239,105 @@ export async function transferBetweenCashAccounts(input: {
   });
   if (error) throw error;
 }
+
+export interface FinancePeriodPreview {
+  period: string;
+  is_closed: boolean;
+  pending_payments_count: number;
+  pending_cash_tx_count: number;
+  accounts: Array<{
+    cash_account_id: string;
+    name: string;
+    type: CashAccountType;
+    opening_balance: number;
+    total_in: number;
+    total_out: number;
+    closing_balance: number;
+  }>;
+}
+
+export interface FinanceReportData {
+  meta: {
+    estate_name: string;
+    address: string | null;
+    city: string | null;
+    period: string;
+    from_date: string;
+    to_date: string;
+    treasurer_name: string;
+    rw_chair_name: string;
+    is_closed: boolean;
+  };
+  cash_flow: FinancePeriodPreview['accounts'];
+  by_category: Array<{
+    direction: CashDirection;
+    category_name: string;
+    is_reclassification: boolean;
+    total: number;
+  }>;
+  daily_ledger: Array<{
+    id: string;
+    trx_date: string;
+    account_name: string;
+    category_name: string;
+    direction: CashDirection;
+    amount: number;
+    description: string;
+    is_reclassification: boolean;
+  }>;
+  ipl_recap: Array<{
+    rt_number: number;
+    block_code: string;
+    billable_units: number;
+    paid_units: number;
+    pending_units: number;
+    unpaid_units: number;
+    billed_amount: number;
+    collected_amount: number;
+    compliance_percent: number;
+  }>;
+  arrears: Array<{
+    unit_label: string;
+    rt_number: number;
+    months_unpaid: number;
+    total_arrears: number;
+  }>;
+  levies_recap: Array<{
+    id: string;
+    name: string;
+    due_date: string;
+    amount_per_unit: number;
+    total_bills: number;
+    paid_bills: number;
+    collected_amount: number;
+  }>;
+}
+
+export async function previewFinancePeriod(period: string): Promise<FinancePeriodPreview> {
+  const { data, error } = await supabase.rpc('preview_finance_period', { p_period: period });
+  if (error) throw error;
+  return data as unknown as FinancePeriodPreview;
+}
+
+export async function closeFinancePeriod(period: string, documentId?: string | null): Promise<string> {
+  const { data, error } = await supabase.rpc('close_finance_period', {
+    p_period: period,
+    p_document_id: documentId ?? undefined,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function getFinanceReportData(
+  period: string,
+  fromDate?: string,
+  toDate?: string,
+): Promise<FinanceReportData> {
+  const { data, error } = await supabase.rpc('get_finance_report_data', {
+    p_period: period,
+    p_from: fromDate || undefined,
+    p_to: toDate || undefined,
+  });
+  if (error) throw error;
+  return data as unknown as FinanceReportData;
+}

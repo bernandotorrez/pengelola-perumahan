@@ -237,4 +237,15 @@ begin
   insert into public.billing_rates (estate_id, bill_type, amount, effective_from, note, created_by)
   values (v_estate_id, 'ipl', 150000, '2026-01-01', 'Tarif IPL Dasar KIR 2', v_u_bend)
   on conflict (estate_id, bill_type, effective_from) do nothing;
+
+  insert into public.document_folders (estate_id, name, system_code, default_access, sort_order) values
+    (v_estate_id, 'Laporan Keuangan', 'finance_reports', 'residents', 1),
+    (v_estate_id, 'Notulen Rapat', 'minutes', 'board', 2),
+    (v_estate_id, 'Peraturan & Tata Tertib', 'bylaws', 'residents', 3),
+    (v_estate_id, 'Surat Keputusan (SK)', 'decrees', 'board', 4),
+    (v_estate_id, 'Surat Menyurat', 'letters', 'board', 5),
+    (v_estate_id, 'Formulir Warga', 'forms', 'residents', 6),
+    (v_estate_id, 'Kontrak Vendor', 'contracts', 'board', 7),
+    (v_estate_id, 'Lainnya', 'other', 'board', 8)
+  on conflict (estate_id, system_code) where system_code is not null do nothing;
 end $$;

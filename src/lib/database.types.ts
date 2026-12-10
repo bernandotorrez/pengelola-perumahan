@@ -291,6 +291,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_folders": {
+                  Row: {
+                    "created_at": string,"default_access": Database["public"]['Enums']["doc_access_level"],"estate_id": string,"id": string,"name": string,"parent_id": string | null,"sort_order": number,"system_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"default_access"?: Database["public"]['Enums']["doc_access_level"],"estate_id": string,"id"?: string,"name": string,"parent_id"?: string | null,"sort_order"?: number,"system_code"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"default_access"?: Database["public"]['Enums']["doc_access_level"],"estate_id"?: string,"id"?: string,"name"?: string,"parent_id"?: string | null,"sort_order"?: number,"system_code"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_folders_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_folders_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "document_folders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_versions": {
+                  Row: {
+                    "created_at": string,"document_id": string,"estate_id": string,"file_path": string,"id": string,"mime_type": string,"size_bytes": number,"uploaded_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_id": string,"estate_id": string,"file_path": string,"id"?: string,"mime_type": string,"size_bytes": number,"uploaded_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "created_at"?: string,"document_id"?: string,"estate_id"?: string,"file_path"?: string,"id"?: string,"mime_type"?: string,"size_bytes"?: number,"uploaded_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_versions_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_versions_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"documents": {
+                  Row: {
+                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"archived_at": string | null,"created_at": string,"current_version": number,"description": string | null,"doc_date": string | null,"estate_id": string,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"search": unknown,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id": string,"file_path": string,"folder_id": string,"id"?: string,"mime_type": string,"search"?: unknown,"size_bytes": number,"tags"?: (string)[],"title": string,"updated_at"?: string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "access_level"?: Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id"?: string,"file_path"?: string,"folder_id"?: string,"id"?: string,"mime_type"?: string,"search"?: unknown,"size_bytes"?: number,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_folder_id_fkey"
+      columns: ["folder_id"]
+isOneToOne: false
+      referencedRelation: "document_folders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"estate_settings": {
                   Row: {
                     "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_due_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
@@ -350,6 +428,12 @@ isOneToOne: true
                   }
                   Relationships: [
                     {
+      foreignKeyName: "finance_periods_doc_fk"
+      columns: ["report_document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "finance_periods_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: false
@@ -950,6 +1034,9 @@ isOneToOne: false
             "accept_household_invite":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"add_document_version":
+{ Args: { "p_document_id": string,"p_file_path": string,"p_mime": string,"p_size": number }; Returns: number
+                           },
 "apply_unit_credits":
 { Args: { "p_unit_id"?: string }; Returns: number
                            },
@@ -987,6 +1074,9 @@ isOneToOne: false
                            },
 "cancel_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
+                           },
+"close_finance_period":
+{ Args: { "p_document_id"?: string,"p_period": string }; Returns: string
                            },
 "create_advance_bills":
 { Args: { "p_months": number,"p_unit_id": string }; Returns: {
@@ -1040,6 +1130,9 @@ isOneToOne: false
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
                            },
+"get_finance_report_data":
+{ Args: { "p_from"?: string,"p_period": string,"p_to"?: string }; Returns: Json
+                           },
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
                            },
@@ -1062,6 +1155,9 @@ isOneToOne: false
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"preview_finance_period":
+{ Args: { "p_period": string }; Returns: Json
                            },
 "publish_announcement":
 { Args: { "p_id": string,"p_publish_at"?: string }; Returns: undefined
