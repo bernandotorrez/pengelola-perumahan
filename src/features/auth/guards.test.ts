@@ -4,7 +4,9 @@ import { resolveGuard } from './guards';
 
 describe('resolveGuard', () => {
   it('redirects unauthenticated users to /masuk with redirect param', () => {
-    expect(resolveGuard({ session: null, claims: null, nextAal: null }, 'warga', '/tagihan')).toEqual({
+    expect(
+      resolveGuard({ session: null, claims: null, nextAal: null }, 'warga', '/tagihan'),
+    ).toEqual({
       redirect: '/masuk?redirect=%2Ftagihan',
     });
   });
@@ -22,6 +24,14 @@ describe('resolveGuard', () => {
   it('allows board/security/warga into warga area', () => {
     const auth = makeAuthState({ claims: makeClaims({ roles: ['warga'] }) });
     expect(resolveGuard(auth, 'warga', '/')).toBeNull();
+  });
+
+  it('lets a non-resident owner reach billing without opening family data', () => {
+    const owner = makeAuthState({ claims: makeClaims({ roles: [], owned_unit_ids: ['unit-1'] }) });
+    expect(resolveGuard(owner, 'warga', '/')).toEqual({ redirect: '/tagihan' });
+    expect(resolveGuard(owner, 'warga', '/tagihan')).toBeNull();
+    expect(resolveGuard(owner, 'warga', '/tagihan/riwayat')).toBeNull();
+    expect(resolveGuard(owner, 'warga', '/keluarga')).toEqual({ redirect: '/403' });
   });
 
   it('redirects non-board users out of admin to /403 and aal1 board users to MFA setup/challenge', () => {

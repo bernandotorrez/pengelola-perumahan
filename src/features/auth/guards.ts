@@ -19,10 +19,14 @@ export function resolveGuard(
   if (area === 'warga') {
     const allowed =
       hasRole(auth.claims, 'warga') || isBoard(auth.claims) || hasRole(auth.claims, 'security');
-    if (!allowed) {
-      return { redirect: '/menunggu-verifikasi' };
+    if (allowed) return null;
+    if (auth.claims.owned_unit_ids.length) {
+      if (pathname === '/') return { redirect: '/tagihan' };
+      return /^\/(tagihan|kuitansi|akun|notifikasi)(?:\/|$)/.test(pathname)
+        ? null
+        : { redirect: '/403' };
     }
-    return null;
+    return { redirect: '/menunggu-verifikasi' };
   }
 
   if (area === 'admin') {
