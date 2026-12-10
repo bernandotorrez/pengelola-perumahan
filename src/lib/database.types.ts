@@ -1125,6 +1125,9 @@ isOneToOne: false
 "get_announcement_read_stats":
 { Args: { "p_id": string }; Returns: Json
                            },
+"get_cash_summary":
+{ Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string

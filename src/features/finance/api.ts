@@ -341,3 +341,41 @@ export async function getFinanceReportData(
   if (error) throw error;
   return data as unknown as FinanceReportData;
 }
+
+export interface ResidentCashSummary {
+  balances: Array<{
+    cash_account_id: string;
+    name: string;
+    type: CashAccountType;
+    balance: number;
+  }>;
+  monthly_trend: Array<{
+    period: string;
+    total_in: number;
+    total_out: number;
+  }>;
+  by_category: Array<{
+    direction: CashDirection;
+    category_name: string;
+    total: number;
+  }>;
+  expenses: Array<{
+    id: string;
+    trx_date: string;
+    category_name: string;
+    description: string;
+    amount: number;
+  }>;
+}
+
+export async function getResidentCashSummary(
+  fromDate: string,
+  toDate: string,
+): Promise<ResidentCashSummary> {
+  const { data, error } = await supabase.rpc('get_cash_summary', {
+    p_from: fromDate,
+    p_to: toDate,
+  });
+  if (error) throw error;
+  return data as unknown as ResidentCashSummary;
+}
