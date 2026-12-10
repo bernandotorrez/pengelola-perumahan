@@ -1,0 +1,237 @@
+# 07 — API & Backend (RPC, Edge Functions, Cron, Notifikasi)
+
+## 1. Prinsip
+- **Baca sederhana** → PostgREST langsung (`supabase.from('bills').select(...)`) dengan RLS.
+- **Tulis yang menyentuh > 1 tabel, mengubah status, atau butuh validasi bisnis** → RPC Postgres (`supabase.rpc('approve_payment', {...})`).
+- **Rahasia/pihak ketiga/akses publik tanpa login** → Edge Function.
+- Semua RPC: `security definer`, `set search_path = ''`, cek `estate_id`, error berupa kode i18n (`RAISE EXCEPTION '<kode>' USING ERRCODE = 'P0001'`), `revoke execute from public, anon` lalu `grant to authenticated` (kecuali yang dinyatakan internal → hanya `service_role`).
+- Parameter nominal bertipe `bigint`; tanggal periode `date` (tgl 1).
+- **Idempotensi:** RPC yang dipanggil dari tombol yang bisa ditekan dua kali menerima `p_client_request_id uuid` opsional dan menyimpan hasil di `private.idempotency_keys (key, user_id, result jsonb, created_at)` selama 24 jam (wajib untuk `submit_payment`, `trigger_panic`, `cast_vote`, `create_visitor_pass`).
+
+## 2. Katalog RPC
+
+Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`, bukan JWT). **aal2** = wajib MFA.
+
+### 2.1 Onboarding & Warga
+| RPC | Parameter | Hasil | Siapa | Error utama |
+|---|---|---|---|---|
+| `generate_unit_invite_code` | `p_unit_id` | `text` (kode polos, tampil sekali) | super_admin, ketua_rt (RT) fresh | `common.forbidden` |
+| `submit_household` | `p_unit_id, p_occupancy, p_move_in_date, p_members jsonb[]` (nama, relationship, gender, birth_date, phone, residency_status, nik?) | `households.id` | pengguna dengan `profiles.estate_id` = unit.estate dan telah menukar kode unit ini (dicatat di `private.unit_claims`) | `household.already_pending`, `household.head_required`, `residents.nik_duplicate` |
+| `resubmit_household` | `p_household_id, p_members` | void | pengaju, status rejected | |
+| `verify_household` | `p_household_id, p_decision ('approve'|'reject'), p_reason, p_replace_household_id?` | void | ketua_rt fresh (RT), aal2 | `household.not_pending` |
+| `update_household` | `p_household_id, p_patch jsonb` (occupancy, move_in_date, voting_delegate_resident_id) | void | kepala KK; ketua_rt (RT) | `household.delegate_not_adult` |
+| `upsert_resident` | `p_household_id, p_resident jsonb` | `residents.id` | kepala KK; ketua_rt (RT) | `residents.head_change_requires_rt` |
+| `deactivate_resident` | `p_resident_id, p_left_at, p_reason` | void | kepala KK; ketua_rt | |
+| `mark_household_moved_out` | `p_household_id, p_move_out_date` | void | kepala KK; ketua_rt | |
+| `set_resident_identity` | `p_resident_id, p_nik` | `text` masked | kepala KK (household sendiri); ketua_rt fresh (RT) | `identity.invalid_format`, `residents.nik_duplicate` |
+| `set_household_kk_number` | `p_household_id, p_kk` | `text` masked | sama | |
+| `reveal_resident_identity` | `p_resident_id, p_reason_code, p_reason_text` | `text` NIK | **ketua_rt fresh RT resident, aal2**, ≤ 30/jam | `identity.forbidden`, `identity.rate_limited`, `auth.mfa_required` |
+| `reveal_household_kk_number` | `p_household_id, p_reason_code, p_reason_text` | `text` | sama | |
+| `create_household_invite` | `p_resident_id` | `text` token (sekali tampil) | kepala KK; resident usia ≥ 13 & belum punya akun | `invite.resident_has_account` |
+| `accept_household_invite` | `p_token` | void | authenticated; token valid | `invite.expired`, `invite.used` |
+| `get_population_stats` | `p_rt_id?, p_block_id?` | jsonb (total rumah per status hunian, KK, jiwa, hubungan, status tinggal, kelompok umur, gender, verifikasi) | BOARD (RT dibatasi rt_scopes); warga: tanpa parameter → hanya agregat perumahan | |
+| `search_units` | `p_query text, p_limit int` | `{unit_id,label,rt_number,head_name}` | BOARD, security (head_name hanya nama depan + inisial untuk security) | |
+| `grant_role` / `revoke_role` | `p_user_id, p_role, p_rt_id?` | void | super_admin fresh, aal2 | `roles.last_super_admin` |
+
+### 2.2 Keuangan & E-IPL
+| RPC | Parameter | Hasil | Siapa | Catatan |
+|---|---|---|---|---|
+| `set_billing_rate` | `p_amount, p_effective_from` | id | bendahara fresh, aal2 | `effective_from` ≥ bulan berjalan |
+| `generate_monthly_bills` | `p_estate_id, p_period` | int jumlah | **internal** (cron) + super_admin manual | idempoten; pakai rate yang berlaku pada `p_period`; lalu `apply_unit_credits` |
+| `create_advance_bills` | `p_unit_id, p_months int (1..12)` | `bills[]` | warga pemilik unit / bendahara | buat tagihan IPL bulan mendatang dengan tarif berlaku saat ini (tidak berubah jika tarif naik) |
+| `submit_payment` | `p_payment_id uuid` (dibuat klien **sebelum** unggah bukti; dipakai di path storage `{estate}/{unit}/{payment_id}/…` dan sekaligus kunci idempotensi), `p_unit_id, p_bill_ids uuid[], p_amount, p_transfer_date, p_sender_bank, p_proof_paths text[], p_cash_account_id` | `payments.id` | penghuni (OCC) atau pemilik (OWN) unit | validasi: `p_payment_id` belum dipakai (jika sudah oleh pengguna yang sama → kembalikan hasil lama); semua bill milik unit & status `unpaid` (lock `for update`), file ada di storage path unit; set bills `pending_verification`; buat `payment_allocations` (amount = bill.amount, sementara); notifikasi bendahara |
+| `cancel_payment` | `p_payment_id` | void | pengirim, status pending | bills kembali `unpaid` |
+| `approve_payment` | `p_payment_id, p_allocations jsonb?` (`[{bill_id}]`) | `receipts` | bendahara fresh, aal2; **tidak boleh** `reviewed_by = submitted_by` | lihat `06` §2 aturan alokasi |
+| `reject_payment` | `p_payment_id, p_reason_code, p_reason_text` | void | bendahara fresh, aal2 | |
+| `record_cash_payment` | `p_unit_id, p_bill_ids, p_amount, p_cash_account_id, p_note` | `receipts` | bendahara fresh, aal2 | langsung approved |
+| `waive_bill` | `p_bill_id, p_reason` | void | bendahara fresh | `unpaid` → `waiver_pending` (tidak bisa dibayar/dipilih) |
+| `approve_waiver` / `reject_waiver` | `p_bill_id, p_note` | void | ketua_rw fresh, aal2 | → `waived` / kembali `unpaid` |
+| `apply_unit_credits` (internal + bendahara) | `p_unit_id?` | int | cron setelah generate tagihan | pakai saldo deposit untuk tagihan terlama yang `unpaid`; buat payment `method='credit'` approved + kuitansi + reklasifikasi kas (`06` §2 *Pencatatan kas*) |
+| `cancel_bill` | `p_bill_id, p_reason` | void | bendahara fresh | hanya `unpaid` |
+| `create_levy` / `publish_levy` | data levy | id | bendahara | publish → bills `levy` untuk unit audiens |
+| `void_receipt` | `p_receipt_id, p_reason` | void | bendahara + ketua_rw fresh | membatalkan payment → bills `unpaid`, cash tx void |
+| `record_cash_transaction` | `p_cash_account_id, p_category_id, p_direction, p_amount, p_trx_date, p_description, p_attachment_paths, p_vendor_id?, p_ticket_id?` | id | bendahara fresh, aal2 | out ≥ threshold → `pending_approval` + notif ketua_rw |
+| `approve_cash_transaction` / `reject_cash_transaction` | `p_id, p_note` | void | ketua_rw fresh, aal2 | |
+| `void_cash_transaction` | `p_id, p_reason` | void | bendahara fresh, aal2 | tidak untuk tx dari payment (pakai void_receipt); periode tertutup ditolak |
+| `transfer_between_cash_accounts` | `p_from, p_to, p_amount, p_date, p_note` | void | bendahara fresh, aal2 | dua transaksi: `out` kategori `transfer_out` di kas asal, `in` kategori `transfer_in` di kas tujuan |
+| `update_finance_settings` | `p_patch jsonb` (ipl_due_day, unique_code_enabled, late_fee_*, expense_approval_threshold, default_payment_cash_account_id) | void | bendahara fresh, aal2 | kolom lain `estate_settings` hanya super_admin |
+| `preview_finance_period` / `close_finance_period` | `p_period[, p_document_id]` | jsonb / void | bendahara fresh, aal2 | |
+| `get_cash_summary` | `p_from, p_to, p_cash_account_id?` | jsonb (saldo, in/out per kategori per bulan) | semua warga estate (agregat) | |
+| `get_compliance_dashboard` | `p_period, p_rt_id?, p_block_id?` | jsonb: kpi, trend 12 bln, heatmap block×month, per_rt, per_block | bendahara, ketua_rw, super_admin; ketua_rt (RT) | baca `v_unit_ipl_status` |
+| `get_arrears` | `p_min_months int, p_rt_id?, p_limit, p_cursor` | rows (unit, penanggung, months, total, last_paid) | sama | |
+| `send_payment_reminders` | `p_unit_ids uuid[]` | int | bendahara, ketua_rt (RT) | maks 1×/unit/3 hari |
+| `get_unit_balance` | `p_unit_id` | jsonb (tunggakan, deposit) | anggota unit, bendahara | |
+| `next_number` (private) | `p_estate_id, p_scope` | bigint | internal | `insert … on conflict do update set last_value = last_value + 1 returning` |
+
+### 2.3 Laporan, Aset, UMKM, CCTV
+| RPC | Parameter | Siapa |
+|---|---|---|
+| `update_report_status` | `p_report_id, p_status, p_note` | pengurus yang berhak atas laporan |
+| `assign_report` | `p_report_id, p_user_id` | sama |
+| `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
+| `rate_report` | `p_report_id, p_rating, p_comment` | pelapor, status resolved |
+| `request_asset_loan` | `p_asset_id, p_quantity, p_start_at, p_end_at, p_purpose, p_event_id?` → loan id | warga terverifikasi; lock `assets` row `for update`; hitung `sum(quantity)` overlap status approved/borrowed/overdue; durasi ≤ `max_days` |
+| `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga |
+| `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset |
+| `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | sama |
+| `cancel_asset_loan` | `p_loan_id` | peminjam |
+| `submit_business_for_review` | `p_business_id` | pemilik |
+| `moderate_business` | `p_business_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin |
+
+### 2.4 Panic
+| RPC | Parameter | Hasil | Siapa | Catatan |
+|---|---|---|---|---|
+| `trigger_panic` | `p_unit_id uuid default null, p_lat?, p_lng?, p_accuracy?, p_client_request_id` | `{id, cancel_window_ends_at, security_phone}` | warga: `p_unit_id` null → unit dari `occupied_unit_ids`; staf/pengurus tanpa rumah: `p_unit_id` wajib (pilih rumah lokasi kejadian) | rate limit `panic_max_per_hour`; trigger `enqueue_panic_dispatch` |
+| `set_panic_type` | `p_id, p_type` | void | pengirim | |
+| `cancel_panic` | `p_id, p_reason?` | void | pengirim; setelah jendela batal → `p_reason` wajib | kirim notifikasi pembatalan ke `panic_recipients` |
+| `acknowledge_panic` | `p_id` | `{acknowledged_by_name}` | **security, koordinator_security** saja (fresh) | hanya dari `active`; ack pertama menang (`update … where status='active'`); menghentikan eskalasi |
+| `join_panic_response` | `p_id` | void | penerima mana pun (ketua_rt, tetangga, pengurus) | hanya mencatat `panic_event_logs(action='helping')` + Realtime; **tidak** mengubah status/eskalasi |
+| `resolve_panic` | `p_id, p_outcome ('resolved'|'false_alarm'), p_note` | void | security (yang acknowledge), koordinator, ketua_rw, super_admin | `false_alarm` ≥2/30 hari → notif ketua_rt |
+| `mark_panic_seen` | `p_id` | void | penerima | isi `panic_recipients.seen_at` |
+| `get_panic_dispatch_targets` (private) | `p_event_id, p_stage` | `user_id[]` | internal | initial: on-duty security ∪ ketua_rt(rt) — jika kosong: semua security + koordinator; neighbors: residents aktif dgn user_id di block (verified) − pengirim − sudah menerima; escalation: semua security, koordinator, ketua_rw, super_admin − sudah menerima |
+
+### 2.5 Pengumuman, Kegiatan, Rapat
+| RPC | Parameter | Siapa |
+|---|---|---|
+| `publish_announcement` | `p_id, p_publish_at?` | penulis berhak (validasi audiens untuk ketua_rt) |
+| `get_announcement_read_stats` | `p_id` → `{read_users, read_units, audience_units}` | penulis, sekretaris, ketua_rw, super_admin |
+| `mark_announcement_read` | `p_id` | semua (upsert) |
+| `rsvp_event` | `p_event_id, p_status` | audiens; kapasitas dicek |
+| `invite_to_meeting` | `p_event_id, p_user_ids` | sekretaris, ketua_rw, super_admin |
+| `publish_minutes` | `p_event_id, p_document_id` | sekretaris |
+| `complete_action_item` | `p_id` | assignee, sekretaris |
+| `generate_series_events` | `p_series_id?` | internal + pembuat seri |
+| `download_event_ics` | (klien membuat .ics sendiri dari data event — tanpa RPC) | |
+
+### 2.6 Security & Tamu
+| RPC | Parameter | Siapa | Catatan |
+|---|---|---|---|
+| `security_check_in` / `security_check_out` | `p_shift_id, p_photo_path, p_lat, p_lng` | petugas shift | jendela -15..+30 mnt; set `is_late` |
+| `get_security_roster` | `p_from, p_to` | security, koordinator, pengurus | nama + shift + pos |
+| `copy_security_schedule` | `p_from_start, p_from_end, p_to_start` | koordinator | lewati tumpang tindih, laporkan konflik |
+| `request_shift_swap` / `respond_shift_swap` / `decide_shift_swap` | | petugas / target / koordinator | |
+| `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan sha256 |
+| `cancel_visitor_pass` | `p_pass_id` | host / anggota unit | |
+| `visitor_check_in` | `p_token` → `{log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning?}` | security | validasi waktu & status; multi-entry: tidak berubah `used` sampai kedaluwarsa |
+| `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | notifikasi ke semua akun unit (prioritas high) |
+| `visitor_courier` | `p_unit_id, p_type ('courier'|'ride_hailing'), p_note?` | security | langsung checked_in |
+| `visitor_host_decide` | `p_log_id, p_decision` | anggota unit tujuan | hanya saat `awaiting_host` |
+| `visitor_security_decide` | `p_log_id, p_allow boolean, p_note` | security | setelah `decision_deadline_at` |
+| `visitor_check_out` | `p_log_id` | security | |
+
+### 2.7 Maintenance, Vendor, Dokumen
+| RPC | Parameter | Siapa |
+|---|---|---|
+| `update_ticket_status` | `p_ticket_id, p_status, p_note, p_actual_cost?, p_after_photo_paths?` | assignee, sekretaris, ketua_rw, super_admin |
+| `record_ticket_expense` | `p_ticket_id, p_cash_account_id, p_category_id` → cash tx id | bendahara (prefill dari tiket) |
+| `rate_vendor` | `p_vendor_id, p_ticket_id, p_rating, p_comment` | BOARD |
+| `add_document_version` | `p_document_id, p_file_path, p_mime, p_size` | sekretaris, super_admin, bendahara (folder finance) |
+| `get_document_download_url` | (klien: `storage.createSignedUrl` 300 s setelah SELECT document lolos RLS) | |
+
+### 2.8 Voting
+| RPC | Parameter | Siapa | Catatan |
+|---|---|---|---|
+| `open_poll` | `p_poll_id` | pembuat/sekretaris/ketua_rw/super_admin; cron (jika `auto_open`) | snapshot eligible units: mode `occupant` = unit dengan KK verified aktif di audiens; mode `owner` = unit di audiens yang punya pemilik berakun — yaitu `unit_owners.user_id` (pemilik non-penghuni) **atau**, bila tidak ada, kepala KK dari household `occupancy='owner'` (pemilik yang tinggal sendiri). Pemilih yang sah dihitung dengan aturan yang sama di `cast_vote` |
+| `cast_vote` | `p_poll_id, p_option_ids uuid[], p_client_request_id` | lihat `05` §7 | |
+| `my_vote_status` | `p_poll_id` → `{eligible, has_voted, voted_on, can_vote}` | warga | |
+| `get_poll_results` | `p_poll_id` → `{options:[{id,label,votes,percent}], voted_units, eligible_units, participation_percent, quorum_met}` | audiens; syarat tampil `05` §7 | |
+| `close_poll_early` / `cancel_poll` | `p_poll_id, p_reason` | pembuat, ketua_rw, super_admin | |
+| `hide_poll_comment` | `p_comment_id, p_reason` | sekretaris, ketua_rw, super_admin | |
+| `flag_poll_comment` | `p_comment_id` | warga | flag_count ≥ 3 → otomatis is_hidden menunggu moderasi |
+
+## 3. Edge Functions (Deno, `supabase/functions/*`)
+
+| Fungsi | Auth | Input | Proses | Output |
+|---|---|---|---|---|
+| `invite-redeem` | JWT pengguna | `{code}` | normalisasi (uppercase, hapus spasi), rate limit (5 gagal/15 mnt per user & per IP), cari `units.invite_code_hash = sha256(code)`, set `profiles.estate_id`, catat `private.unit_claims(user_id, unit_id)` | `{unit_id, unit_label, rt_number, has_active_household}` |
+| `panic-dispatch` | internal secret | `{event_id, stage}` | panggil `get_panic_dispatch_targets`, insert `panic_recipients` + `notifications(category='panic', priority='critical')`, ambil `device_tokens`, kirim FCM data message (Android: `priority:'high'`, `ttl:'120s'`, `data:{type:'panic', event_id, unit_label, panic_type, triggered_at}`; web: `webpush.headers.Urgency: high`) | `{sent, failed}`; tandai token UNREGISTERED `disabled_at` |
+| `send-push` | internal secret | `{notification_ids[]}` atau `{since}` | gabung per user → token aktif; hormati `notification_preferences`; batch FCM HTTP v1 (OAuth dari service account); update `push_sent_at/push_error` | ringkasan |
+| `visitor-pass-public` | publik + rate limit IP (60/mnt) | `GET ?token=` | cari pass by sha256; kembalikan field minimal | `{estate_name, visitor_name, block_code, valid_from, valid_until, status}` — frontend `/g/$token` merender QR dari URL saat ini |
+| `receipt-verify-public` | publik + rate limit | `GET ?code=` | cari `receipts.public_code` | `{estate_name, number, issued_at, total, status: valid|void}` |
+| `export-my-data` | JWT | — | kumpulkan profil, KK (NIK tersamar), tagihan, pembayaran, laporan, tamu milik pengguna | file JSON (signed URL 5 mnt) |
+| `delete-my-account` | JWT + konfirmasi password ulang di klien | — | **soft delete** sesuai `05` §9: anonimisasi profil & resident, hapus identitas private & device token, `auth.admin.updateUserById(id, {ban_duration:'876000h', email:'deleted+<uuid>@invalid.local'})`, `auth.admin.signOut` — **tanpa** `deleteUser` | 204 |
+| `invite-staff` | JWT super_admin, aal2 (cek fresh) | `{email, full_name, phone?, roles:[{role, rt_id?}]}` | `auth.admin.inviteUserByEmail` (redirect ke `/atur-sandi`), buat `profiles(estate_id)`, insert `user_roles`; jika email sudah terdaftar di estate lain → tolak | `{user_id}` |
+| `admin-signout-user` | JWT super_admin aal2 | `{user_id}` | `auth.admin.signOut` semua sesi | 204 |
+| `payment-webhook` (Fase 5) | signature provider | payload | verifikasi signature, simpan `payment_gateway_events` (idempoten), approve payment via RPC internal | 200 |
+| `create-gateway-invoice` (Fase 5) | JWT | `{bill_ids}` | buat payment `pending` method gateway, panggil API provider | `{redirect_url}` |
+
+`_shared/`: `supabaseAdmin()` (service role), `requireInternalSecret(req)`, `fcm.ts` (token OAuth di-cache 50 mnt, `sendToTokens(tokens, message)` dengan pembagian 500), `cors.ts`, `rateLimit(key, limit, windowSec)` (tabel `private.rate_limits`).
+
+## 4. Cron (pg_cron)
+
+> pg_cron berjalan dalam **UTC**. Jam WIB = UTC+7. Job "tanggal 1 pukul 00:05 WIB" dijadwalkan harian `5 17 * * *` UTC dan fungsi memeriksa `(now() at time zone estates.timezone)::date` adalah tanggal 1 (idempoten). Setiap job membungkus kerja dalam `private.run_job(name, fn)` yang mencatat `job_runs`.
+
+| Job | Ekspresi (UTC) | Aksi |
+|---|---|---|
+| `generate_monthly_bills` | `5 17 * * *` | per estate: jika lokal tanggal 1 → `generate_monthly_bills(estate, period)` lalu `apply_unit_credits` |
+| `billing_reminders` | `0 1 * * *` (08:00 WIB) | notifikasi H-3, H0, tanggal 20 (tunggakan) |
+| `panic_watchdog` | `5 seconds` | tahap neighbors (`now() >= cancel_window_ends_at` & `neighbors_notified_at is null` & status active/acknowledged), escalation (`active` & `now() >= triggered_at + escalation_seconds` & `escalated_at is null`), resend initial jika tidak ada recipients 15 s, resend push ke security belum `seen_at` (maks 3×) → `net.http_post` ke `panic-dispatch` |
+| `publish_due_announcements` | `* * * * *` | scheduled → published (+fanout), expired → archived |
+| `visitor_housekeeping` | `*/5 * * * *` | pass `active` lewat `valid_until` → `expired`; `awaiting_host` lewat deadline → notifikasi security |
+| `asset_loans_overdue` | `*/15 * * * *` | borrowed & `end_at < now()` → overdue + notif |
+| `security_absent_check` | `*/15 * * * *` | scheduled & `end_at < now()` & tanpa check_in → absent |
+| `event_reminders` | `*/15 * * * *` | H-1 & 1 jam (penanda di `private.sent_reminders(entity_id = event_id, user_id, kind)`) |
+| `generate_series_events` | `0 19 * * *` (02:00 WIB) | instance s/d +90 hari |
+| `open_close_polls` | `* * * * *` | draft dengan `opens_at <= now()` & ditandai `auto_open` → open; open & `closes_at <= now()` → closed + notif hasil |
+| `flush_ballot_buffer` | `*/10 * * * *` | `insert into poll_ballots select … from private.ballot_buffer order by random(); delete …` (satu transaksi) |
+| `maintenance_schedule_tickets` | `0 20 * * *` | jadwal jatuh tempo ≤ lead_days → tiket (unique cegah ganda) + majukan `next_due_date` saat tiket selesai |
+| `vendor_contract_reminders` | `0 1 * * *` | |
+| `data_retention` | `30 20 1 * *` | sesuai `04` §22 |
+| `cleanup_notifications` | `0 21 * * 0` | hapus > 6 bulan; hapus `private.idempotency_keys` > 24 jam |
+
+## 5. Katalog Notifikasi
+
+| Kode | Kategori | Penerima | Judul (id) | Link | Push |
+|---|---|---|---|---|---|
+| `household.submitted` | system | ketua_rt RT | "KK baru menunggu verifikasi — {unit}" | `/admin/warga/verifikasi` | ya |
+| `household.verified` / `.rejected` | system | pengaju | "Data keluarga terverifikasi" / "Data keluarga perlu diperbaiki" | `/keluarga` | ya |
+| `bill.issued` | billing | anggota unit + penanggung | "Tagihan IPL {bulan} terbit — {Rp}" | `/tagihan` | ya |
+| `bill.due_soon` / `.due_today` / `.overdue` | billing | sama | "IPL jatuh tempo {tgl}" / "Tunggakan {n} bulan" | `/tagihan` | ya (tak bisa dimatikan) |
+| `payment.submitted` | payment | bendahara | "{n} pembayaran menunggu verifikasi" (digabung per jam) | `/admin/tagihan/verifikasi` | ya |
+| `payment.approved` / `.rejected` | payment | pengirim + anggota unit | "Pembayaran diterima" / "Pembayaran ditolak: {alasan}" | `/tagihan/riwayat` | ya |
+| `cash.approval_needed` | payment | ketua_rw | "Pengeluaran {Rp} perlu persetujuan" | `/admin/kas/transaksi` | ya |
+| `panic.alert` | panic | per tahap | "🚨 DARURAT {jenis} — {unit}" | `/security/panic/{id}` atau `/darurat/{id}` | **critical** |
+| `panic.acknowledged` / `.cancelled` / `.resolved` | panic | pengirim + penerima | | | ya |
+| `announcement.published` | announcement | audiens | "{judul}" | `/info/{id}` | jika send_push |
+| `visitor.arrived` | visitor | anggota unit | "Tamu Anda {nama} sudah masuk ({jam})" | `/tamu` | ya |
+| `visitor.awaiting` | visitor | anggota unit | "Ada tamu: {nama}. Izinkan masuk?" (aksi Izinkan/Tolak) | `/tamu/{log}` | high |
+| `report.status_changed` | report | pelapor | "Laporan Anda: {status}" | `/lapor/{id}` | ya |
+| `report.created` | report | ketua_rt / koord. security | "Laporan baru: {judul}" | `/admin/laporan/{id}` | ya |
+| `loan.*` | loan | peminjam / pengurus | disetujui/ditolak/terlambat | `/aset/pinjaman` | ya |
+| `event.reminder` | event | RSVP hadir / undangan | "Besok: {judul} {jam}" | `/kegiatan/{id}` | ya |
+| `poll.opened` / `.closed` | poll | eligible | "Voting dibuka: {judul}" / "Hasil voting: {judul}" | `/voting/{id}` | ya |
+| `shift.reminder` / `.swap_*` / `.absent` | security | petugas / koordinator | | `/security/jadwal` | ya |
+| `role.changed` | system | pengguna | "Peran Anda diperbarui" | (paksa refresh sesi) | ya |
+| `security.alert` | system | super_admin | anomali audit (`05` §10) | `/admin/audit` | ya |
+
+Teks lengkap di `src/locales/id.json` → `notifications.<kode>.title/body`. Edge/DB menyimpan `title/body` yang sudah dirender (bahasa Indonesia) agar push tidak bergantung klien.
+
+## 6. Realtime Channels
+| Channel | Sumber | Filter | Konsumen |
+|---|---|---|---|
+| `panic:{estate_id}` | postgres_changes `panic_events` (INSERT, UPDATE) | `estate_id=eq.{id}` (RLS membatasi) | security home, pengurus, layar status pengirim |
+| `visitors:{estate_id}` | `visitor_logs` UPDATE/INSERT | `estate_id=eq.{id}` | security (status menunggu), warga (permintaan izin) |
+| `notifications:{user_id}` | `notifications` INSERT | `user_id=eq.{uid}` | badge lonceng, toast |
+
+## 7. Kode Error (i18n key)
+Format: `<domain>.<kode>`. Daftar awal (tambahkan saat membuat RPC baru, beserta teks di `id.json`):
+`common.not_found`, `common.forbidden`, `common.invalid_input`, `common.rate_limited`, `auth.mfa_required`, `invite.invalid_code`, `invite.locked`, `invite.expired`, `invite.used`, `invite.resident_has_account`, `household.already_pending`, `household.not_pending`, `household.head_required`, `household.delegate_not_adult`, `residents.nik_duplicate`, `residents.head_change_requires_rt`, `identity.invalid_format`, `identity.forbidden`, `identity.rate_limited`, `billing.bill_not_payable`, `billing.payment_not_pending`, `billing.self_review_forbidden`, `billing.amount_mismatch`, `billing.period_closed`, `finance.insufficient_permission`, `finance.period_has_pending`, `asset.unavailable`, `asset.max_days_exceeded`, `panic.rate_limited`, `panic.not_active`, `panic.cancel_reason_required`, `visitor.pass_invalid`, `visitor.pass_expired`, `visitor.pass_used`, `visitor.not_awaiting`, `poll.not_open`, `poll.not_eligible`, `poll.already_voted`, `poll.too_many_choices`, `roles.last_super_admin`, `shift.outside_window`, `shift.overlap`.
+
+## 8. Tabel Private Tambahan (schema `private`, tanpa akses API)
+```sql
+create table private.unit_claims (user_id uuid, unit_id uuid, claimed_at timestamptz default now(), primary key (user_id, unit_id));
+create table private.idempotency_keys (key uuid primary key, user_id uuid not null, rpc text not null, result jsonb, created_at timestamptz default now());
+create table private.rate_limits (key text, window_start timestamptz, count int, primary key (key, window_start));
+create table private.ballot_buffer (id uuid primary key default gen_random_uuid(), poll_id uuid not null, option_id uuid not null);
+create table private.sent_reminders (entity_id uuid, user_id uuid, kind text, sent_at timestamptz default now(), primary key (entity_id, user_id, kind));
+```
+
+## 9. RPC Direktori & Data Aman untuk Warga (§2.9)
+View `security_invoker` tidak bisa membuka data yang RLS-nya tertutup, jadi kebutuhan berikut dilayani RPC `security definer` yang mengembalikan kolom aman saja:
+
+| RPC | Hasil | Siapa |
+|---|---|---|
+| `get_display_names(p_user_ids uuid[])` | `[{user_id, full_name, avatar_path}]` — hanya pengguna se-estate, maks 200 id | semua authenticated dalam estate |
+| `list_cameras()` | kamera aktif: warga → hanya `visibility='public'` tanpa `device_serial`; BOARD/security → semua | semua |
+| `get_on_duty_security()` | `[{full_name, post_name, start_at, end_at}]` | semua (beranda warga) |
+| `search_units(p_query, p_limit)` | lihat §2.1 (memakai `units` + `households` + `residents` internal) | BOARD, security |

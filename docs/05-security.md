@@ -1,0 +1,343 @@
+# 05 — Keamanan & Privasi
+
+> Dokumen dengan prioritas tertinggi (lihat `README.md` §3). Setiap perubahan pada tabel/RPC wajib memenuhi dokumen ini dan disertai test pgTAP.
+
+## 1. Model Ancaman (ringkas)
+
+| # | Aktor/ancaman | Aset berisiko | Mitigasi utama |
+|---|---|---|---|
+| T1 | Warga penasaran melihat data rumah lain lewat API langsung (anon key publik) | Data KK, tagihan, tamu | RLS ketat per `estate_id` + kepemilikan rumah; tidak ada tabel tanpa policy |
+| T2 | Ketua RT melihat data RT lain | Data warga, NIK | Cakupan `rt_scopes` di klaim + cek ulang di RPC sensitif |
+| T3 | Akun pengurus dibajak (password bocor) | Uang (verifikasi palsu), NIK | MFA wajib `aal2`, leaked-password protection, audit log, notifikasi login baru |
+| T4 | Orang luar membuat akun warga palsu | Akses data, voting | Kode undangan rumah ber-hash + rate limit + verifikasi Ketua RT |
+| T5 | Bocornya basis data / backup | NIK, No. KK | Enkripsi kolom (pgcrypto + kunci di Vault), HMAC untuk pencarian, masking |
+| T6 | Manipulasi suara voting / membuka rahasia pilihan | Integritas musyawarah | Pemisahan `poll_voters`/`poll_ballots`, RPC tunggal `cast_vote`, tanpa SELECT ballot |
+| T7 | Alarm panic palsu / spam | Kepercayaan, kelelahan alarm | Tahan 3 s, jendela batal, rate limit 3/jam, pelaporan alarm palsu |
+| T8 | Penyalahgunaan QR tamu (menebak token) | Akses gerbang | Token 128-bit acak, hanya hash disimpan, masa berlaku, sekali pakai |
+| T9 | XSS lewat pengumuman/markdown/komentar | Sesi pengguna | `rehype-sanitize`, CSP ketat, tanpa `dangerouslySetInnerHTML` |
+| T10 | Unggahan berbahaya (file berisi skrip, ukuran raksasa) | Storage, pengguna lain | Allowlist MIME + ekstensi, batas ukuran bucket, kompres ulang gambar di klien, unduh via `Content-Disposition: attachment` untuk non-gambar |
+| T11 | Bendahara curang (setujui tanpa uang masuk / hapus transaksi) | Kas | Tidak ada DELETE, void wajib alasan, tutup buku, persetujuan ketua_rw untuk pengeluaran besar & pembebasan tagihan, audit log, laporan terbuka untuk warga |
+| T12 | Kebocoran `service_role` key | Semua | Hanya di secret Edge Functions; rotasi bila curiga; secret scanning di CI |
+
+## 2. Autentikasi
+
+- Supabase Auth email + password; konfirmasi email wajib.
+- Kebijakan password: min 8 karakter, leaked-password protection ON, tanpa aturan komposisi aneh (sesuai NIST 800-63B). Boleh tempel & password manager.
+- **MFA TOTP**: wajib untuk akun yang punya peran apa pun selain warga/security (`super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security`). Security dianjurkan (opsional) karena berganti perangkat di pos — perangkat security dikunci PIN/biometrik Android.
+- Sesi: JWT 1 jam (default), refresh token rotation ON, reuse interval 10 s. Area admin: logout otomatis setelah 30 menit tanpa aktivitas (peringatan 2 menit sebelumnya).
+- Rate limit auth Supabase: default + CAPTCHA **tidak** dipakai (aksesibilitas); gantinya rate limit IP pada Edge Function `invite-redeem`.
+- **Akun staf non-warga** (security outsourcing, pengurus yang tidak tinggal di perumahan): tidak memakai kode rumah. super_admin (aal2) membuat **undangan staf** lewat Edge Function `invite-staff` (`auth.admin.inviteUserByEmail` → set `profiles.estate_id` + `user_roles`). Staf tidak mendapat peran `warga`.
+- Notifikasi email "Login baru di perangkat baru" untuk akun pengurus (Auth Hook `send_email` atau pemeriksaan di klien + Edge Function).
+
+## 3. Otorisasi (RBAC + Klaim JWT)
+
+### 3.1 Custom Access Token Hook
+Fungsi `private.custom_access_token_hook(event jsonb) returns jsonb` (grant execute ke `supabase_auth_admin`) menambahkan ke `claims`:
+
+```json
+{
+  "estate_id": "uuid|null",
+  "roles": ["warga","ketua_rt","bendahara"],
+  "rt_scopes": ["uuid-rt-03"],
+  "household_id": "uuid|null",
+  "household_move_in": "2026-03-01|null",
+  "occupied_unit_ids": ["uuid-unit"],
+  "owned_unit_ids": ["uuid-unit-lain"],
+  "is_household_head": true,
+  "claims_version": 7
+}
+```
+- `roles` berisi `warga` bila pengguna punya `residents` aktif di household `verified`; ditambah semua `user_roles` aktif; `security` dari `user_roles`.
+- `rt_scopes` = `rt_id` dari peran `ketua_rt`. (Bendahara selalu tingkat perumahan — D24.)
+- `occupied_unit_ids` = unit dari household **verified** tempat pengguna menjadi resident aktif (biasanya 1); `household_move_in` = `households.move_in_date` (atau `verified_at::date` jika kosong).
+- `owned_unit_ids` = unit di `unit_owners` dengan `user_id` = pengguna dan `until is null`.
+- **Prinsip akses rumah (D29):** *penghuni* melihat urusan rumah **sejak tanggal mereka masuk** (tagihan, pembayaran, kuitansi, deposit) dan urusan hunian (KK, tamu, panic); *pemilik* melihat **urusan keuangan** rumahnya (semua tagihan, pembayaran, kuitansi, deposit) tetapi **tidak** melihat KK, tamu, atau panic penghuni penyewa; *siapa pun* tetap melihat pembayaran & kuitansi **yang ia kirim sendiri** (`submitted_by`) meski sudah pindah (BR01.5). Tunggakan melekat ke rumah; penghuni baru tidak melihat tagihan sebelum tanggal masuknya (penagihan tunggakan lama ke pemilik/penghuni lama oleh bendahara).
+
+### 3.2 Fungsi Helper (schema `private`, `stable`, `security definer`, `set search_path = ''`)
+
+```sql
+create or replace function private.estate_id() returns uuid language sql stable as
+$$ select nullif((select auth.jwt()) ->> 'estate_id', '')::uuid $$;
+
+create or replace function private.has_role(r text) returns boolean language sql stable as
+$$ select coalesce(((select auth.jwt()) -> 'roles') ? r, false) $$;
+
+create or replace function private.has_any_role(rs text[]) returns boolean language sql stable as
+$$ select coalesce(((select auth.jwt()) -> 'roles') ?| rs, false) $$;
+
+create or replace function private.is_board() returns boolean language sql stable as
+$$ select private.has_any_role(array['super_admin','ketua_rw','ketua_rt','bendahara','sekretaris','koordinator_security']) $$;
+
+create or replace function private.rt_scopes() returns uuid[] language sql stable as
+$$ select coalesce(array(select jsonb_array_elements_text((select auth.jwt()) -> 'rt_scopes'))::uuid[], '{}') $$;
+
+create or replace function private.my_occupied_unit_ids() returns uuid[] language sql stable as
+$$ select coalesce(array(select jsonb_array_elements_text((select auth.jwt()) -> 'occupied_unit_ids'))::uuid[], '{}') $$;
+
+create or replace function private.my_owned_unit_ids() returns uuid[] language sql stable as
+$$ select coalesce(array(select jsonb_array_elements_text((select auth.jwt()) -> 'owned_unit_ids'))::uuid[], '{}') $$;
+
+create or replace function private.my_unit_ids() returns uuid[] language sql stable as   -- gabungan
+$$ select private.my_occupied_unit_ids() || private.my_owned_unit_ids() $$;
+
+create or replace function private.my_move_in() returns date language sql stable as
+$$ select nullif((select auth.jwt()) ->> 'household_move_in', '')::date $$;
+
+create or replace function private.my_household_id() returns uuid language sql stable as
+$$ select nullif((select auth.jwt()) ->> 'household_id', '')::uuid $$;
+
+create or replace function private.is_household_head() returns boolean language sql stable as
+$$ select coalesce(((select auth.jwt()) ->> 'is_household_head')::boolean, false) $$;
+
+create or replace function private.aal2() returns boolean language sql stable as
+$$ select coalesce((select auth.jwt()) ->> 'aal', '') = 'aal2' $$;
+
+-- Pengecekan SEGAR (tidak dari JWT) untuk operasi sensitif
+create or replace function private.is_rt_head_of_fresh(p_rt uuid) returns boolean language sql stable security definer set search_path = '' as
+$$ select exists (select 1 from public.user_roles
+   where user_id = auth.uid() and role = 'ketua_rt' and rt_id = p_rt and revoked_at is null) $$;
+
+create or replace function private.has_role_fresh(r public.app_role) returns boolean language sql stable security definer set search_path = '' as
+$$ select exists (select 1 from public.user_roles
+   where user_id = auth.uid() and role = r and revoked_at is null and estate_id = private.estate_id()) $$;
+```
+
+**Pola wajib di policy:** bungkus panggilan fungsi dalam `(select …)` agar dievaluasi sekali per query (optimasi initPlan), mis. `estate_id = (select private.estate_id())`.
+
+### 3.3 Kebaruan Klaim
+- Klaim JWT bisa usang ≤ 1 jam setelah peran dicabut. Mitigasi: (a) trigger `bump_claims_version` + Realtime/notifikasi memaksa klien `refreshSession()`; (b) **semua RPC yang memindahkan uang, membuka NIK, mengubah peran, menyetujui pembayaran, memverifikasi KK** memakai pemeriksaan *fresh* (`private.has_role_fresh`, `private.is_rt_head_of_fresh`) — bukan klaim JWT; (c) pencabutan peran oleh super_admin juga memanggil `auth.admin.signOut(user_id, 'others')` lewat Edge Function bila darurat.
+
+## 4. Row Level Security per Tabel
+
+Aturan umum:
+- `alter table … enable row level security;` + `force row level security` untuk tabel sensitif (households, residents, payments, bills, cash_transactions, poll_*).
+- `anon` **tidak punya** grant pada tabel mana pun. Halaman publik (QR tamu, verifikasi kuitansi) dilayani Edge Function dengan service role yang mengembalikan field minimal.
+- Notasi: `E` = `estate_id = (select private.estate_id())`; `BOARD` = `(select private.is_board())`; `ROLE(x)` = `(select private.has_role('x'))`; `RT_SCOPE(col)` = `col = any((select private.rt_scopes()))`; `MY_UNIT(col)` = `col = any((select private.my_unit_ids()))` (penghuni ∪ pemilik); `OCC(col)` = `col = any((select private.my_occupied_unit_ids()))`; `OWN(col)` = `col = any((select private.my_owned_unit_ids()))`; `SINCE_MOVE_IN(ts)` = `ts >= (select private.my_move_in())`; `FIN` = `(select private.has_any_role(array['bendahara','ketua_rw','super_admin']))`.
+- Tulis (INSERT/UPDATE) untuk tabel keuangan & alur bisnis **tidak** diberikan langsung; hanya lewat RPC `security definer` (kolom "Tulis" = "RPC").
+
+| Tabel | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| estates | `id = private.estate_id()` | — | super_admin & `id = E` | — |
+| estate_settings | E | — | super_admin (semua kolom), bendahara (kolom keuangan via RPC `update_finance_settings`) | — |
+| rts, blocks | E | super_admin | super_admin | — |
+| units | E and (BOARD or ROLE(security) or MY_UNIT(id)) | super_admin | super_admin; ketua_rt (RT_SCOPE(rt_id)) kolom `occupancy_status, notes` via RPC | — |
+| unit_owners | E and (BOARD or user_id = auth.uid()) | super_admin, ketua_rt (RT) | sama | — |
+| profiles | `id = auth.uid()` or (E and BOARD) or (E and ROLE(security)); nama tampilan untuk warga lain via RPC `get_display_names` | via trigger `on auth.users insert` | `id = auth.uid()` (kolom non-klaim saja; `claims_version`, `estate_id`, `anonymized_at` hanya RPC) | — |
+| user_roles | E and (user_id = auth.uid() or BOARD) | RPC `grant_role` (super_admin, aal2) | RPC `revoke_role` | — |
+| households | E and (id = private.my_household_id() or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id) or ROLE(sekretaris)) | RPC `submit_household` | kepala KK (kolom non-status, non-enc) via RPC `update_household`; status via RPC `verify_household` | — |
+| residents | E and (household_id = private.my_household_id() or BOARD-terbatas*) | kepala KK via RPC `upsert_resident` | sama | — (nonaktifkan: `is_active=false`) |
+| household_invites | kepala KK pemilik household | RPC | RPC | — |
+| invite_attempts | — (tidak ada) | RPC | — | — |
+| device_tokens | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| notifications | `user_id = auth.uid()` | sistem (RPC/trigger) | `user_id = auth.uid()` hanya kolom `read_at` | — |
+| notification_preferences | `user_id = auth.uid()` | sama | sama | sama |
+| audit_logs | E and (super_admin or ketua_rw) | trigger | — | — |
+| sensitive_access_logs | E and (super_admin or ketua_rw or actor_id = auth.uid()) | RPC | — | — |
+| job_runs | super_admin | sistem | sistem | — |
+| app_config | semua authenticated | — | — (service role) | — |
+| cash_accounts | E and (BOARD or account `is_payment_destination`) | bendahara (aal2) | bendahara (aal2) | — |
+| cash_categories | E | bendahara | bendahara (non-system) | — |
+| billing_rates | E | RPC `set_billing_rate` | — | — |
+| levies | E and (BOARD or status = 'published') | bendahara | bendahara (draft saja) | — |
+| bills | E and (OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(coalesce(period, created_at::date))) or FIN or RT_SCOPE(rt_id)) | RPC/cron | RPC | — |
+| payments | E and (submitted_by = auth.uid() or OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(created_at::date)) or FIN or RT_SCOPE(rt_id)) | RPC `submit_payment` | RPC `approve_payment`/`reject_payment`/`cancel_payment` | — |
+| payment_allocations | lewat join payments (policy `exists` ke payments yang terlihat) | RPC | — | — |
+| unit_credits | E and (MY_UNIT(unit_id) or FIN) | RPC | — | — |
+| number_sequences | — | RPC | RPC | — |
+| receipts | E and (OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(issued_at::date)) or exists(payments p where p.id = payment_id and p.submitted_by = auth.uid()) or FIN) | RPC | RPC `void_receipt` | — |
+| cash_transactions | E and BOARD (warga: **tidak ada** SELECT langsung — lihat **) | bendahara (aal2) via RPC `record_cash_transaction` | RPC (`void_cash_transaction`, `approve_cash_transaction`) | — |
+| finance_periods | E | RPC `close_finance_period` | — | — |
+| reports | E and (reporter_id = auth.uid() or visibility='public' or ROLE(super_admin) or ROLE(ketua_rw) or ROLE(sekretaris) or RT_SCOPE(rt_id) or (ROLE(koordinator_security) and category='security') or (ROLE(security) and category='security')) | authenticated warga: `reporter_id = auth.uid()` and E and status='new' | pelapor: rating saja; pengurus via RPC `update_report_status` | — |
+| report_comments | ikut reports; `is_internal` hanya BOARD | pelapor & pengurus | — | — |
+| report_events | ikut reports | trigger/RPC | — | — |
+| assets | E | sekretaris, super_admin | sama | — |
+| asset_loans | E and (borrower_id = auth.uid() or BOARD) | RPC `request_asset_loan` | RPC `decide_asset_loan`, `handover_asset`, `return_asset`, `cancel_asset_loan` | — |
+| — kalender ketersediaan | RPC `get_asset_availability` (tanpa nama peminjam) | | | |
+| cctv_cameras | E and (BOARD or ROLE(security)); warga via RPC `list_cameras()` (hanya `visibility='public'`, tanpa `device_serial`) | super_admin, sekretaris | sama | sama |
+| businesses | E and (status='active' or owner_id = auth.uid() or ROLE(sekretaris) or ROLE(ketua_rw) or ROLE(super_admin)) | warga: owner_id = auth.uid(), status in ('draft','pending_review') | owner: kolom konten (status → draft/pending_review/inactive); moderator: status via RPC | owner (status draft) |
+| business_products | ikut businesses | owner | owner | owner |
+| panic_events | E and (triggered_by = auth.uid() or BOARD or ROLE(security) or exists(panic_recipients where user_id = auth.uid())) | RPC `trigger_panic` | RPC (`set_panic_type`, `cancel_panic`, `acknowledge_panic`, `resolve_panic`) | — |
+| panic_recipients | user_id = auth.uid() or BOARD or ROLE(security) | sistem | penerima: `seen_at` | — |
+| panic_event_logs | ikut panic_events | RPC | — | — |
+| announcements | E and ((status='published' and (expires_at is null or expires_at > now()) and private.in_audience(audience_type, audience_rt_ids, audience_block_ids, audience_roles)) or ROLE(sekretaris) or ROLE(ketua_rw) or ROLE(super_admin) or author_id = auth.uid()) | sekretaris, ketua_rw, super_admin, ketua_rt (audience ⊆ RT_SCOPE), koordinator_security (kategori security) | penulis/sekretaris/super_admin | — (arsip) |
+| announcement_reads | user_id = auth.uid() or (penulis/BOARD untuk hitung via RPC `get_announcement_read_stats`) | user_id = auth.uid() | — | — |
+| security_posts, shift_templates | E and (BOARD or ROLE(security)) | koordinator_security, super_admin | sama | — |
+| security_shifts | E and (user_id = auth.uid() or ROLE(koordinator_security) or ROLE(super_admin) or ROLE(ketua_rw)) ; jadwal rekan via RPC `get_security_roster` | koordinator | koordinator; petugas: check-in/out via RPC | — (status cancelled) |
+| shift_swap_requests | pihak terkait + koordinator | petugas (requester = auth.uid()) | RPC | — |
+| event_series, events | E and (kind='community_activity' and in_audience(...)) or (kind='board_meeting' and (BOARD or exists invite)) | sekretaris, ketua_rw, super_admin; ketua_rt (community, audiens RT) | pembuat/sekretaris | — (cancelled) |
+| event_attendees | user_id = auth.uid() or BOARD | user_id = auth.uid() (RSVP) ; pengurus (undang) | sama | — |
+| meeting_minutes, meeting_action_items | BOARD (published minutes juga via documents) | sekretaris | sekretaris; assignee: `done_at` | — |
+| visitor_passes | E and (host_id = auth.uid() or OCC(unit_id) or ROLE(security) or ROLE(koordinator_security) or ROLE(super_admin)) | RPC `create_visitor_pass` | RPC `cancel_visitor_pass` | — |
+| visitor_logs | E and (OCC(unit_id) or ROLE(security) or ROLE(koordinator_security) or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id)) | RPC (`visitor_check_in`, `visitor_walk_in`, `visitor_courier`) | RPC (`visitor_host_decide`, `visitor_check_out`) | — |
+| visitor_watchlist | ROLE(security), koordinator, super_admin | koordinator, super_admin | sama | — |
+| facilities, maintenance_schedules | BOARD or ROLE(security) | sekretaris, super_admin | sama | — |
+| maintenance_tickets, ticket_events | BOARD or (ROLE(security) and created_by = auth.uid()) | BOARD, security | RPC `update_ticket_status`; penanggung jawab | — |
+| vendors, vendor_contracts, vendor_ratings | BOARD (rekening: tabel `vendor_bank_accounts`, SELECT hanya FIN) | sekretaris, super_admin; rating: BOARD | sama | — |
+| polls, poll_options | E and status <> 'draft' and (audience kosong or unit di audiens) or pembuat/BOARD | sekretaris, ketua_rw, super_admin; ketua_rt (audiens ⊆ RT) | pembuat saat draft; status via RPC | pembuat (draft) |
+| poll_eligible_units | BOARD | RPC `open_poll` | — | — |
+| poll_voters | `unit_id = any(my_unit_ids)` (untuk tahu "rumah saya sudah memilih") or BOARD (daftar rumah yang sudah memilih — tanpa pilihan) | RPC `cast_vote` | — | — |
+| **poll_ballots** | **tidak ada policy SELECT** (tertutup untuk semua role) | RPC `cast_vote` | — | — |
+| poll_comments, poll_comment_flags | ikut polls (is_hidden → hanya BOARD & penulis) | warga eligible | penulis (5 menit pertama); moderator `is_hidden` via RPC | — |
+| document_folders | E | sekretaris, super_admin | sama | — |
+| documents, document_versions | E and (access_level='residents' or (access_level='board' and BOARD) or (access_level='restricted' and (select auth.jwt()->'roles') ?\| access_roles::text[])) | sekretaris, super_admin, bendahara (folder finance) | sama | — (arsip) |
+
+\* **residents untuk pengurus**: `RT_SCOPE(rt_id)` (ketua_rt), `ROLE(super_admin)`, `ROLE(ketua_rw)`, `ROLE(sekretaris)` → akses tabel penuh. Ciphertext & hash NIK/KK **tidak ada** di tabel `public` — tersimpan di `private.resident_identities` / `private.household_identities` yang tidak bisa dijangkau API sama sekali; tabel publik hanya memuat `nik_masked`/`kk_number_masked`. Bendahara & security tidak membaca `residents`; mereka memakai view `v_unit_directory` (label rumah + nama kepala KK) melalui RPC `search_units`.
+\** Warga melihat kas **hanya** lewat RPC `get_cash_summary` (security definer): saldo per kas, total per kategori per bulan, dan daftar pengeluaran (tanggal, kategori, deskripsi, nominal) — **tanpa** lampiran nota, tanpa identitas pembayar IPL, tanpa transaksi reklasifikasi.
+
+Fungsi audiens:
+```sql
+create or replace function private.in_audience(t public.audience_type, rts uuid[], blocks uuid[], roles public.app_role[])
+returns boolean language sql stable security definer set search_path = '' as $$
+  select case t
+    when 'all'    then true
+    when 'rts'    then exists (select 1 from public.units u where u.id = any(private.my_occupied_unit_ids()) and u.rt_id = any(rts))
+                       or private.rt_scopes() && rts
+    when 'blocks' then exists (select 1 from public.units u where u.id = any(private.my_occupied_unit_ids()) and u.block_id = any(blocks))
+    when 'roles'  then ((select auth.jwt()) -> 'roles') ?| (roles::text[])
+  end
+$$;
+```
+
+### 4.1 Contoh Policy (pola acuan)
+
+```sql
+alter table public.bills enable row level security;
+alter table public.bills force row level security;
+
+create policy bills_select on public.bills for select to authenticated using (
+  estate_id = (select private.estate_id())
+  and (
+    unit_id = any((select private.my_unit_ids()))
+    or (select private.has_any_role(array['bendahara','ketua_rw','super_admin']))
+    or rt_id = any((select private.rt_scopes()))
+  )
+);
+-- tidak ada policy insert/update/delete: hanya RPC security definer
+
+-- grant tabel (setelah revoke default di migration pertama, lihat 04 §1)
+grant select on public.bills to authenticated;
+```
+
+### 4.2 Pola RPC aman
+```sql
+create or replace function public.approve_payment(p_payment_id uuid, p_allocations jsonb default null)
+returns public.receipts
+language plpgsql security definer set search_path = '' as $$
+declare v_pay public.payments; v_receipt public.receipts;
+begin
+  if not private.aal2() then raise exception 'auth.mfa_required' using errcode = 'P0001'; end if;
+  select * into v_pay from public.payments where id = p_payment_id for update;
+  if v_pay is null or v_pay.estate_id <> private.estate_id() then raise exception 'common.not_found' using errcode = 'P0001'; end if;
+  if not private.has_role_fresh('bendahara') then raise exception 'common.forbidden' using errcode = '42501'; end if;
+  if v_pay.status <> 'pending' then raise exception 'billing.payment_not_pending' using errcode = 'P0001'; end if;
+  -- ... alokasi, update bills, unit_credits, receipts, cash_transactions, notifikasi (lihat 07-api-backend)
+  return v_receipt;
+end $$;
+revoke execute on function public.approve_payment from public, anon;
+grant execute on function public.approve_payment to authenticated;
+```
+Aturan: `security definer` + `set search_path = ''` + nama fully-qualified + cek `estate_id` + cek peran segar + `for update` pada baris yang diubah + `revoke … from public, anon`.
+
+## 5. Enkripsi NIK & No. KK
+
+**Tujuan:** bila tabel/backup bocor, NIK tidak terbaca; hanya Ketua RT terkait yang bisa membuka, dengan jejak audit.
+
+- Kunci di **Supabase Vault**: `identity_encryption_key` (32 byte acak, base64) dan `identity_hmac_key` (32 byte). Dibuat sekali via SQL Editor oleh super_admin teknis: `select vault.create_secret(encode(gen_random_bytes(32),'base64'), 'identity_encryption_key');`
+- Penyimpanan: `private.resident_identities (resident_id, nik_enc, nik_hash, is_active)` dan `private.household_identities` (lihat `04` §5a) — schema `private` tidak diekspos API; tabel `public` hanya menyimpan versi tersamar.
+- Enkripsi: `extensions.pgp_sym_encrypt(nik, key, 'cipher-algo=aes256')` → `bytea`. (Catatan: pgsodium/TCE Supabase sudah *deprecated*; jangan dipakai.)
+- Hash pencarian/uniknya: `encode(extensions.hmac(nik, hmac_key, 'sha256'), 'hex')`.
+- Masking: `left(nik,4) || '••••••••' || right(nik,4)`.
+- **Versi kunci & rotasi:** nama secret aktif = `identity_encryption_key` / `identity_hmac_key` + sufiks dari `app_config.identity_key_version` (kosong = tanpa sufiks); flag `app_config.identity_maintenance = true` membuat semua RPC identitas menolak dengan `identity.maintenance`; fungsi `private.reencrypt_identities(p_old_suffix, p_new_suffix)` mengenkripsi ulang. Prosedur: `docs/runbooks/rotasi-kunci.md`.
+
+RPC:
+```sql
+-- Tulis (kepala KK untuk anggota KK-nya, atau Ketua RT untuk RT-nya). NIK null = hapus.
+public.set_resident_identity(p_resident_id uuid, p_nik text) returns text  -- mengembalikan nik_masked
+--   validasi ^[0-9]{16}$; cek kepemilikan; upsert private.resident_identities + residents.nik_masked; unique violation → 'residents.nik_duplicate'
+public.set_household_kk_number(p_household_id uuid, p_kk text) returns text
+
+-- Baca (HANYA Ketua RT dari RT resident, sesi aal2, alasan wajib)
+public.reveal_resident_identity(p_resident_id uuid, p_reason_code text, p_reason_text text default null) returns text
+--   1) cek private.aal2()  2) cek private.is_rt_head_of_fresh(resident.rt_id)
+--   3) rate limit: maks 30 reveal / jam / aktor  4) insert sensitive_access_logs (success true/false)
+--   5) return pgp_sym_decrypt(...)
+public.reveal_household_kk_number(p_household_id uuid, p_reason_code text, p_reason_text text default null) returns text
+```
+- Frontend menampilkan hasil reveal 60 detik (bisa diperpanjang), tidak menyimpannya di cache TanStack Query (`gcTime: 0`), tidak di-log, tidak dikirim ke Sentry.
+- **Batas jaminan (jujur):** pemegang `service_role`/superuser database dapat membaca Vault dan mendekripsi. Mitigasi organisasi: maksimal 2 orang memegang akses dashboard Supabase production, MFA wajib pada akun Supabase, aktivitas dashboard dipantau.
+
+## 6. Storage Policy
+
+Semua bucket privat. Policy di `storage.objects` memakai path `{estate_id}/...` (segmen pertama) dan lookup tabel:
+
+| Bucket | Baca | Tulis |
+|---|---|---|
+| payment-proofs | `exists (select 1 from public.payments p where p.id = segmen 3)` — RLS `payments` berlaku di dalamnya (pengirim, pemilik, penghuni sejak masuk, FIN). Sebelum `submit_payment`, pengunggah membaca miliknya via `owner_id = auth.uid()::text` | warga untuk unit sendiri (segmen 2 ∈ my_unit_ids), segmen 3 = `payment_id` yang dibuat klien (UUID), hanya `insert` |
+| report-photos | sesuai akses laporan (lookup `reports.id` = segmen 2) | pelapor/pengurus |
+| announcement-files | semua warga estate | penulis pengumuman |
+| documents | sesuai `documents.access_level` (lookup `documents.id` = segmen 2) | sekretaris, super_admin, bendahara |
+| media | semua warga estate | pemilik entitas (UMKM, avatar) / pengurus (aset, kegiatan) |
+| security-attendance | security pemilik + koordinator + super_admin | security |
+
+Contoh:
+```sql
+create policy proofs_read on storage.objects for select to authenticated using (
+  bucket_id = 'payment-proofs'
+  and (storage.foldername(name))[1]::uuid = (select private.estate_id())
+  and ( owner_id = (select auth.uid())::text
+        or exists (select 1 from public.payments p
+                   where p.id = (storage.foldername(name))[3]::uuid) )   -- RLS payments berlaku
+);
+```
+- Validasi MIME di bucket (`allowed_mime_types`) + `file_size_limit`.
+- Nama file selalu UUID baru (bukan nama asli) — nama asli disimpan di kolom bila perlu.
+
+## 7. Kerahasiaan Voting
+
+- `cast_vote(p_poll_id, p_option_ids uuid[])` — `security definer`:
+  1. Cek poll `open` & dalam waktu, unit pemilih ∈ `poll_eligible_units`, pengguna berhak (kepala KK atau delegasi; mode `owner` → `unit_owners.user_id`).
+  2. `insert into poll_voters` (PK `(poll_id, unit_id)` mencegah suara ganda).
+  3. `insert into poll_ballots (poll_id, option_id)` untuk tiap opsi (validasi jumlah ≤ `max_choices`).
+  4. Tidak menulis audit_logs untuk ballot; audit hanya "rumah X memilih di poll Y".
+- `poll_ballots`: tanpa SELECT policy; `revoke all` dari `authenticated`, `anon`; hasil via `get_poll_results(p_poll_id)` yang hanya mengembalikan agregat dan **hanya** bila (`results_visibility='live'`) atau poll `closed`, dan **minimal 3 suara** masuk (mencegah dedukasi pada voting sangat kecil).
+- **Batas jaminan:** pengurus & admin aplikasi tidak dapat menghubungkan pilihan dengan rumah. Pemegang akses superuser database secara teoretis dapat mencoba mengorelasikan urutan fisik baris (`ctid`) antara `poll_voters` dan `poll_ballots`. Mitigasi tambahan (wajib): ballots disisipkan **bukan langsung**, melainkan ke tabel antre `private.ballot_buffer` lalu job pg_cron tiap 10 menit memindahkan isi buffer ke `poll_ballots` dalam urutan acak (`order by random()`) dan menghapus buffer — memutus korelasi urutan & waktu. Hasil "live" menghitung `poll_ballots` + buffer secara agregat.
+
+## 8. Keamanan Aplikasi (Frontend & Edge)
+
+- **CSP** (header Cloudflare Pages `_headers`):
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://*.sentry.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+- Header lain: `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(self), microphone=()`.
+- Markdown: `react-markdown` + `rehype-sanitize` (schema default, tautan `rel="noopener noreferrer"` `target="_blank"`), tanpa HTML mentah.
+- Tidak menyimpan token selain yang dikelola supabase-js (localStorage di web, `@capacitor/preferences` + Android Keystore-backed storage adapter di APK).
+- Edge Functions: verifikasi JWT (default) kecuali fungsi publik (`visitor-pass-public`, `receipt-verify-public`, `payment-webhook`) yang memakai validasi token/signature sendiri + rate limit per IP (tabel `private.rate_limits` atau Upstash bila tersedia).
+- Fungsi yang dipanggil cron/trigger memeriksa header `x-internal-secret` = `INTERNAL_FUNCTION_SECRET`.
+- Dependabot/Renovate + `npm audit` di CI; secret scanning (gitleaks) di CI.
+- APK: `android:allowBackup="false"`, `usesCleartextTraffic=false`, ProGuard/R8 aktif, Network Security Config default (tanpa user CA).
+
+## 9. Kepatuhan UU PDP (UU No. 27 Tahun 2022)
+
+| Kewajiban | Implementasi |
+|---|---|
+| Dasar pemrosesan & persetujuan | Layar persetujuan saat daftar (teks ringkas + tautan Kebijakan Privasi lengkap); simpan versi & waktu. Data anak diisi oleh kepala KK (orang tua/wali) — persetujuan kepala KK mencakup anggota keluarganya. |
+| Minimisasi data | Tidak ada unggah KTP/KK; NIK & No. KK opsional; agama & pekerjaan opsional. |
+| Transparansi | Halaman `/akun/privasi`: data apa yang disimpan, siapa yang bisa melihat, untuk apa, berapa lama (tabel retensi `04` §22). |
+| Hak akses & portabilitas | Tombol "Unduh data saya" (JSON + PDF) — Edge Function `export-my-data`. |
+| Hak koreksi | Kepala KK mengedit langsung; anggota meminta via kepala KK atau Ketua RT. |
+| Hak hapus | "Hapus akun" = **soft delete** (D31): akun auth di-*ban* permanen dan email diganti alamat acak tak terpakai (`auth.admin.updateUserById`), sesi dicabut, `profiles` dianonimkan (`full_name='Pengguna dihapus'`, HP/avatar null, `anonymized_at`), `device_tokens` dihapus, resident milik sendiri dinonaktifkan + identitas di `private.resident_identities` dihapus. Baris `auth.users` **tidak** dihapus karena banyak FK riwayat (laporan, panic, voting, pembayaran) merujuknya. Nama pada kuitansi (`receipts.snapshot`) tetap untuk audit keuangan — dijelaskan di kebijakan. |
+| Keamanan | Dokumen ini. |
+| Pejabat Pelindungan Data | Pengurus menunjuk satu orang (mis. sekretaris) sebagai kontak privasi; tercantum di Kebijakan Privasi. |
+| Notifikasi kegagalan pelindungan | Prosedur: deteksi → super_admin + kontak privasi menilai → pemberitahuan tertulis ke warga terdampak **≤ 3×24 jam** (prosedur & templat: `docs/runbooks/insiden-data.md`). |
+| Lokasi data | Supabase region Singapura (transfer lintas negara: diungkapkan di kebijakan privasi; Singapura memiliki PDPA setara). |
+
+## 10. Audit & Pemantauan
+- `audit_logs` untuk perubahan baris sensitif (trigger), `sensitive_access_logs` untuk buka NIK.
+- Halaman `/admin/audit` (super_admin, ketua_rw): filter tabel/aktor/tanggal.
+- Peringatan otomatis (notifikasi ke super_admin): > 10 reveal NIK/hari oleh satu aktor; pembayaran disetujui oleh akun yang sama dengan pengunggah; void transaksi > 3/hari; login pengurus dari perangkat baru.
+
+## 11. Checklist Keamanan per PR
+- [ ] Tabel baru: RLS enabled (+force bila sensitif), policy sesuai §4, FK terindeks, test pgTAP akses per peran (termasuk lintas RT & lintas estate).
+- [ ] RPC baru: `security definer`, `search_path=''`, cek estate + peran segar (jika sensitif), `revoke from public, anon`, test error.
+- [ ] Tidak ada PII di log/Sentry/URL query string.
+- [ ] Unggahan: bucket benar, path `{estate_id}/…`, validasi tipe & ukuran.
+- [ ] Teks dari pengguna dirender aman.
+- [ ] Tidak ada secret di kode klien.

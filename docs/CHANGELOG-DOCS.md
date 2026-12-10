@@ -1,0 +1,17 @@
+# Changelog Dokumen
+
+Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
+
+## 2026-12-10 — v1 (draft disetujui pengurus)
+- Set dokumen awal: README, 01–08, rencana Fase 0, runbooks, template legal, AGENTS.md.
+- Hasil review teknis (builder check) diterapkan:
+  - Ciphertext NIK/KK dipindah ke `private.resident_identities` / `private.household_identities` (revoke kolom tidak efektif) — D34.
+  - View yang membuka data ke warga diganti RPC `security definer` (`list_cameras`, `get_display_names`, `get_on_duty_security`) — D34.
+  - Klaim JWT dipecah menjadi `occupied_unit_ids` / `owned_unit_ids` + `household_move_in`; aturan akses penghuni vs pemilik — D29.
+  - Hanya security/koordinator yang menghentikan eskalasi panic; `join_panic_response` untuk pengurus/tetangga — D30.
+  - Hapus akun = soft delete — D31.
+  - Pencatatan kas untuk deposit & reklasifikasi; status `waiver_pending`; `void_receipt` di state diagram — D32.
+  - Undangan staf non-warga (`invite-staff`) — D33.
+  - Perbaikan kecil: `polls.auto_open`, kategori `transfer_in/out` & `unit_deposit_in/out`, `submit_payment(p_payment_id)`, `trigger_panic(p_unit_id)`, `update_finance_settings`, rekening vendor ke `vendor_bank_accounts`.
+- Keputusan pengurus: keuangan **terpusat**, tanpa kas RT — D24 (diubah dari usulan awal Claude).
+- Rotasi kunci identitas: `app_config.identity_key_version` + flag `identity_maintenance` + `private.reencrypt_identities` (dari `runbooks/rotasi-kunci.md`).

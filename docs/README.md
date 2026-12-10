@@ -1,0 +1,127 @@
+# Warga KIR — Dokumen Perencanaan
+
+> **Nama kerja aplikasi:** *Warga KIR* (bisa diganti; nama aplikasi disimpan di `estates.name` + konstanta `APP_NAME`, jangan di-hardcode di komponen).
+> **Klien pertama:** Perumahan KIR 2 (±500 rumah, dibagi per **RT** lalu **Blok**).
+> **Tanggal dokumen:** 2026-12-10 · **Status:** Draft v1 — menunggu persetujuan pengurus.
+
+Set dokumen ini adalah **sumber kebenaran tunggal (single source of truth)** untuk membangun aplikasi. Dokumen ditulis supaya AI Agent (atau developer) bisa langsung merencanakan dan membangun **tanpa bertanya balik** ke pengurus.
+
+---
+
+## 1. Daftar Dokumen
+
+| # | File | Isi | Dibaca saat |
+|---|------|-----|-------------|
+| 0 | `README.md` (ini) | Ringkasan, aturan untuk AI Agent, glosarium, log keputusan | Selalu, pertama kali |
+| 1 | [`01-prd.md`](01-prd.md) | Product Requirements: tujuan, peran, 20 fitur, user story, acceptance criteria, NFR | Sebelum mengerjakan fitur apa pun |
+| 2 | [`02-arsitektur.md`](02-arsitektur.md) | Stack, struktur folder, pendekatan yang dipilih + alternatif, konvensi kode, testing, deployment | Fase 0 & saat menambah modul |
+| 3 | [`03-design-system.md`](03-design-system.md) | Warna (sudah diverifikasi kontras), tipografi, spacing, komponen, pola layar, aturan WCAG 2.2 AA, sketsa layar | Setiap membuat UI |
+| 4 | [`04-database-schema.md`](04-database-schema.md) | Skema Postgres/Supabase lengkap: enum, tabel, constraint, indeks, view, trigger | Setiap menyentuh data |
+| 5 | [`05-security.md`](05-security.md) | Model ancaman, RBAC, RLS per tabel, enkripsi NIK, storage policy, UU PDP, audit | Setiap menyentuh data/akses |
+| 6 | [`06-alur-sistem.md`](06-alur-sistem.md) | Diagram alur (Mermaid) per fitur + state machine status | Saat mengerjakan fitur terkait |
+| 7 | [`07-api-backend.md`](07-api-backend.md) | RPC (Postgres functions), Edge Functions, cron job, notifikasi push, kontrak data | Saat mengerjakan logika server |
+| 8 | [`08-roadmap-tasks.md`](08-roadmap-tasks.md) | Fase 0–5, daftar tugas ber-ID, dependensi, Definition of Done | Saat merencanakan/mengambil tugas |
+| — | [`superpowers/plans/`](superpowers/plans/) | Rencana implementasi rinci per fase (saat ini: Fase 0) | Saat mengeksekusi fase |
+| — | [`runbooks/`](runbooks/) | Prosedur operasional: [setup lingkungan](runbooks/setup-lingkungan.md), [insiden data](runbooks/insiden-data.md), [backup & restore](runbooks/restore-backup.md), [rotasi kunci](runbooks/rotasi-kunci.md), [serah terima pengurus](runbooks/serah-terima-pengurus.md) | Operasional & go-live |
+| — | [`legal/`](legal/) | Template [Kebijakan Privasi](legal/kebijakan-privasi.md) & [Syarat Penggunaan](legal/syarat-penggunaan.md) (perlu ditinjau pengurus) | T1.30, layar daftar |
+| — | [`CHANGELOG-DOCS.md`](CHANGELOG-DOCS.md) | Riwayat perubahan dokumen | Setiap mengubah dokumen |
+| — | [`../AGENTS.md`](../AGENTS.md) | Ringkasan aturan untuk AI Agent di root repo | Otomatis dibaca agent |
+
+---
+
+## 2. Ringkasan Produk (1 menit)
+
+Aplikasi web + APK Android untuk administrasi digital perumahan, menggantikan grup WhatsApp, Excel bendahara, dan buku tamu kertas.
+
+- **Warga**: lihat & bayar IPL (transfer + unggah bukti), data keluarga, panic button, daftarkan tamu (QR), lapor masalah, pinjam aset, voting, lihat pengumuman & kegiatan, direktori UMKM, CCTV publik.
+- **Pengurus** (Ketua RW, Ketua RT, Bendahara, Sekretaris, Koordinator Security): verifikasi warga, verifikasi pembayaran, kas & laporan, dasbor kepatuhan, pengumuman, rapat, dokumen, vendor, maintenance.
+- **Security**: terima alarm panic (APK, alarm layar penuh), scan QR tamu, catat tamu manual, absensi shift.
+
+**Stack:** React 19 + Vite + TypeScript + TanStack Router/Query/Table/Form + Tailwind v4 + shadcn/ui (Radix) · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions, pg_cron, Vault) · Capacitor (APK Android) · Firebase Cloud Messaging (push).
+
+---
+
+## 3. Aturan Wajib untuk AI Agent
+
+Baca dan patuhi. Pelanggaran aturan bertanda 🔒 dianggap bug keamanan.
+
+1. **Ikuti dokumen, jangan berimprovisasi pada hal yang sudah diputuskan.** Jika dokumen bertentangan satu sama lain, urutan prioritas: `05-security` > `04-database-schema` > `01-prd` > `07-api-backend` > `06-alur-sistem` > `03-design-system` > `02-arsitektur` > `08-roadmap-tasks`. Catat konflik di `docs/CHANGELOG-DOCS.md` dan perbaiki dokumen yang kalah.
+2. 🔒 **Setiap tabel di schema `public` wajib RLS enabled** dengan policy sesuai `05-security.md`. Tidak ada tabel tanpa policy. Setiap migration baru yang membuat tabel wajib disertai test pgTAP RLS.
+3. 🔒 **`service_role` key tidak pernah masuk ke kode frontend / bundle / repo.** Hanya di secret Edge Functions.
+4. 🔒 **Setiap baris data domain memiliki `estate_id`** (multi-perumahan-ready). Semua query & policy memfilter `estate_id`.
+5. 🔒 **NIK & No. KK tidak pernah disimpan/dikirim/di-log dalam bentuk teks biasa** selain melalui RPC `set_resident_identity` dan `reveal_resident_identity` (lihat `05-security.md` §5).
+6. **Uang disimpan sebagai `bigint` rupiah** (tanpa desimal). Tidak boleh `float`/`numeric` dengan desimal untuk nominal.
+7. **Waktu disimpan sebagai `timestamptz` (UTC)**, ditampilkan dalam zona `Asia/Jakarta` (diambil dari `estates.timezone`). Tanggal periode tagihan = `date` hari pertama bulan.
+8. **Data keuangan tidak pernah di-`DELETE`.** Gunakan status `cancelled`/`void` + alasan. Hal ini juga berlaku untuk kuitansi, pembayaran, dan transaksi kas.
+9. **Bahasa UI: Bahasa Indonesia** (baku, ramah, singkat). Kode, nama tabel/kolom, commit message: **bahasa Inggris**. Semua teks UI lewat file i18n `src/locales/id.json` (siap tambah `en` nanti).
+10. **Aksesibilitas bukan opsional:** setiap PR UI lolos `axe` (Playwright) tanpa pelanggaran serius/kritis dan memenuhi checklist di `03-design-system.md` §9.
+11. **Satu tugas = satu PR kecil** dengan ID tugas dari `08-roadmap-tasks.md` di judul, mis. `[T1.07] Verifikasi pembayaran oleh bendahara`.
+12. **Jangan menambah dependensi** di luar daftar `02-arsitektur.md` §3 tanpa mencatat alasan di PR.
+13. **Generate tipe Supabase** (`supabase gen types typescript`) setiap kali migration berubah; jangan menulis tipe tabel manual.
+
+---
+
+## 4. Glosarium
+
+| Istilah | Arti | Nama di kode |
+|---|---|---|
+| Perumahan / Estate | Satu kawasan perumahan (mis. KIR 2) | `estates` |
+| RW | Rukun Warga — tingkat di atas RT; dalam aplikasi = level perumahan | (level `estate`) |
+| RT | Rukun Tetangga | `rts` |
+| Blok | Kelompok rumah dalam satu RT (mis. Blok C) | `blocks` |
+| Rumah / Unit | Satu kavling/rumah (mis. C-12) | `units` |
+| KK | Kartu Keluarga — satu keluarga yang tinggal di unit | `households` |
+| Kepala KK | Anggota KK dengan hubungan `kepala_keluarga` | `residents.relationship = 'kepala_keluarga'` |
+| Anggota / Warga | Orang yang tercatat dalam KK | `residents` |
+| Akun | Login aplikasi (tidak semua anggota punya akun, mis. anak kecil) | `auth.users` + `profiles` |
+| IPL | Iuran Pengelolaan Lingkungan — iuran bulanan per rumah | `bills.bill_type = 'ipl'` |
+| E-IPL | Tagihan & kuitansi IPL digital | `bills`, `payments`, `receipts` |
+| Iuran insidental | Iuran sekali waktu (17-an, sumbangan) | `levies` + `bills.bill_type = 'levy'` |
+| Kas | Rekening/kas tempat uang dicatat | `cash_accounts` |
+| Kepatuhan | Persentase rumah yang lunas | view `v_unit_billing_status` |
+| Panic | Sinyal darurat dari warga | `panic_events` |
+| Tamu | Pengunjung perumahan | `visitor_passes`, `visitor_logs` |
+| Pengurus | Pemegang peran selain `warga`/`security` | `user_roles` |
+
+---
+
+## 5. Log Keputusan
+
+Kolom **Oleh**: *Pengurus* = diputuskan pengguna dalam diskusi · *Claude* = keputusan desain Claude yang **perlu dicek** pengurus (boleh dikoreksi).
+
+| # | Keputusan | Oleh | Alasan |
+|---|---|---|---|
+| D01 | Aplikasi dibangun sendiri, bukan pakai RT Pintar/SIRUTin/Wargoo | Pengurus | Agar bisa custom sesuai alur KIR 2 |
+| D02 | Satu perumahan, tetapi data siap multi-perumahan (`estate_id` di semua tabel) | Pengurus | Murah sekarang, mahal jika dirombak nanti |
+| D03 | ±500 rumah, hierarki Perumahan → RT → Blok → Rumah | Pengurus | Struktur KIR 2 |
+| D04 | IPL sama rata semua rumah, per bulan | Pengurus | Kondisi saat ini |
+| D05 | Bayar via transfer + unggah bukti → verifikasi bendahara; payment gateway fase akhir (opsional) | Pengurus | Sesuai alur sekarang |
+| D06 | CCTV: tautan ke Hik-Connect dulu; live stream fase akhir | Pengurus | Sudah ada Hikvision; biaya minimal |
+| D07 | Panic → security bertugas + Ketua RT + tetangga satu blok | Pengurus | Respons tercepat |
+| D08 | Security pakai HP Android → APK wajib untuk security | Pengurus | Alarm andal |
+| D09 | Voting: 1 suara per rumah, rahasia, ada kuorum | Pengurus | Musyawarah warga |
+| D10 | NIK disimpan terenkripsi, hanya Ketua RT (RT terkait) yang bisa membuka | Pengurus | Kebutuhan surat pengantar |
+| D11 | Pendekatan A: satu kode React (Vite SPA) + Capacitor APK | Pengurus | Satu stack, murah dirawat |
+| D12 | Tagihan melekat ke **rumah**; pemilik penanggung default, bisa dialihkan ke penyewa | Claude | Rumah tetap, penghuni berganti |
+| D13 | Tidak ada denda keterlambatan (pengaturan tersedia, default nonaktif) | Claude | Tidak disebut pengurus |
+| D14 | Iuran insidental (17-an, dll.) didukung terpisah dari IPL | Claude | Umum di perumahan |
+| D15 | Kamera punya visibilitas `public` (semua warga) / `internal` (security & pengurus) | Claude | Privasi |
+| D16 | Pembatalan panic 10 detik: security & Ketua RT **langsung** dapat alarm; tetangga baru dapat setelah 10 detik jika tidak dibatalkan | Claude | Keselamatan didahulukan, tetangga terlindungi dari alarm palsu |
+| D17 | Eskalasi panic: 60 detik tanpa respons → semua security + pengurus RW | Claude | Mencegah alarm tak tertangani |
+| D18 | Pendaftaran: kode undangan per rumah → kepala KK daftar → Ketua RT verifikasi → kepala KK undang anggota | Claude | Mencegah akun palsu |
+| D19 | Hak voting milik **penghuni** (KK aktif), diwakili kepala KK; bisa didelegasikan ke anggota dewasa. Pengaturan bisa diubah ke "pemilik" | Claude | Musyawarah menyangkut penghuni |
+| D20 | No. KK diperlakukan sama seperti NIK (terenkripsi, opsional) | Claude | Sensitivitas setara |
+| D21 | Login: email + password (+ lupa password). Nomor HP disimpan sebagai kontak. OTP WhatsApp fase 5 | Claude | OTP SMS/WA berbayar & butuh provider |
+| D22 | MFA (TOTP) wajib untuk peran pengurus & bendahara; opsional untuk warga | Claude | Melindungi data & uang |
+| D23 | Font: Plus Jakarta Sans; warna utama "Hijau Asri" + aksen "Terakota" | Claude | Diminta pengguna untuk dipilihkan |
+| D24 | Keuangan **terpusat**: IPL & kas dikelola bendahara tingkat perumahan (boleh lebih dari satu orang berperan bendahara); **tidak ada kas RT** dan tidak ada bendahara ber-cakupan RT | Pengurus | Sesuai alur sekarang: satu bendahara menerima bukti |
+| D25 | Penamaan peran tambahan: `koordinator_security` untuk penyusun jadwal security | Claude | Jadwal butuh pemilik |
+| D26 | UMKM hanya direktori + tombol WhatsApp, tanpa transaksi | Claude | Menghindari tanggung jawab transaksi |
+| D27 | Kerahasiaan voting dijamin terhadap pengurus & admin aplikasi, **tidak mutlak** terhadap pemegang akses superuser database | Claude | Batas teknis yang jujur |
+| D28 | Hosting frontend: Cloudflare Pages (alternatif Vercel) | Claude | Gratis, CDN Asia |
+| D29 | Akses rumah: penghuni melihat urusan rumah sejak tanggal masuk; pemilik non-penghuni melihat urusan keuangan saja (bukan KK/tamu/panic); pengirim pembayaran tetap melihat pembayaran & kuitansinya setelah pindah. Tunggakan melekat ke rumah | Claude | Privasi penyewa & pemilik, tunggakan tidak "pindah" ke penghuni baru |
+| D30 | Hanya security/koordinator yang bisa "Saya menuju lokasi" (menghentikan eskalasi); pengurus/tetangga bisa "Saya juga membantu" | Claude | Alarm harus tetap sampai ke security |
+| D31 | Hapus akun = soft delete (ban + anonimisasi), bukan hapus baris auth | Claude | Riwayat keuangan & panic tetap utuh |
+| D32 | Kelebihan bayar & kode unik → deposit rumah; pemakaian deposit dicatat sebagai reklasifikasi kas (net 0) | Claude | Saldo kas & laporan IPL sama-sama benar |
+| D33 | Staf non-warga (security outsourcing, pengurus yang tidak tinggal di sini) masuk lewat undangan staf dari super_admin | Claude | Tidak punya kode rumah |
+| D34 | Data rahasia (ciphertext NIK/KK, rekening vendor) di tabel terpisah, bukan revoke kolom; data yang perlu dibuka ke warga lewat RPC, bukan view | Claude | Hasil review teknis |

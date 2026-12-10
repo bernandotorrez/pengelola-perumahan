@@ -1,0 +1,408 @@
+# 03 — Design System "Asri"
+
+> Target: **WCAG 2.2 level AA**. Semua pasangan warna di dokumen ini **sudah dihitung rasio kontrasnya** (rumus WCAG relative luminance). Jangan membuat pasangan warna baru tanpa mengecek kontras (target: teks ≥ 4.5:1, teks besar ≥ 18.66px bold/24px reguler ≥ 3:1, komponen UI & ikon bermakna ≥ 3:1).
+
+## 1. Prinsip Desain
+
+1. **Tenang & terpercaya** — warna hijau alam untuk rasa "rumah & lingkungan asri", aksen terakota seperti genteng. Uang dan keamanan butuh kesan stabil, bukan ramai.
+2. **Jelas untuk semua umur** — teks dasar 16px, tombol besar, satu aksi utama per layar, label selalu terlihat (tidak hanya ikon).
+3. **Status tidak pernah hanya warna** — selalu ikon + teks.
+4. **Darurat selalu dekat** — tombol panic dapat dijangkau dari layar mana pun di area warga.
+5. **Mobile-first untuk warga & security, desktop-first untuk pengurus** — satu komponen, dua kepadatan.
+6. **Memaafkan kesalahan** — konfirmasi untuk aksi berisiko, "Urungkan" untuk aksi ringan, draf tersimpan otomatis di form panjang.
+
+## 2. Warna
+
+### 2.1 Palet Dasar
+
+**Primary — "Hijau Asri"** (identitas, aksi utama)
+| Token | Hex | Pemakaian |
+|---|---|---|
+| `primary-50` | `#E8F5F1` | latar lembut, badge info primer |
+| `primary-100` | `#CCEAE0` | hover latar, sel heatmap |
+| `primary-200` | `#99D4C2` | border aktif lembut |
+| `primary-300` | `#5FB9A0` | ilustrasi |
+| `primary-400` | `#2C9C80` | ilustrasi, grafik |
+| `primary-500` | `#0E8A70` | ikon besar/teks ≥ 24px saja (4.30:1 putih) |
+| `primary-600` | `#0B7A64` | **tombol utama** (teks putih 5.27:1), link pada putih |
+| `primary-700` | `#08614F` | hover/pressed tombol, link (7.41:1 pada putih), `theme-color` |
+| `primary-800` | `#064C3E` | teks di atas `primary-50` (8.89:1) |
+| `primary-900` | `#043A30` | header gelap |
+
+**Accent — "Terakota"** (sorotan, CTA sekunder, ilustrasi; hemat dipakai)
+| Token | Hex | Pemakaian |
+|---|---|---|
+| `accent-50` | `#FBEFE8` | latar sorotan |
+| `accent-100` | `#F6D9CA` | |
+| `accent-300` | `#E08D66` | ilustrasi |
+| `accent-600` | `#B4532A` | tombol aksen (teks putih 4.99:1), badge "Baru" |
+| `accent-700` | `#93401F` | teks di atas `accent-50` (6.22:1) |
+
+**Neutral — "Abu Daun"** (sedikit kehijauan agar serasi)
+| Token | Hex | Pemakaian |
+|---|---|---|
+| `neutral-0` | `#FFFFFF` | surface (kartu, input) |
+| `bg` | `#FAF8F5` | latar halaman (krem hangat) |
+| `neutral-50` | `#F4F6F5` | latar sekunder, baris tabel selang-seling |
+| `neutral-100` | `#E6EAE8` | divider tebal, skeleton |
+| `neutral-200` | `#D3D9D6` | divider/border dekoratif (non-interaktif) |
+| `neutral-300` | `#B3BCB8` | ilustrasi, disabled border |
+| `neutral-400` | `#7D8983` | **border input & kontrol** (3.63:1 putih; 3.43:1 pada bg) |
+| `neutral-500` | `#66726D` | teks placeholder/meta minimum (5.01:1 putih) |
+| `neutral-600` | `#4F5B56` | teks sekunder (7.09:1 putih; 6.69:1 bg) |
+| `neutral-700` | `#3A4541` | ikon default |
+| `neutral-900` | `#1C2421` | teks utama (14.97:1 pada bg) |
+
+**Semantik**
+| Peran | Latar lembut (`-50`) | Teks di latar lembut (`-800`) | Solid (teks putih) |
+|---|---|---|---|
+| Success / Lunas | `#E9F7EE` | `#0F5C2D` (7.34:1) | `success-700 #157A3D` (5.41:1) |
+| Warning / Menunggu | `#FEF5E7` | `#7A4505` (7.25:1) | `warning-700 #A15C07` (5.19:1) |
+| Danger / Gagal / Tunggakan | `#FDECEC` | `#8E1B1B` (7.92:1) | `danger-600 #C62828` (5.62:1) |
+| Info | `#EAF2FB` | `#164A84` (7.92:1) | `info-700 #1D5FA8` (6.45:1) |
+| **Panic** | — | — | `panic = danger-600 #C62828` + teks putih |
+
+**Focus ring:** `info-700 #1D5FA8`, 2px solid + offset 2px (6.09:1 pada bg) — kontras ≥ 3:1 terhadap latar dan terhadap komponen.
+
+### 2.2 Mode Gelap (direkomendasikan untuk security shift malam; tersedia untuk semua)
+| Token | Hex | Kontras teruji |
+|---|---|---|
+| `bg` | `#0F1A17` | — |
+| `surface` | `#17241F` | — |
+| `surface-raised` | `#1F2E29` | — |
+| `text` | `#ECF2EF` | 15.68:1 pada bg |
+| `text-muted` | `#A9B8B1` | 7.78:1 pada surface |
+| `border-control` | `#6B7B74` | 3.60:1 pada surface |
+| `divider` | `#2B3A35` | dekoratif |
+| `primary` (tombol) | `#4FC9A8`, teks tombol `#062019` | 8.35:1 ; primary sebagai teks pada bg 8.69:1 |
+| `accent` | `#F0A07A` | 7.65:1 pada surface |
+| `success` | `#6FD39A` | 8.76:1 |
+| `warning` | `#F5C04A` | 9.57:1 |
+| `danger` (teks) | `#FF8A80` | 7.03:1 ; tombol panic tetap `#C62828` + putih |
+| `info` / focus | `#8DBDF5` | 8.20:1 / 9.09:1 |
+
+### 2.3 Implementasi Token
+- Token sebagai CSS variables di `src/styles/tokens.css` (`:root` dan `[data-theme="dark"]`), dipetakan ke Tailwind v4 lewat `@theme` (`--color-primary-600: …`).
+- Token **semantik** yang dipakai komponen: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-border-control`, `--color-divider`, `--color-action`, `--color-action-hover`, `--color-on-action`, `--color-focus`, `--color-success-*`, `--color-warning-*`, `--color-danger-*`, `--color-info-*`. Komponen **tidak** memakai hex langsung.
+- Tema: ikuti sistem (`prefers-color-scheme`) dengan pilihan manual Terang/Gelap/Sistem di Akun.
+
+### 2.4 Status → Warna + Ikon + Label (wajib konsisten)
+| Domain | Status (enum DB) | Label UI | Gaya | Ikon (lucide) |
+|---|---|---|---|---|
+| Tagihan | `unpaid` | Belum bayar | danger-soft | `CircleAlert` |
+| | `pending_verification` | Menunggu verifikasi | warning-soft | `Clock` |
+| | `paid` | Lunas | success-soft | `CircleCheck` |
+| | `waiver_pending` | Menunggu persetujuan pembebasan | warning-soft | `Hourglass` |
+| | `waived` | Dibebaskan | info-soft | `HandHeart` |
+| | `cancelled` | Dibatalkan | neutral | `CircleSlash` |
+| Pembayaran | `pending` / `approved` / `rejected` | Diperiksa / Disetujui / Ditolak | warning / success / danger | `Clock` / `CircleCheck` / `CircleX` |
+| KK | `pending_verification` / `verified` / `rejected` / `moved_out` | Menunggu verifikasi / Terverifikasi / Ditolak / Pindah | warning / success / danger / neutral | |
+| Laporan | `new` / `in_progress` / `resolved` / `rejected` | Baru / Diproses / Selesai / Ditolak | info / warning / success / neutral | |
+| Panic | `active` / `acknowledged` / `resolved` / `false_alarm` / `cancelled` | AKTIF / Ditangani / Selesai / Alarm palsu / Dibatalkan | panic solid (berkedip dimatikan bila reduced-motion) / warning / success / neutral / neutral | `Siren` |
+| Tamu | `awaiting_host` / `checked_in` / `checked_out` / `denied` | Menunggu tuan rumah / Di dalam / Sudah keluar / Ditolak | warning / success / neutral / danger | |
+
+Pemetaan lengkap enum ↔ label ada di `04-database-schema.md` §2 dan `src/locales/id.json` (`status.<domain>.<value>`).
+
+### 2.5 Palet Grafik
+- Kategorikal (urutan pakai): `#0B7A64`, `#B4532A`, `#1D5FA8`, `#A15C07`, `#7B3F8C`, `#4F5B56`. Bedakan seri juga dengan **pola/marker** dan label langsung, bukan legenda saja.
+- Heatmap kepatuhan (5 kelas, **setiap sel berteks persentase**):
+  | Rentang | Latar | Teks | Kontras |
+  |---|---|---|---|
+  | 0–49% | `#FDECEC` | `#8E1B1B` | 7.92:1 |
+  | 50–74% | `#FEF5E7` | `#7A4505` | 7.25:1 |
+  | 75–89% | `#CCEAE0` | `#064C3E` | 7.77:1 |
+  | 90–99% | `#99D4C2` | `#043A30` | 7.59:1 |
+  | 100% | `#0B7A64` | `#FFFFFF` | 5.27:1 |
+  - Semua warna kategorikal ≥ 4.99:1 terhadap putih (aman sebagai garis/teks label).
+- Setiap grafik punya tombol "Lihat sebagai tabel" dan `<figcaption>` ringkasan teks (mis. "Kepatuhan naik dari 72% ke 88% dalam 6 bulan").
+
+## 3. Tipografi
+
+- **Font:** **Plus Jakarta Sans** (desainer Indonesia, terbaca baik di layar kecil), self-host via `@fontsource-variable/plus-jakarta-sans`, `font-display: swap`. Fallback: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- Angka nominal & tabel: `font-variant-numeric: tabular-nums`.
+- Semua ukuran dalam `rem` (mendukung zoom 200% & pengaturan font OS).
+
+| Token | Mobile (px/line-height) | Desktop | Berat | Pakai |
+|---|---|---|---|---|
+| `display` | 30/38 | 36/44 | 700 | angka besar dasbor, total tagihan |
+| `h1` | 24/32 | 28/36 | 700 | judul halaman |
+| `h2` | 20/28 | 22/30 | 600 | judul bagian |
+| `h3` | 18/26 | 18/26 | 600 | judul kartu |
+| `body` | **16/24** | 16/24 | 400 | teks dasar (minimum untuk konten) |
+| `body-strong` | 16/24 | 16/24 | 600 | |
+| `body-sm` | 14/20 | 14/20 | 400 | meta sekunder, tabel padat admin |
+| `caption` | 13/18 | 13/18 | 500 | stempel waktu — **tidak** untuk info penting |
+| `button` | 16/24 | 15/22 (admin padat) | 600 | |
+
+**Mode Teks Besar** (Akun → Tampilan): menaikkan `html { font-size }` ke 112.5% atau 125%. Layout wajib tetap utuh (uji di 125% + zoom browser 200%).
+
+Panjang baris konten 45–75 karakter (`max-w-prose`).
+
+## 4. Spasi, Radius, Bayangan, Grid
+
+- **Spasi** (basis 4px): `1=4, 2=8, 3=12, 4=16, 5=20, 6=24, 8=32, 10=40, 12=48, 16=64`. Padding halaman mobile 16, desktop 24–32. Jarak antar-kartu 12 (mobile) / 16 (desktop).
+- **Radius:** `sm 6` (badge), `md 10` (tombol, input), `lg 14` (kartu), `xl 20` (bottom sheet, dialog mobile), `full` (avatar, tombol panic).
+- **Bayangan** (diwarnai hijau-abu, halus): `sm: 0 1px 2px rgb(28 36 33 / .06)`, `md: 0 4px 12px rgb(28 36 33 / .08)`, `lg: 0 12px 32px rgb(28 36 33 / .12)`. Gelap: pakai `surface-raised`, bukan bayangan.
+- **Breakpoint:** `sm 640`, `md 768`, `lg 1024`, `xl 1280`. Warga: satu kolom ≤ 768, dua kolom di atas (maks lebar konten 1120). Admin: sidebar ≥ 1024, drawer di bawahnya.
+- **Target sentuh:** minimal **44×44** px di area warga & admin (melebihi 24px WCAG 2.5.8); **56px** tinggi tombol aksi utama mode security; tombol panic nav 64px, layar darurat 168px.
+
+## 5. Ikon, Ilustrasi, Gerak
+
+- Ikon: `lucide-react`, stroke 2, ukuran 20 (inline) / 24 (nav) / 32 (kartu aksi). Ikon tanpa teks wajib `aria-label`; ikon dekoratif `aria-hidden`.
+- Ilustrasi empty state: gaya garis sederhana dua warna (primary-300 + accent-300) bertema rumah, taman, gerbang. Selalu ada teks penjelas + aksi.
+- Gerak: durasi 150–250ms `ease-out`; bottom sheet 250ms. `prefers-reduced-motion: reduce` → hilangkan transisi non-esensial, ganti animasi lingkaran tahan-panic dengan indikator angka "3…2…1" statis yang berganti.
+- Tidak ada konten berkedip > 3×/detik (WCAG 2.3.1). Status panic "AKTIF" berdenyut 1×/1,5 s (opasitas), dimatikan di reduced-motion.
+
+## 6. Komponen (shadcn/ui yang disesuaikan)
+
+Setiap komponen punya state: default, hover, focus-visible, active/pressed, disabled, loading, error (jika relevan). Contoh ditulis di Storybook-lite (`src/components/ui/*.stories.tsx` opsional) atau halaman `/dev/ui` (hanya env dev).
+
+| Komponen | Spesifikasi penting |
+|---|---|
+| **Button** | Varian: `primary` (primary-600/putih), `secondary` (primary-50/primary-800), `outline` (border neutral-400), `ghost`, `destructive` (danger-600/putih), `accent`. Ukuran: `md` 44px (default), `lg` 52px (CTA mobile), `sm` 36px (hanya tabel admin; area klik tetap ≥ 24px). Loading: spinner + teks tetap ("Menyimpan…"), `aria-busy`. Ikon kiri opsional. |
+| **Input / Textarea** | Tinggi 44, border `neutral-400`, radius md, label di atas (selalu terlihat, bukan placeholder). Hint di bawah label. Error: border danger-600 + ikon + teks error `danger-800` di bawah, `aria-invalid`, `aria-describedby`. Wajib: tanda "(wajib)" teks, bukan hanya `*`. |
+| **MoneyInput** | Prefiks "Rp", format ribuan saat ketik (`150.000`), `inputmode="numeric"`, nilai disimpan integer. |
+| **PhoneInput** | Prefiks `+62`, normalisasi `08xx` → `628xx`, `inputmode="tel"`, `autocomplete="tel"`. |
+| **NIKInput** | 16 digit, `inputmode="numeric"`, `autocomplete="off"`, tampil dikelompokkan `3275 0112 3456 0012`, tombol tampil/sembunyi; setelah tersimpan berubah menjadi teks tersamar + tombol "Ganti NIK". |
+| **Select / Combobox** | Radix Select / Command; dapat dicari (mis. pilih rumah "C-12"). |
+| **DatePicker** | Kalender + input teks `dd/mm/yyyy` (alternatif keyboard). Locale id, minggu mulai Senin. |
+| **FileUpload** | Tombol "Pilih file" + area tarik-lepas (tarik bukan satu-satunya cara, WCAG 2.5.7) + "Ambil foto" (kamera, mobile). Pratinjau thumbnail, progres, hapus. Validasi tipe & ukuran sebelum unggah dengan pesan jelas. |
+| **Card** | surface putih, radius lg, padding 16, bayangan sm. Kartu yang bisa diklik: seluruh kartu satu `<a>`/`<button>`, focus ring di kartu. |
+| **StatCard** | label (body-sm muted), angka (display), delta dengan ikon panah + teks ("naik 4%"), tautan detail. |
+| **StatusBadge** | Dari tabel §2.4; tinggi 24, radius sm, ikon 14 + label. |
+| **DataTable** | TanStack Table; header sortable (`aria-sort`), filter di atas, pilihan baris (checkbox ber-label), aksi massal, paginasi. **≤ 768px berubah jadi daftar kartu**. Sticky header. Baris kosong → EmptyState. |
+| **Tabs** | Radix Tabs; panah kiri/kanan berpindah. Di mobile bisa scroll horizontal dengan indikator. |
+| **Dialog** | Radix Dialog; fokus terjebak, Esc menutup, fokus kembali ke pemicu. Mobile: tampil sebagai bottom sheet. Judul wajib. |
+| **ConfirmDialog** | Untuk aksi tak dapat dibatalkan: judul berupa pertanyaan, isi menjelaskan akibat, tombol aksi berlabel spesifik ("Tolak pembayaran", bukan "OK"). |
+| **Toast** (sonner) | Atas-tengah mobile / bawah-kanan desktop; `role="status"`; minimal 5 s, berhenti saat hover/fokus; aksi "Urungkan" bila relevan. Error penting **bukan** toast — gunakan Alert inline. |
+| **Alert/Banner** | Info/sukses/peringatan/bahaya dengan ikon + judul + teks + aksi. |
+| **EmptyState** | Ilustrasi, judul, penjelasan, 1 aksi utama. |
+| **Skeleton** | Untuk muatan > 300ms; `aria-busy` di kontainer. |
+| **Timeline** | Riwayat status (tagihan, laporan, panic): ikon, label, waktu, pelaku. |
+| **Stepper** | Proses bertahap (bayar: Pilih tagihan → Transfer → Unggah bukti). `aria-current="step"`. |
+| **BottomNav** (warga mobile) | 5 item: Beranda · Tagihan · **[Darurat]** · Info · Akun. Item tengah = PanicNavButton (lingkaran merah 64px, menonjol 12px ke atas, label "Darurat"). Item aktif: ikon terisi + teks tebal + indikator garis (bukan warna saja). Tinggi 64 + safe-area. |
+| **Sidebar** (admin) | Grup: Ringkasan · Warga · Keuangan · Keamanan · Komunitas · Operasional · Pengaturan. Bisa diciutkan (ikon + tooltip). Badge jumlah antrean (mis. Verifikasi 12). |
+| **PageHeader** | Tombol kembali (mobile), judul h1, aksi utama kanan. |
+| **PanicButton** | Lihat §7.4. |
+| **QRCard** | QR ≥ 240px, kontras hitam-putih murni, nama tamu, berlaku s/d, tombol Bagikan/Unduh. Kecerahan layar tidak diubah otomatis. |
+| **ScannerView** | Kamera penuh, bingkai bidik, tombol senter, tombol "Ketik kode manual" (alternatif). Hasil diumumkan via `aria-live`. |
+| **Charts** | Recharts dengan palet §2.5, tooltip juga bisa diakses keyboard, tombol tabel alternatif. |
+
+## 7. Pola Layar & Sketsa
+
+### 7.1 Beranda Warga (mobile 360–430px)
+```
+┌──────────────────────────────────────┐
+│ Selamat pagi, Bu Sari        🔔(3)  │  ← h2 + tombol notifikasi ber-label
+│ Blok C-12 · RT 03                    │
+├──────────────────────────────────────┤
+│ ┌──────────────────────────────────┐ │
+│ │ IPL Desember 2026                │ │  ← kartu tagihan (paling penting)
+│ │ Rp 150.000    [⚠ Belum bayar]    │ │
+│ │ Jatuh tempo 10 Des               │ │
+│ │ [      Bayar sekarang       ]    │ │  ← tombol lg primary
+│ └──────────────────────────────────┘ │
+│ 🛡 Security bertugas: Pak Joko (Pos 1)│
+│                                      │
+│ Akses cepat                          │
+│ [🧾Tamu] [📣Lapor] [📦Pinjam] [🗳Voting]│  ← grid 4 kolom, ikon+label, 72px
+│ [📹CCTV] [🏪UMKM] [📅Kegiatan][💰Kas] │
+│                                      │
+│ Pengumuman terbaru         Lihat semua│
+│ 📌 Kerja bakti Minggu 14 Des         │
+│    Kegiatan · 2 jam lalu             │
+│ ─────────────────────────────────    │
+│ Jadwal fogging Blok A–D              │
+│                                      │
+│ Kegiatan minggu ini                  │
+│ Min 14 · 06.00  Senam pagi · Lapangan│
+├──────────────────────────────────────┤
+│ 🏠Beranda 🧾Tagihan (🚨) 📣Info 👤Akun │  ← BottomNav, Darurat di tengah
+└──────────────────────────────────────┘
+```
+
+### 7.2 Bayar IPL (stepper 3 langkah)
+```
+Langkah 1 dari 3 · Pilih tagihan
+☑ Oktober 2026      Rp 150.000  [Belum bayar]
+☑ November 2026     Rp 150.000  [Belum bayar]
+☑ Desember 2026     Rp 150.000  [Belum bayar]
+☐ + Bayar bulan berikutnya (Jan 2027)
+──────────────────────────────
+Total                  Rp 450.000
+[            Lanjut            ]
+
+Langkah 2 dari 3 · Transfer
+Transfer tepat Rp 450.000 ke:
+Bank BCA · 123 456 7890  [Salin]
+a.n. Paguyuban Warga KIR 2
+ⓘ Simpan bukti transfer, Anda perlu mengunggahnya.
+[      Saya sudah transfer      ]
+
+Langkah 3 dari 3 · Unggah bukti
+[📷 Ambil foto]  [📁 Pilih file]
+Tanggal transfer  [10/12/2026]
+Bank asal (opsional) [ BRI ▾ ]
+[         Kirim bukti          ]
+→ Sukses: "Bukti terkirim. Bendahara akan memeriksa dalam 1–2 hari.
+   Kami kabari lewat notifikasi."
+```
+
+### 7.3 Verifikasi Pembayaran — Bendahara (desktop ≥ 1024)
+```
+┌ Sidebar ┐┌ Verifikasi Pembayaran (12 menunggu) ───────────────────────────┐
+│ Keuangan││ Filter: [RT ▾] [Metode ▾] [Cari rumah…]                         │
+│ >Verif 12││┌ Antrean ─────────────┐┌ Detail ───────────────────────────────┐│
+│ Tagihan ││ │▶ C-12 Bu Sari        ││ C-12 · Bu Sari · RT 03                ││
+│ Kas     ││ │  Rp450.000 · 2 hr lalu││ Tagihan: Okt, Nov, Des 2026 = 450.000 ││
+│ Laporan ││ │  A-03 Pak Budi       ││ Transfer: 10 Des, BRI → BCA          ││
+│ Kepatuhan││ │  Rp150.000 · 1 hr    ││ ┌─────────────────────┐              ││
+│         ││ │  …                   ││ │  [gambar bukti,     │  🔍 Perbesar ││
+│         ││ └──────────────────────┘│ │   zoom & putar]     │              ││
+│         ││                          │ └─────────────────────┘              ││
+│         ││                          │ Nominal di bukti cocok? ○Ya ○Tidak   ││
+│         ││                          │ [✓ Setujui (A)]  [✕ Tolak (R)]       ││
+│         ││                          │ Pintasan: J/K pindah antrean          ││
+└─────────┘└──────────────────────────┴───────────────────────────────────────┘
+```
+Pintasan keyboard satu huruf (A/R/J/K) **hanya aktif saat fokus di panel antrean** dan bisa dimatikan (WCAG 2.1.4).
+
+### 7.4 Panic Button
+```
+Layar /darurat (dibuka dari tombol tengah)
+┌──────────────────────────────────┐
+│   Darurat                         │
+│   Tekan dan tahan 3 detik         │
+│                                   │
+│          ╭───────────╮            │
+│          │    🚨     │  168px     │  ← lingkaran danger-600, progres
+│          │  TAHAN    │            │     ring putih mengisi 3 detik
+│          ╰───────────╯            │
+│                                   │
+│   Sulit menahan? [Kirim dengan    │  ← alternatif satu ketuk → konfirmasi
+│                   konfirmasi]     │
+│   ☎ Telepon Pos Security 0812…    │
+└──────────────────────────────────┘
+Setelah terkirim:
+┌──────────────────────────────────┐
+│ ● SINYAL DARURAT TERKIRIM         │ ← aria-live assertive
+│ Pilih jenis (opsional, 5 dtk):    │
+│ [🔥 Kebakaran ] [🚨 Kejahatan ]    │  ← tombol 2×2, 96px tinggi
+│ [🏥 Medis     ] [⚠ Lainnya   ]    │
+│ Tetangga diberi tahu dalam 8 dtk  │
+│ [  Batalkan (tidak sengaja)  ]    │
+│ Status: Menunggu respons security │
+│ ✓ Pak Joko menuju lokasi (14.03)  │
+└──────────────────────────────────┘
+```
+
+### 7.5 Mode Security (APK, tema gelap default)
+```
+┌──────────────────────────────────┐
+│ Pak Joko · Shift Malam 22–06      │
+│ Pos Utama   [Selesai jaga]        │
+├──────────────────────────────────┤
+│ ⚠ 1 PANIC AKTIF  C-12 Kebakaran  │ ← banner merah, tap → detail
+├──────────────────────────────────┤
+│ [   📷  SCAN QR TAMU   ]   56px   │
+│ [   ✍  TAMU TANPA QR   ]   56px   │
+│ [   🛵  KURIR / OJOL    ]   56px   │
+├──────────────────────────────────┤
+│ Tamu di dalam (7)       Lihat     │
+│ Budi → C-12  masuk 21.40 [Keluar] │
+│ Menunggu tuan rumah (1)           │
+│ Andi → A-03  ⏳ 1:24              │
+└──────────────────────────────────┘
+Alarm panic (layar penuh, mengalahkan layar kunci):
+┌──────────────────────────────────┐
+│ 🚨 DARURAT — KEBAKARAN            │
+│ Blok C-12 · RT 03                 │
+│ Bu Sari · 0812-xxxx  [☎ Telepon]  │
+│ [denah blok, C-12 berkedip]       │
+│ [   SAYA MENUJU LOKASI   ] 64px   │
+│ [ Matikan suara ]                 │
+└──────────────────────────────────┘
+```
+
+### 7.6 Dasbor Kepatuhan (desktop)
+```
+[88% rumah lunas Des] [Rp 66,0 jt / 75,0 jt] [23 rumah ≥3 bln] [12 menunggu verif]
+┌ Tren 12 bulan (garis % + batang Rp) ─────────┐ [Lihat sebagai tabel]
+└───────────────────────────────────────────────┘
+Peta panas Blok × Bulan
+        Jul  Agu  Sep  Okt  Nov  Des
+Blok A  95%  97%  92%  90%  96%  88%
+Blok B  71%  74%  80%  78%  83%  69%
+...
+Rumah menunggak   [Kirim pengingat ke terpilih]
+☐ B-07 Pak X  4 bulan  Rp600.000  terakhir bayar Agu 2026
+```
+
+### 7.7 Kartu QR Tamu (publik `/g/{token}`)
+```
+Warga KIR 2 — Kartu Tamu
+[ QR 260px ]
+Budi Santoso
+Tujuan: Blok C
+Berlaku: 10 Des 2026, 00.00–23.59
+Tunjukkan QR ini ke petugas di gerbang.
+```
+
+### 7.8 Struktur Admin (desktop)
+Sidebar kiri 264px · konten maks 1280px · halaman daftar = PageHeader + filter bar + DataTable; halaman detail = dua kolom (info utama 2/3, panel samping status/riwayat 1/3).
+
+## 8. Konten & Microcopy
+
+- Sapaan **"Anda"**, kalimat aktif dan pendek. Nama tombol = kata kerja + objek ("Kirim bukti", "Setujui pembayaran").
+- Hindari jargon: "Bukti transfer", bukan "proof of payment"; "Rumah", bukan "unit"; "Data keluarga", bukan "household".
+- Pesan error = apa yang salah + cara memperbaiki: "Ukuran file 8 MB terlalu besar. Maksimal 5 MB — coba foto ulang atau kompres PDF."
+- Konfirmasi menyebut akibat: "Pembayaran ditolak. Bu Sari akan menerima alasan penolakan dan bisa mengunggah ulang."
+- Angka & waktu relatif + absolut: "2 jam lalu" dengan `title`/teks pendukung "10 Des 2026, 08.15".
+- Status darurat memakai huruf kapital terbatas hanya untuk "DARURAT"/"AKTIF".
+
+## 9. Aksesibilitas (WCAG 2.2 AA)
+
+### 9.1 Aturan Implementasi
+| Kriteria | Aturan konkret di aplikasi ini |
+|---|---|
+| 1.1.1 Teks alternatif | Foto laporan/UMKM: alt dari judul + "foto 1 dari 3". Bukti transfer: "Bukti transfer dari C-12, 10 Des". Ikon dekoratif `aria-hidden`. |
+| 1.3.1 Info & relasi | Heading berurutan (satu `h1` per halaman), landmark `header/nav/main/aside`, tabel data pakai `<th scope>`, form pakai `<label for>`, grup radio pakai `fieldset/legend`. |
+| 1.3.5 Tujuan input | `autocomplete` pada nama, email, tel, password (`current-password`/`new-password`), `one-time-code`. |
+| 1.4.1 Penggunaan warna | Status = ikon + teks. Link dalam paragraf bergaris bawah. Heatmap bertekst. |
+| 1.4.3 / 1.4.11 Kontras | Gunakan hanya pasangan di §2. Border kontrol `neutral-400`. |
+| 1.4.4 / 1.4.10 Ubah ukuran & reflow | Unit `rem`; tidak ada scroll horizontal pada lebar 320 CSS px (kecuali tabel data — beri scroll di kontainernya sendiri). |
+| 1.4.12 Spasi teks | Tidak ada tinggi tetap pada kontainer teks. |
+| 1.4.13 Konten hover/fokus | Tooltip dapat ditutup (Esc), dapat di-hover, tetap tampil. |
+| 2.1.1 / 2.1.2 Keyboard | Semua aksi bisa dengan keyboard; tidak ada jebakan fokus (kecuali dialog modal yang benar). |
+| 2.1.4 Pintasan karakter | Pintasan satu huruf bisa dimatikan & hanya aktif saat fokus di komponen. |
+| 2.2.1 Batas waktu | Sesi habis: peringatan 2 menit sebelumnya + "Perpanjang". Tampilan NIK 60 detik: bisa diperpanjang. Jendela batal panic 10 detik adalah batas waktu keselamatan (pengecualian *real-time*), tetapi pembatalan tetap mungkin setelahnya (dengan alasan). |
+| 2.3.1 Kedipan | Tidak ada kedip > 3×/detik. |
+| 2.4.1 Bypass | Tautan "Langsung ke konten" sebagai elemen fokus pertama. |
+| 2.4.2 Judul halaman | `document.title` = "Halaman — Warga KIR" diatur setiap route. |
+| 2.4.3 / 2.4.7 Fokus | Urutan logis; focus ring §2.1 selalu terlihat (`:focus-visible`). Setelah navigasi route, fokus dipindah ke `h1`. |
+| 2.4.11 Fokus tidak tertutup | Bottom nav & header sticky tidak menutupi elemen berfokus: `scroll-padding-bottom: 88px; scroll-padding-top: 72px`. |
+| 2.5.1 Gestur | Tahan-3-detik panic punya alternatif satu ketuk + konfirmasi. Geser (swipe) selalu punya tombol. |
+| 2.5.3 Label dalam nama | Nama aksesibel memuat teks terlihat. |
+| 2.5.7 Gerakan menyeret | Unggah file, urut opsi voting, kalender: ada alternatif tombol. |
+| 2.5.8 Ukuran target | Minimum 44×44 (melebihi syarat 24). |
+| 3.1.1 Bahasa | `<html lang="id">`. |
+| 3.2.6 Bantuan konsisten | Tautan "Bantuan" & nomor pos security di lokasi yang sama (menu Akun & footer admin). |
+| 3.3.1 / 3.3.3 Error | Pesan error teks spesifik + saran. |
+| 3.3.4 Pencegahan error (keuangan/hukum) | Pembayaran & voting: layar ringkasan sebelum kirim; voting tidak dapat diubah → konfirmasi eksplisit. Verifikasi bendahara: tolak bisa diurungkan 10 detik. |
+| 3.3.7 Entri berulang | Data rumah/nama otomatis terisi; tidak meminta ulang info yang sudah diberikan dalam proses yang sama. |
+| 3.3.8 Autentikasi aksesibel | Boleh tempel password & pengelola sandi; tanpa CAPTCHA kognitif; OTP bisa ditempel (`autocomplete="one-time-code"`). |
+| 4.1.2 Nama, peran, nilai | Komponen Radix; custom control wajib `role`/`aria-*` benar. |
+| 4.1.3 Pesan status | Toast `role="status"`; status panic `aria-live="assertive"`; hasil scan QR `aria-live="polite"`. |
+
+### 9.2 Pengujian Otomatis
+- `@axe-core/playwright` pada setiap halaman di E2E (tag `wcag2a, wcag2aa, wcag21aa, wcag22aa`) → 0 pelanggaran serius/kritis.
+- `eslint-plugin-jsx-a11y` mode `strict`.
+
+### 9.3 Checklist Manual per Fase
+- [ ] Navigasi penuh hanya keyboard di alur kritis (daftar, bayar, verifikasi, panic, tamu, voting).
+- [ ] NVDA + Chrome (desktop) dan TalkBack (APK) pada alur kritis.
+- [ ] Zoom 200% dan lebar 320px — tidak ada konten terpotong.
+- [ ] Mode Teks Besar 125%.
+- [ ] Mode gelap: semua layar terbaca.
+- [ ] `prefers-reduced-motion`.
+- [ ] Uji dengan 3 warga lansia (55+) untuk bayar IPL & panic.
