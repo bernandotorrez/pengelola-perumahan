@@ -1,0 +1,261 @@
+{
+  "app": {
+    "name": "Warga KIR",
+    "subtitle": "Perumahan KIR 2"
+  },
+  "common": {
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "cancel": "Batal",
+    "back": "Kembali",
+    "retry": "Coba lagi",
+    "loading": "Memuat…",
+    "required": "(wajib)",
+    "optional": "(opsional)",
+    "coming_soon": "Segera hadir",
+    "skip_to_content": "Langsung ke konten",
+    "search": "Cari",
+    "close": "Tutup",
+    "confirm": "Konfirmasi",
+    "delete": "Hapus",
+    "edit": "Ubah",
+    "add": "Tambah",
+    "submit": "Kirim",
+    "continue": "Lanjut",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "choose_file": "Pilih file",
+    "take_photo": "Ambil foto",
+    "drop_or_choose": "Pilih file atau seret ke sini",
+    "file_too_large": "Ukuran file {{size}} terlalu besar. Maksimal {{max}}.",
+    "file_type_invalid": "Format file tidak didukung. Gunakan: {{types}}.",
+    "max_files_exceeded": "Maksimal {{max}} file.",
+    "view_as_table": "Lihat sebagai tabel",
+    "view_as_chart": "Lihat sebagai grafik",
+    "no_data": "Belum ada data",
+    "error_title": "Terjadi kendala",
+    "help": "Bantuan",
+    "security_post": "Pos Security"
+  },
+  "nav": {
+    "home": "Beranda",
+    "billing": "Tagihan",
+    "panic": "Darurat",
+    "info": "Info",
+    "account": "Akun",
+    "family": "Keluarga",
+    "cash": "Kas",
+    "documents": "Dokumen",
+    "notifications": "Notifikasi",
+    "admin": {
+      "overview": "Ringkasan",
+      "residents": "Warga",
+      "finance": "Keuangan",
+      "security": "Keamanan",
+      "community": "Komunitas",
+      "operations": "Operasional",
+      "settings": "Pengaturan",
+      "dashboard": "Dasbor",
+      "resident_list": "Daftar Warga",
+      "household_verify": "Verifikasi KK",
+      "structure": "Struktur & Rumah",
+      "statistics": "Statistik Warga",
+      "payment_verify": "Verifikasi Bayar",
+      "bills": "Tagihan IPL",
+      "rates": "Tarif IPL",
+      "levies": "Iuran Insidental",
+      "cash_accounts": "Kas & Rekening",
+      "cash_transactions": "Transaksi Kas",
+      "finance_reports": "Laporan Keuangan",
+      "compliance": "Kepatuhan Bayar",
+      "announcements": "Pengumuman",
+      "documents": "Dokumen",
+      "roles": "Manajemen Peran",
+      "estate_settings": "Pengaturan Perumahan"
+    }
+  },
+  "auth": {
+    "sign_in": "Masuk",
+    "sign_up": "Daftar",
+    "sign_out": "Keluar",
+    "forgot_password": "Lupa kata sandi",
+    "reset_password": "Atur ulang kata sandi",
+    "email": "Email",
+    "password": "Kata sandi",
+    "full_name": "Nama lengkap",
+    "consent_required": "Anda harus menyetujui Kebijakan Privasi dan Syarat Penggunaan untuk mendaftar.",
+    "mfa_required": "Perlu verifikasi dua langkah (MFA) untuk mengakses menu pengurus.",
+    "mfa_code_invalid": "Masukkan kode 6 digit angka dari aplikasi autentikator."
+  },
+  "errors": {
+    "forbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+    "duplicate": "Data yang sama sudah tercatat.",
+    "network": "Koneksi internet terganggu. Periksa jaringan Anda lalu coba lagi.",
+    "unknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
+    "not_found": "Data tidak ditemukan."
+  },
+  "invite": {
+    "invalid_code": "Kode undangan rumah tidak valid.",
+    "locked": "Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.",
+    "expired": "Tautan undangan sudah kedaluwarsa.",
+    "used": "Tautan undangan ini sudah pernah digunakan.",
+    "resident_has_account": "Anggota keluarga ini sudah memiliki akun."
+  },
+  "household": {
+    "already_pending": "Pengajuan data keluarga untuk rumah ini masih menunggu verifikasi.",
+    "not_pending": "Data keluarga ini tidak dalam status menunggu verifikasi.",
+    "head_required": "Harus ada tepat satu Kepala Keluarga aktif.",
+    "delegate_not_adult": "Penerima delegasi suara harus berusia minimal 17 tahun."
+  },
+  "residents": {
+    "nik_duplicate": "NIK sudah terdaftar di rumah lain, hubungi Ketua RT.",
+    "head_change_requires_rt": "Perubahan Kepala Keluarga atau status kontrak memerlukan verifikasi Ketua RT."
+  },
+  "identity": {
+    "invalid_format": "NIK atau No. KK harus terdiri dari 16 digit angka.",
+    "forbidden": "Hanya Ketua RT terkait dengan verifikasi dua langkah yang dapat membuka identitas ini.",
+    "rate_limited": "Batas pembukaan identitas per jam telah tercapai.",
+    "maintenance": "Fitur identitas sedang dalam pemeliharaan sementara."
+  },
+  "billing": {
+    "bill_not_payable": "Salah satu tagihan tidak dapat dibayar.",
+    "payment_not_pending": "Pembayaran ini sudah diproses atau dibatalkan.",
+    "self_review_forbidden": "Anda tidak dapat memverifikasi pembayaran yang Anda kirim sendiri.",
+    "amount_mismatch": "Nominal transfer tidak cocok dengan alokasi tagihan.",
+    "period_closed": "Periode keuangan bulan tersebut sudah ditutup."
+  },
+  "finance": {
+    "insufficient_permission": "Izin keuangan Anda tidak mencukupi.",
+    "period_has_pending": "Masih ada transaksi atau pembayaran menunggu persetujuan di bulan ini."
+  },
+  "roles": {
+    "last_super_admin": "Tidak dapat mencabut peran Admin Sistem terakhir."
+  },
+  "status": {
+    "bill": {
+      "unpaid": "Belum bayar",
+      "pending_verification": "Menunggu verifikasi",
+      "waiver_pending": "Menunggu persetujuan pembebasan",
+      "paid": "Lunas",
+      "waived": "Dibebaskan",
+      "cancelled": "Dibatalkan"
+    },
+    "payment": {
+      "pending": "Sedang diperiksa",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "cancelled": "Dibatalkan"
+    },
+    "household": {
+      "pending_verification": "Menunggu verifikasi",
+      "verified": "Terverifikasi",
+      "rejected": "Ditolak",
+      "moved_out": "Pindah"
+    },
+    "report": {
+      "new": "Baru",
+      "in_progress": "Diproses",
+      "resolved": "Selesai",
+      "rejected": "Ditolak"
+    },
+    "panic": {
+      "active": "AKTIF",
+      "acknowledged": "Ditangani",
+      "resolved": "Selesai",
+      "false_alarm": "Alarm palsu",
+      "cancelled": "Dibatalkan"
+    },
+    "visitor": {
+      "awaiting_host": "Menunggu tuan rumah",
+      "checked_in": "Di dalam",
+      "checked_out": "Sudah keluar",
+      "denied": "Ditolak"
+    },
+    "cash_tx": {
+      "pending_approval": "Menunggu persetujuan",
+      "posted": "Tercatat",
+      "rejected": "Ditolak",
+      "void": "Dibatalkan"
+    },
+    "publish": {
+      "draft": "Draf",
+      "scheduled": "Terjadwal",
+      "published": "Tayang",
+      "archived": "Arsip"
+    }
+  },
+  "enums": {
+    "app_role": {
+      "super_admin": "Admin Sistem",
+      "ketua_rw": "Ketua RW",
+      "ketua_rt": "Ketua RT",
+      "bendahara": "Bendahara",
+      "sekretaris": "Sekretaris",
+      "koordinator_security": "Koordinator Security",
+      "security": "Security",
+      "warga": "Warga"
+    },
+    "occupancy_status": {
+      "owner_occupied": "Dihuni pemilik",
+      "rented": "Dikontrakkan",
+      "vacant": "Kosong",
+      "renovation": "Renovasi",
+      "not_handed_over": "Belum serah terima"
+    },
+    "household_occupancy": {
+      "owner": "Pemilik",
+      "tenant": "Penyewa",
+      "owner_family": "Keluarga pemilik",
+      "other": "Lainnya"
+    },
+    "relationship": {
+      "head": "Kepala keluarga",
+      "husband": "Suami",
+      "wife": "Istri",
+      "child": "Anak",
+      "child_in_law": "Menantu",
+      "grandchild": "Cucu",
+      "parent": "Orang tua",
+      "parent_in_law": "Mertua",
+      "sibling": "Saudara kandung",
+      "other_relative": "Famili lain",
+      "domestic_worker": "Asisten rumah tangga",
+      "other": "Lainnya"
+    },
+    "residency_status": {
+      "permanent": "Tetap",
+      "contract": "Kontrak",
+      "staying_with": "Ikut tinggal",
+      "temporary": "Sementara"
+    },
+    "gender": {
+      "male": "Laki-laki",
+      "female": "Perempuan"
+    },
+    "bill_type": {
+      "ipl": "IPL",
+      "levy": "Iuran insidental",
+      "asset_rental": "Sewa aset"
+    },
+    "payment_method": {
+      "transfer": "Transfer bank",
+      "cash": "Tunai",
+      "gateway": "Pembayaran online",
+      "credit": "Saldo deposit"
+    },
+    "announcement_category": {
+      "general": "Umum",
+      "finance": "Keuangan",
+      "security": "Keamanan",
+      "event": "Kegiatan",
+      "cleanliness": "Kebersihan",
+      "emergency": "Darurat",
+      "other": "Lainnya"
+    },
+    "doc_access_level": {
+      "residents": "Semua warga",
+      "board": "Pengurus",
+      "restricted": "Terbatas"
+    }
+  }
+}
