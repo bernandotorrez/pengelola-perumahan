@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PayBillsWizardPage } from '@/features/billing/PayBillsWizardPage';
 
 export const Route = createFileRoute('/_warga/tagihan/bayar')({
-  component: () => <PlaceholderPage title="Bayar IPL" backTo="/tagihan" />,
+  component: PayBillsWizardPage,
 });

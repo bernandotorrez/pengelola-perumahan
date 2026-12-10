@@ -1063,6 +1063,9 @@ isOneToOne: false
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
                            },
+"submit_payment":
+{ Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id"?: string,"p_payment_id": string,"p_proof_paths"?: (string)[],"p_sender_bank"?: string,"p_transfer_date": string,"p_unit_id": string }; Returns: string
+                           },
 "update_finance_settings":
 { Args: { "p_patch": Json }; Returns: undefined
                            },

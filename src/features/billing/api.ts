@@ -74,6 +74,75 @@ export async function cancelPendingPayment(paymentId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function listDestinationCashAccounts() {
+  const { data, error } = await supabase
+    .from('cash_accounts')
+    .select('id, name, type, bank_name, account_number, account_holder, is_payment_destination')
+    .eq('is_active', true)
+    .eq('is_payment_destination', true)
+    .order('name');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getPaymentSettings() {
+  const { data, error } = await supabase
+    .from('estate_settings')
+    .select('default_payment_cash_account_id, unique_code_enabled, ipl_due_day')
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function createAdvanceBills(unitId: string, months: number): Promise<BillRow[]> {
+  const { data, error } = await supabase.rpc('create_advance_bills', {
+    p_unit_id: unitId,
+    p_months: months,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function uploadPaymentProof(
+  estateId: string,
+  unitId: string,
+  paymentId: string,
+  file: File,
+): Promise<string> {
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const path = `${estateId}/${unitId}/${paymentId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from('payment-proofs').upload(path, file, {
+    contentType: file.type || 'application/octet-stream',
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function submitPayment(input: {
+  paymentId: string;
+  unitId: string;
+  billIds: string[];
+  amount: number;
+  transferDate: string;
+  senderBank?: string;
+  proofPaths: string[];
+  cashAccountId?: string;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('submit_payment', {
+    p_payment_id: input.paymentId,
+    p_unit_id: input.unitId,
+    p_bill_ids: input.billIds,
+    p_amount: input.amount,
+    p_transfer_date: input.transferDate,
+    p_sender_bank: input.senderBank?.trim() || undefined,
+    p_proof_paths: input.proofPaths,
+    p_cash_account_id: input.cashAccountId || undefined,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase
     .from('billing_rates')
