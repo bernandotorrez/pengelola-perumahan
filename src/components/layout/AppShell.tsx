@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
+import { AdminIdleWatcher } from '@/features/auth/components/AdminIdleWatcher';
 
 export function WargaAppShell({
   children,
@@ -105,6 +106,7 @@ export function AdminAppShell({
 
   return (
     <div className="flex min-h-screen bg-bg text-text">
+      <AdminIdleWatcher />
       <Sidebar
         badges={badges}
         mobileOpen={mobileOpen}
