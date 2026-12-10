@@ -138,6 +138,9 @@
   "roles": {
     "last_super_admin": "Tidak dapat mencabut peran Admin Sistem terakhir."
   },
+  "announcements": {
+    "max_pinned": "Maksimal 3 pengumuman aktif yang dapat disematkan sekaligus."
+  },
   "status": {
     "bill": {
       "unpaid": "Belum bayar",

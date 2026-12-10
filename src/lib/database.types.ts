@@ -23,7 +23,53 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "app_config": {
+            "announcement_reads": {
+                  Row: {
+                    "announcement_id": string,"estate_id": string,"read_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"estate_id": string,"read_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "announcement_id"?: string,"estate_id"?: string,"read_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_reads_announcement_id_fkey"
+      columns: ["announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcement_reads_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "attachment_paths": (string)[],"audience_block_ids": (string)[],"audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"author_id": string,"body_md": string,"category": Database["public"]['Enums']["announcement_category"],"created_at": string,"estate_id": string,"expires_at": string | null,"id": string,"is_pinned": boolean,"pinned_at": string | null,"publish_at": string | null,"published_at": string | null,"send_push": boolean,"status": Database["public"]['Enums']["publish_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attachment_paths"?: (string)[],"audience_block_ids"?: (string)[],"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"author_id"?: string,"body_md": string,"category"?: Database["public"]['Enums']["announcement_category"],"created_at"?: string,"estate_id": string,"expires_at"?: string | null,"id"?: string,"is_pinned"?: boolean,"pinned_at"?: string | null,"publish_at"?: string | null,"published_at"?: string | null,"send_push"?: boolean,"status"?: Database["public"]['Enums']["publish_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attachment_paths"?: (string)[],"audience_block_ids"?: (string)[],"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"author_id"?: string,"body_md"?: string,"category"?: Database["public"]['Enums']["announcement_category"],"created_at"?: string,"estate_id"?: string,"expires_at"?: string | null,"id"?: string,"is_pinned"?: boolean,"pinned_at"?: string | null,"publish_at"?: string | null,"published_at"?: string | null,"send_push"?: boolean,"status"?: Database["public"]['Enums']["publish_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_config": {
                   Row: {
                     "key": string,"updated_at": string,"value": NonNullable<Json>
                   }
@@ -466,6 +512,9 @@ isOneToOne: false
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
                            },
+"get_announcement_read_stats":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string
@@ -482,11 +531,17 @@ isOneToOne: false
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"mark_announcement_read":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "mark_household_moved_out":
 { Args: { "p_household_id": string,"p_move_out_date"?: string }; Returns: undefined
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"publish_announcement":
+{ Args: { "p_id": string,"p_publish_at"?: string }; Returns: undefined
                            },
 "redeem_unit_invite_code":
 { Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
