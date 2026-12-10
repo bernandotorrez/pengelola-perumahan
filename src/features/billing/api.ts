@@ -237,6 +237,52 @@ export async function rejectPayment(
   if (error) throw error;
 }
 
+export interface ReceiptSnapshotData {
+  estate: string;
+  unit_label: string;
+  payer_name: string;
+  verifier_name: string;
+  method: string;
+  total: number;
+  items: Array<{
+    bill_id: string;
+    bill_type: string;
+    period: string | null;
+    label: string;
+    amount: number;
+  }>;
+}
+
+export async function getReceiptById(id: string): Promise<ReceiptRow | null> {
+  const { data, error } = await supabase
+    .from('receipts')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export interface PublicReceiptVerifyResult {
+  valid: boolean;
+  status: 'valid' | 'void' | 'not_found' | 'rate_limited';
+  estate_name?: string;
+  number?: string;
+  issued_at?: string;
+  total?: number;
+  unit_label?: string;
+  voided_at?: string | null;
+  void_reason?: string | null;
+}
+
+export async function verifyReceiptPublic(code: string): Promise<PublicReceiptVerifyResult> {
+  const { data, error } = await supabase.rpc('verify_receipt_public', {
+    p_code: code,
+  });
+  if (error) throw error;
+  return data as unknown as PublicReceiptVerifyResult;
+}
+
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase
     .from('billing_rates')

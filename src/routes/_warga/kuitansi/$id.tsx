@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { ReceiptDetailPage } from '@/features/billing/ReceiptDetailPage';
+
+function ReceiptRoute() {
+  const { id } = Route.useParams();
+  return <ReceiptDetailPage receiptId={id} />;
+}
 
 export const Route = createFileRoute('/_warga/kuitansi/$id')({
-  component: () => <PlaceholderPage title="Kuitansi Digital" backTo="/tagihan/riwayat" />,
+  component: ReceiptRoute,
 });

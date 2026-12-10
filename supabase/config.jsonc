@@ -472,6 +472,12 @@
     // },
   },
 
+  "functions": {
+    "receipt-verify-public": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": false,
     "port": 54327,

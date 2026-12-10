@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PublicReceiptVerifyPage } from '@/features/billing/PublicReceiptVerifyPage';
+
+function PublicVerifyRoute() {
+  const { code } = Route.useParams();
+  return <PublicReceiptVerifyPage code={code} />;
+}
 
 export const Route = createFileRoute('/verifikasi/kuitansi/$code')({
-  component: () => <PlaceholderPage title="Verifikasi Kuitansi" />,
+  component: PublicVerifyRoute,
 });

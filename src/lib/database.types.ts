@@ -1106,6 +1106,9 @@ isOneToOne: false
                            },
 "verify_household":
 { Args: { "p_decision": string,"p_household_id": string,"p_reason"?: string,"p_replace_household_id"?: string }; Returns: undefined
+                           },
+"verify_receipt_public":
+{ Args: { "p_code": string,"p_ip"?: string }; Returns: Json
                            }
           }
           Enums: {
