@@ -99,7 +99,8 @@
     "locked": "Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.",
     "expired": "Tautan undangan sudah kedaluwarsa.",
     "used": "Tautan undangan ini sudah pernah digunakan.",
-    "resident_has_account": "Anggota keluarga ini sudah memiliki akun."
+    "resident_has_account": "Anggota keluarga ini sudah memiliki akun.",
+    "minimum_age_13": "Undangan akun hanya untuk anggota keluarga berusia minimal 13 tahun."
   },
   "household": {
     "already_pending": "Pengajuan data keluarga untuk rumah ini masih menunggu verifikasi.",

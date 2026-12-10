@@ -451,8 +451,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "bulk_import_units":
+            "accept_household_invite":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
+                           },
+"create_household_invite":
+{ Args: { "p_resident_id": string }; Returns: string
+                           },
+"deactivate_resident":
+{ Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
                            },
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
@@ -469,6 +478,9 @@ isOneToOne: false
                            },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"mark_household_moved_out":
+{ Args: { "p_household_id": string,"p_move_out_date"?: string }; Returns: undefined
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
@@ -498,6 +510,12 @@ isOneToOne: false
                            },
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
+                           },
+"update_household":
+{ Args: { "p_household_id": string,"p_patch": Json }; Returns: undefined
+                           },
+"upsert_resident":
+{ Args: { "p_household_id": string,"p_resident": Json }; Returns: string
                            },
 "verify_household":
 { Args: { "p_decision": string,"p_household_id": string,"p_reason"?: string,"p_replace_household_id"?: string }; Returns: undefined
