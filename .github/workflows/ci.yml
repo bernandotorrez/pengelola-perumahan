@@ -16,6 +16,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+          standalone: true
 
       - uses: actions/setup-node@v4
         with:
@@ -34,15 +37,11 @@ jobs:
       - name: Unit and component tests
         run: pnpm test
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
       - name: Start local Supabase
-        run: supabase start
+        run: pnpm exec supabase start
 
       - name: Reset DB and run pgTAP tests
-        run: supabase db reset && supabase test db
+        run: pnpm exec supabase db reset && pnpm test:db
 
       - name: Verify generated database types
         run: |

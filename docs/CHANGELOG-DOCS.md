@@ -5,6 +5,7 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 ## 2026-12-10 — Fase 1
 - `2026-12-10 · 07-api-backend.md · Rekap kepatuhan memakai filter blok. Daftar tunggakan menerima filter blok, status, periode, dan cursor label rumah · Memenuhi F13 dan mendukung paginasi serta ekspor · Builder [T1.24].`
 - `2026-12-10 · 07-api-backend.md · Catat RPC kontak perumahan, validasi cakupan peran, serta penolakan undangan untuk email terdaftar · Perubahan perumahan atomik dan akun yang ada dikelola melalui pemberian peran · Builder [T1.29].`
+- `2026-12-10 · 04-database-schema.md, runbooks/setup-lingkungan.md · Impor rumah produksi memakai sesi super_admin MFA dan workflow rilis dijalankan secara manual dengan tag · Sesuai batas service_role di 05-security dan persetujuan manual di 02-arsitektur · Builder [T1.31].`
 
 ## 2026-12-10 — v1.1 (T1.04 JSONB reveal audit fix)
 - `2026-12-10 · 05-security.md, 07-api-backend.md · Mengubah return type RPC reveal_resident_identity & reveal_household_kk_number dari text menjadi jsonb ({ok, value?, error?}) · Agar insert audit log gagal (sensitive_access_logs.success = false) tetap tersimpan (commit) dan tidak ikut ter-rollback saat exception dilempar Postgres · Builder [T1.04].`

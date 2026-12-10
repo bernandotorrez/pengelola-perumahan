@@ -1651,7 +1651,7 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 ## 21. Data Seed Wajib (production)
 
 1. `estates` KIR 2 + `estate_settings`.
-2. `rts`, `blocks`, `units` (impor dari CSV pengurus: `rt,block,number,occupancy_status`) — script `scripts/import-units.ts` (pakai service role, dijalankan sekali oleh super_admin).
+2. `rts`, `blocks`, `units` (impor dari CSV pengurus: `rt,block,number,occupancy_status`) melalui menu Struktur & Rumah oleh super_admin dengan MFA.
 3. `cash_categories` default (lihat PRD BR02.2) dengan `code` sistem: in: `ipl`, `levy`, `asset_rental`, `unit_deposit_in` (titipan/kelebihan bayar warga), `transfer_in`, `donation`, `other_in`; out: `unit_deposit_out` (pemakaian titipan, reklasifikasi), `transfer_out`, `security_salary`, `cleaning`, `utilities`, `maintenance`, `events`, `admin`, `social`, `other_out`. Kategori ber-`code` sistem tidak bisa dihapus/diubah warga.
 4. `shift_templates` Pagi/Siang/Malam; `security_posts` Pos Utama.
 5. `document_folders` default dengan `system_code`.
