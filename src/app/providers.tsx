@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useCallback } from 'react';
+import { PwaUpdatePrompt } from '@/components/common/PwaUpdatePrompt';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { AuthState } from '@/features/auth/types';
@@ -25,6 +26,7 @@ export function Providers() {
         <TooltipProvider>
           <RouterProvider router={router} />
           <Toaster />
+          <PwaUpdatePrompt />
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>

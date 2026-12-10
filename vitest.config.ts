@@ -7,6 +7,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(import.meta.dirname, 'src'),
+      'virtual:pwa-register/react': resolve(
+        import.meta.dirname,
+        'src/test/mocks/pwa-register-react.ts',
+      ),
     },
   },
   test: {
