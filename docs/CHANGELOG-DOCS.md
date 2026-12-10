@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-10 — v1.1 (T1.04 JSONB reveal audit fix)
+- `2026-12-10 · 05-security.md, 07-api-backend.md · Mengubah return type RPC reveal_resident_identity & reveal_household_kk_number dari text menjadi jsonb ({ok, value?, error?}) · Agar insert audit log gagal (sensitive_access_logs.success = false) tetap tersimpan (commit) dan tidak ikut ter-rollback saat exception dilempar Postgres · Builder [T1.04].`
+
 ## 2026-12-10 — v1 (draft disetujui pengurus)
 - Set dokumen awal: README, 01–08, rencana Fase 0, runbooks, template legal, AGENTS.md.
 - Hasil review teknis (builder check) diterapkan:

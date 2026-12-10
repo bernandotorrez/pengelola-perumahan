@@ -347,6 +347,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sensitive_access_logs": {
+                  Row: {
+                    "actor_id": string,"created_at": string,"estate_id": string,"failure_reason": string | null,"field": string,"household_id": string | null,"id": number,"ip": unknown,"reason_code": string,"reason_text": string | null,"resident_id": string | null,"success": boolean,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"created_at"?: string,"estate_id": string,"failure_reason"?: string | null,"field": string,"household_id"?: string | null,"id"?: never,"ip"?: unknown,"reason_code": string,"reason_text"?: string | null,"resident_id"?: string | null,"success": boolean,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string,"created_at"?: string,"estate_id"?: string,"failure_reason"?: string | null,"field"?: string,"household_id"?: string | null,"id"?: never,"ip"?: unknown,"reason_code"?: string,"reason_text"?: string | null,"resident_id"?: string | null,"success"?: boolean,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"unit_owners": {
                   Row: {
                     "created_at": string,"email": string | null,"estate_id": string,"full_name": string,"id": string,"is_primary": boolean,"phone": string | null,"since": string | null,"unit_id": string,"until": string | null,"updated_at": string,"user_id": string | null
@@ -465,10 +479,22 @@ isOneToOne: false
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined
                            },
+"reveal_household_kk_number":
+{ Args: { "p_household_id": string,"p_reason_code": string,"p_reason_text"?: string }; Returns: Json
+                           },
+"reveal_resident_identity":
+{ Args: { "p_reason_code": string,"p_reason_text"?: string,"p_resident_id": string }; Returns: Json
+                           },
 "search_units":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
             }[]
+                           },
+"set_household_kk_number":
+{ Args: { "p_household_id": string,"p_kk": string }; Returns: string
+                           },
+"set_resident_identity":
+{ Args: { "p_nik": string,"p_resident_id": string }; Returns: string
                            },
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string

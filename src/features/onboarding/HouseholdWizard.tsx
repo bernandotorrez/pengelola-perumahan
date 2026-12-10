@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { NIKInput } from '@/components/ui/nik-input';
 import { PhoneInput } from '@/components/ui/phone-input';
 import {
   Select,
@@ -263,14 +264,10 @@ export function HouseholdWizard({
               label="Nomor Kartu Keluarga (16 digit)"
               hint="Opsional saat mendaftar. Disimpan terenkripsi dan hanya dapat dilihat Ketua RT dengan catatan audit."
             >
-              <Input
-                inputMode="numeric"
-                maxLength={16}
+              <NIKInput
                 placeholder="16 digit angka (opsional)"
                 value={kkNumber}
-                onChange={(e) => setKkNumber(e.target.value.replace(/\D/g, '').slice(0, 16))}
-                autoComplete="off"
-                className="num tracking-wider"
+                onValueChange={setKkNumber}
               />
             </FormField>
 
@@ -387,18 +384,10 @@ export function HouseholdWizard({
                   </FormField>
 
                   <FormField label="NIK (16 digit, opsional)">
-                    <Input
-                      inputMode="numeric"
-                      maxLength={16}
+                    <NIKInput
                       value={member.nik}
-                      onChange={(e) =>
-                        updateMember(index, {
-                          nik: e.target.value.replace(/\D/g, '').slice(0, 16),
-                        })
-                      }
-                      autoComplete="off"
+                      onValueChange={(nik) => updateMember(index, { nik })}
                       placeholder="16 digit angka"
-                      className="num tracking-wider"
                     />
                   </FormField>
                 </div>

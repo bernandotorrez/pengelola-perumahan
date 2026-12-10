@@ -25,8 +25,8 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `mark_household_moved_out` | `p_household_id, p_move_out_date` | void | kepala KK; ketua_rt | |
 | `set_resident_identity` | `p_resident_id, p_nik` | `text` masked | kepala KK (household sendiri); ketua_rt fresh (RT) | `identity.invalid_format`, `residents.nik_duplicate` |
 | `set_household_kk_number` | `p_household_id, p_kk` | `text` masked | sama | |
-| `reveal_resident_identity` | `p_resident_id, p_reason_code, p_reason_text` | `text` NIK | **ketua_rt fresh RT resident, aal2**, ≤ 30/jam | `identity.forbidden`, `identity.rate_limited`, `auth.mfa_required` |
-| `reveal_household_kk_number` | `p_household_id, p_reason_code, p_reason_text` | `text` | sama | |
+| `reveal_resident_identity` | `p_resident_id, p_reason_code, p_reason_text` | `jsonb` (`{ok, value?, error?}`) | **ketua_rt fresh RT resident, aal2**, ≤ 30/jam | `identity.forbidden`, `identity.rate_limited`, `auth.mfa_required` |
+| `reveal_household_kk_number` | `p_household_id, p_reason_code, p_reason_text` | `jsonb` (`{ok, value?, error?}`) | sama | |
 | `create_household_invite` | `p_resident_id` | `text` token (sekali tampil) | kepala KK; resident usia ≥ 13 & belum punya akun | `invite.resident_has_account` |
 | `accept_household_invite` | `p_token` | void | authenticated; token valid | `invite.expired`, `invite.used` |
 | `get_population_stats` | `p_rt_id?, p_block_id?` | jsonb (total rumah per status hunian, KK, jiwa, hubungan, status tinggal, kelompok umur, gender, verifikasi) | BOARD (RT dibatasi rt_scopes); warga: tanpa parameter → hanya agregat perumahan | |

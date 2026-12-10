@@ -257,11 +257,12 @@ public.set_resident_identity(p_resident_id uuid, p_nik text) returns text  -- me
 public.set_household_kk_number(p_household_id uuid, p_kk text) returns text
 
 -- Baca (HANYA Ketua RT dari RT resident, sesi aal2, alasan wajib)
-public.reveal_resident_identity(p_resident_id uuid, p_reason_code text, p_reason_text text default null) returns text
+-- Mengembalikan jsonb {ok: boolean, value?: text, error?: text} agar log gagal tetap commit tanpa rollback
+public.reveal_resident_identity(p_resident_id uuid, p_reason_code text, p_reason_text text default null) returns jsonb
 --   1) cek private.aal2()  2) cek private.is_rt_head_of_fresh(resident.rt_id)
 --   3) rate limit: maks 30 reveal / jam / aktor  4) insert sensitive_access_logs (success true/false)
---   5) return pgp_sym_decrypt(...)
-public.reveal_household_kk_number(p_household_id uuid, p_reason_code text, p_reason_text text default null) returns text
+--   5) return {ok: true, value: pgp_sym_decrypt(...)} atau {ok: false, error: '...'}
+public.reveal_household_kk_number(p_household_id uuid, p_reason_code text, p_reason_text text default null) returns jsonb
 ```
 - Frontend menampilkan hasil reveal 60 detik (bisa diperpanjang), tidak menyimpannya di cache TanStack Query (`gcTime: 0`), tidak di-log, tidak dikirim ke Sentry.
 - **Batas jaminan (jujur):** pemegang `service_role`/superuser database dapat membaca Vault dan mendekripsi. Mitigasi organisasi: maksimal 2 orang memegang akses dashboard Supabase production, MFA wajib pada akun Supabase, aktivitas dashboard dipantau.
