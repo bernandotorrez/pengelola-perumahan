@@ -973,8 +973,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"approve_waiver":
+{ Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
+                           },
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
+                           },
+"cancel_bill":
+{ Args: { "p_bill_id": string,"p_reason": string }; Returns: undefined
                            },
 "cancel_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
@@ -1010,6 +1016,9 @@ isOneToOne: false
       } },
 "create_household_invite":
 { Args: { "p_resident_id": string }; Returns: string
+                           },
+"create_levy":
+{ Args: { "p_amount": number,"p_audience_rt_ids"?: (string)[],"p_cash_account_id"?: string,"p_description": string,"p_due_date": string,"p_name": string }; Returns: string
                            },
 "deactivate_resident":
 { Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
@@ -1054,11 +1063,37 @@ isOneToOne: false
 "publish_announcement":
 { Args: { "p_id": string,"p_publish_at"?: string }; Returns: undefined
                            },
+"publish_levy":
+{ Args: { "p_levy_id": string }; Returns: number
+                           },
+"record_cash_payment":
+{ Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id": string,"p_note"?: string,"p_unit_id": string }; Returns: {
+              "estate_id": string,
+"id": string,
+"issued_at": string,
+"issued_by": string | null,
+"number": string,
+"payment_id": string,
+"public_code": string,
+"snapshot": NonNullable<Json>,
+"unit_id": string,
+"void_reason": string | null,
+"voided_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receipts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "redeem_unit_invite_code":
 { Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
                            },
 "reject_payment":
 { Args: { "p_payment_id": string,"p_reason_code": string,"p_reason_text"?: string }; Returns: undefined
+                           },
+"reject_waiver":
+{ Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
                            },
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined
@@ -1109,6 +1144,12 @@ isOneToOne: false
                            },
 "verify_receipt_public":
 { Args: { "p_code": string,"p_ip"?: string }; Returns: Json
+                           },
+"void_receipt":
+{ Args: { "p_reason": string,"p_receipt_id": string }; Returns: undefined
+                           },
+"waive_bill":
+{ Args: { "p_bill_id": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {

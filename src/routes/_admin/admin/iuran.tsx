@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { LeviesPage } from '@/features/billing/LeviesPage';
 
 export const Route = createFileRoute('/_admin/admin/iuran')({
-  component: () => <PlaceholderPage title="Iuran Insidental" />,
+  component: LeviesPage,
 });

@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Ban, CheckCircle2, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -10,13 +10,26 @@ import { Money } from '@/components/common/Money';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
-import { getReceiptById, type ReceiptSnapshotData } from './api';
+import { hasAnyRole } from '@/lib/permissions';
+import { getReceiptById, voidReceipt, type ReceiptSnapshotData } from './api';
 
 export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
   const { t } = useTranslation();
+  const { claims } = useAuth();
+  const queryClient = useQueryClient();
+  const canVoid = hasAnyRole(claims, ['bendahara', 'ketua_rw', 'super_admin']);
   const receiptQuery = useQuery({
     queryKey: ['billing', 'receipt', receiptId],
     queryFn: () => getReceiptById(receiptId),
@@ -28,6 +41,9 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
     : '';
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [downloading, setDownloading] = useState(false);
+  const [voidOpen, setVoidOpen] = useState(false);
+  const [voidReason, setVoidReason] = useState('');
+  const [voiding, setVoiding] = useState(false);
 
   useEffect(() => {
     if (!verifyUrl) return;
@@ -79,19 +95,50 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
     }
   }
 
+  async function handleVoidSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!receipt || !voidReason.trim()) return;
+    setVoiding(true);
+    try {
+      await voidReceipt(receipt.id, voidReason);
+      toast.success('Kuitansi berhasil dibatalkan (void).');
+      setVoidOpen(false);
+      setVoidReason('');
+      await queryClient.invalidateQueries({ queryKey: ['billing'] });
+      await queryClient.invalidateQueries({ queryKey: ['finance'] });
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setVoiding(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
           <Link to="/tagihan/riwayat">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Kembali ke Riwayat</span>
           </Link>
         </Button>
-        <Button type="button" size="sm" loading={downloading} onClick={handleDownloadPdf}>
-          <Download className="h-4 w-4" aria-hidden="true" />
-          <span>Unduh PDF Kuitansi</span>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {canVoid && !receipt.voided_at ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              onClick={() => setVoidOpen(true)}
+            >
+              <Ban className="h-4 w-4" aria-hidden="true" />
+              <span>Batalkan Kuitansi</span>
+            </Button>
+          ) : null}
+          <Button type="button" size="sm" loading={downloading} onClick={handleDownloadPdf}>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Unduh PDF Kuitansi</span>
+          </Button>
+        </div>
       </div>
 
       <PageHeader
@@ -176,6 +223,30 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
           ) : null}
         </CardContent>
       </Card>
+
+      <Dialog open={voidOpen} onOpenChange={setVoidOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Batalkan Kuitansi {receipt.number}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleVoidSubmit} className="space-y-4">
+            <FormField
+              label="Alasan pembatalan (wajib)"
+              hint="Transaksi kas terkait akan di-void dan tagihan kembali menjadi belum dibayar."
+              required
+            >
+              <Input
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                required
+              />
+            </FormField>
+            <Button type="submit" variant="destructive" size="lg" className="w-full" loading={voiding}>
+              Konfirmasi Batalkan Kuitansi
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

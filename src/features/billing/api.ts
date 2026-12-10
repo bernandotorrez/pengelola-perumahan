@@ -283,6 +283,90 @@ export async function verifyReceiptPublic(code: string): Promise<PublicReceiptVe
   return data as unknown as PublicReceiptVerifyResult;
 }
 
+export type LevyRow = Database['public']['Tables']['levies']['Row'];
+
+export async function listLevies(): Promise<LevyRow[]> {
+  const { data, error } = await supabase
+    .from('levies')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createAndPublishLevy(input: {
+  name: string;
+  description?: string;
+  amount: number;
+  dueDate: string;
+  audienceRtIds?: string[];
+  cashAccountId?: string;
+}): Promise<number> {
+  const { data: levyId, error: createErr } = await supabase.rpc('create_levy', {
+    p_name: input.name,
+    p_description: input.description?.trim() || '',
+    p_amount: input.amount,
+    p_due_date: input.dueDate,
+    p_audience_rt_ids: input.audienceRtIds?.length ? input.audienceRtIds : undefined,
+    p_cash_account_id: input.cashAccountId || undefined,
+  });
+  if (createErr) throw createErr;
+
+  const { data: count, error: pubErr } = await supabase.rpc('publish_levy', {
+    p_levy_id: levyId,
+  });
+  if (pubErr) throw pubErr;
+  return count;
+}
+
+export async function recordCashPayment(input: {
+  unitId: string;
+  billIds: string[];
+  amount: number;
+  cashAccountId: string;
+  note?: string;
+}): Promise<ReceiptRow> {
+  const { data, error } = await supabase.rpc('record_cash_payment', {
+    p_unit_id: input.unitId,
+    p_bill_ids: input.billIds,
+    p_amount: input.amount,
+    p_cash_account_id: input.cashAccountId,
+    p_note: input.note?.trim() || undefined,
+  });
+  if (error) throw error;
+  return data as unknown as ReceiptRow;
+}
+
+export async function requestBillWaiver(billId: string, reason: string): Promise<void> {
+  const { error } = await supabase.rpc('waive_bill', { p_bill_id: billId, p_reason: reason });
+  if (error) throw error;
+}
+
+export async function decideBillWaiver(
+  billId: string,
+  approve: boolean,
+  note?: string,
+): Promise<void> {
+  const { error } = await supabase.rpc(approve ? 'approve_waiver' : 'reject_waiver', {
+    p_bill_id: billId,
+    p_note: note?.trim() || undefined,
+  });
+  if (error) throw error;
+}
+
+export async function cancelBill(billId: string, reason: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_bill', { p_bill_id: billId, p_reason: reason });
+  if (error) throw error;
+}
+
+export async function voidReceipt(receiptId: string, reason: string): Promise<void> {
+  const { error } = await supabase.rpc('void_receipt', {
+    p_receipt_id: receiptId,
+    p_reason: reason,
+  });
+  if (error) throw error;
+}
+
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase
     .from('billing_rates')
