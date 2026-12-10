@@ -104,8 +104,12 @@
   "household": {
     "already_pending": "Pengajuan data keluarga untuk rumah ini masih menunggu verifikasi.",
     "not_pending": "Data keluarga ini tidak dalam status menunggu verifikasi.",
+    "not_rejected": "Hanya pengajuan yang ditolak yang dapat dikirim ulang.",
     "head_required": "Harus ada tepat satu Kepala Keluarga aktif.",
     "delegate_not_adult": "Penerima delegasi suara harus berusia minimal 17 tahun."
+  },
+  "households": {
+    "kk_duplicate": "Nomor Kartu Keluarga sudah terdaftar pada rumah lain."
   },
   "residents": {
     "nik_duplicate": "NIK sudah terdaftar di rumah lain, hubungi Ketua RT.",
@@ -115,7 +119,9 @@
     "invalid_format": "NIK atau No. KK harus terdiri dari 16 digit angka.",
     "forbidden": "Hanya Ketua RT terkait dengan verifikasi dua langkah yang dapat membuka identitas ini.",
     "rate_limited": "Batas pembukaan identitas per jam telah tercapai.",
-    "maintenance": "Fitur identitas sedang dalam pemeliharaan sementara."
+    "maintenance": "Fitur identitas sedang dalam pemeliharaan sementara.",
+    "keys_missing": "Kunci enkripsi identitas belum dikonfigurasi.",
+    "reason_required": "Alasan pembukaan identitas wajib diisi lengkap."
   },
   "billing": {
     "bill_not_payable": "Salah satu tagihan tidak dapat dibayar.",

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ensureAuthLoaded } from '@/features/auth/session';
 import { useAuth } from '@/features/auth/useAuth';
+import { getMySubmittedHousehold } from '@/features/onboarding/api';
 
 export const Route = createFileRoute('/menunggu-verifikasi')({
   beforeLoad: async () => {
@@ -17,27 +19,56 @@ export const Route = createFileRoute('/menunggu-verifikasi')({
 });
 
 function MenungguVerifikasiPage() {
-  const { signOut, refresh } = useAuth();
+  const { session, signOut, refresh } = useAuth();
   const navigate = useNavigate();
+  const userId = session?.user.id ?? '';
+
+  const hhQuery = useQuery({
+    queryKey: ['onboarding', 'submitted-household', userId],
+    queryFn: () => getMySubmittedHousehold(userId),
+    enabled: Boolean(userId),
+  });
+
+  const hh = hhQuery.data;
 
   return (
     <main id="main" className="mx-auto max-w-md px-4 py-8">
       <PageHeader title="Menunggu Verifikasi" />
       <Card>
         <CardContent className="space-y-4">
-          <Alert variant="warning" title="Data keluarga sedang diperiksa Ketua RT">
-            Anda akan menerima notifikasi setelah Ketua RT menyetujui data keluarga Anda.
-          </Alert>
+          {hh?.status === 'rejected' ? (
+            <Alert variant="danger" title="Pengajuan keluarga perlu diperbaiki">
+              {hh.rejection_reason ?? 'Ketua RT meminta perbaikan data keluarga Anda.'}
+            </Alert>
+          ) : !hhQuery.isLoading && !hh ? (
+            <Alert variant="info" title="Lengkapi data keluarga">
+              Rumah Anda sudah terhubung. Silakan isi data keluarga untuk dikirim ke Ketua RT.
+            </Alert>
+          ) : (
+            <Alert variant="warning" title="Data keluarga sedang diperiksa Ketua RT">
+              Anda akan menerima notifikasi setelah Ketua RT menyetujui data keluarga Anda.
+            </Alert>
+          )}
+
           <div className="flex flex-col gap-2">
-            <Button
-              variant="primary"
-              onClick={async () => {
-                await refresh();
-                await navigate({ to: '/' });
-              }}
-            >
-              Periksa status sekarang
-            </Button>
+            {hh?.status === 'rejected' || (!hhQuery.isLoading && !hh) ? (
+              <Link
+                to="/daftar/keluarga"
+                className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-action px-4 py-2 font-semibold text-on-action no-underline hover:bg-action-hover"
+              >
+                {hh?.status === 'rejected' ? 'Perbaiki Data Keluarga' : 'Isi Data Keluarga'}
+              </Link>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  await refresh();
+                  await navigate({ to: '/' });
+                }}
+              >
+                Periksa status sekarang
+              </Button>
+            )}
             <Link
               to="/info"
               className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-border-control bg-surface px-4 py-2 font-semibold text-text no-underline hover:bg-surface-subtle"

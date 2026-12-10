@@ -26,6 +26,7 @@ import { Route as WargaDokumenRouteImport } from './routes/_warga/dokumen'
 import { Route as WargaKasRouteImport } from './routes/_warga/kas'
 import { Route as WargaNotifikasiRouteImport } from './routes/_warga/notifikasi'
 import { Route as DaftarIndexRouteImport } from './routes/daftar/index'
+import { Route as DaftarKeluargaRouteImport } from './routes/daftar/keluarga'
 import { Route as DaftarKodeRouteImport } from './routes/daftar/kode'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
 import { Route as GTokenRouteImport } from './routes/g/$token'
@@ -182,6 +183,11 @@ const WargaNotifikasiRoute = WargaNotifikasiRouteImport.update({
 const DaftarIndexRoute = DaftarIndexRouteImport.update({
   id: '/daftar/',
   path: '/daftar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DaftarKeluargaRoute = DaftarKeluargaRouteImport.update({
+  id: '/daftar/keluarga',
+  path: '/daftar/keluarga',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DaftarKodeRoute = DaftarKodeRouteImport.update({
@@ -582,6 +588,7 @@ export interface FileRoutesByFullPath {
   '/dokumen': typeof WargaDokumenRoute
   '/kas': typeof WargaKasRoute
   '/notifikasi': typeof WargaNotifikasiRoute
+  '/daftar/keluarga': typeof DaftarKeluargaRoute
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
@@ -673,6 +680,7 @@ export interface FileRoutesByTo {
   '/dokumen': typeof WargaDokumenRoute
   '/kas': typeof WargaKasRoute
   '/notifikasi': typeof WargaNotifikasiRoute
+  '/daftar/keluarga': typeof DaftarKeluargaRoute
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
@@ -767,6 +775,7 @@ export interface FileRoutesById {
   '/_warga/dokumen': typeof WargaDokumenRoute
   '/_warga/kas': typeof WargaKasRoute
   '/_warga/notifikasi': typeof WargaNotifikasiRoute
+  '/daftar/keluarga': typeof DaftarKeluargaRoute
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
@@ -861,6 +870,7 @@ export interface FileRouteTypes {
     | '/dokumen'
     | '/kas'
     | '/notifikasi'
+    | '/daftar/keluarga'
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
@@ -952,6 +962,7 @@ export interface FileRouteTypes {
     | '/dokumen'
     | '/kas'
     | '/notifikasi'
+    | '/daftar/keluarga'
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
@@ -1045,6 +1056,7 @@ export interface FileRouteTypes {
     | '/_warga/dokumen'
     | '/_warga/kas'
     | '/_warga/notifikasi'
+    | '/daftar/keluarga'
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
@@ -1136,6 +1148,7 @@ export interface RootRouteChildren {
   MenungguVerifikasiRoute: typeof MenungguVerifikasiRoute
   MfaVerifikasiRoute: typeof MfaVerifikasiRoute
   SyaratPenggunaanRoute: typeof SyaratPenggunaanRoute
+  DaftarKeluargaRoute: typeof DaftarKeluargaRoute
   DaftarKodeRoute: typeof DaftarKodeRoute
   DevUiRoute: typeof DevUiRoute
   GTokenRoute: typeof GTokenRoute
@@ -1263,6 +1276,13 @@ declare module '@tanstack/react-router' {
       path: '/daftar'
       fullPath: '/daftar/'
       preLoaderRoute: typeof DaftarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daftar/keluarga': {
+      id: '/daftar/keluarga'
+      path: '/daftar/keluarga'
+      fullPath: '/daftar/keluarga'
+      preLoaderRoute: typeof DaftarKeluargaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/daftar/kode': {
@@ -1981,6 +2001,7 @@ const rootRouteChildren: RootRouteChildren = {
   MenungguVerifikasiRoute: MenungguVerifikasiRoute,
   MfaVerifikasiRoute: MfaVerifikasiRoute,
   SyaratPenggunaanRoute: SyaratPenggunaanRoute,
+  DaftarKeluargaRoute: DaftarKeluargaRoute,
   DaftarKodeRoute: DaftarKodeRoute,
   DevUiRoute: DevUiRoute,
   GTokenRoute: GTokenRoute,
