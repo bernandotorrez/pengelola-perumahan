@@ -437,7 +437,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "get_display_names":
+            "bulk_import_units":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
+"get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
@@ -447,6 +450,11 @@ isOneToOne: false
                            },
 "mark_notification_read":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"search_units":
+{ Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
+              "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
+            }[]
                            }
           }
           Enums: {

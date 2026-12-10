@@ -1,0 +1,90 @@
+import type { Database } from '@/lib/database.types';
+import { supabase } from '@/lib/supabase';
+import type { UnitImportRow } from './csvImport';
+
+export type RtRow = Database['public']['Tables']['rts']['Row'];
+export type BlockRow = Database['public']['Tables']['blocks']['Row'];
+export type UnitRow = Database['public']['Tables']['units']['Row'];
+
+export async function listRts(): Promise<RtRow[]> {
+  const { data, error } = await supabase.from('rts').select('*').order('number');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createRt(estateId: string, number: number, name: string | null) {
+  const { error } = await supabase.from('rts').insert({ estate_id: estateId, number, name });
+  if (error) throw error;
+}
+
+export async function listBlocks(): Promise<BlockRow[]> {
+  const { data, error } = await supabase
+    .from('blocks')
+    .select('*')
+    .order('sort_order')
+    .order('code');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createBlock(
+  estateId: string,
+  rtId: string,
+  code: string,
+  name: string | null,
+) {
+  const { error } = await supabase
+    .from('blocks')
+    .insert({ estate_id: estateId, rt_id: rtId, code: code.toUpperCase(), name });
+  if (error) throw error;
+}
+
+export async function listUnits(): Promise<UnitRow[]> {
+  const { data, error } = await supabase.from('units').select('*').order('label');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createUnit(input: {
+  estateId: string;
+  blockId: string;
+  rtId: string;
+  blockCode: string;
+  number: string;
+  occupancyStatus: Database['public']['Enums']['occupancy_status'];
+  billingParty: Database['public']['Enums']['billing_party'];
+  isBillable: boolean;
+}) {
+  const normalizedNum = input.number.trim().toUpperCase();
+  const { error } = await supabase.from('units').insert({
+    estate_id: input.estateId,
+    block_id: input.blockId,
+    rt_id: input.rtId,
+    number: normalizedNum,
+    label: `${input.blockCode}-${normalizedNum}`,
+    occupancy_status: input.occupancyStatus,
+    billing_party: input.billingParty,
+    is_billable: input.isBillable,
+  });
+  if (error) throw error;
+}
+
+export async function updateUnit(
+  unitId: string,
+  patch: {
+    occupancy_status?: Database['public']['Enums']['occupancy_status'];
+    billing_party?: Database['public']['Enums']['billing_party'];
+    is_billable?: boolean;
+  },
+) {
+  const { error } = await supabase.from('units').update(patch).eq('id', unitId);
+  if (error) throw error;
+}
+
+export async function bulkImportUnits(rows: UnitImportRow[]) {
+  const { data, error } = await supabase.rpc('bulk_import_units', {
+    p_rows: rows as unknown as Database['public']['Functions']['bulk_import_units']['Args']['p_rows'],
+  });
+  if (error) throw error;
+  return data as { rts_created: number; blocks_created: number; units_upserted: number };
+}
