@@ -53,6 +53,7 @@
   --wk-action-soft-text: #064c3e;
   --wk-accent-action: #b4532a;
   --wk-accent-action-hover: #93401f;
+  --wk-on-accent: #ffffff;
   --wk-accent-soft: #fbefe8;
   --wk-accent-text: #93401f;
   --wk-focus: #1d5fa8;
@@ -104,6 +105,7 @@
   --wk-action-soft-text: #4fc9a8;
   --wk-accent-action: #f0a07a;
   --wk-accent-action-hover: #f6d9ca;
+  --wk-on-accent: #1c2421;
   --wk-accent-soft: #312018;
   --wk-accent-text: #f0a07a;
   --wk-focus: #8dbdf5;
@@ -173,6 +175,7 @@
   --color-action-soft-text: var(--wk-action-soft-text);
   --color-accent-action: var(--wk-accent-action);
   --color-accent-action-hover: var(--wk-accent-action-hover);
+  --color-on-accent: var(--wk-on-accent);
   --color-accent-soft: var(--wk-accent-soft);
   --color-accent-text: var(--wk-accent-text);
   --color-focus: var(--wk-focus);

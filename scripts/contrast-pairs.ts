@@ -42,6 +42,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { name: 'dark on-action on action', fg: '#062019', bg: '#4fc9a8', min: 4.5 },
   { name: 'dark action text on bg', fg: '#4fc9a8', bg: '#0f1a17', min: 4.5 },
   { name: 'dark accent on surface', fg: '#f0a07a', bg: '#17241f', min: 4.5 },
+  { name: 'dark on-accent on accent-action', fg: '#1c2421', bg: '#f0a07a', min: 4.5 },
   { name: 'dark success on surface', fg: '#6fd39a', bg: '#17241f', min: 4.5 },
   { name: 'dark warning on surface', fg: '#f5c04a', bg: '#17241f', min: 4.5 },
   { name: 'dark danger text on surface', fg: '#ff8a80', bg: '#17241f', min: 4.5 },
