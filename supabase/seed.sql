@@ -1,1 +1,203 @@
--- Local development seed (populated in T0.09)
+-- Local development seed ONLY (never used in staging/production).
+-- Credentials: *@kir2.test / Password123!
+
+do $$
+declare
+  v_estate_id uuid := '00000000-0000-0000-0000-000000000001';
+  v_rt1 uuid := '00000000-0000-0000-0000-000000000101';
+  v_rt2 uuid := '00000000-0000-0000-0000-000000000102';
+  v_rt3 uuid := '00000000-0000-0000-0000-000000000103';
+  v_blk_a uuid := '00000000-0000-0000-0000-000000000201';
+  v_blk_b uuid := '00000000-0000-0000-0000-000000000202';
+  v_blk_c uuid := '00000000-0000-0000-0000-000000000203';
+  v_blk_d uuid := '00000000-0000-0000-0000-000000000204';
+  v_blk_e uuid := '00000000-0000-0000-0000-000000000205';
+  v_blk_f uuid := '00000000-0000-0000-0000-000000000206';
+  v_unit_c12 uuid;
+  v_unit_a3 uuid;
+  v_hh_c12 uuid := '00000000-0000-0000-0000-000000000401';
+  v_hh_a3 uuid := '00000000-0000-0000-0000-000000000402';
+  v_head_c12 uuid := '00000000-0000-0000-0000-000000000501';
+  v_head_a3 uuid := '00000000-0000-0000-0000-000000000510';
+
+  v_pw text := extensions.crypt('Password123!', extensions.gen_salt('bf'));
+  i int;
+  v_num text;
+
+  v_u_super uuid := '11111111-1111-1111-1111-111111111101';
+  v_u_rw uuid := '11111111-1111-1111-1111-111111111102';
+  v_u_rt1 uuid := '11111111-1111-1111-1111-111111111103';
+  v_u_rt2 uuid := '11111111-1111-1111-1111-111111111104';
+  v_u_rt3 uuid := '11111111-1111-1111-1111-111111111105';
+  v_u_bend uuid := '11111111-1111-1111-1111-111111111106';
+  v_u_sek uuid := '11111111-1111-1111-1111-111111111107';
+  v_u_koord uuid := '11111111-1111-1111-1111-111111111108';
+  v_u_sec1 uuid := '11111111-1111-1111-1111-111111111109';
+  v_u_sec2 uuid := '11111111-1111-1111-1111-111111111110';
+  v_u_c12 uuid := '11111111-1111-1111-1111-111111111111';
+  v_u_pend uuid := '11111111-1111-1111-1111-111111111112';
+
+  v_accounts jsonb := jsonb_build_array(
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111101', 'email', 'super_admin@kir2.test', 'name', 'Admin KIR 2'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111102', 'email', 'ketua_rw@kir2.test', 'name', 'Pak Ketua RW'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111103', 'email', 'ketua_rt1@kir2.test', 'name', 'Pak Ketua RT 01'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111104', 'email', 'ketua_rt2@kir2.test', 'name', 'Pak Ketua RT 02'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111105', 'email', 'ketua_rt3@kir2.test', 'name', 'Pak Rudi RT 03'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111106', 'email', 'bendahara@kir2.test', 'name', 'Pak Hendra Bendahara'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111107', 'email', 'sekretaris@kir2.test', 'name', 'Bu Ani Sekretaris'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111108', 'email', 'koordinator@kir2.test', 'name', 'Pak Koordinator Security'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111109', 'email', 'security1@kir2.test', 'name', 'Pak Joko Security'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111110', 'email', 'security2@kir2.test', 'name', 'Pak Slamet Security'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111111', 'email', 'warga.c12@kir2.test', 'name', 'Bu Sari'),
+    jsonb_build_object('id', '11111111-1111-1111-1111-111111111112', 'email', 'warga.pending@kir2.test', 'name', 'Calon Warga A3')
+  );
+  v_acc jsonb;
+  v_uid uuid;
+begin
+  -- Local Vault keys for identity encryption (local dev only)
+  if not exists (select 1 from vault.secrets where name = 'identity_encryption_key') then
+    perform vault.create_secret('local-dev-identity-encryption-key-32b', 'identity_encryption_key');
+  end if;
+  if not exists (select 1 from vault.secrets where name = 'identity_hmac_key') then
+    perform vault.create_secret('local-dev-identity-hmac-key-32bytes', 'identity_hmac_key');
+  end if;
+
+  insert into public.app_config (key, value) values
+    ('identity_key_version', '""'::jsonb),
+    ('identity_maintenance', 'false'::jsonb)
+  on conflict (key) do nothing;
+
+  insert into public.estates (id, name, slug, short_code, address, city, timezone)
+  values (v_estate_id, 'Perumahan KIR 2', 'kir2', 'KIR2', 'Jl. Raya KIR 2', 'Bekasi', 'Asia/Jakarta')
+  on conflict (id) do nothing;
+
+  insert into public.estate_settings (estate_id, security_post_phone)
+  values (v_estate_id, '6281200000001')
+  on conflict (estate_id) do nothing;
+
+  insert into public.rts (id, estate_id, number, name) values
+    (v_rt1, v_estate_id, 1, 'RT 01'),
+    (v_rt2, v_estate_id, 2, 'RT 02'),
+    (v_rt3, v_estate_id, 3, 'RT 03')
+  on conflict (id) do nothing;
+
+  insert into public.blocks (id, estate_id, rt_id, code, name, sort_order) values
+    (v_blk_a, v_estate_id, v_rt1, 'A', 'Blok A', 1),
+    (v_blk_b, v_estate_id, v_rt1, 'B', 'Blok B', 2),
+    (v_blk_d, v_estate_id, v_rt2, 'D', 'Blok D', 3),
+    (v_blk_e, v_estate_id, v_rt2, 'E', 'Blok E', 4),
+    (v_blk_c, v_estate_id, v_rt3, 'C', 'Blok C', 5),
+    (v_blk_f, v_estate_id, v_rt3, 'F', 'Blok F', 6)
+  on conflict (id) do nothing;
+
+  -- 60 units across 6 blocks (10 per block; Block C uses C-1..C-9 + C-12)
+  for i in 1..10 loop
+    insert into public.units (estate_id, block_id, rt_id, number, label) values
+      (v_estate_id, v_blk_a, v_rt1, i::text, 'A-' || i::text),
+      (v_estate_id, v_blk_b, v_rt1, i::text, 'B-' || i::text),
+      (v_estate_id, v_blk_d, v_rt2, i::text, 'D-' || i::text),
+      (v_estate_id, v_blk_e, v_rt2, i::text, 'E-' || i::text),
+      (v_estate_id, v_blk_f, v_rt3, i::text, 'F-' || i::text)
+    on conflict (estate_id, label) do nothing;
+
+    v_num := case when i = 10 then '12' else i::text end;
+    insert into public.units (estate_id, block_id, rt_id, number, label) values
+      (v_estate_id, v_blk_c, v_rt3, v_num, 'C-' || v_num)
+    on conflict (estate_id, label) do nothing;
+  end loop;
+
+  select id into v_unit_c12 from public.units where estate_id = v_estate_id and label = 'C-12';
+  select id into v_unit_a3 from public.units where estate_id = v_estate_id and label = 'A-3';
+
+  -- Create local auth accounts with empty-string token columns for GoTrue compatibility
+  for v_acc in select * from jsonb_array_elements(v_accounts) loop
+    v_uid := (v_acc ->> 'id')::uuid;
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data,
+      confirmation_token, recovery_token, email_change_token_new, email_change,
+      email_change_token_current, phone_change, phone_change_token, reauthentication_token,
+      created_at, updated_at
+    ) values (
+      '00000000-0000-0000-0000-000000000000',
+      v_uid,
+      'authenticated',
+      'authenticated',
+      v_acc ->> 'email',
+      v_pw,
+      now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      jsonb_build_object('full_name', v_acc ->> 'name'),
+      '', '', '', '', '', '', '', '',
+      now(),
+      now()
+    ) on conflict (id) do nothing;
+
+    insert into auth.identities (
+      id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at
+    ) values (
+      gen_random_uuid(),
+      v_uid,
+      jsonb_build_object('sub', v_uid::text, 'email', v_acc ->> 'email'),
+      'email',
+      v_uid::text,
+      now(),
+      now(),
+      now()
+    ) on conflict do nothing;
+
+    update public.profiles
+    set estate_id = v_estate_id,
+        full_name = v_acc ->> 'name',
+        privacy_consent_version = '2026-12-v1',
+        privacy_consent_at = now()
+    where id = v_uid;
+  end loop;
+
+  -- Roles
+  insert into public.user_roles (estate_id, user_id, role, rt_id) values
+    (v_estate_id, v_u_super, 'super_admin', null),
+    (v_estate_id, v_u_rw, 'ketua_rw', null),
+    (v_estate_id, v_u_rt1, 'ketua_rt', v_rt1),
+    (v_estate_id, v_u_rt2, 'ketua_rt', v_rt2),
+    (v_estate_id, v_u_rt3, 'ketua_rt', v_rt3),
+    (v_estate_id, v_u_bend, 'bendahara', null),
+    (v_estate_id, v_u_sek, 'sekretaris', null),
+    (v_estate_id, v_u_koord, 'koordinator_security', null),
+    (v_estate_id, v_u_sec1, 'security', null),
+    (v_estate_id, v_u_sec2, 'security', null)
+  on conflict do nothing;
+
+  -- Verified household at C-12 (Bu Sari + 3 family members)
+  insert into public.households (
+    id, estate_id, unit_id, rt_id, status, occupancy, move_in_date, submitted_by, verified_by, verified_at
+  ) values (
+    v_hh_c12, v_estate_id, v_unit_c12, v_rt3, 'verified', 'owner', '2025-01-01', v_u_c12, v_u_rt3, now()
+  ) on conflict (id) do nothing;
+
+  insert into public.residents (
+    id, estate_id, household_id, unit_id, rt_id, user_id, full_name, relationship, gender, birth_date, residency_status, is_active, joined_at
+  ) values
+    (v_head_c12, v_estate_id, v_hh_c12, v_unit_c12, v_rt3, v_u_c12, 'Bu Sari', 'head', 'female', '1968-05-14', 'permanent', true, '2025-01-01'),
+    ('00000000-0000-0000-0000-000000000502', v_estate_id, v_hh_c12, v_unit_c12, v_rt3, null, 'Pak Budi', 'husband', 'male', '1966-03-20', 'permanent', true, '2025-01-01'),
+    ('00000000-0000-0000-0000-000000000503', v_estate_id, v_hh_c12, v_unit_c12, v_rt3, null, 'Andi Pratama', 'child', 'male', '1998-08-12', 'permanent', true, '2025-01-01'),
+    ('00000000-0000-0000-0000-000000000504', v_estate_id, v_hh_c12, v_unit_c12, v_rt3, null, 'Siti Lestari', 'child', 'female', '2010-11-03', 'permanent', true, '2025-01-01')
+  on conflict (id) do nothing;
+
+  update public.households set head_resident_id = v_head_c12 where id = v_hh_c12;
+
+  -- Pending household at A-3
+  insert into public.households (
+    id, estate_id, unit_id, rt_id, status, occupancy, move_in_date, submitted_by
+  ) values (
+    v_hh_a3, v_estate_id, v_unit_a3, v_rt1, 'pending_verification', 'tenant', current_date, v_u_pend
+  ) on conflict (id) do nothing;
+
+  insert into public.residents (
+    id, estate_id, household_id, unit_id, rt_id, user_id, full_name, relationship, gender, birth_date, residency_status, is_active
+  ) values (
+    v_head_a3, v_estate_id, v_hh_a3, v_unit_a3, v_rt1, v_u_pend, 'Calon Warga A3', 'head', 'male', '1992-04-10', 'contract', true
+  ) on conflict (id) do nothing;
+
+  update public.households set head_resident_id = v_head_a3 where id = v_hh_a3;
+end $$;
