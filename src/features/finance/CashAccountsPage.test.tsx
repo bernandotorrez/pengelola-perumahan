@@ -1,0 +1,104 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { CashAccountsPage } from './CashAccountsPage';
+import * as financeApi from './api';
+
+vi.mock('@tanstack/react-router', async () => {
+  const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
+    '@tanstack/react-router',
+  );
+  return {
+    ...actual,
+    Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+      <a href={to}>{children}</a>
+    ),
+  };
+});
+
+vi.mock('@/features/auth/useAuth', () => ({
+  useAuth: () => ({ claims: { estate_id: 'est-1', roles: ['bendahara'], rt_scopes: [] } }),
+}));
+
+vi.mock('./api', () => ({
+  listCashAccounts: vi.fn(async () => [
+    {
+      id: 'acc-bca',
+      estate_id: 'est-1',
+      name: 'BCA Perumahan KIR 2',
+      type: 'bank',
+      bank_name: 'BCA',
+      account_number: '7410889900',
+      account_holder: 'Paguyuban KIR 2',
+      is_payment_destination: true,
+      opening_balance: 25000000,
+      opening_date: '2026-01-01',
+      is_active: true,
+      created_at: '2026-01-01',
+      updated_at: '2026-01-01',
+    },
+  ]),
+  listCashBalances: vi.fn(async () => [
+    {
+      cash_account_id: 'acc-bca',
+      estate_id: 'est-1',
+      name: 'BCA Perumahan KIR 2',
+      type: 'bank',
+      balance: 26500000,
+    },
+  ]),
+  listCashCategories: vi.fn(async () => [
+    {
+      id: 'cat-ipl',
+      estate_id: 'est-1',
+      direction: 'in',
+      code: 'ipl',
+      name: 'IPL',
+      is_system: true,
+      is_active: true,
+      sort_order: 1,
+    },
+  ]),
+  getFinanceSettings: vi.fn(async () => ({
+    estate_id: 'est-1',
+    ipl_due_day: 10,
+    unique_code_enabled: false,
+    late_fee_enabled: false,
+    late_fee_amount: 0,
+    expense_approval_threshold: 2000000,
+    voting_right: 'occupant',
+    panic_neighbor_delay_seconds: 10,
+    panic_escalation_seconds: 60,
+    panic_max_per_hour: 3,
+    security_post_phone: '6281200000001',
+    visitor_host_timeout_seconds: 180,
+    default_payment_cash_account_id: 'acc-bca',
+    privacy_policy_version: '2026-12-v1',
+    updated_at: '2026-01-01',
+  })),
+  saveCashAccount: vi.fn(async () => undefined),
+  createCashCategory: vi.fn(async () => undefined),
+  toggleCashCategoryActive: vi.fn(async () => undefined),
+  updateFinanceSettings: vi.fn(async () => undefined),
+}));
+
+describe('CashAccountsPage', () => {
+  it('displays live cash balances and updates finance settings', async () => {
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <CashAccountsPage />
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'BCA Perumahan KIR 2' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/26\.500\.000/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }));
+    expect(financeApi.updateFinanceSettings).toHaveBeenCalled();
+  });
+});

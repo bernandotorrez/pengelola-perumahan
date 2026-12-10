@@ -1019,6 +1019,9 @@ isOneToOne: false
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
                            },
+"update_finance_settings":
+{ Args: { "p_patch": Json }; Returns: undefined
+                           },
 "update_household":
 { Args: { "p_household_id": string,"p_patch": Json }; Returns: undefined
                            },
