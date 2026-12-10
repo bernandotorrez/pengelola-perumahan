@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { ResidentDirectoryPage } from '@/features/residents/ResidentDirectoryPage';
 
 export const Route = createFileRoute('/_admin/admin/warga/')({
-  component: () => <PlaceholderPage title="Daftar Warga" />,
+  component: ResidentDirectoryPage,
 });
