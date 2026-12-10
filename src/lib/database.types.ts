@@ -97,6 +97,70 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"billing_rates": {
+                  Row: {
+                    "amount": number,"bill_type": Database["public"]['Enums']["bill_type"],"created_at": string,"created_by": string | null,"effective_from": string,"estate_id": string,"id": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from": string,"estate_id": string,"id"?: string,"note"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_rates_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bills": {
+                  Row: {
+                    "amount": number,"asset_loan_id": string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason": string | null,"created_at": string,"description": string | null,"due_date": string,"estate_id": string,"id": string,"levy_id": string | null,"paid_at": string | null,"period": string | null,"rt_id": string,"status": Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at": string,"waive_approved_by": string | null,"waived_by": string | null,"waived_reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"asset_loan_id"?: string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"levy_id"?: string | null,"paid_at"?: string | null,"period"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"asset_loan_id"?: string | null,"bill_type"?: Database["public"]['Enums']["bill_type"],"block_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"levy_id"?: string | null,"paid_at"?: string | null,"period"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id"?: string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bills_block_id_fkey"
+      columns: ["block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_levy_id_fkey"
+      columns: ["levy_id"]
+isOneToOne: false
+      referencedRelation: "levies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"blocks": {
                   Row: {
                     "code": string,"created_at": string,"estate_id": string,"id": string,"map_image_path": string | null,"name": string | null,"rt_id": string,"sort_order": number,"updated_at": string
@@ -120,6 +184,90 @@ isOneToOne: false
       columns: ["rt_id"]
 isOneToOne: false
       referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_accounts": {
+                  Row: {
+                    "account_holder": string | null,"account_number": string | null,"bank_name": string | null,"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"is_payment_destination": boolean,"name": string,"opening_balance": number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name": string,"opening_balance"?: number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name"?: string,"opening_balance"?: number,"opening_date"?: string,"type"?: Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_accounts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_categories": {
+                  Row: {
+                    "code": string | null,"direction": Database["public"]['Enums']["cash_direction"],"estate_id": string,"id": string,"is_active": boolean,"is_system": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string | null,"direction": Database["public"]['Enums']["cash_direction"],"estate_id": string,"id"?: string,"is_active"?: boolean,"is_system"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string | null,"direction"?: Database["public"]['Enums']["cash_direction"],"estate_id"?: string,"id"?: string,"is_active"?: boolean,"is_system"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_categories_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_transactions": {
+                  Row: {
+                    "amount": number,"approved_at": string | null,"approved_by": string | null,"attachment_paths": (string)[],"cash_account_id": string,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"direction": Database["public"]['Enums']["cash_direction"],"estate_id": string,"id": string,"is_reclassification": boolean,"maintenance_ticket_id": string | null,"payment_id": string | null,"status": Database["public"]['Enums']["cash_tx_status"],"trx_date": string,"updated_at": string,"vendor_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"approved_at"?: string | null,"approved_by"?: string | null,"attachment_paths"?: (string)[],"cash_account_id": string,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"direction": Database["public"]['Enums']["cash_direction"],"estate_id": string,"id"?: string,"is_reclassification"?: boolean,"maintenance_ticket_id"?: string | null,"payment_id"?: string | null,"status"?: Database["public"]['Enums']["cash_tx_status"],"trx_date": string,"updated_at"?: string,"vendor_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"attachment_paths"?: (string)[],"cash_account_id"?: string,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"direction"?: Database["public"]['Enums']["cash_direction"],"estate_id"?: string,"id"?: string,"is_reclassification"?: boolean,"maintenance_ticket_id"?: string | null,"payment_id"?: string | null,"status"?: Database["public"]['Enums']["cash_tx_status"],"trx_date"?: string,"updated_at"?: string,"vendor_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_transactions_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_transactions_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
+    },{
+      foreignKeyName: "cash_transactions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "cash_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_transactions_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_transactions_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
       referencedColumns: ["id"]
     }
                   ]
@@ -156,6 +304,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "estate_settings_cash_fk"
+      columns: ["default_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estate_settings_cash_fk"
+      columns: ["default_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
+    },{
       foreignKeyName: "estate_settings_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: true
@@ -176,6 +336,26 @@ isOneToOne: true
                   }
                   Relationships: [
                     
+                  ]
+                },"finance_periods": {
+                  Row: {
+                    "closed_at": string,"closed_by": string,"estate_id": string,"id": string,"period": string,"report_document_id": string | null,"summary": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string,"closed_by": string,"estate_id": string,"id"?: string,"period": string,"report_document_id"?: string | null,"summary": NonNullable<Json>
+                  }
+                  Update: {
+                    "closed_at"?: string,"closed_by"?: string,"estate_id"?: string,"id"?: string,"period"?: string,"report_document_id"?: string | null,"summary"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "finance_periods_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"household_invites": {
                   Row: {
@@ -281,6 +461,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"levies": {
+                  Row: {
+                    "amount": number,"audience_rt_ids": (string)[] | null,"cash_account_id": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_date": string,"estate_id": string,"id": string,"name": string,"status": Database["public"]['Enums']["publish_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"audience_rt_ids"?: (string)[] | null,"cash_account_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"name": string,"status"?: Database["public"]['Enums']["publish_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"audience_rt_ids"?: (string)[] | null,"cash_account_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["publish_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "levies_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "levies_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
+    },{
+      foreignKeyName: "levies_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_preferences": {
                   Row: {
                     "category": string,"push_enabled": boolean,"user_id": string
@@ -315,6 +527,128 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"number_sequences": {
+                  Row: {
+                    "estate_id": string,"last_value": number,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"last_value"?: number,"scope": string
+                  }
+                  Update: {
+                    "estate_id"?: string,"last_value"?: number,"scope"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "number_sequences_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_allocations": {
+                  Row: {
+                    "amount": number,"bill_id": string,"estate_id": string,"id": string,"payment_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"bill_id": string,"estate_id": string,"id"?: string,"payment_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"bill_id"?: string,"estate_id"?: string,"id"?: string,"payment_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_allocations_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_allocations_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_allocations_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_gateway_events": {
+                  Row: {
+                    "error": string | null,"estate_id": string | null,"id": string,"payload": NonNullable<Json>,"payment_id": string | null,"processed_at": string | null,"provider": string,"provider_event_id": string,"received_at": string,"signature_valid": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"estate_id"?: string | null,"id"?: string,"payload": NonNullable<Json>,"payment_id"?: string | null,"processed_at"?: string | null,"provider": string,"provider_event_id": string,"received_at"?: string,"signature_valid": boolean
+                  }
+                  Update: {
+                    "error"?: string | null,"estate_id"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"payment_id"?: string | null,"processed_at"?: string | null,"provider"?: string,"provider_event_id"?: string,"received_at"?: string,"signature_valid"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_gateway_events_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_gateway_events_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"cash_account_id": string | null,"created_at": string,"estate_id": string,"gateway_provider": string | null,"gateway_ref": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"proof_paths": (string)[],"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rt_id": string,"sender_bank": string | null,"status": Database["public"]['Enums']["payment_status"],"submitted_by": string | null,"transfer_date": string | null,"unique_code": number | null,"unit_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"cash_account_id"?: string | null,"created_at"?: string,"estate_id": string,"gateway_provider"?: string | null,"gateway_ref"?: string | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"note"?: string | null,"proof_paths"?: (string)[],"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rt_id": string,"sender_bank"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_by"?: string | null,"transfer_date"?: string | null,"unique_code"?: number | null,"unit_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"cash_account_id"?: string | null,"created_at"?: string,"estate_id"?: string,"gateway_provider"?: string | null,"gateway_ref"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"note"?: string | null,"proof_paths"?: (string)[],"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rt_id"?: string,"sender_bank"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_by"?: string | null,"transfer_date"?: string | null,"unique_code"?: number | null,"unit_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_cash_account_id_fkey"
+      columns: ["cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
+    },{
+      foreignKeyName: "payments_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "anonymized_at": string | null,"avatar_path": string | null,"claims_version": number,"created_at": string,"estate_id": string | null,"full_name": string,"id": string,"last_seen_at": string | null,"phone": string | null,"privacy_consent_at": string | null,"privacy_consent_version": string | null,"text_scale": number,"theme": string,"updated_at": string
@@ -332,6 +666,38 @@ isOneToOne: false
       columns: ["estate_id"]
 isOneToOne: false
       referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"receipts": {
+                  Row: {
+                    "estate_id": string,"id": string,"issued_at": string,"issued_by": string | null,"number": string,"payment_id": string,"public_code": string,"snapshot": NonNullable<Json>,"unit_id": string,"void_reason": string | null,"voided_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"number": string,"payment_id": string,"public_code": string,"snapshot": NonNullable<Json>,"unit_id": string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Update: {
+                    "estate_id"?: string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"number"?: string,"payment_id"?: string,"public_code"?: string,"snapshot"?: NonNullable<Json>,"unit_id"?: string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
       referencedColumns: ["id"]
     }
                   ]
@@ -406,6 +772,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"unit_credits": {
+                  Row: {
+                    "amount": number,"applied_payment_id": string | null,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"note": string | null,"source_payment_id": string | null,"unit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"applied_payment_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"note"?: string | null,"source_payment_id"?: string | null,"unit_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"applied_payment_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"note"?: string | null,"source_payment_id"?: string | null,"unit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "unit_credits_applied_payment_id_fkey"
+      columns: ["applied_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_credits_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_credits_source_payment_id_fkey"
+      columns: ["source_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_credits_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"unit_owners": {
                   Row: {
@@ -494,7 +898,53 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "v_cash_balances": {
+                  Row: {
+                    "balance": number | null,"cash_account_id": string,"estate_id": string,"name": string,"type": Database["public"]['Enums']["cash_account_type"]
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_accounts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_unit_ipl_status": {
+                  Row: {
+                    "amount": number | null,"block_id": string,"estate_id": string,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "bills_block_id_fkey"
+      columns: ["block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "accept_household_invite":

@@ -133,7 +133,13 @@
   },
   "finance": {
     "insufficient_permission": "Izin keuangan Anda tidak mencukupi.",
-    "period_has_pending": "Masih ada transaksi atau pembayaran menunggu persetujuan di bulan ini."
+    "period_has_pending": "Masih ada transaksi atau pembayaran menunggu persetujuan di bulan ini.",
+    "system_category_protected": "Kategori bawaan sistem tidak dapat diubah atau dihapus.",
+    "use_void_receipt": "Transaksi dari pembayaran hanya bisa dibatalkan melalui menu batalkan kuitansi.",
+    "reminder_cooldown": "Pengingat tagihan untuk rumah ini sudah dikirim dalam 3 hari terakhir."
+  },
+  "receipts": {
+    "immutable": "Data kuitansi tidak dapat diubah setelah diterbitkan."
   },
   "roles": {
     "last_super_admin": "Tidak dapat mencabut peran Admin Sistem terakhir."

@@ -200,4 +200,41 @@ begin
   ) on conflict (id) do nothing;
 
   update public.households set head_resident_id = v_head_a3 where id = v_hh_a3;
+
+  -- Finance seed: Cash accounts, 17 system cash categories, default payment account, initial IPL rate
+  insert into public.cash_accounts (
+    id, estate_id, name, type, bank_name, account_number, account_holder, is_payment_destination, opening_balance, opening_date
+  ) values
+    ('00000000-0000-0000-0000-000000000701', v_estate_id, 'BCA Perumahan KIR 2', 'bank', 'BCA', '7410889900', 'Paguyuban Warga KIR 2', true, 25000000, '2026-01-01'),
+    ('00000000-0000-0000-0000-000000000702', v_estate_id, 'Kas Tunai Bendahara', 'cash', null, null, null, false, 2500000, '2026-01-01')
+  on conflict (id) do nothing;
+
+  update public.estate_settings
+  set default_payment_cash_account_id = '00000000-0000-0000-0000-000000000701'
+  where estate_id = v_estate_id
+    and default_payment_cash_account_id is null;
+
+  insert into public.cash_categories (estate_id, direction, code, name, is_system, sort_order) values
+    (v_estate_id, 'in', 'ipl', 'Iuran Pengelolaan Lingkungan (IPL)', true, 1),
+    (v_estate_id, 'in', 'levy', 'Iuran Insidental', true, 2),
+    (v_estate_id, 'in', 'asset_rental', 'Sewa Aset & Fasilitas', true, 3),
+    (v_estate_id, 'in', 'unit_deposit_in', 'Titipan / Kelebihan Bayar Warga', true, 4),
+    (v_estate_id, 'in', 'transfer_in', 'Transfer Masuk Antar Kas', true, 5),
+    (v_estate_id, 'in', 'donation', 'Sumbangan', true, 6),
+    (v_estate_id, 'in', 'other_in', 'Pemasukan Lainnya', true, 7),
+    (v_estate_id, 'out', 'unit_deposit_out', 'Pemakaian Deposit Warga (Reklasifikasi)', true, 1),
+    (v_estate_id, 'out', 'transfer_out', 'Transfer Keluar Antar Kas', true, 2),
+    (v_estate_id, 'out', 'security_salary', 'Gaji Security', true, 3),
+    (v_estate_id, 'out', 'cleaning', 'Kebersihan & Sampah', true, 4),
+    (v_estate_id, 'out', 'utilities', 'Listrik & Air Fasum', true, 5),
+    (v_estate_id, 'out', 'maintenance', 'Perbaikan & Perawatan', true, 6),
+    (v_estate_id, 'out', 'events', 'Kegiatan Warga', true, 7),
+    (v_estate_id, 'out', 'admin', 'Administrasi & Kesekretariatan', true, 8),
+    (v_estate_id, 'out', 'social', 'Sosial (Duka / Sakit)', true, 9),
+    (v_estate_id, 'out', 'other_out', 'Pengeluaran Lainnya', true, 10)
+  on conflict (estate_id, direction, name) do nothing;
+
+  insert into public.billing_rates (estate_id, bill_type, amount, effective_from, note, created_by)
+  values (v_estate_id, 'ipl', 150000, '2026-01-01', 'Tarif IPL Dasar KIR 2', v_u_bend)
+  on conflict (estate_id, bill_type, effective_from) do nothing;
 end $$;
