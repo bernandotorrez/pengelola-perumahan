@@ -950,14 +950,49 @@ isOneToOne: false
             "accept_household_invite":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"apply_unit_credits":
+{ Args: { "p_unit_id"?: string }; Returns: number
+                           },
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"create_advance_bills":
+{ Args: { "p_months": number,"p_unit_id": string }; Returns: {
+              "amount": number,
+"asset_loan_id": string | null,
+"bill_type": Database["public"]['Enums']["bill_type"],
+"block_id": string,
+"cancelled_reason": string | null,
+"created_at": string,
+"description": string | null,
+"due_date": string,
+"estate_id": string,
+"id": string,
+"levy_id": string | null,
+"paid_at": string | null,
+"period": string | null,
+"rt_id": string,
+"status": Database["public"]['Enums']["bill_status"],
+"unit_id": string,
+"updated_at": string,
+"waive_approved_by": string | null,
+"waived_by": string | null,
+"waived_reason": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "bills"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "create_household_invite":
 { Args: { "p_resident_id": string }; Returns: string
                            },
 "deactivate_resident":
 { Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
+                           },
+"generate_monthly_bills":
+{ Args: { "p_estate_id": string,"p_period": string }; Returns: number
                            },
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
@@ -1009,6 +1044,9 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
             }[]
+                           },
+"set_billing_rate":
+{ Args: { "p_amount": number,"p_effective_from": string,"p_note"?: string }; Returns: string
                            },
 "set_household_kk_number":
 { Args: { "p_household_id": string,"p_kk": string }; Returns: string
