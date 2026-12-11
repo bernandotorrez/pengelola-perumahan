@@ -2,13 +2,19 @@ begin;
 set search_path = public, extensions;
 select plan(12);
 
+select set_config('test.panic_dispatch_reporter', tests.create_user(
+  'panic-dispatch-reporter@kir2.test', '00000000-0000-0000-0000-000000000001'
+)::text, true);
+select tests.make_resident(current_setting('test.panic_dispatch_reporter')::uuid, (
+  select id from public.units where estate_id = '00000000-0000-0000-0000-000000000001' and label = 'C-2'
+));
 select set_config('test.panic_neighbor', tests.create_user(
   'panic-neighbor@kir2.test', '00000000-0000-0000-0000-000000000001'
 )::text, true);
 select tests.make_resident(current_setting('test.panic_neighbor')::uuid, (
   select id from public.units where estate_id = '00000000-0000-0000-0000-000000000001' and label = 'C-1'
 ));
-select tests.authenticate_as('11111111-1111-1111-1111-111111111111');
+select tests.authenticate_as(current_setting('test.panic_dispatch_reporter')::uuid);
 select set_config('test.panic_first', public.trigger_panic() ->> 'id', true);
 select public.cancel_panic(current_setting('test.panic_first')::uuid);
 select set_config('test.panic_open', public.trigger_panic() ->> 'id', true);

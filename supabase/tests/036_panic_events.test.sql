@@ -2,13 +2,19 @@ begin;
 set search_path = public, extensions;
 select plan(15);
 
-select tests.authenticate_as('11111111-1111-1111-1111-111111111111');
+select set_config('test.panic_reporter', tests.create_user(
+  'panic-reporter@kir2.test', '00000000-0000-0000-0000-000000000001'
+)::text, true);
+select tests.make_resident(current_setting('test.panic_reporter')::uuid, (
+  select id from public.units where estate_id = '00000000-0000-0000-0000-000000000001' and label = 'C-1'
+));
+select tests.authenticate_as(current_setting('test.panic_reporter')::uuid);
 select set_config('test.panic_key', gen_random_uuid()::text, true);
 select set_config('test.panic_result',
   public.trigger_panic(p_client_request_id => current_setting('test.panic_key')::uuid)::text, true);
 select set_config('test.panic_id', current_setting('test.panic_result')::jsonb ->> 'id', true);
 select is((select unit_label from public.get_panic_event(current_setting('test.panic_id')::uuid)),
-  'C-12', 'The emergency defaults to the verified resident unit');
+  'C-1', 'The emergency defaults to the verified resident unit');
 select is(public.trigger_panic(p_client_request_id => current_setting('test.panic_key')::uuid),
   current_setting('test.panic_result')::jsonb, 'A retried request returns the original emergency');
 select lives_ok(
@@ -43,7 +49,7 @@ select lives_ok(
   'The responsible officer can close an acknowledged incident');
 select tests.clear_auth();
 
-select tests.authenticate_as('11111111-1111-1111-1111-111111111111');
+select tests.authenticate_as(current_setting('test.panic_reporter')::uuid);
 select set_config('test.panic_cancel', public.trigger_panic() ->> 'id', true);
 select lives_ok(
   $$select public.cancel_panic(current_setting('test.panic_cancel')::uuid)$$,
@@ -52,7 +58,7 @@ select set_config('test.panic_late', public.trigger_panic() ->> 'id', true);
 select tests.clear_auth();
 update public.panic_events set cancel_window_ends_at = now() - interval '1 second'
 where id = current_setting('test.panic_late')::uuid;
-select tests.authenticate_as('11111111-1111-1111-1111-111111111111');
+select tests.authenticate_as(current_setting('test.panic_reporter')::uuid);
 select throws_ok(
   $$select public.cancel_panic(current_setting('test.panic_late')::uuid)$$,
   'P0001', 'panicBackend.reason_required', 'After the window a reason is required');
