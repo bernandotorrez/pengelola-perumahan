@@ -110,7 +110,10 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `security_check_in` / `security_check_out` | `p_shift_id, p_photo_path, p_lat, p_lng` | petugas shift | jendela -15..+30 mnt; set `is_late` |
 | `get_security_roster` | `p_from, p_to` | security, koordinator, pengurus | nama + shift + pos |
 | `copy_security_schedule` | `p_from_start, p_from_end, p_to_start` | koordinator | lewati tumpang tindih, laporkan konflik |
-| `request_shift_swap` / `respond_shift_swap` / `decide_shift_swap` | | petugas / target / koordinator | |
+| `request_shift_swap` | `p_shift_id, p_target_user_id, p_target_shift_id?, p_reason?` → ID permintaan | petugas pemilik shift | Target shift kosong berarti alih tugas. |
+| `respond_shift_swap` / `decide_shift_swap` | `p_request_id, p_approve` | petugas tujuan / koordinator dengan MFA | Perubahan penugasan berlaku setelah keputusan koordinator. |
+| `list_shift_swap_requests` | — | pihak terkait, koordinator dengan MFA | Nama, jadwal, alasan, dan status dalam estate. |
+| `get_security_attendance_summary` | `p_month` | petugas sendiri, koordinator, Ketua RW, super_admin | Jumlah shift, selesai, absen, dan terlambat per petugas. |
 | `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan SHA-256; `url` berisi jalur `/g/{token}` pada origin web |
 | `cancel_visitor_pass` | `p_pass_id` | host / anggota unit | |
 | `visitor_check_in` | `p_token` → `{log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning?}` | security | validasi waktu & status; multi-entry: tidak berubah `used` sampai kedaluwarsa |

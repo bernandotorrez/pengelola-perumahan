@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-11 — Fase 2
+- `2026-12-11 · 07-api-backend.md · Catat parameter tukar shift dan RPC rekap absensi · Menyelaraskan kontrak dengan implementasi F09 · Builder [T2.05].`
 - `2026-12-11 · 07-api-backend.md · Catat penyimpanan respons ulang kartu tamu secara terenkripsi dan URL publiknya · Memungkinkan pengulangan permintaan tanpa menyimpan token sebagai teks biasa · Builder [T2.11].`
 - `2026-12-11 · 02-arsitektur.md, spikes/T2.01-panic-alarm.md · Catat aturan izin layar penuh, perilaku FCM, opsi distribusi uji, dan matriks Android · Sesuaikan rancangan alarm dengan aturan Android yang berlaku dan pisahkan kajian dari hasil uji perangkat · Builder [T2.01].`
 

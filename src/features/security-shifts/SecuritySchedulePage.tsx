@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/useAuth';
+import { AdminAttendancePanel } from '@/features/security-attendance/AdminAttendancePanel';
 import { toAppError } from '@/lib/errors';
 import { formatPeriod } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
@@ -108,6 +109,7 @@ export function SecuritySchedulePage() {
           onSaved={() => void options.refetch()}
         />
       )}
+      <AdminAttendancePanel month={monthStart.slice(0, 7)} />
       {editor?.kind === 'assign' && options.data && (
         <AssignShiftDialog
           shift={editor.shift}

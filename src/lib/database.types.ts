@@ -935,6 +935,50 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"shift_swap_requests": {
+                  Row: {
+                    "coordinator_decided_at": string | null,"coordinator_id": string | null,"created_at": string,"estate_id": string,"id": string,"peer_decided_at": string | null,"reason": string | null,"requester_id": string,"shift_id": string,"status": Database["public"]['Enums']["swap_status"],"target_shift_id": string | null,"target_user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coordinator_decided_at"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"peer_decided_at"?: string | null,"reason"?: string | null,"requester_id": string,"shift_id": string,"status"?: Database["public"]['Enums']["swap_status"],"target_shift_id"?: string | null,"target_user_id": string
+                  }
+                  Update: {
+                    "coordinator_decided_at"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"peer_decided_at"?: string | null,"reason"?: string | null,"requester_id"?: string,"shift_id"?: string,"status"?: Database["public"]['Enums']["swap_status"],"target_shift_id"?: string | null,"target_user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shift_swap_requests_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shift_swap_requests_shift_id_fkey"
+      columns: ["shift_id"]
+isOneToOne: false
+      referencedRelation: "security_shifts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shift_swap_requests_shift_id_fkey"
+      columns: ["shift_id"]
+isOneToOne: false
+      referencedRelation: "v_security_on_duty"
+      referencedColumns: ["shift_id"]
+    },{
+      foreignKeyName: "shift_swap_requests_target_shift_id_fkey"
+      columns: ["target_shift_id"]
+isOneToOne: false
+      referencedRelation: "security_shifts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shift_swap_requests_target_shift_id_fkey"
+      columns: ["target_shift_id"]
+isOneToOne: false
+      referencedRelation: "v_security_on_duty"
+      referencedColumns: ["shift_id"]
+    }
+                  ]
                 },"shift_templates": {
                   Row: {
                     "end_time": string,"estate_id": string,"id": string,"is_active": boolean,"name": string,"sort_order": number,"start_time": string
@@ -1274,6 +1318,9 @@ isOneToOne: false
 "deactivate_resident":
 { Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
                            },
+"decide_shift_swap":
+{ Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
+                           },
 "generate_monthly_bills":
 { Args: { "p_estate_id": string,"p_period": string }; Returns: number
                            },
@@ -1308,6 +1355,11 @@ isOneToOne: false
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
                            },
+"get_security_attendance_summary":
+{ Args: { "p_month": string }; Returns: {
+              "absent_count": number,"completed_count": number,"full_name": string,"late_count": number,"shift_count": number,"user_id": string
+            }[]
+                           },
 "get_security_roster":
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "end_at": string,"full_name": string,"post_id": string,"post_name": string,"shift_date": string,"shift_id": string,"start_at": string,"status": Database["public"]['Enums']["shift_status"],"template_id": string,"template_name": string,"user_id": string
@@ -1340,6 +1392,11 @@ isOneToOne: false
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "rt_number": number,"unit_id": string,"unit_label": string
+            }[]
+                           },
+"list_shift_swap_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"reason": string,"requester_id": string,"requester_name": string,"shift_start_at": string,"status": Database["public"]['Enums']["swap_status"],"target_name": string,"target_shift_start_at": string,"target_user_id": string
             }[]
                            },
 "mark_all_notifications_read":
@@ -1401,6 +1458,12 @@ isOneToOne: false
 "reject_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
                            },
+"request_shift_swap":
+{ Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
+                           },
+"respond_shift_swap":
+{ Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
+                           },
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined
                            },
@@ -1420,6 +1483,12 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
             }[]
+                           },
+"security_check_in":
+{ Args: { "p_lat": number,"p_lng": number,"p_photo_path": string,"p_shift_id": string }; Returns: undefined
+                           },
+"security_check_out":
+{ Args: { "p_lat": number,"p_lng": number,"p_photo_path": string,"p_shift_id": string }; Returns: undefined
                            },
 "send_payment_reminders":
 { Args: { "p_unit_ids": (string)[] }; Returns: number
