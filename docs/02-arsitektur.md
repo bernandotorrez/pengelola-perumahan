@@ -252,9 +252,9 @@ Akses selalu via **signed URL** (60–300 detik), dibuat setelah RLS lolos. Gamb
   | `billing` | Tagihan | 3 (DEFAULT) | default | — |
   | `general` | Info & kegiatan | 3 | default | — |
 - **Alarm layar penuh security**: butuh native kecil (Kotlin) — `FirebaseMessagingService` kustom yang, untuk pesan `type=panic` + akun security, menampilkan notifikasi dengan `setFullScreenIntent` membuka `PanicAlertActivity` (atau MainActivity dengan route `/security/panic/{id}`) dan memutar suara alarm via `AudioAttributes.USAGE_ALARM` (berbunyi walau mode senyap, tidak tembus DND kecuali izin "Do Not Disturb access" diberikan).
-  - ⚠️ Android 14+: izin `USE_FULL_SCREEN_INTENT` di Play Store hanya untuk aplikasi kategori panggilan/alarm. Untuk distribusi Play Store, deklarasikan penggunaan "safety alert" atau gunakan **sideload APK untuk akun security**. Builder: lakukan **spike T2.01** dan dokumentasikan hasilnya sebelum membangun F07.
+  - Android 14+: pemberian otomatis `USE_FULL_SCREEN_INTENT` di Google Play terbatas pada kategori panggilan/alarm. Periksa izin pada perangkat dan gunakan pengaturan sistem untuk meminta persetujuan petugas. [Spike T2.01](spikes/T2.01-panic-alarm.md) mencatat opsi distribusi dan hasil uji sebelum membangun F07.
   - Saat onboarding akun security di APK: minta izin notifikasi, abaikan optimasi baterai (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` — tampilkan alasan), full-screen intent, dan (opsional) akses DND.
-- Pesan FCM panic dikirim sebagai **data message** prioritas `high` (bukan notification message) supaya service kustom selalu dijalankan, TTL 120 detik.
+- Pesan FCM panic menggunakan **data message** prioritas `high` dengan TTL 120 detik agar service native dapat menanganinya ketika WebView tidak berjalan. Pengiriman bergantung pada kondisi perangkat dan jaringan. Force Stop mengharuskan petugas membuka kembali aplikasi.
 - Deep link: `https://<domain>/g/*` dan `/verifikasi/*` dibuka di browser; skema `wargakir://` untuk rute dalam aplikasi dari notifikasi.
 
 ## 9. PWA
