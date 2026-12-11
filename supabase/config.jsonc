@@ -478,6 +478,9 @@
     },
     "receipt-verify-public": {
       "verify_jwt": false
+    },
+    "visitor-pass-public": {
+      "verify_jwt": false
     }
   },
 

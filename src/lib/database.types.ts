@@ -1051,6 +1051,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visitor_passes": {
+                  Row: {
+                    "cancelled_at": string | null,"created_at": string,"estate_id": string,"host_id": string,"id": string,"is_multi_entry": boolean,"purpose": string | null,"status": Database["public"]['Enums']["visitor_pass_status"],"token_hash": string,"unit_id": string,"used_count": number,"valid_from": string,"valid_until": string,"vehicle_plate": string | null,"visitor_name": string,"visitor_phone": string | null,"visitor_type": Database["public"]['Enums']["visitor_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"created_at"?: string,"estate_id": string,"host_id": string,"id"?: string,"is_multi_entry"?: boolean,"purpose"?: string | null,"status"?: Database["public"]['Enums']["visitor_pass_status"],"token_hash": string,"unit_id": string,"used_count"?: number,"valid_from": string,"valid_until": string,"vehicle_plate"?: string | null,"visitor_name": string,"visitor_phone"?: string | null,"visitor_type"?: Database["public"]['Enums']["visitor_type"]
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"created_at"?: string,"estate_id"?: string,"host_id"?: string,"id"?: string,"is_multi_entry"?: boolean,"purpose"?: string | null,"status"?: Database["public"]['Enums']["visitor_pass_status"],"token_hash"?: string,"unit_id"?: string,"used_count"?: number,"valid_from"?: string,"valid_until"?: string,"vehicle_plate"?: string | null,"visitor_name"?: string,"visitor_phone"?: string | null,"visitor_type"?: Database["public"]['Enums']["visitor_type"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visitor_passes_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_passes_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1170,6 +1196,9 @@ isOneToOne: false
 "cancel_security_shift":
 { Args: { "p_shift_id": string }; Returns: undefined
                            },
+"cancel_visitor_pass":
+{ Args: { "p_pass_id": string }; Returns: undefined
+                           },
 "close_finance_period":
 { Args: { "p_document_id"?: string,"p_period": string }; Returns: string
                            },
@@ -1212,6 +1241,9 @@ isOneToOne: false
                            },
 "create_levy":
 { Args: { "p_amount": number,"p_audience_rt_ids"?: (string)[],"p_cash_account_id"?: string,"p_description": string,"p_due_date": string,"p_name": string }; Returns: string
+                           },
+"create_visitor_pass":
+{ Args: { "p_client_request_id"?: string,"p_multi_entry"?: boolean,"p_phone"?: string,"p_plate"?: string,"p_purpose"?: string,"p_type": Database["public"]['Enums']["visitor_type"],"p_unit_id": string,"p_valid_from": string,"p_valid_until": string,"p_visitor_name": string }; Returns: Json
                            },
 "deactivate_resident":
 { Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
@@ -1262,6 +1294,9 @@ isOneToOne: false
                            },
 "get_unit_balance":
 { Args: { "p_unit_id": string }; Returns: Json
+                           },
+"get_visitor_pass_public":
+{ Args: { "p_ip"?: unknown,"p_token": string }; Returns: Json
                            },
 "grant_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined

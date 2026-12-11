@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PublicVisitorPassPage } from '@/features/visitors/PublicVisitorPassPage';
+
+function PublicVisitorPassRoute() {
+  const { token } = Route.useParams();
+  return <PublicVisitorPassPage token={token} />;
+}
 
 export const Route = createFileRoute('/g/$token')({
-  component: () => <PlaceholderPage title="Kartu Tamu" />,
+  component: PublicVisitorPassRoute,
 });

@@ -111,7 +111,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `get_security_roster` | `p_from, p_to` | security, koordinator, pengurus | nama + shift + pos |
 | `copy_security_schedule` | `p_from_start, p_from_end, p_to_start` | koordinator | lewati tumpang tindih, laporkan konflik |
 | `request_shift_swap` / `respond_shift_swap` / `decide_shift_swap` | | petugas / target / koordinator | |
-| `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan sha256 |
+| `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan SHA-256; `url` berisi jalur `/g/{token}` pada origin web |
 | `cancel_visitor_pass` | `p_pass_id` | host / anggota unit | |
 | `visitor_check_in` | `p_token` → `{log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning?}` | security | validasi waktu & status; multi-entry: tidak berubah `used` sampai kedaluwarsa |
 | `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | notifikasi ke semua akun unit (prioritas high) |
@@ -119,6 +119,8 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `visitor_host_decide` | `p_log_id, p_decision` | anggota unit tujuan | hanya saat `awaiting_host` |
 | `visitor_security_decide` | `p_log_id, p_allow boolean, p_note` | security | setelah `decision_deadline_at` |
 | `visitor_check_out` | `p_log_id` | security | |
+
+Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang permintaan. Cache idempotensi menyimpan respons terenkripsi selama jendela ulang 24 jam. UUID permintaan asli diperlukan untuk membuka hasil dan tidak disimpan di database.
 
 ### 2.7 Maintenance, Vendor, Dokumen
 | RPC | Parameter | Siapa |
