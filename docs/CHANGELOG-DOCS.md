@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-11 — Fase 1
+- `2026-12-11 · runbooks/setup-lingkungan.md, runbooks/restore-backup.md · Tambahkan seed Fase 1 serta workflow, konfigurasi, dan prosedur pemulihan salinan mingguan terenkripsi · Menyiapkan data awal dan pencadangan produksi T1.31 · Builder [T1.31].`
 - `2026-12-11 · legal/kebijakan-privasi.md, legal/syarat-penggunaan.md · Siapkan draf dari template. Kolom dalam kurung siku tetap terbuka. Pratinjau draf tersedia untuk pengurus dengan MFA di lokal dan staging · Publikasi menunggu hasil peninjauan pengurus · Builder [T1.30].`
 - `2026-12-11 · runbooks/restore-backup.md · Tambahkan latihan pemulihan lokal dan gunakan target remote eksplisit untuk pemeriksaan migrasi Supabase CLI · Menyimpan bukti latihan T1.31 dan memperjelas target pemeriksaan produksi · Builder [T1.31].`
 
