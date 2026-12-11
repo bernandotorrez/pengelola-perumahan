@@ -6,6 +6,7 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 - `2026-12-11 · 02-arsitektur.md, spikes/T2.01-panic-alarm.md · Catat aturan izin layar penuh, perilaku FCM, opsi distribusi uji, dan matriks Android · Sesuaikan rancangan alarm dengan aturan Android yang berlaku dan pisahkan kajian dari hasil uji perangkat · Builder [T2.01].`
 
 ## 2026-12-11 — Fase 1
+- `2026-12-11 · 03-design-system.md, 04-database-schema.md · Jadikan Terang sebagai tema awal pengunjung dan profil baru · Permintaan pengguna · Builder [T0.15].`
 - `2026-12-11 · runbooks/setup-lingkungan.md · Catat opsi runner dengan IP tepercaya dan langkah pengaturan Auth serta SMTP produksi sesudah migrasi · Menyelaraskan rilis T1.31 dengan pembatasan jaringan dan konfigurasi Auth di dokumen arsitektur · Builder [T1.31].`
 - `2026-12-11 · runbooks/setup-lingkungan.md, runbooks/restore-backup.md · Tambahkan seed Fase 1 serta workflow, konfigurasi, dan prosedur pemulihan salinan mingguan terenkripsi · Menyiapkan data awal dan pencadangan produksi T1.31 · Builder [T1.31].`
 - `2026-12-11 · runbooks/restore-backup.md · Tambahkan latihan pemulihan lokal dan gunakan target remote eksplisit untuk pemeriksaan migrasi Supabase CLI · Menyimpan bukti latihan T1.31 dan memperjelas target pemeriksaan produksi · Builder [T1.31].`

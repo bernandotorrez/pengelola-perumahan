@@ -9,9 +9,9 @@ import {
 } from './useAppearance';
 
 const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
-  { value: 'system', labelKey: 'appearance.theme_system' },
   { value: 'light', labelKey: 'appearance.theme_light' },
   { value: 'dark', labelKey: 'appearance.theme_dark' },
+  { value: 'system', labelKey: 'appearance.theme_system' },
 ];
 
 const SCALE_OPTIONS: Array<{ value: TextScale; labelKey: string }> = [

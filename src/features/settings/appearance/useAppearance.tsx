@@ -19,6 +19,7 @@ export interface AppearanceSettings {
 }
 
 const STORAGE_KEY = 'wk.appearance';
+const DEFAULT_THEME: ThemePreference = 'light';
 
 const VALID_THEMES = new Set<ThemePreference>(['system', 'light', 'dark']);
 const VALID_SCALES = new Set<TextScale>([1, 1.125, 1.25]);
@@ -33,20 +34,20 @@ function normalizeTheme(raw: unknown): ThemePreference {
   if (typeof raw === 'string' && VALID_THEMES.has(raw as ThemePreference)) {
     return raw as ThemePreference;
   }
-  return 'system';
+  return DEFAULT_THEME;
 }
 
 export function readStoredAppearance(): AppearanceSettings {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { theme: 'system', textScale: 1 };
+    if (!raw) return { theme: DEFAULT_THEME, textScale: 1 };
     const parsed = JSON.parse(raw) as { theme?: unknown; textScale?: unknown };
     return {
       theme: normalizeTheme(parsed.theme),
       textScale: normalizeScale(parsed.textScale),
     };
   } catch {
-    return { theme: 'system', textScale: 1 };
+    return { theme: DEFAULT_THEME, textScale: 1 };
   }
 }
 
@@ -154,7 +155,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback(
     (theme: ThemePreference) => {
-      const safeTheme = VALID_THEMES.has(theme) ? theme : 'system';
+      const safeTheme = normalizeTheme(theme);
       setSettings((prev) => {
         const next: AppearanceSettings = { ...prev, theme: safeTheme };
         persistRemote(next);
