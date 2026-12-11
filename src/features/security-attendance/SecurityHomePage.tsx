@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
+import { hasRole } from '@/lib/permissions';
 import { listAttendanceShifts, readAttendancePosition, recordAttendance, uploadAttendancePhoto } from './api';
 import { getCheckInStatus } from './attendance';
 
@@ -67,6 +68,12 @@ export function SecurityHomePage() {
           )}
         </Card>
       )}
+      {hasRole(claims, 'security') && <Button asChild className="min-h-14 w-full">
+        <Link to="/security/scan">{t('visitor_gate.scan')}</Link>
+      </Button>}
+      <Button asChild variant="outline" className="min-h-14">
+        <Link to="/security/tamu">{t('visitor_gate.inside')}</Link>
+      </Button>
       <Button asChild variant="outline" className="min-h-14">
         <Link to="/security/jadwal">{t('securitySchedule.title')}</Link>
       </Button>

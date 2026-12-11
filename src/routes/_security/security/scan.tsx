@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { VisitorGatePage } from '@/features/visitors/VisitorGatePage';
 
 export const Route = createFileRoute('/_security/security/scan')({
-  component: () => <PlaceholderPage title="Scan QR Tamu" backTo="/security" />,
+  component: VisitorGatePage,
 });

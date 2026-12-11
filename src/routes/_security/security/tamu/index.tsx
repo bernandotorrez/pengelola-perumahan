@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { InsideVisitorsPage } from '@/features/visitors/InsideVisitorsPage';
 
 export const Route = createFileRoute('/_security/security/tamu/')({
-  component: () => <PlaceholderPage title="Tamu Security" backTo="/security" />,
+  component: InsideVisitorsPage,
 });

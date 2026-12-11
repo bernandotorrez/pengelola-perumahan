@@ -1121,6 +1121,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visitor_logs": {
+                  Row: {
+                    "anonymized_at": string | null,"check_in_at": string | null,"check_in_by": string | null,"check_out_at": string | null,"check_out_by": string | null,"created_at": string,"decision_deadline_at": string | null,"estate_id": string,"host_decided_at": string | null,"host_decided_by": string | null,"host_decision": Database["public"]['Enums']["host_decision"] | null,"host_id": string | null,"id": string,"notes": string | null,"pass_id": string | null,"photo_path": string | null,"purpose": string | null,"rt_id": string,"status": Database["public"]['Enums']["visitor_log_status"],"unit_id": string,"vehicle_plate": string | null,"visitor_name": string | null,"visitor_phone": string | null,"visitor_type": Database["public"]['Enums']["visitor_type"],"watchlist_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymized_at"?: string | null,"check_in_at"?: string | null,"check_in_by"?: string | null,"check_out_at"?: string | null,"check_out_by"?: string | null,"created_at"?: string,"decision_deadline_at"?: string | null,"estate_id": string,"host_decided_at"?: string | null,"host_decided_by"?: string | null,"host_decision"?: Database["public"]['Enums']["host_decision"] | null,"host_id"?: string | null,"id"?: string,"notes"?: string | null,"pass_id"?: string | null,"photo_path"?: string | null,"purpose"?: string | null,"rt_id": string,"status": Database["public"]['Enums']["visitor_log_status"],"unit_id": string,"vehicle_plate"?: string | null,"visitor_name"?: string | null,"visitor_phone"?: string | null,"visitor_type": Database["public"]['Enums']["visitor_type"],"watchlist_id"?: string | null
+                  }
+                  Update: {
+                    "anonymized_at"?: string | null,"check_in_at"?: string | null,"check_in_by"?: string | null,"check_out_at"?: string | null,"check_out_by"?: string | null,"created_at"?: string,"decision_deadline_at"?: string | null,"estate_id"?: string,"host_decided_at"?: string | null,"host_decided_by"?: string | null,"host_decision"?: Database["public"]['Enums']["host_decision"] | null,"host_id"?: string | null,"id"?: string,"notes"?: string | null,"pass_id"?: string | null,"photo_path"?: string | null,"purpose"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["visitor_log_status"],"unit_id"?: string,"vehicle_plate"?: string | null,"visitor_name"?: string | null,"visitor_phone"?: string | null,"visitor_type"?: Database["public"]['Enums']["visitor_type"],"watchlist_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visitor_logs_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_logs_pass_id_fkey"
+      columns: ["pass_id"]
+isOneToOne: false
+      referencedRelation: "visitor_passes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_logs_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_logs_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_logs_watchlist_id_fkey"
+      columns: ["watchlist_id"]
+isOneToOne: false
+      referencedRelation: "visitor_watchlist"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"visitor_passes": {
                   Row: {
                     "cancelled_at": string | null,"created_at": string,"estate_id": string,"host_id": string,"id": string,"is_multi_entry": boolean,"purpose": string | null,"status": Database["public"]['Enums']["visitor_pass_status"],"token_hash": string,"unit_id": string,"used_count": number,"valid_from": string,"valid_until": string,"vehicle_plate": string | null,"visitor_name": string,"visitor_phone": string | null,"visitor_type": Database["public"]['Enums']["visitor_type"]
@@ -1144,6 +1188,26 @@ isOneToOne: false
       columns: ["unit_id"]
 isOneToOne: false
       referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visitor_watchlist": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"estate_id": string,"id": string,"is_active": boolean,"name": string | null,"reason": string,"vehicle_plate": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"name"?: string | null,"reason": string,"vehicle_plate"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string | null,"reason"?: string,"vehicle_plate"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visitor_watchlist_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
       referencedColumns: ["id"]
     }
                   ]
@@ -1389,6 +1453,11 @@ isOneToOne: false
               "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
             }[]
                            },
+"list_inside_visitors":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "check_in_at": string,"id": string,"overdue": boolean,"unit_label": string,"visitor_name": string
+            }[]
+                           },
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "rt_number": number,"unit_id": string,"unit_label": string
@@ -1416,6 +1485,9 @@ isOneToOne: false
                            },
 "preview_finance_period":
 { Args: { "p_period": string }; Returns: Json
+                           },
+"preview_visitor_entry":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "publish_announcement":
 { Args: { "p_id": string,"p_publish_at"?: string }; Returns: undefined
@@ -1534,6 +1606,12 @@ isOneToOne: false
                            },
 "verify_receipt_public":
 { Args: { "p_code": string,"p_ip"?: string }; Returns: Json
+                           },
+"visitor_check_in":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"visitor_check_out":
+{ Args: { "p_log_id": string }; Returns: undefined
                            },
 "void_cash_transaction":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined

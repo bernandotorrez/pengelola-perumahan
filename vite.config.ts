@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  optimizeDeps: { include: ['@zxing/browser'] },
   plugins: [
     tanstackRouter({
       target: 'react',

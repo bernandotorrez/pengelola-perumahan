@@ -52,6 +52,27 @@
     "delete_error": "Kamera gagal dihapus",
     "deleted": "Kamera dihapus"
   },
+  "visitor_gate": {
+    "scan": "Scan QR Tamu",
+    "start_camera": "Buka kamera",
+    "stop_camera": "Tutup kamera",
+    "camera_unavailable": "Kamera tidak tersedia. Masukkan kode atau tautan kartu tamu.",
+    "code": "Kode atau tautan kartu tamu",
+    "lookup": "Periksa kartu tamu",
+    "invalid_code": "Kode kartu tamu tidak ditemukan atau tidak valid.",
+    "pass_unavailable": "Kartu belum berlaku, kedaluwarsa, dibatalkan, atau sudah digunakan.",
+    "destination": "Rumah tujuan {{unit}}",
+    "host": "Tuan rumah {{name}}",
+    "watchlist": "Peringatan daftar pantauan",
+    "allow_entry": "Izinkan Masuk",
+    "check_out": "Catat Keluar",
+    "inside": "Tamu di dalam",
+    "none_inside": "Saat ini tidak ada tamu di dalam.",
+    "overdue": "Di dalam lebih dari 24 jam",
+    "unnamed": "Tamu tanpa nama",
+    "in_recorded": "Tamu sudah dicatat masuk.",
+    "out_recorded": "Tamu sudah dicatat keluar."
+  },
   "visitors": {
     "title": "Tamu",
     "new": "Daftarkan tamu",

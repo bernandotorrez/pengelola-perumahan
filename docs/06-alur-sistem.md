@@ -224,10 +224,12 @@ sequenceDiagram
   EFp-->>G: halaman QR (nama tamu, Blok C, masa berlaku)
   G->>S: tunjukkan QR di gerbang
   S->>App: Scan QR (token dari URL)
-  App->>DB: rpc visitor_check_in(token)
+  App->>DB: rpc preview_visitor_entry(token)
   alt valid
-    DB->>DB: visitor_logs(checked_in), pass used_count+1, status used (jika sekali pakai), cek watchlist
     DB-->>S: nama tamu, rumah C-12, tuan rumah, peringatan watchlist?
+    S->>App: Izinkan Masuk
+    App->>DB: rpc visitor_check_in(token)
+    DB->>DB: validasi ulang, catat visitor_logs, perbarui status pass
     DB-->>H: notifikasi "Tamu Anda Budi sudah masuk"
   else kedaluwarsa/dibatalkan/terpakai
     DB-->>S: alasan → lanjut ke alur tamu tanpa QR
