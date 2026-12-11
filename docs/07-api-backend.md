@@ -89,6 +89,8 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `join_panic_response` | `p_id` | void | penerima mana pun (ketua_rt, tetangga, pengurus) | hanya mencatat `panic_event_logs(action='helping')` + Realtime; **tidak** mengubah status/eskalasi |
 | `resolve_panic` | `p_id, p_outcome ('resolved'|'false_alarm'), p_note` | void | security (yang acknowledge), koordinator, ketua_rw, super_admin | `false_alarm` ≥2/30 hari → notif ketua_rt |
 | `mark_panic_seen` | `p_id` | void | penerima | isi `panic_recipients.seen_at` |
+| `get_panic_event` | `p_id` | detail dan aksi yang diizinkan | pengirim, penerima, pengurus, petugas | Memakai cakupan estate dan akses kejadian. |
+| `list_panic_events` | `p_before?, p_limit?, p_open_only?, p_before_id?` | ringkasan kejadian | sesuai akses RLS | Urut terbaru. Sertakan waktu dan ID baris terakhir untuk halaman berikutnya. |
 | `get_panic_dispatch_targets` (private) | `p_event_id, p_stage` | `user_id[]` | internal | initial: on-duty security ∪ ketua_rt(rt) — jika kosong: semua security + koordinator; neighbors: residents aktif dgn user_id di block (verified) − pengirim − sudah menerima; escalation: semua security, koordinator, ketua_rw, super_admin − sudah menerima |
 
 ### 2.5 Pengumuman, Kegiatan, Rapat
@@ -174,6 +176,7 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `generate_monthly_bills` | `5 17 * * *` | per estate: jika lokal tanggal 1 → `generate_monthly_bills(estate, period)` lalu `apply_unit_credits` |
 | `billing_reminders` | `0 1 * * *` (08:00 WIB) | notifikasi H-3, H0, tanggal 20 (tunggakan) |
 | `panic_watchdog` | `5 seconds` | tahap neighbors (`now() >= cancel_window_ends_at` & `neighbors_notified_at is null` & status active/acknowledged), escalation (`active` & `now() >= triggered_at + escalation_seconds` & `escalated_at is null`), resend initial jika tidak ada recipients 15 s, resend push ke security belum `seen_at` (maks 3×) → `net.http_post` ke `panic-dispatch` |
+| `panic_browser_watchdog` | `5 seconds` | Jalur web mengisi penerima dan notifikasi di aplikasi langsung. Job memproses tetangga, eskalasi, dan percobaan ulang awal bila belum ada penerima. Pengiriman ulang push menunggu integrasi FCM. |
 | `publish_due_announcements` | `* * * * *` | scheduled → published (+fanout), expired → archived |
 | `visitor_housekeeping` | `*/5 * * * *` | pass `active` lewat `valid_until` → `expired`; `awaiting_host` lewat deadline → notifikasi security |
 | `asset_loans_overdue` | `*/15 * * * *` | borrowed & `end_at < now()` → overdue + notif |

@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-11 — Fase 2
+- `2026-12-11 · 02-arsitektur.md, 07-api-backend.md · Catat RPC detail, riwayat, dan distribusi darurat dalam aplikasi · Memungkinkan pengujian web selama pengujian APK dan FCM tertunda · Builder [T2.07].`
 - `2026-12-11 · 06-alur-sistem.md, 07-api-backend.md · Pisahkan pratinjau hasil scan dan konfirmasi masuk · Pastikan log baru dibuat setelah petugas memilih Izinkan Masuk sesuai BR14.3 · Builder [T2.12].`
 - `2026-12-11 · 07-api-backend.md · Catat parameter tukar shift dan RPC rekap absensi · Menyelaraskan kontrak dengan implementasi F09 · Builder [T2.05].`
 - `2026-12-11 · 07-api-backend.md · Catat penyimpanan respons ulang kartu tamu secara terenkripsi dan URL publiknya · Memungkinkan pengulangan permintaan tanpa menyimpan token sebagai teks biasa · Builder [T2.11].`
