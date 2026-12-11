@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { PanicIncidentPage } from '@/features/panic-response/PanicIncidentPage';
 
 export const Route = createFileRoute('/_security/security/panic/$id')({
-  component: () => <PlaceholderPage title="Alarm Darurat" backTo="/security" />,
+  component: SecurityPanicIncidentRoute,
 });
+
+function SecurityPanicIncidentRoute() {
+  const { id } = Route.useParams();
+  return <PanicIncidentPage id={id} area="security" />;
+}

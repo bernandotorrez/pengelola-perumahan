@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/useAuth';
+import { SecurityPanicPanel } from '@/features/panic-response/SecurityPanicPanel';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
@@ -41,6 +42,7 @@ export function SecurityHomePage() {
     <div className="space-y-4">
       <PageHeader title={t('security_attendance.home')} />
       {message && <p role="status">{message}</p>}
+      <SecurityPanicPanel />
       {shifts.isPending && <p role="status">{t('securitySchedule.loading')}</p>}
       {shifts.error && <Alert variant="danger">{t(toAppError(shifts.error).messageKey)}</Alert>}
       {shifts.data && !shift && <p>{t('security_attendance.no_shift')}</p>}
