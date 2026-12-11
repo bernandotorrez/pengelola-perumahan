@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { formatDateTime } from '@/lib/format';
 import { listVisitorPasses } from './api';
 import { VisitorRequestsPanel } from './VisitorRequestsPanel';
+import { VisitorHistory } from './VisitorHistory';
 
 export function VisitorPassListPage({ requestId }: { requestId?: string }) {
   const { t } = useTranslation();
@@ -76,6 +77,7 @@ export function VisitorPassListPage({ requestId }: { requestId?: string }) {
           {t('visitors.load_more')}
         </Button>
       ) : null}
+      <VisitorHistory resident />
     </section>
   );
 }

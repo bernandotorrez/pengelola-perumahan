@@ -1662,7 +1662,7 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 
 | Data | Retensi | Mekanisme |
 |---|---|---|
-| Data pribadi tamu (`visitor_logs.visitor_name/phone/plate/photo`) | 12 bulan | cron bulanan → null-kan & `anonymized_at` |
+| Data pribadi tamu dalam riwayat dan kartu kunjungan | 12 bulan | Cron bulanan menghapus identitas di log dan kartu yang kedaluwarsa, serta menandai `visitor_logs.anonymized_at`. Foto dalam antrean kehilangan akses dan dihapus dari Storage lewat Edge Function. |
 | Foto absensi security | 6 bulan | cron hapus objek storage + null-kan path |
 | Warga pindah (`residents` di KK `moved_out`) | 12 bulan setelah `left_at` | cron: null-kan NIK, HP, tanggal lahir → tahun saja; nama dipertahankan untuk riwayat keuangan |
 | Notifikasi | 6 bulan | cron hapus |

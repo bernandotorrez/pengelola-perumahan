@@ -159,6 +159,19 @@
     "invalid_state": "Status darurat sudah berubah. Periksa status terbaru.",
     "reason_required": "Masukkan alasan atau catatan sebelum melanjutkan."
   },
+  "visitor_history": {
+    "title": "Riwayat kunjungan",
+    "admin": "Riwayat dan daftar pantauan tamu",
+    "empty": "Belum ada kunjungan tercatat.",
+    "anonymous": "Data pribadi tamu sudah dihapus",
+    "watchlist": "Daftar pantauan",
+    "add": "Tambah pantauan",
+    "reason": "Alasan pantauan",
+    "active": "Pantauan aktif",
+    "inactive": "Pantauan nonaktif",
+    "no_entries": "Belum ada entri daftar pantauan.",
+    "invalid_entry": "Isi nama atau pelat kendaraan serta alasan pantauan."
+  },
   "visitor_walk_in": {
     "new": "Tamu Tanpa QR",
     "quick_title": "Kurir / Ojek Online",

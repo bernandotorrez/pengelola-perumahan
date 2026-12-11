@@ -1481,6 +1481,9 @@ isOneToOne: false
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
+"finish_retired_visitor_photos":
+{ Args: { "p_paths": (string)[] }; Returns: undefined
+                           },
 "generate_monthly_bills":
 { Args: { "p_estate_id": string,"p_period": string }; Returns: number
                            },
@@ -1570,6 +1573,11 @@ isOneToOne: false
 "list_panic_events":
 { Args: { "p_before"?: string,"p_before_id"?: string,"p_limit"?: number,"p_open_only"?: boolean }; Returns: {
               "acknowledged_by_name": string,"block_code": string,"id": string,"rt_number": number,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
+            }[]
+                           },
+"list_retired_visitor_photos":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "object_path": string
             }[]
                            },
 "list_shift_swap_requests":

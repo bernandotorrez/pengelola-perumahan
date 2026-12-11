@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-11 — Fase 2
+- `2026-12-11 · 04-database-schema.md, 07-api-backend.md, runbooks/setup-lingkungan.md · Catat anonimisasi riwayat dan kartu serta penghapusan foto tamu lewat Storage API · Penuhi retensi 12 bulan dan pertahankan antrean jika layanan sementara gagal · Builder [T2.14].`
 - `2026-12-11 · 07-api-backend.md · Catat konfirmasi tamu tanpa QR di aplikasi web · Tuan rumah bisa menanggapi lewat aplikasi tanpa menunggu push perangkat · Builder [T2.13].`
 - `2026-12-11 · 02-arsitektur.md, 07-api-backend.md · Catat RPC detail, riwayat, dan distribusi darurat dalam aplikasi · Memungkinkan pengujian web selama pengujian APK dan FCM tertunda · Builder [T2.07].`
 - `2026-12-11 · 06-alur-sistem.md, 07-api-backend.md · Pisahkan pratinjau hasil scan dan konfirmasi masuk · Pastikan log baru dibuat setelah petugas memilih Izinkan Masuk sesuai BR14.3 · Builder [T2.12].`

@@ -16,6 +16,7 @@ export function useVisitorLogsRealtime(estateId: string, userId: string | undefi
       }, () => {
         void queryClient.invalidateQueries({ queryKey: ['visitor-requests', estateId] });
         void queryClient.invalidateQueries({ queryKey: ['visitors-inside', estateId] });
+        void queryClient.invalidateQueries({ queryKey: ['visitor-history', estateId] });
       })
       .subscribe();
     return () => {

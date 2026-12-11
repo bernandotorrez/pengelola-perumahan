@@ -34,11 +34,14 @@ test('security checks a visitor in by manual code and records checkout from the 
     await security.getByRole('button', { name: 'Izinkan Masuk' }).click();
     await expect(security.getByText('Tamu sudah dicatat masuk.')).toBeVisible();
     await security.getByRole('link', { name: 'Tamu di dalam' }).click();
-    const row = security.getByRole('listitem').filter({ hasText: visitor });
+    const inside = security.getByRole('list', { name: 'Tamu di dalam' });
+    const row = inside.getByRole('listitem').filter({ hasText: visitor });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: 'Catat Keluar' }).click();
     await expect(security.getByText('Tamu sudah dicatat keluar.')).toBeVisible();
     await expect(row).toHaveCount(0);
+    const history = security.getByRole('list', { name: 'Riwayat kunjungan' });
+    await expect(history.getByRole('listitem').filter({ hasText: visitor })).toContainText('Sudah keluar');
   } finally {
     await securityContext.close();
   }

@@ -481,6 +481,9 @@
     },
     "visitor-pass-public": {
       "verify_jwt": false
+    },
+    "visitor-retention": {
+      "verify_jwt": false
     }
   },
 

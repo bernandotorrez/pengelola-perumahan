@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -10,11 +10,13 @@ import { formatDateTime } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
 import { checkOutVisitor, listInsideVisitors } from './visitorGateApi';
 import { VisitorRequestsPanel } from './VisitorRequestsPanel';
+import { VisitorHistory } from './VisitorHistory';
 
 export function InsideVisitorsPage() {
   const { t } = useTranslation();
   const { claims, session } = useAuth();
   const estateId = claims?.estate_id ?? '';
+  const queryClient = useQueryClient();
   const canRecord = hasRole(claims, 'security');
   const visitors = useQuery({
     queryKey: ['visitors-inside', estateId, session?.user.id],
@@ -25,7 +27,10 @@ export function InsideVisitorsPage() {
   });
   const leave = useMutation({
     mutationFn: checkOutVisitor,
-    onSuccess: () => void visitors.refetch(),
+    onSuccess: () => {
+      void visitors.refetch();
+      void queryClient.invalidateQueries({ queryKey: ['visitor-history', estateId] });
+    },
   });
   const error = leave.error ?? visitors.error;
 
@@ -42,7 +47,7 @@ export function InsideVisitorsPage() {
       {error && <Alert variant="danger">{t(toAppError(error).messageKey)}</Alert>}
       {visitors.isPending && <p role="status">{t('common.loading')}</p>}
       {visitors.data?.length === 0 && <p>{t('visitor_gate.none_inside')}</p>}
-      <ul className="divide-y divide-divider">
+      <ul className="divide-y divide-divider" aria-label={t('visitor_gate.inside')}>
         {visitors.data?.map((guest) => (
           <li key={guest.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
             <div>
@@ -57,6 +62,7 @@ export function InsideVisitorsPage() {
           </li>
         ))}
       </ul>
+      <VisitorHistory />
     </div>
   );
 }
