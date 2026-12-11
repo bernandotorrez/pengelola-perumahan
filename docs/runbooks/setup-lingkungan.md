@@ -30,8 +30,9 @@
 2. 👤 Vault: buat `identity_encryption_key` & `identity_hmac_key` (lihat `rotasi-kunci.md` langkah 2, tanpa sufiks versi), simpan salinan di pengelola rahasia.
 3. 👤 Secret Edge Functions: `FCM_SERVICE_ACCOUNT_JSON`, `INTERNAL_FUNCTION_SECRET` (acak 32 byte; juga disimpan di Vault untuk pg_net), `PUBLIC_SITE_URL`.
 4. 👤 Domain → Cloudflare Pages produksi; `_headers` aktif; HTTPS otomatis.
-5. 👤 Buat environment GitHub `production` dan isi secret `SUPABASE_ACCESS_TOKEN`, `PROD_REF`, `PROD_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL_PROD`, `VITE_SUPABASE_ANON_KEY_PROD`, dan `VITE_SENTRY_DSN`. Siapkan proyek Pages `warga-kir-prod`. Atur reviewer environment jika paket GitHub mendukungnya. Sesudah CI hijau dan tag `vX.Y.Z` dibuat dari `main`, jalankan workflow **Deploy Production** secara manual dengan tag tersebut. [Pengaturan environment GitHub](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
-6. 👤 Siapkan layanan koneksi `psql` yang menunjuk ke database produksi. Setelah migrasi diterapkan, seed perumahan dan pengaturan awal dari root repo.
+5. 👤 Buat environment GitHub `production` dan isi secret `SUPABASE_ACCESS_TOKEN`, `PROD_REF`, `PROD_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL_PROD`, `VITE_SUPABASE_ANON_KEY_PROD`, dan `VITE_SENTRY_DSN`. Siapkan proyek Pages `warga-kir-prod`. Atur reviewer environment jika paket GitHub mendukungnya. Jika memakai runner Linux dengan IP keluar tepercaya, isi variabel repo `PROD_DEPLOY_RUNNER` dengan label runner tersebut dan masukkan IP-nya ke *Network restrictions* Supabase. IP runner GitHub standar dapat berubah. Sesudah CI hijau dan tag `vX.Y.Z` dibuat dari `main`, jalankan workflow **Deploy Production** secara manual dengan tag tersebut. [Pengaturan environment GitHub](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments). [Koneksi jaringan runner GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#ip-addresses).
+6. 👤 Setelah migrasi berhasil, aktifkan **Custom Access Token Hook** `private.custom_access_token_hook` di Supabase Auth. Aktifkan konfirmasi email, perlindungan sandi bocor, dan MFA TOTP. Atur Site URL ke origin produksi dan izinkan redirect `/masuk` dan `/atur-sandi` di origin itu. Konfigurasikan SMTP kustom dan pasang [templat email Indonesia](../../supabase/templates/). Uji pengiriman email konfirmasi dan pemulihan sandi dengan akun uji pengurus. [Pengaturan SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
+7. 👤 Siapkan layanan koneksi `psql` yang menunjuk ke database produksi. Seed perumahan dan pengaturan awal dari root repo.
 
    ```sh
    PGSERVICE=warga-kir-prod psql -X \
@@ -40,5 +41,5 @@
    ```
 
    Skrip memasang kategori kas dan folder dokumen yang dipakai Fase 1. Buat dan konfirmasi akun Auth pengurus TI, lalu jalankan `PGSERVICE=warga-kir-prod node scripts/bootstrap-admin.ts kir2 <email-pengurus>` dengan Node.js 24. Setelah pengurus mengaktifkan MFA, gunakan menu **Struktur & Rumah** untuk impor CSV dan lengkapi tarif IPL dari bendahara serta rekening tujuan.
-7. 👤 Cetak lembar kode undangan per rumah (fitur T1.02) dan bagikan lewat Ketua RT.
 8. 👤 Konfigurasikan salinan mingguan dan uji restore sebelum go-live. [Runbook backup dan restore](restore-backup.md).
+9. 👤 Cetak lembar kode undangan per rumah (fitur T1.02) dan bagikan lewat Ketua RT.

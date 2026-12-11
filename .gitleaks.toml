@@ -1,10 +1,25 @@
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Allow local-only Supabase demo keys and seed test data"
 paths = [
   '''supabase/seed\.sql$''',
   '''\.github/workflows/ci\.yml$''',
   '''\.env\.example$''',
 ]
+
+[[allowlists]]
+description = "Supabase local demo anonymous key in browser tests"
+condition = "AND"
+paths = ['''^e2e/(helpers/mfa\.ts|(billing-payment|mfa|onboarding|reflow)\.spec\.ts)$''']
+regexes = ['''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9\.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0$''']
+
+[[allowlists]]
+description = "PostgreSQL PGP encryption algorithm option"
+condition = "AND"
+paths = [
+  '''^docs/05-security\.md$''',
+  '''^supabase/migrations/20261210001300_household_onboarding\.sql$''',
+]
+regexes = ['''^cipher-algo=aes256$''']
