@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppearanceProvider, useAppearance } from './useAppearance';
 
 vi.mock('@/features/auth/useAuth', () => ({
@@ -32,6 +32,25 @@ describe('AppearanceProvider', () => {
     document.documentElement.style.removeProperty('--text-scale');
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('starts in light mode on devices that prefer dark mode', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })));
+    render(
+      <AppearanceProvider>
+        <AppearanceProbe />
+      </AppearanceProvider>,
+    );
+    expect(screen.getByTestId('state')).toHaveTextContent('light|light|1');
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
   it('persists theme and textScale in localStorage and DOM attributes', async () => {
     const user = userEvent.setup();
     render(
@@ -40,7 +59,7 @@ describe('AppearanceProvider', () => {
       </AppearanceProvider>,
     );
 
-    expect(screen.getByTestId('state')).toHaveTextContent('system|light|1');
+    expect(screen.getByTestId('state')).toHaveTextContent('light|light|1');
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(document.documentElement.style.getPropertyValue('--text-scale')).toBe('1');
 

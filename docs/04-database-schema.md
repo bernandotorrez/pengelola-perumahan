@@ -239,7 +239,7 @@ create table public.profiles (
   full_name text not null check (char_length(full_name) between 2 and 120),
   phone text check (phone ~ '^62[0-9]{8,13}$'),
   avatar_path text,
-  theme text not null default 'system' check (theme in ('system','light','dark')),
+  theme text not null default 'light' check (theme in ('system','light','dark')),
   text_scale numeric(4,3) not null default 1.0 check (text_scale in (1.0, 1.125, 1.25)),
   privacy_consent_version text,
   privacy_consent_at timestamptz,

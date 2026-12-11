@@ -84,7 +84,7 @@
 ### 2.3 Implementasi Token
 - Token sebagai CSS variables di `src/styles/tokens.css` (`:root` dan `[data-theme="dark"]`), dipetakan ke Tailwind v4 lewat `@theme` (`--color-primary-600: …`).
 - Token **semantik** yang dipakai komponen: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-border-control`, `--color-divider`, `--color-action`, `--color-action-hover`, `--color-on-action`, `--color-focus`, `--color-success-*`, `--color-warning-*`, `--color-danger-*`, `--color-info-*`. Komponen **tidak** memakai hex langsung.
-- Tema: ikuti sistem (`prefers-color-scheme`) dengan pilihan manual Terang/Gelap/Sistem di Akun.
+- Tema awal: Terang. Pilihan Terang, Gelap, dan Sistem tersedia di Akun → Tampilan. Mode Sistem mengikuti `prefers-color-scheme`.
 
 ### 2.4 Status → Warna + Ikon + Label (wajib konsisten)
 | Domain | Status (enum DB) | Label UI | Gaya | Ikon (lucide) |

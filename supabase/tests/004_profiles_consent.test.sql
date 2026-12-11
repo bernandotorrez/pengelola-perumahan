@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(4);
+select plan(5);
 
 do $$
 declare
@@ -14,6 +14,12 @@ begin
 end $$;
 
 select tests.authenticate_as(current_setting('test.u1')::uuid);
+
+select is(
+  (select theme from public.profiles where id = auth.uid()),
+  'light',
+  'new profiles default to the light theme'
+);
 
 -- 1. Can update own consent & appearance
 update public.profiles

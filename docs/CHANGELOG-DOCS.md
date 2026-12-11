@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-11 — Fase 1
+- `2026-12-11 · 03-design-system.md, 04-database-schema.md · Jadikan Terang sebagai tema awal pengunjung dan profil baru · Permintaan pengguna · Builder [T0.15].`
 - `2026-12-11 · runbooks/setup-lingkungan.md · Catat opsi runner dengan IP tepercaya dan langkah pengaturan Auth serta SMTP produksi sesudah migrasi · Menyelaraskan rilis T1.31 dengan pembatasan jaringan dan konfigurasi Auth di dokumen arsitektur · Builder [T1.31].`
 - `2026-12-11 · runbooks/setup-lingkungan.md, runbooks/restore-backup.md · Tambahkan seed Fase 1 serta workflow, konfigurasi, dan prosedur pemulihan salinan mingguan terenkripsi · Menyiapkan data awal dan pencadangan produksi T1.31 · Builder [T1.31].`
 - `2026-12-11 · legal/kebijakan-privasi.md, legal/syarat-penggunaan.md · Siapkan draf dari template. Kolom dalam kurung siku tetap terbuka. Pratinjau draf tersedia untuk pengurus dengan MFA di lokal dan staging · Publikasi menunggu hasil peninjauan pengurus · Builder [T1.30].`
