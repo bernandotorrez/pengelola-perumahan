@@ -843,6 +843,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"security_posts": {
+                  Row: {
+                    "estate_id": string,"id": string,"is_active": boolean,"lat": number | null,"lng": number | null,"name": string,"phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"id"?: string,"is_active"?: boolean,"lat"?: number | null,"lng"?: number | null,"name": string,"phone"?: string | null
+                  }
+                  Update: {
+                    "estate_id"?: string,"id"?: string,"is_active"?: boolean,"lat"?: number | null,"lng"?: number | null,"name"?: string,"phone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "security_posts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"security_shifts": {
+                  Row: {
+                    "check_in_at": string | null,"check_in_lat": number | null,"check_in_lng": number | null,"check_in_photo_path": string | null,"check_out_at": string | null,"check_out_photo_path": string | null,"created_at": string,"created_by": string | null,"end_at": string,"estate_id": string,"id": string,"is_late": boolean,"notes": string | null,"post_id": string | null,"shift_date": string,"start_at": string,"status": Database["public"]['Enums']["shift_status"],"template_id": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_in_at"?: string | null,"check_in_lat"?: number | null,"check_in_lng"?: number | null,"check_in_photo_path"?: string | null,"check_out_at"?: string | null,"check_out_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_at": string,"estate_id": string,"id"?: string,"is_late"?: boolean,"notes"?: string | null,"post_id"?: string | null,"shift_date": string,"start_at": string,"status"?: Database["public"]['Enums']["shift_status"],"template_id"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "check_in_at"?: string | null,"check_in_lat"?: number | null,"check_in_lng"?: number | null,"check_in_photo_path"?: string | null,"check_out_at"?: string | null,"check_out_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_at"?: string,"estate_id"?: string,"id"?: string,"is_late"?: boolean,"notes"?: string | null,"post_id"?: string | null,"shift_date"?: string,"start_at"?: string,"status"?: Database["public"]['Enums']["shift_status"],"template_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "security_shifts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_shifts_estate_id_post_id_fkey"
+      columns: ["estate_id","post_id"]
+isOneToOne: false
+      referencedRelation: "security_posts"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "security_shifts_estate_id_template_id_fkey"
+      columns: ["estate_id","template_id"]
+isOneToOne: false
+      referencedRelation: "shift_templates"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
                 },"sensitive_access_logs": {
                   Row: {
                     "actor_id": string,"created_at": string,"estate_id": string,"failure_reason": string | null,"field": string,"household_id": string | null,"id": number,"ip": unknown,"reason_code": string,"reason_text": string | null,"resident_id": string | null,"success": boolean,"user_agent": string | null
@@ -856,6 +908,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"shift_templates": {
+                  Row: {
+                    "end_time": string,"estate_id": string,"id": string,"is_active": boolean,"name": string,"sort_order": number,"start_time": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "end_time": string,"estate_id": string,"id"?: string,"is_active"?: boolean,"name": string,"sort_order"?: number,"start_time": string
+                  }
+                  Update: {
+                    "end_time"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number,"start_time"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shift_templates_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"unit_credits": {
                   Row: {
@@ -996,6 +1068,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"v_security_on_duty": {
+                  Row: {
+                    "end_at": string,"estate_id": string,"full_name": string,"post_id": string | null,"post_name": string | null,"shift_id": string,"start_at": string,"status": Database["public"]['Enums']["shift_status"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "security_shifts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_shifts_estate_id_post_id_fkey"
+      columns: ["estate_id","post_id"]
+isOneToOne: false
+      referencedRelation: "security_posts"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
                 },"v_unit_ipl_status": {
                   Row: {
                     "amount": number | null,"block_id": string,"collected_amount": number | null,"estate_id": string,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
@@ -1075,8 +1167,16 @@ isOneToOne: false
 "cancel_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
                            },
+"cancel_security_shift":
+{ Args: { "p_shift_id": string }; Returns: undefined
+                           },
 "close_finance_period":
 { Args: { "p_document_id"?: string,"p_period": string }; Returns: string
+                           },
+"copy_security_schedule":
+{ Args: { "p_from_end": string,"p_from_start": string,"p_to_start": string }; Returns: {
+              "conflict_count": number,"copied_count": number,"skipped_count": number
+            }[]
                            },
 "create_advance_bills":
 { Args: { "p_months": number,"p_unit_id": string }; Returns: {
@@ -1142,8 +1242,23 @@ isOneToOne: false
 "get_finance_report_data":
 { Args: { "p_from"?: string,"p_period": string,"p_to"?: string }; Returns: Json
                            },
+"get_on_duty_security":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "end_at": string,"full_name": string,"post_name": string,"start_at": string
+            }[]
+                           },
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
+                           },
+"get_security_roster":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "end_at": string,"full_name": string,"post_id": string,"post_name": string,"shift_date": string,"shift_id": string,"start_at": string,"status": Database["public"]['Enums']["shift_status"],"template_id": string,"template_name": string,"user_id": string
+            }[]
+                           },
+"get_security_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"user_id": string
+            }[]
                            },
 "get_unit_balance":
 { Args: { "p_unit_id": string }; Returns: Json
@@ -1226,6 +1341,9 @@ isOneToOne: false
                            },
 "revoke_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"save_security_shift":
+{ Args: { "p_post_id": string,"p_shift_date": string,"p_shift_id"?: string,"p_template_id": string,"p_user_id": string }; Returns: string
                            },
 "search_units":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
