@@ -15,7 +15,39 @@
 ## Restore — kasus umum
 1. **Salah hapus/ubah data sebagian** (mis. impor rumah keliru): pakai PITR ke **project baru** (bukan menimpa produksi) pada waktu sebelum kejadian → ekspor baris yang dibutuhkan → impor ke produksi via SQL terkontrol → catat di audit.
 2. **Kerusakan menyeluruh**: Dashboard → Database → Backups → Restore (PITR/harian) ke produksi setelah pengumuman pemeliharaan. Setelah restore: jalankan `pnpm exec supabase db push --remote="<project-ref>" --dry-run --skip-vault` untuk memastikan migration sinkron, cek cron (`select * from cron.job`), cek hook auth aktif, uji login & alur kritis (bayar, panic).
-3. **Project hilang**: buat project baru (region Singapore) → `supabase db push` migration → restore dump mingguan → set Vault (kunci dari pengelola rahasia, nama sama) → konfigurasi Auth (hook, SMTP, template) → restore storage → ganti env frontend & secret Edge Functions → deploy.
+3. **Project hilang.** Buat project baru di Singapura, terapkan migrasi lewat workflow rilis, lalu pulihkan salinan mingguan. Isi Vault dari pengelola rahasia dengan nama kunci yang sama. Konfigurasikan Auth, SMTP, hook, template email, dan secret Edge Functions. Uji login dan akses objek sebelum mengalihkan aplikasi ke project baru.
+
+## Salinan mingguan produksi
+
+Workflow [Backup Production](../../.github/workflows/backup-production.yml) berjalan Minggu pukul 08.17 WIB dan dapat dijalankan manual dari `main`. Workflow memakai environment GitHub `production-backup`. Pengurus membatasi environment ke `main` dan memasang konfigurasi berikut sebelum mengaktifkan variabel repo `ENABLE_PROD_BACKUP=true`.
+
+| Lokasi | Nama | Isi |
+|---|---|---|
+| Secret environment | `BACKUP_DB_HOST`, `BACKUP_DB_PORT`, `BACKUP_DB_USER`, `BACKUP_DB_PASSWORD` | Koneksi Postgres yang berwenang membaca tabel cadangan. Workflow memakai klien PostgreSQL 17 dan TLS `verify-full`. |
+| Secret environment | `BACKUP_GPG_PUBLIC_KEY` | Kunci publik OpenPGP untuk mengenkripsi arsip database. Simpan kunci privat pemulihan di pengelola rahasia pengurus. |
+| Variabel environment | `BACKUP_GPG_RECIPIENT` | Sidik jari dari kunci publik tersebut. |
+| Secret environment | `BACKUP_RCLONE_CONFIG` | Konfigurasi tiga remote di bawah. |
+| Variabel repo, bila diperlukan | `PROD_BACKUP_RUNNER` | Label runner Linux dengan Docker dan akses ke database sesuai pembatasan jaringan proyek. |
+
+- Remote `supabase` memakai backend S3 dengan endpoint, region, dan kredensial Storage dari Supabase Dashboard. [Dokumentasi autentikasi S3](https://supabase.com/docs/guides/storage/s3/authentication).
+- Remote `database_backup` menunjuk ke bucket arsip database. Contohnya, pakai backend `alias` dengan `remote = r2:<bucket-database>` apabila remote `r2` sudah dikonfigurasi.
+- Remote `storage_backup` memakai backend `crypt` yang menunjuk ke bucket objek cadangan terpisah, misalnya `remote = r2:<bucket-storage>`. Simpan konfigurasi pemulihan crypt di pengelola rahasia. [Dokumentasi rclone crypt](https://rclone.org/crypt/).
+- Terapkan aturan kedaluwarsa 84 hari pada kedua bucket arsip sesuai retensi 12 minggu. [Panduan lifecycle Cloudflare R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
+
+Setiap run membuat direktori snapshot baru. Workflow menyalin objek `payment-proofs`, `documents`, dan `announcement-files` sebelum mengunggah `database.dump.gpg`. Keberadaan arsip database menandakan ketiga penyalinan selesai. Arsip berisi data aplikasi serta akun, identitas login, dan faktor MFA Auth. Vault, sesi aktif, dan token sekali pakai dikeluarkan.
+
+### Pulihkan salinan mingguan
+
+Pilih satu snapshot yang memiliki `database.dump.gpg`. Unduh arsip terenkripsi ke lokasi privat dan buka dengan kunci pengurus. Terapkan migrasi ke project uji baru melalui CI. Jalankan restore data pada target kosong sebelum menjalankan seed perumahan.
+
+```sh
+gpg --output database.dump --decrypt database.dump.gpg
+PGSERVICE=warga-kir-restore PGOPTIONS='-c session_replication_role=replica' \
+  pg_restore --data-only --no-owner --no-privileges --exit-on-error \
+    --single-transaction --dbname=postgres database.dump
+```
+
+Gunakan remote rclone target yang menunjuk ke project uji. Untuk setiap bucket, salin `storage_backup:<snapshot>/<bucket>` ke `supabase_restore:<bucket>`. Periksa sampel bukti transfer, dokumen, dan lampiran. Waktu ekspor Postgres dan penyalinan objek berbeda, jadi cocokkan objek dengan data aplikasi saat uji restore. Hapus arsip yang sudah didekripsi setelah pengujian. [Panduan restore logis Supabase](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 
 ## Uji restore triwulanan (checklist)
 - [ ] PITR ke project uji pada waktu acak minggu lalu.
