@@ -271,6 +271,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cctv_cameras": {
+                  Row: {
+                    "app_link": string | null,"block_id": string | null,"channel_no": number | null,"created_at": string,"device_serial": string | null,"estate_id": string,"id": string,"is_active": boolean,"location_text": string | null,"name": string,"sort_order": number,"stream_url": string | null,"thumbnail_path": string | null,"updated_at": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name": string,"sort_order"?: number,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
+                  }
+                  Update: {
+                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name"?: string,"sort_order"?: number,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cctv_cameras_estate_id_block_id_fkey"
+      columns: ["estate_id","block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "cctv_cameras_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"device_tokens": {
                   Row: {
                     "app_version": string | null,"created_at": string,"disabled_at": string | null,"estate_id": string | null,"id": string,"last_seen_at": string,"platform": Database["public"]['Enums']["device_platform"],"token": string,"user_id": string
@@ -1300,6 +1326,16 @@ isOneToOne: false
                            },
 "grant_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"list_cameras":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
+            }[]
+                           },
+"list_cameras_for_admin":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
+            }[]
                            },
 "list_my_unit_claims":
 { Args: Record<PropertyKey, never>; Returns: {

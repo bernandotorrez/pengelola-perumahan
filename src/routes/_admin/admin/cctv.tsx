@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AdminCamerasPage } from '@/features/cctv/AdminCamerasPage';
 
 export const Route = createFileRoute('/_admin/admin/cctv')({
-  component: () => <PlaceholderPage title="Kelola CCTV" />,
+  component: AdminCamerasPage,
 });

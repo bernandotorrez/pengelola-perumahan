@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { CameraDirectoryPage } from '@/features/cctv/CameraDirectoryPage';
 
 export const Route = createFileRoute('/_warga/cctv')({
-  component: () => <PlaceholderPage title="CCTV Lingkungan" />,
+  component: CameraDirectoryPage,
 });
