@@ -14,7 +14,7 @@ select set_config('tests.visitor_other_unit', (
 select tests.authenticate_as('11111111-1111-1111-1111-111111111111');
 select set_config('tests.visitor_result', public.create_visitor_pass(
   p_unit_id => current_setting('tests.visitor_unit')::uuid,
-  p_visitor_name => 'Tamu Sintetis',
+  p_visitor_name => 'Tamu Sintetis pgTAP',
   p_type => 'guest',
   p_phone => '08000000000',
   p_plate => 'B 0000 TEST',
@@ -30,13 +30,13 @@ select is(current_setting('tests.visitor_result')::jsonb ->> 'url',
   'QR target is the public visitor route');
 select is(public.create_visitor_pass(
   p_unit_id => current_setting('tests.visitor_unit')::uuid,
-  p_visitor_name => 'Tamu Sintetis',
+  p_visitor_name => 'Tamu Sintetis pgTAP',
   p_type => 'guest',
   p_valid_from => now() - interval '1 hour',
   p_valid_until => now() + interval '2 hours',
   p_client_request_id => '46078940-728a-4d48-a3d7-51dc4fe7e85d'
 ), current_setting('tests.visitor_result')::jsonb, 'retry returns the original card and token');
-select is((select count(*) from public.visitor_passes where visitor_name = 'Tamu Sintetis'),
+select is((select count(*) from public.visitor_passes where visitor_name = 'Tamu Sintetis pgTAP'),
   1::bigint, 'retry creates just one card');
 select throws_ok(
   $$ select public.create_visitor_pass(current_setting('tests.visitor_other_unit')::uuid,
@@ -47,11 +47,11 @@ select throws_ok(
     'Tamu Delapan Hari', 'guest', now(), now() + interval '8 days') $$,
   'P0001', 'visitors.invalid_window', 'validity is limited to seven days');
 select is(current_setting('tests.visitor_result')::jsonb ->> 'pass_id',
-  (select id::text from public.visitor_passes where visitor_name = 'Tamu Sintetis'),
+  (select id::text from public.visitor_passes where visitor_name = 'Tamu Sintetis pgTAP'),
   'host can read own card');
 select tests.clear_auth();
 
-select is((select token_hash from public.visitor_passes where visitor_name = 'Tamu Sintetis'),
+select is((select token_hash from public.visitor_passes where visitor_name = 'Tamu Sintetis pgTAP'),
   encode(extensions.digest(current_setting('tests.visitor_result')::jsonb ->> 'token', 'sha256'), 'hex'),
   'only the SHA-256 token hash is in the visitor record');
 select ok(not exists (
@@ -61,7 +61,7 @@ select ok(not exists (
 ), 'idempotency records do not retain the plaintext token');
 
 select tests.authenticate_as('11111111-1111-1111-1111-111111111112');
-select is((select count(*) from public.visitor_passes where visitor_name = 'Tamu Sintetis'),
+select is((select count(*) from public.visitor_passes where visitor_name = 'Tamu Sintetis pgTAP'),
   0::bigint, 'unrelated resident cannot read the card');
 select tests.clear_auth();
 
