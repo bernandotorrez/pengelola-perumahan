@@ -56,9 +56,19 @@ export async function getRecentAnnouncements(estateId: string) {
 export function useSecurityPostPhone() {
   const { claims } = useAuth();
   const estateId = claims?.estate_id ?? '';
+  const cacheKey = `wk:security-post-phone:${estateId}`;
   return useQuery({
-    queryKey: ['estate-settings', estateId, 'security-post-phone'],
+    queryKey: ['estate-settings', estateId, 'security-post-phone', cacheKey],
     enabled: Boolean(estateId),
+    initialData: () => {
+      if (!estateId) return undefined;
+      try {
+        return localStorage.getItem(cacheKey) ?? undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('estate_settings')
@@ -66,7 +76,20 @@ export function useSecurityPostPhone() {
         .eq('estate_id', estateId)
         .maybeSingle();
       if (error) throw error;
-      return data?.security_post_phone ?? null;
+      const phone = data?.security_post_phone ?? null;
+      try {
+        if (phone) localStorage.setItem(cacheKey, phone);
+        else localStorage.removeItem(cacheKey);
+      } catch {
+        // The current result is still available when browser storage is unavailable.
+      }
+      return phone;
     },
   });
+}
+
+export async function getOnDutySecurity() {
+  const { data, error } = await supabase.rpc('get_on_duty_security');
+  if (error) throw error;
+  return data;
 }

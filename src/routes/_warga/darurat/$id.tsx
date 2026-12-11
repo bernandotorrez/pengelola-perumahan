@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { EmergencyStatusPage } from '@/features/panic/EmergencyStatusPage';
 
 export const Route = createFileRoute('/_warga/darurat/$id')({
-  component: () => <PlaceholderPage title="Status Darurat" backTo="/darurat" />,
+  component: EmergencyStatusRoute,
 });
+
+function EmergencyStatusRoute() {
+  const { id } = Route.useParams();
+  return <EmergencyStatusPage key={id} id={id} />;
+}
