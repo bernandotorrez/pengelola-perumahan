@@ -1734,6 +1734,18 @@ isOneToOne: false
 "visitor_check_out":
 { Args: { "p_log_id": string }; Returns: undefined
                            },
+"visitor_courier":
+{ Args: { "p_note"?: string,"p_type": Database["public"]['Enums']["visitor_type"],"p_unit_id": string }; Returns: string
+                           },
+"visitor_host_decide":
+{ Args: { "p_decision": Database["public"]['Enums']["host_decision"],"p_log_id": string }; Returns: undefined
+                           },
+"visitor_security_decide":
+{ Args: { "p_allow": boolean,"p_log_id": string,"p_note": string }; Returns: undefined
+                           },
+"visitor_walk_in":
+{ Args: { "p_name": string,"p_photo_path"?: string,"p_plate"?: string,"p_purpose": string,"p_type": Database["public"]['Enums']["visitor_type"],"p_unit_id": string }; Returns: string
+                           },
 "void_cash_transaction":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },

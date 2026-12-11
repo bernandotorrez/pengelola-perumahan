@@ -1,6 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { NewGateVisitorPage } from '@/features/visitors/NewGateVisitorPage';
 
 export const Route = createFileRoute('/_security/security/tamu/baru')({
-  component: () => <PlaceholderPage title="Catat Tamu Baru" backTo="/security/tamu" />,
+  validateSearch: (search: Record<string, unknown>): { mode?: 'kurir' } =>
+    search.mode === 'kurir' ? { mode: 'kurir' } : {},
+  component: GateVisitorRoute,
 });
+
+function GateVisitorRoute() {
+  const { mode } = Route.useSearch();
+  return <NewGateVisitorPage key={mode ?? 'walk-in'} quick={mode === 'kurir'} />;
+}

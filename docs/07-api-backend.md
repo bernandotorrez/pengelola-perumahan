@@ -120,7 +120,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `cancel_visitor_pass` | `p_pass_id` | host / anggota unit | |
 | `preview_visitor_entry` | `p_token` → `{action, log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning}` | security | Periksa kartu dan tawarkan masuk atau keluar. Pratinjau tidak menulis log. |
 | `visitor_check_in` | `p_token` → `{log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning?}` | security | validasi waktu & status; multi-entry: tidak berubah `used` sampai kedaluwarsa |
-| `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | notifikasi ke semua akun unit (prioritas high) |
+| `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | Notifikasi di aplikasi untuk penghuni aktif. Tautan membuka `/tamu?permintaan=<log_id>`. |
 | `visitor_courier` | `p_unit_id, p_type ('courier'|'ride_hailing'), p_note?` | security | langsung checked_in |
 | `visitor_host_decide` | `p_log_id, p_decision` | anggota unit tujuan | hanya saat `awaiting_host` |
 | `visitor_security_decide` | `p_log_id, p_allow boolean, p_note` | security | setelah `decision_deadline_at` |

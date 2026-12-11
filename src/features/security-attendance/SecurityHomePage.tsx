@@ -73,6 +73,16 @@ export function SecurityHomePage() {
       {hasRole(claims, 'security') && <Button asChild className="min-h-14 w-full">
         <Link to="/security/scan">{t('visitor_gate.scan')}</Link>
       </Button>}
+      {hasRole(claims, 'security') && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button asChild variant="outline" className="min-h-14">
+            <Link to="/security/tamu/baru">{t('visitor_walk_in.new')}</Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-14">
+            <Link to="/security/tamu/baru" search={{ mode: 'kurir' }}>{t('visitor_walk_in.quick_title')}</Link>
+          </Button>
+        </div>
+      )}
       <Button asChild variant="outline" className="min-h-14">
         <Link to="/security/tamu">{t('visitor_gate.inside')}</Link>
       </Button>

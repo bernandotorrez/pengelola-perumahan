@@ -9,6 +9,7 @@ import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
 import { checkOutVisitor, listInsideVisitors } from './visitorGateApi';
+import { VisitorRequestsPanel } from './VisitorRequestsPanel';
 
 export function InsideVisitorsPage() {
   const { t } = useTranslation();
@@ -19,7 +20,8 @@ export function InsideVisitorsPage() {
     queryKey: ['visitors-inside', estateId, session?.user.id],
     enabled: Boolean(estateId),
     queryFn: listInsideVisitors,
-    refetchInterval: 30_000,
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: true,
   });
   const leave = useMutation({
     mutationFn: checkOutVisitor,
@@ -30,7 +32,12 @@ export function InsideVisitorsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('visitor_gate.inside')} backTo="/security"
-        actions={canRecord && <Button asChild className="min-h-14"><Link to="/security/scan">{t('visitor_gate.scan')}</Link></Button>} />
+        actions={canRecord && <>
+          <Button asChild className="min-h-14"><Link to="/security/scan">{t('visitor_gate.scan')}</Link></Button>
+          <Button asChild variant="outline" className="min-h-14"><Link to="/security/tamu/baru">{t('visitor_walk_in.new')}</Link></Button>
+          <Button asChild variant="outline" className="min-h-14"><Link to="/security/tamu/baru" search={{ mode: 'kurir' }}>{t('visitor_walk_in.quick_title')}</Link></Button>
+        </>} />
+      <VisitorRequestsPanel viewer="security" />
       {leave.isSuccess && <p role="status">{t('visitor_gate.out_recorded')}</p>}
       {error && <Alert variant="danger">{t(toAppError(error).messageKey)}</Alert>}
       {visitors.isPending && <p role="status">{t('common.loading')}</p>}

@@ -9,8 +9,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { formatDateTime } from '@/lib/format';
 import { listVisitorPasses } from './api';
+import { VisitorRequestsPanel } from './VisitorRequestsPanel';
 
-export function VisitorPassListPage() {
+export function VisitorPassListPage({ requestId }: { requestId?: string }) {
   const { t } = useTranslation();
   const { claims, session } = useAuth();
   const estateId = claims?.estate_id ?? '';
@@ -31,6 +32,7 @@ export function VisitorPassListPage() {
       <PageHeader title={t('visitors.title')} actions={
         canCreate ? <Button asChild><Link to="/tamu/baru">{t('visitors.new')}</Link></Button> : undefined
       } />
+      <VisitorRequestsPanel viewer="resident" requestId={requestId} />
       {passes.isPending && estateId ? <Skeleton className="h-32 w-full" /> : null}
       {passes.isError ? (
         <Alert variant="danger" action={

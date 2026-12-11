@@ -159,6 +159,37 @@
     "invalid_state": "Status darurat sudah berubah. Periksa status terbaru.",
     "reason_required": "Masukkan alasan atau catatan sebelum melanjutkan."
   },
+  "visitor_walk_in": {
+    "new": "Tamu Tanpa QR",
+    "quick_title": "Kurir / Ojek Online",
+    "quick_for": "{{type}} ke {{unit}}",
+    "house_example": "Contoh C-12",
+    "no_destinations": "Rumah tujuan tidak ditemukan.",
+    "purpose": "Keperluan",
+    "photo": "Foto tamu atau kendaraan (opsional)",
+    "photo_hint": "JPG atau WebP, maksimal 1 MB.",
+    "request_approval": "Minta izin tuan rumah",
+    "requests": "Konfirmasi tuan rumah",
+    "empty": "Belum ada permintaan konfirmasi.",
+    "allow": "Izinkan",
+    "deny": "Tolak",
+    "decision_note": "Alasan keputusan petugas",
+    "seconds_left": "Sisa waktu {{count}} detik",
+    "timeout": "Batas konfirmasi berakhir. Security dapat mengambil keputusan.",
+    "security_decided": "Diputuskan security",
+    "invalid_details": "Periksa kembali nama, jenis tamu, dan keperluan.",
+    "invalid_photo": "Pilih foto JPG atau WebP maksimal 1 MB.",
+    "unavailable": "Permintaan ini sudah ditangani. Muat ulang statusnya.",
+    "expired": "Batas waktu sudah berakhir. Security akan memutuskan.",
+    "too_early": "Tunggu sampai waktu konfirmasi tuan rumah habis.",
+    "note_required": "Isi alasan keputusan petugas.",
+    "status": {
+      "awaiting_host": "Menunggu konfirmasi",
+      "checked_in": "Diizinkan masuk",
+      "checked_out": "Sudah keluar",
+      "denied": "Ditolak"
+    }
+  },
   "visitor_gate": {
     "scan": "Scan QR Tamu",
     "start_camera": "Buka kamera",
