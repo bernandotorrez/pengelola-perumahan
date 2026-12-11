@@ -178,6 +178,11 @@
     "in": "Pemasukan",
     "out": "Pengeluaran"
   },
+  "legal": {
+    "draftTitle": "Draf untuk ditinjau pengurus",
+    "draftFields": "Kolom dalam kurung siku masih menunggu konfirmasi.",
+    "inReview": "Dokumen sedang ditinjau pengurus."
+  },
   "common": {
     "save": "Simpan",
     "saving": "Menyimpan…",

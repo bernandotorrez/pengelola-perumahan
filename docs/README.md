@@ -23,7 +23,7 @@ Set dokumen ini adalah **sumber kebenaran tunggal (single source of truth)** unt
 | 8 | [`08-roadmap-tasks.md`](08-roadmap-tasks.md) | Fase 0–5, daftar tugas ber-ID, dependensi, Definition of Done | Saat merencanakan/mengambil tugas |
 | — | [`superpowers/plans/`](superpowers/plans/) | Rencana implementasi rinci per fase (saat ini: Fase 0) | Saat mengeksekusi fase |
 | — | [`runbooks/`](runbooks/) | Prosedur operasional: [setup lingkungan](runbooks/setup-lingkungan.md), [insiden data](runbooks/insiden-data.md), [backup & restore](runbooks/restore-backup.md), [rotasi kunci](runbooks/rotasi-kunci.md), [serah terima pengurus](runbooks/serah-terima-pengurus.md) | Operasional & go-live |
-| — | [`legal/`](legal/) | Template [Kebijakan Privasi](legal/kebijakan-privasi.md) & [Syarat Penggunaan](legal/syarat-penggunaan.md) (perlu ditinjau pengurus) | T1.30, layar daftar |
+| — | [`legal/`](legal/) | Draf [Kebijakan Privasi](legal/kebijakan-privasi.md) & [Syarat Penggunaan](legal/syarat-penggunaan.md) (perlu ditinjau pengurus) | T1.30, layar daftar |
 | — | [`CHANGELOG-DOCS.md`](CHANGELOG-DOCS.md) | Riwayat perubahan dokumen | Setiap mengubah dokumen |
 | — | [`../AGENTS.md`](../AGENTS.md) | Ringkasan aturan untuk AI Agent di root repo | Otomatis dibaca agent |
 

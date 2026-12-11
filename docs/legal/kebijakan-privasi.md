@@ -1,28 +1,27 @@
-# Template Kebijakan Privasi — Warga KIR
+# Draf Kebijakan Privasi — Warga KIR
 
-> **Catatan untuk pengurus:** ini *template* yang disusun mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, bukan nasihat hukum. Isi bagian dalam `[kurung siku]`, lalu minta orang yang memahami hukum (mis. warga berlatar hukum) meninjaunya sebelum dipakai. Setiap perubahan material: naikkan versi (`estate_settings.privacy_policy_version`) agar warga diminta menyetujui ulang.
+> **Untuk peninjauan pengurus.** Isi kolom dalam kurung siku setelah datanya tersedia. Periksa identitas pengendali data dan kontak privasi, tanggal berlaku, penyedia layanan yang aktif, serta cara warga menggunakan haknya pada rilis Fase 1. Template mencakup fitur fase berikutnya. Periksa bagian yang berlaku saat pilot.
 >
-> **Catatan untuk builder:** teks ini ditampilkan di `/akun/privasi` dan ditautkan dari layar persetujuan saat daftar (`docs/01-prd.md` BR00.5). Ringkasan persetujuan saat daftar ada di bagian akhir.
+> Tinjau ringkasan persetujuan di bagian akhir bersama naskah ini. Setelah teks disetujui, perbarui versi kebijakan pada setiap perubahan material sesuai `estate_settings.privacy_policy_version`.
 
 ---
 
-**Kebijakan Privasi Aplikasi Warga KIR — [Nama Perumahan]**
+# Kebijakan Privasi Aplikasi Warga KIR — [Nama Perumahan]
+
 Versi: [2026-12-v1] · Berlaku sejak: [tanggal]
 
 ## 1. Siapa kami
 Aplikasi Warga KIR dikelola oleh **Pengurus [Nama Paguyuban/RW], [alamat]** ("Pengurus") sebagai pengendali data pribadi. Kontak privasi: **[nama], [nomor WhatsApp], [email]**.
 
 ## 2. Data yang kami kumpulkan
-| Kelompok | Data | Wajib? |
-|---|---|---|
-| Akun | nama, email, nomor HP, password (tersimpan dalam bentuk hash, tidak bisa kami baca) | nama & email wajib |
-| Keluarga | nama anggota keluarga, hubungan dalam keluarga, jenis kelamin, tanggal lahir, status tinggal, tanggal masuk/keluar | wajib untuk kepala keluarga |
-| Identitas | NIK dan nomor KK | **tidak wajib** |
-| Tambahan | agama, pekerjaan, foto profil | tidak wajib |
-| Keuangan | tagihan IPL, pembayaran, foto bukti transfer, kuitansi | bila membayar lewat aplikasi |
-| Keamanan | data tamu yang Anda daftarkan (nama, nomor HP, plat kendaraan), catatan sinyal darurat beserta lokasi GPS bila Anda izinkan | bila memakai fitur |
-| Partisipasi | laporan warga & foto, komentar, data usaha UMKM, konfirmasi kehadiran, partisipasi voting | bila memakai fitur |
-| Teknis | token notifikasi perangkat, versi aplikasi, catatan error tanpa data pribadi | otomatis |
+- **Akun.** Nama, email, nomor HP, dan kata sandi. Kami menyimpan kata sandi dalam bentuk hash. Nama dan email wajib.
+- **Keluarga.** Nama anggota keluarga, hubungan dalam keluarga, jenis kelamin, tanggal lahir, status tinggal, serta tanggal masuk dan keluar. Wajib untuk kepala keluarga.
+- **Identitas.** NIK dan nomor KK bersifat opsional.
+- **Tambahan.** Agama, pekerjaan, dan foto profil bersifat opsional.
+- **Keuangan.** Tagihan IPL, pembayaran, foto bukti transfer, dan kuitansi bila Anda membayar lewat aplikasi.
+- **Keamanan.** Nama, nomor HP, dan pelat kendaraan tamu yang Anda daftarkan, serta catatan sinyal darurat dengan lokasi GPS bila Anda mengizinkannya. Data ini dikumpulkan bila Anda memakai fiturnya.
+- **Partisipasi.** Laporan warga dan foto, komentar, data usaha UMKM, konfirmasi kehadiran, dan partisipasi voting bila Anda memakai fiturnya.
+- **Teknis.** Token notifikasi perangkat, versi aplikasi, dan catatan kesalahan tanpa data pribadi dikumpulkan otomatis.
 
 Kami **tidak** meminta foto KTP atau foto Kartu Keluarga.
 
@@ -37,14 +36,12 @@ Kami **tidak** meminta foto KTP atau foto Kartu Keluarga.
 Dasar pemrosesan: persetujuan Anda dan pemenuhan kewajiban pengelolaan lingkungan perumahan.
 
 ## 4. Siapa yang bisa melihat data Anda
-| Data | Yang bisa melihat |
-|---|---|
-| Data keluarga | anggota keluarga Anda, Ketua RT Anda, Ketua RW, Sekretaris, Admin Sistem |
-| **NIK & No. KK** | **hanya Ketua RT Anda**, setelah verifikasi dua langkah, dengan mencatat alasan; setiap pembukaan tercatat. Pihak lain hanya melihat versi tersamar (mis. `3275••••••••0012`) |
-| Tagihan & pembayaran | penghuni rumah Anda sejak tanggal masuk, pemilik rumah, Bendahara, Ketua RW, Admin Sistem, Ketua RT Anda |
-| Tamu | penghuni rumah tujuan, petugas security, pengurus terkait |
-| Sinyal darurat | petugas security, Ketua RT, tetangga satu blok (nama & nomor rumah Anda), pengurus |
-| Pilihan voting | **tidak seorang pun** di aplikasi; pengurus hanya tahu rumah mana yang sudah memilih |
+- **Data keluarga.** Anggota keluarga Anda, Ketua RT Anda, Ketua RW, Sekretaris, dan Admin Sistem.
+- **NIK dan nomor KK.** Hanya Ketua RT Anda yang dapat membukanya setelah verifikasi dua langkah dan mencatat alasannya. Setiap pembukaan tercatat. Pihak lain melihat versi tersamar, misalnya `3275••••••••0012`.
+- **Tagihan dan pembayaran.** Penghuni rumah Anda sejak tanggal masuk, pemilik rumah, Bendahara, Ketua RW, Admin Sistem, dan Ketua RT Anda.
+- **Tamu.** Penghuni rumah tujuan, petugas security, dan pengurus terkait.
+- **Sinyal darurat.** Petugas security, Ketua RT, dan pengurus. Tetangga satu blok melihat nama dan nomor rumah Anda.
+- **Pilihan voting.** Pilihan bersifat rahasia di aplikasi. Pengurus hanya mengetahui rumah mana yang sudah memilih.
 
 Kami tidak menjual atau membagikan data Anda kepada pihak lain untuk kepentingan komersial.
 
@@ -55,14 +52,12 @@ Data disimpan di layanan **Supabase** (server di **Singapura**). Kami juga memak
 Koneksi terenkripsi (HTTPS); NIK & No. KK disimpan terenkripsi; akses dibatasi sesuai peran; pengurus wajib memakai verifikasi dua langkah; aktivitas sensitif dicatat.
 
 ## 7. Berapa lama data disimpan
-| Data | Lama |
-|---|---|
-| Data tamu | 12 bulan |
-| Foto absensi petugas | 6 bulan |
-| Data pribadi warga yang sudah pindah | 12 bulan setelah pindah, lalu dianonimkan (nama pada kuitansi tetap disimpan untuk keperluan audit keuangan) |
-| Bukti transfer & catatan keuangan | 5 tahun |
-| Catatan sinyal darurat | 3 tahun |
-| Notifikasi | 6 bulan |
+- **Data tamu.** 12 bulan.
+- **Foto absensi petugas.** 6 bulan.
+- **Data pribadi warga yang sudah pindah.** 12 bulan setelah pindah, lalu dianonimkan. Nama pada kuitansi tetap disimpan untuk audit keuangan.
+- **Bukti transfer dan catatan keuangan.** 5 tahun.
+- **Catatan sinyal darurat.** 3 tahun.
+- **Notifikasi.** 6 bulan.
 
 ## 8. Hak Anda
 Anda berhak: mendapat informasi tentang pemrosesan data; mengakses dan mendapat salinan data (menu **Akun → Privasi → Unduh data saya**); memperbaiki data (langsung di aplikasi atau melalui Ketua RT); menarik persetujuan dan menghapus akun (**Akun → Privasi → Hapus akun**); serta mengajukan keberatan. Hubungi kontak privasi pada bagian 1. Kami menanggapi paling lambat [3 × 24 jam / sesuai ketentuan yang berlaku].

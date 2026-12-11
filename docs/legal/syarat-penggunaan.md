@@ -1,10 +1,11 @@
-# Template Syarat Penggunaan — Warga KIR
+# Draf Syarat Penggunaan — Warga KIR
 
-> **Catatan untuk pengurus:** template, bukan nasihat hukum; isi bagian `[kurung siku]` dan tinjau sebelum dipakai. Ditampilkan di `/akun/privasi` (tab Syarat) dan ditautkan dari layar daftar.
+> **Untuk peninjauan pengurus.** Isi nama perumahan, nomor Pos Security, dan kontak dalam kurung siku setelah datanya tersedia. Periksa versi dan kecocokan ketentuan pembayaran, darurat, tamu, UMKM, voting, dan CCTV dengan fitur yang aktif saat pilot.
 
 ---
 
-**Syarat Penggunaan Aplikasi Warga KIR — [Nama Perumahan]**
+# Syarat Penggunaan Aplikasi Warga KIR — [Nama Perumahan]
+
 Versi: [2026-12-v1]
 
 1. **Pengguna.** Aplikasi ini untuk warga, pemilik rumah, pengurus, dan petugas [Nama Perumahan]. Akun bersifat pribadi; jangan bagikan password atau kode undangan rumah kepada orang di luar keluarga Anda.

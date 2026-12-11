@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { LegalPage } from '@/features/legal/LegalPage';
 
 export const Route = createFileRoute('/kebijakan-privasi')({
-  component: () => <PlaceholderPage title="Kebijakan Privasi" />,
+  component: () => <LegalPage document="privacy" />,
 });
