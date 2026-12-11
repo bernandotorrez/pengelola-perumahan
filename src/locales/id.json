@@ -52,6 +52,13 @@
     "delete_error": "Kamera gagal dihapus",
     "deleted": "Kamera dihapus"
   },
+  "panicBackend": {
+    "unit_required": "Pilih rumah tempat kejadian yang bisa Anda laporkan.",
+    "invalid_location": "Lokasi perangkat tidak valid. Coba lagi atau telepon Pos Security.",
+    "rate_limit": "Batas sinyal darurat tercapai. Telepon Pos Security jika masih membutuhkan bantuan.",
+    "invalid_state": "Status darurat sudah berubah. Periksa status terbaru.",
+    "reason_required": "Masukkan alasan atau catatan sebelum melanjutkan."
+  },
   "visitor_gate": {
     "scan": "Scan QR Tamu",
     "start_camera": "Buka kamera",

@@ -657,6 +657,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"panic_event_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"estate_id": string,"id": string,"note": string | null,"panic_event_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"note"?: string | null,"panic_event_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null,"panic_event_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "panic_event_logs_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "panic_event_logs_estate_id_panic_event_id_fkey"
+      columns: ["estate_id","panic_event_id"]
+isOneToOne: false
+      referencedRelation: "panic_events"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
+                },"panic_events": {
+                  Row: {
+                    "accuracy_m": number | null,"acknowledged_at": string | null,"acknowledged_by": string | null,"block_id": string,"cancel_reason": string | null,"cancel_window_ends_at": string,"cancelled_at": string | null,"created_at": string,"escalated_at": string | null,"estate_id": string,"id": string,"lat": number | null,"lng": number | null,"neighbors_notified_at": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"rt_id": string,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"triggered_by": string,"type": Database["public"]['Enums']["panic_type"],"unit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy_m"?: number | null,"acknowledged_at"?: string | null,"acknowledged_by"?: string | null,"block_id": string,"cancel_reason"?: string | null,"cancel_window_ends_at": string,"cancelled_at"?: string | null,"created_at"?: string,"escalated_at"?: string | null,"estate_id": string,"id"?: string,"lat"?: number | null,"lng"?: number | null,"neighbors_notified_at"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["panic_status"],"triggered_at"?: string,"triggered_by": string,"type"?: Database["public"]['Enums']["panic_type"],"unit_id": string
+                  }
+                  Update: {
+                    "accuracy_m"?: number | null,"acknowledged_at"?: string | null,"acknowledged_by"?: string | null,"block_id"?: string,"cancel_reason"?: string | null,"cancel_window_ends_at"?: string,"cancelled_at"?: string | null,"created_at"?: string,"escalated_at"?: string | null,"estate_id"?: string,"id"?: string,"lat"?: number | null,"lng"?: number | null,"neighbors_notified_at"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["panic_status"],"triggered_at"?: string,"triggered_by"?: string,"type"?: Database["public"]['Enums']["panic_type"],"unit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "panic_events_block_id_fkey"
+      columns: ["block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "panic_events_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "panic_events_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "panic_events_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"panic_recipients": {
+                  Row: {
+                    "estate_id": string,"id": string,"notified_at": string,"panic_event_id": string,"push_error": string | null,"push_sent_count": number,"seen_at": string | null,"stage": Database["public"]['Enums']["panic_stage"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"id"?: string,"notified_at"?: string,"panic_event_id": string,"push_error"?: string | null,"push_sent_count"?: number,"seen_at"?: string | null,"stage": Database["public"]['Enums']["panic_stage"],"user_id": string
+                  }
+                  Update: {
+                    "estate_id"?: string,"id"?: string,"notified_at"?: string,"panic_event_id"?: string,"push_error"?: string | null,"push_sent_count"?: number,"seen_at"?: string | null,"stage"?: Database["public"]['Enums']["panic_stage"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "panic_recipients_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "panic_recipients_estate_id_panic_event_id_fkey"
+      columns: ["estate_id","panic_event_id"]
+isOneToOne: false
+      referencedRelation: "panic_events"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
                 },"payment_allocations": {
                   Row: {
                     "amount": number,"bill_id": string,"estate_id": string,"id": string,"payment_id": string
@@ -1286,6 +1376,9 @@ isOneToOne: false
             "accept_household_invite":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"acknowledge_panic":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "add_document_version":
 { Args: { "p_document_id": string,"p_file_path": string,"p_mime": string,"p_size": number }; Returns: number
                            },
@@ -1323,6 +1416,9 @@ isOneToOne: false
                            },
 "cancel_bill":
 { Args: { "p_bill_id": string,"p_reason": string }; Returns: undefined
+                           },
+"cancel_panic":
+{ Args: { "p_id": string,"p_reason"?: string }; Returns: undefined
                            },
 "cancel_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
@@ -1416,6 +1512,11 @@ isOneToOne: false
               "end_at": string,"full_name": string,"post_name": string,"start_at": string
             }[]
                            },
+"get_panic_event":
+{ Args: { "p_id": string }; Returns: {
+              "acknowledged_at": string,"acknowledged_by_name": string,"block_code": string,"can_acknowledge": boolean,"can_cancel": boolean,"can_help": boolean,"can_resolve": boolean,"can_set_type": boolean,"cancel_reason": string,"cancel_window_ends_at": string,"cancelled_at": string,"escalated_at": string,"id": string,"lat": number,"lng": number,"map_image_path": string,"map_x": number,"map_y": number,"neighbors_notified_at": string,"reporter_name": string,"reporter_phone": string,"resolution_note": string,"resolved_at": string,"rt_number": number,"security_phone": string,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
+            }[]
+                           },
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
                            },
@@ -1443,6 +1544,9 @@ isOneToOne: false
 "grant_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
                            },
+"join_panic_response":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "list_cameras":
 { Args: Record<PropertyKey, never>; Returns: {
               "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
@@ -1463,6 +1567,11 @@ isOneToOne: false
               "rt_number": number,"unit_id": string,"unit_label": string
             }[]
                            },
+"list_panic_events":
+{ Args: { "p_before"?: string,"p_before_id"?: string,"p_limit"?: number,"p_open_only"?: boolean }; Returns: {
+              "acknowledged_by_name": string,"block_code": string,"id": string,"rt_number": number,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
+            }[]
+                           },
 "list_shift_swap_requests":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"reason": string,"requester_id": string,"requester_name": string,"shift_start_at": string,"status": Database["public"]['Enums']["swap_status"],"target_name": string,"target_shift_start_at": string,"target_user_id": string
@@ -1478,6 +1587,9 @@ isOneToOne: false
 { Args: { "p_household_id": string,"p_move_out_date"?: string }; Returns: undefined
                            },
 "mark_notification_read":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"mark_panic_seen":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "prepare_staff_invite":
@@ -1533,6 +1645,9 @@ isOneToOne: false
 "request_shift_swap":
 { Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
                            },
+"resolve_panic":
+{ Args: { "p_id": string,"p_note": string,"p_outcome": Database["public"]['Enums']["panic_status"] }; Returns: undefined
+                           },
 "respond_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
@@ -1571,6 +1686,9 @@ isOneToOne: false
 "set_household_kk_number":
 { Args: { "p_household_id": string,"p_kk": string }; Returns: string
                            },
+"set_panic_type":
+{ Args: { "p_id": string,"p_type": Database["public"]['Enums']["panic_type"] }; Returns: undefined
+                           },
 "set_resident_identity":
 { Args: { "p_nik": string,"p_resident_id": string }; Returns: string
                            },
@@ -1582,6 +1700,9 @@ isOneToOne: false
                            },
 "transfer_between_cash_accounts":
 { Args: { "p_amount": number,"p_date": string,"p_from": string,"p_note"?: string,"p_to": string }; Returns: undefined
+                           },
+"trigger_panic":
+{ Args: { "p_accuracy"?: number,"p_client_request_id"?: string,"p_lat"?: number,"p_lng"?: number,"p_unit_id"?: string }; Returns: Json
                            },
 "update_estate_contact":
 { Args: { "p_address": string,"p_city": string,"p_name": string,"p_security_post_phone": string }; Returns: undefined
