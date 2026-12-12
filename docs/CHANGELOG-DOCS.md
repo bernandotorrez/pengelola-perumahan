@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-12 — Fase 3
+- `2026-12-12 · 01-prd.md, 04-database-schema.md · Selaraskan nilai enum kegiatan dan rapat dengan skema. Seri menyimpan poster dan kuota untuk diterapkan pada setiap jadwal · Ikuti skema resmi serta BR20.1–2 · Builder [T3.06].`
 - `2026-12-12 · 08-roadmap-tasks.md · Catat bahwa pengurus menonaktifkan aset dari katalog · Matriks akses 05-security tidak memberi izin hapus aset · Builder [T3.03].`
 - `2026-12-12 · 07-api-backend.md · Catat RPC pembuatan dan pembacaan laporan serta komentar · Jaga identitas pelapor publik dan validasi kepemilikan foto · Builder [T3.01].`
 

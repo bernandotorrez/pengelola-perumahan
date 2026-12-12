@@ -1123,6 +1123,8 @@ create table public.event_series (
   audience_type public.audience_type not null default 'all',
   audience_rt_ids uuid[] not null default '{}',
   audience_roles public.app_role[] not null default '{}',
+  poster_path text,
+  capacity integer check (capacity is null or (capacity > 0 and rsvp_enabled)),
   rsvp_enabled boolean not null default false,
   is_active boolean not null default true,
   generated_until date,

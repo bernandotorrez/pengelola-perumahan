@@ -276,7 +276,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 ### F10 — Jadwal Rapat Pengurus (Fase 3)
 
 **BR**
-- BR10.1 Rapat = `events` dengan `kind = 'rapat_pengurus'`: judul, agenda (daftar poin), waktu, lokasi atau tautan online, peserta (peran/orang), lampiran.
+- BR10.1 Rapat = `events` dengan `kind = 'board_meeting'`: judul, agenda (daftar poin), waktu, lokasi atau tautan online, peserta (peran/orang), lampiran.
 - BR10.2 Undangan → notifikasi; peserta RSVP (Hadir/Tidak/Mungkin). Pengingat H-1 dan 1 jam sebelum.
 - BR10.3 Notulen: sekretaris menulis ringkasan, keputusan (daftar), tindak lanjut (penanggung jawab + tenggat), daftar hadir (centang). Notulen dipublikasikan → tersimpan ke Dokumen (folder Notulen).
 - BR10.4 Tindak lanjut muncul di dasbor penanggung jawab sampai ditandai selesai.
@@ -397,7 +397,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 ### F20 — Jadwal Kegiatan Warga (Fase 3)
 
 **BR**
-- BR20.1 Kegiatan = `events` dengan `kind = 'kegiatan_warga'`, kategori (`olahraga`, `pertemuan`, `keagamaan`, `sosial`, `kerja_bakti`, `perayaan`, `edukasi`, `lainnya`), judul, deskripsi, lokasi, waktu, poster (gambar), audiens (semua/RT), kuota (opsional), RSVP aktif/tidak.
+- BR20.1 Kegiatan = `events` dengan `kind = 'community_activity'`, kategori (`olahraga`, `pertemuan`, `keagamaan`, `sosial`, `kerja_bakti`, `perayaan`, `edukasi`, `lainnya`), judul, deskripsi, lokasi, waktu, poster (gambar), audiens (semua/RT), kuota (opsional), RSVP aktif/tidak.
 - BR20.2 Kegiatan berulang (mis. senam setiap Minggu 06:00): disimpan sebagai seri (`event_series` dengan aturan mingguan/bulanan sederhana) → cron membuat instance 90 hari ke depan.
 - BR20.3 Tampilan: kalender bulanan, daftar "Akan datang", detail; tambahkan ke kalender HP (unduh `.ics`).
 - BR20.4 Pengingat H-1 untuk peserta RSVP "Hadir".

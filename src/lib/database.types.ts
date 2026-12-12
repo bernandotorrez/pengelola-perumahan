@@ -461,6 +461,78 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"event_attendees": {
+                  Row: {
+                    "attended": boolean | null,"checked_in_at": string | null,"estate_id": string,"event_id": string,"invited": boolean,"rsvp": Database["public"]['Enums']["rsvp_status"] | null,"rsvp_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attended"?: boolean | null,"checked_in_at"?: string | null,"estate_id": string,"event_id": string,"invited"?: boolean,"rsvp"?: Database["public"]['Enums']["rsvp_status"] | null,"rsvp_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "attended"?: boolean | null,"checked_in_at"?: string | null,"estate_id"?: string,"event_id"?: string,"invited"?: boolean,"rsvp"?: Database["public"]['Enums']["rsvp_status"] | null,"rsvp_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_attendees_estate_id_event_id_fkey"
+      columns: ["estate_id","event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "event_attendees_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_series": {
+                  Row: {
+                    "audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"by_weekday": (number)[] | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"created_at": string,"created_by": string | null,"day_of_month": number | null,"description_md": string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until": string | null,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"start_time": string,"starts_on": string,"title": string,"until_date": string | null,"updated_at": string,"week_of_month": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time": string,"starts_on": string,"title": string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
+                  }
+                  Update: {
+                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes"?: number,"estate_id"?: string,"frequency"?: Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time"?: string,"starts_on"?: string,"title"?: string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_series_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "agenda": NonNullable<Json>,"audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"cancel_reason": string | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"created_at": string,"created_by": string | null,"description_md": string | null,"end_at": string,"estate_id": string,"id": string,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"online_url": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"series_id": string | null,"start_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at": string,"estate_id": string,"id"?: string,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at"?: string,"estate_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_estate_id_series_id_fkey"
+      columns: ["estate_id","series_id"]
+isOneToOne: false
+      referencedRelation: "event_series"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
                 },"finance_periods": {
                   Row: {
                     "closed_at": string,"closed_by": string,"estate_id": string,"id": string,"period": string,"report_document_id": string | null,"summary": NonNullable<Json>
@@ -1600,6 +1672,9 @@ isOneToOne: false
 "generate_monthly_bills":
 { Args: { "p_estate_id": string,"p_period": string }; Returns: number
                            },
+"generate_series_events":
+{ Args: { "p_series_id"?: string }; Returns: number
+                           },
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
                            },
@@ -1619,6 +1694,9 @@ isOneToOne: false
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
+                           },
+"get_event_rsvp_count":
+{ Args: { "p_event_id": string }; Returns: number
                            },
 "get_finance_report_data":
 { Args: { "p_from"?: string,"p_period": string,"p_to"?: string }; Returns: Json
@@ -1796,6 +1874,9 @@ isOneToOne: false
                            },
 "revoke_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"rsvp_event":
+{ Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
                            },
 "save_security_shift":
 { Args: { "p_post_id": string,"p_shift_date": string,"p_shift_id"?: string,"p_template_id": string,"p_user_id": string }; Returns: string

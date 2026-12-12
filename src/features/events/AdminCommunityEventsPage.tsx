@@ -1,0 +1,304 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { CalendarDays, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/components/common/EmptyState';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/features/auth/useAuth';
+import { hasAnyRole, hasRole } from '@/lib/permissions';
+import { CommunityEventForm } from './CommunityEventForm';
+import {
+  cancelEvent,
+  getEventTimezone,
+  listEventRts,
+  listEvents,
+  listEventSeries,
+  stopEventSeries,
+  type EventRow,
+  type EventSeriesRow,
+} from './api';
+
+type Editor = { event?: EventRow; series?: EventSeriesRow };
+
+export function AdminCommunityEventsPage() {
+  const { t } = useTranslation();
+  const { claims, session } = useAuth();
+  const client = useQueryClient();
+  const estate = claims?.estate_id ?? '';
+  const user = session?.user.id ?? '';
+  const authKey = [user, claims?.claims_version, claims?.aal];
+  const mayTargetAll = hasAnyRole(claims, ['sekretaris', 'ketua_rw', 'super_admin']);
+  const mayCreate =
+    mayTargetAll || (hasRole(claims, 'ketua_rt') && Boolean(claims?.rt_scopes.length));
+  const [editor, setEditor] = useState<Editor>();
+  const [cancelling, setCancelling] = useState<{ event?: EventRow; series?: EventSeriesRow }>();
+  const [reason, setReason] = useState('');
+  const [history, setHistory] = useState(false);
+  const [now] = useState(() => new Date().toISOString());
+  const events = useQuery({
+    queryKey: ['events', 'admin', estate, now, ...authKey, history],
+    queryFn: () => listEvents(estate, history ? {} : { activeOnly: true, from: now }),
+    enabled: Boolean(estate),
+  });
+  const series = useQuery({
+    queryKey: ['events', 'series', estate, ...authKey],
+    queryFn: () => listEventSeries(estate),
+    enabled: Boolean(estate),
+  });
+  const zone = useQuery({
+    queryKey: ['event-timezone', estate],
+    queryFn: () => getEventTimezone(estate),
+    enabled: Boolean(estate),
+  });
+  const rts = useQuery({
+    queryKey: ['events', 'rts', estate, ...authKey],
+    queryFn: () => listEventRts(estate),
+    enabled: Boolean(estate) && mayCreate,
+  });
+  const dismiss = useMutation({
+    mutationFn: () =>
+      cancelling?.event
+        ? cancelEvent(estate, cancelling.event.id, reason.trim())
+        : cancelling?.series
+          ? stopEventSeries(estate, cancelling.series.id)
+          : Promise.resolve(),
+    onSuccess: async () => {
+      setCancelling(undefined);
+      await client.invalidateQueries({ queryKey: ['events'] });
+    },
+  });
+
+  function mayEdit(row: EventRow | EventSeriesRow) {
+    if (!mayCreate || (row.created_by !== user && !hasRole(claims, 'sekretaris'))) return false;
+    return (
+      mayTargetAll ||
+      (row.audience_type === 'rts' &&
+        row.audience_rt_ids.every((rt) => claims?.rt_scopes.includes(rt)))
+    );
+  }
+
+  function openCancel(row: { event: EventRow } | { series: EventSeriesRow }) {
+    dismiss.reset();
+    setReason('');
+    setCancelling(row);
+  }
+
+  const format =
+    zone.data &&
+    new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: zone.data,
+    });
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title={t('events.admin_heading')}
+        actions={
+          mayCreate && (
+            <Button onClick={() => setEditor({})} disabled={!rts.isSuccess || !zone.isSuccess}>
+              <Plus aria-hidden="true" />
+              {t('events.create')}
+            </Button>
+          )
+        }
+      />
+      {(events.isPending || series.isPending || zone.isPending) && (
+        <p role="status">{t('common.loading')}</p>
+      )}
+      {(events.isError || series.isError || zone.isError || rts.isError) && (
+        <Alert variant="danger" title={t('events.load_error')} />
+      )}
+      <section aria-labelledby="event-list-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="event-list-heading" className="text-lg font-semibold">
+            {history ? t('events.history') : t('events.upcoming')}
+          </h2>
+          <Button variant="outline" aria-pressed={history} onClick={() => setHistory(!history)}>
+            {t('events.history')}
+          </Button>
+        </div>
+        {events.isSuccess && events.data.length === 0 && (
+          <EmptyState title={t('events.empty')} icon={<CalendarDays aria-hidden="true" />} />
+        )}
+        {events.isSuccess && events.data.length > 0 && (
+          <ul className="divide-y divide-divider rounded-lg border border-divider bg-surface">
+            {events.data.map((event) => (
+              <li
+                key={event.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <Link
+                    className="focus-ring wrap-anywhere font-semibold underline"
+                    to="/kegiatan/$id"
+                    params={{ id: event.id }}
+                  >
+                    {event.title}
+                  </Link>
+                  {format && (
+                    <p className="text-sm text-text-muted">
+                      <time dateTime={event.start_at}>
+                        {format.format(new Date(event.start_at))}
+                      </time>
+                    </p>
+                  )}
+                  {event.status === 'cancelled' && (
+                    <p className="text-sm text-text-muted">{t('events.cancelled')}</p>
+                  )}
+                </div>
+                {event.status === 'scheduled' && mayEdit(event) && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditor({ event })}
+                      aria-label={t('events.edit_named', { title: event.title })}
+                    >
+                      {t('events.edit')}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => openCancel({ event })}
+                      aria-label={t('events.cancel_named', { title: event.title })}
+                    >
+                      {t('events.cancel')}
+                    </Button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="event-series-heading" className="space-y-3">
+        <h2 id="event-series-heading" className="text-lg font-semibold">
+          {t('events.series')}
+        </h2>
+        {series.isSuccess && series.data.length === 0 && (
+          <p className="text-text-muted">{t('events.no_series')}</p>
+        )}
+        {series.isSuccess &&
+          series.data.map((row) => (
+            <Card key={row.id} className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <h3 className="wrap-anywhere font-semibold">{row.title}</h3>
+                <p className="text-sm text-text-muted">
+                  {t('events.frequency.' + row.frequency)} · {row.start_time.slice(0, 5)}
+                </p>
+                {!row.is_active && (
+                  <p className="text-sm text-text-muted">{t('events.series_stopped')}</p>
+                )}
+              </div>
+              {row.is_active && mayEdit(row) && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setEditor({ series: row })}
+                    aria-label={t('events.edit_named', { title: row.title })}
+                  >
+                    {t('events.edit')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => openCancel({ series: row })}
+                    aria-label={t('events.stop_named', { title: row.title })}
+                  >
+                    {t('events.stop')}
+                  </Button>
+                </div>
+              )}
+            </Card>
+          ))}
+      </section>
+      <Dialog
+        open={Boolean(editor)}
+        onOpenChange={(open) => {
+          if (!open) setEditor(undefined);
+        }}
+      >
+        <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {t(editor?.event || editor?.series ? 'events.edit' : 'events.create')}
+            </DialogTitle>
+            <DialogDescription>{t('events.editor_description')}</DialogDescription>
+          </DialogHeader>
+          {editor && zone.data && rts.data && (
+            <CommunityEventForm
+              estate={estate}
+              timezone={zone.data}
+              event={editor.event}
+              series={editor.series}
+              rts={rts.data.filter((rt) => mayTargetAll || claims?.rt_scopes.includes(rt.id))}
+              mayTargetAll={mayTargetAll}
+              onClose={() => setEditor(undefined)}
+              onSuccess={() => {
+                setEditor(undefined);
+                void client.invalidateQueries({ queryKey: ['events'] });
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={Boolean(cancelling)}
+        onOpenChange={(open) => {
+          if (!open && !dismiss.isPending) setCancelling(undefined);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t(cancelling?.event ? 'events.cancel' : 'events.stop')}</DialogTitle>
+            <DialogDescription>
+              {t(cancelling?.event ? 'events.cancel_description' : 'events.stop_description', {
+                title: cancelling?.event?.title ?? cancelling?.series?.title,
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              dismiss.mutate();
+            }}
+          >
+            {cancelling?.event && (
+              <div className="space-y-1">
+                <label htmlFor="event-cancel-reason">{t('events.cancel_reason')}</label>
+                <Input
+                  id="event-cancel-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  required
+                  maxLength={250}
+                />
+              </div>
+            )}
+            {dismiss.isError && <Alert variant="danger" title={t('events.save_error')} />}
+            <Button
+              type="submit"
+              variant="destructive"
+              loading={dismiss.isPending}
+              loadingText={t('common.loading')}
+              disabled={Boolean(cancelling?.event && !reason.trim())}
+            >
+              {t(cancelling?.event ? 'events.cancel' : 'events.stop')}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

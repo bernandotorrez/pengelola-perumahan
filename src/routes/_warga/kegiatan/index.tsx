@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { EventDirectoryPage } from '@/features/events/EventDirectoryPage';
 
-export const Route = createFileRoute('/_warga/kegiatan/')({
-  component: () => <PlaceholderPage title="Kegiatan Warga" />,
-});
+export const Route = createFileRoute('/_warga/kegiatan/')({ component: EventDirectoryPage });
