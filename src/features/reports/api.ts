@@ -150,3 +150,47 @@ export async function readReportPhotoUrls(paths: string[]) {
   if (error) throw toAppError(error);
   return data.map((item) => item.signedUrl || null);
 }
+
+export const reportStatuses = ['new', 'in_progress', 'resolved', 'rejected'] as const;
+
+export async function listReportRts(estateId: string) {
+  const { data, error } = await supabase
+    .from('rts')
+    .select('id, name')
+    .eq('estate_id', estateId)
+    .order('number');
+  if (error) throw toAppError(error);
+  return data;
+}
+
+export async function listReportAssignees(id: string) {
+  const { data, error } = await supabase.rpc('list_report_assignees', { p_report_id: id });
+  if (error) throw toAppError(error);
+  return data;
+}
+
+export async function assignReport(id: string, userId: string) {
+  const { error } = await supabase.rpc('assign_report', {
+    p_report_id: id,
+    p_user_id: userId || undefined,
+  });
+  if (error) throw toAppError(error);
+}
+
+export async function updateReportStatus(id: string, status: Enums<'report_status'>, note: string) {
+  const { error } = await supabase.rpc('update_report_status', {
+    p_report_id: id,
+    p_status: status,
+    p_note: note,
+  });
+  if (error) throw toAppError(error);
+}
+
+export async function rateReport(id: string, rating: number, comment: string) {
+  const { error } = await supabase.rpc('rate_report', {
+    p_report_id: id,
+    p_rating: rating,
+    p_comment: comment,
+  });
+  if (error) throw toAppError(error);
+}

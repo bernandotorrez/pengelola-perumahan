@@ -1498,6 +1498,9 @@ isOneToOne: false
 "approve_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
                            },
+"assign_report":
+{ Args: { "p_report_id": string,"p_user_id"?: string }; Returns: undefined
+                           },
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
@@ -1665,6 +1668,11 @@ isOneToOne: false
               "acknowledged_by_name": string,"block_code": string,"id": string,"rt_number": number,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
             }[]
                            },
+"list_report_assignees":
+{ Args: { "p_report_id": string }; Returns: {
+              "full_name": string,"user_id": string
+            }[]
+                           },
 "list_reports":
 { Args: { "p_before"?: string,"p_before_id"?: string,"p_category"?: Database["public"]['Enums']["report_category"],"p_id"?: string,"p_limit"?: number,"p_rt_id"?: string,"p_scope": string,"p_status"?: Database["public"]['Enums']["report_status"] }; Returns: {
               "assigned_name": string,"assigned_to": string,"can_manage": boolean,"category": Database["public"]['Enums']["report_category"],"created_at": string,"description": string,"id": string,"is_mine": boolean,"location_text": string,"photo_paths": (string)[],"rating": number,"rating_comment": string,"rejection_reason": string,"reporter_name": string,"resolution_note": string,"rt_id": string,"rt_name": string,"status": Database["public"]['Enums']["report_status"],"title": string,"unit_label": string,"visibility": Database["public"]['Enums']["content_visibility"]
@@ -1709,6 +1717,9 @@ isOneToOne: false
                            },
 "publish_levy":
 { Args: { "p_levy_id": string }; Returns: number
+                           },
+"rate_report":
+{ Args: { "p_comment"?: string,"p_rating": number,"p_report_id": string }; Returns: undefined
                            },
 "record_cash_payment":
 { Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id": string,"p_note"?: string,"p_unit_id": string }; Returns: {
@@ -1815,6 +1826,9 @@ isOneToOne: false
                            },
 "update_household":
 { Args: { "p_household_id": string,"p_patch": Json }; Returns: undefined
+                           },
+"update_report_status":
+{ Args: { "p_note": string,"p_report_id": string,"p_status": Database["public"]['Enums']["report_status"] }; Returns: undefined
                            },
 "update_unit_billing_party":
 { Args: { "p_billing_party": Database["public"]['Enums']["billing_party"],"p_unit_id": string }; Returns: undefined

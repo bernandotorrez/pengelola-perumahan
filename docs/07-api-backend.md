@@ -72,6 +72,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `add_report_comment` | `p_report_id, p_body, p_internal` → ID | Pelapor dan pengurus dalam cakupan laporan. Komentar internal memerlukan peran pengurus dan MFA. |
 | `update_report_status` | `p_report_id, p_status, p_note` | pengurus yang berhak atas laporan |
 | `assign_report` | `p_report_id, p_user_id` | sama |
+| `list_report_assignees` | `p_report_id` → daftar pengurus dalam cakupan laporan | sama |
 | `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
 | `rate_report` | `p_report_id, p_rating, p_comment` | pelapor, status resolved |
 | `request_asset_loan` | `p_asset_id, p_quantity, p_start_at, p_end_at, p_purpose, p_event_id?` → loan id | warga terverifikasi; lock `assets` row `for update`; hitung `sum(quantity)` overlap status approved/borrowed/overdue; durasi ≤ `max_days` |

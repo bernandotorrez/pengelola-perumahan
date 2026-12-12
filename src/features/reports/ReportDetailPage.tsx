@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
+import { ReportRating } from './ManageReportActions';
 import {
   addReportComment,
   readReport,
@@ -121,6 +122,7 @@ export function ReportDetailPage({
             )}
           </Card>
           {actions?.(data, estateId)}
+          <ReportRating key={data.id} report={data} estateId={estateId} />
           <ReportThread report={data} estateId={estateId} staff={staff} />
         </>
       )}

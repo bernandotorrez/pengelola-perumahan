@@ -70,7 +70,7 @@ export function ReportList({ scope, filters }: { scope: ReportScope; filters?: R
               <h2 className="break-words font-semibold">
                 <Link
                   className="focus-ring inline-flex min-h-11 items-center text-action underline underline-offset-4"
-                  to="/lapor/$id"
+                  to={scope === 'staff' ? '/admin/laporan/$id' : '/lapor/$id'}
                   params={{ id: report.id }}
                 >
                   {report.title}
