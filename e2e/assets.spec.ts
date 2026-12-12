@@ -6,6 +6,7 @@ import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
 test('a 50-chair asset keeps ten chairs available when forty are approved', async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
   const name = `Kursi uji ${testInfo.project.name} ${Date.now()}`;
+  const purpose = `Peminjaman 40 kursi ${name}`;
   const timezone = 'Asia/Jakarta';
   const start = formatInTimeZone(Date.now() + 86_400_000, timezone, "yyyy-MM-dd'T'HH:mm");
   const end = formatInTimeZone(Date.now() + 90_000_000, timezone, "yyyy-MM-dd'T'HH:mm");
@@ -48,10 +49,10 @@ test('a 50-chair asset keeps ten chairs available when forty are approved', asyn
     await resident.getByLabel(/Jumlah dipinjam/).fill('40');
     await resident.getByLabel(/Mulai pinjam/).fill(start);
     await resident.getByLabel(/Batas pengembalian/).fill(end);
-    await resident.getByLabel(/Keperluan/).fill('Peminjaman 40 kursi untuk kegiatan uji');
+    await resident.getByLabel(/Keperluan/).fill(purpose);
     await resident.getByRole('button', { name: 'Kirim pengajuan' }).click();
     await expect(resident.getByRole('heading', { name: 'Pinjaman saya' })).toBeVisible();
-    await expect(resident.getByText('Peminjaman 40 kursi untuk kegiatan uji')).toBeVisible();
+    await expect(resident.getByText(purpose, { exact: true })).toBeVisible();
     loanRequested = true;
     await expectNoA11yViolations(resident);
 
