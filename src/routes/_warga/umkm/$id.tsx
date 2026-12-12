@@ -1,6 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { requireBusinessResident } from '@/features/umkm/access';
+import { BusinessDetailPage } from '@/features/umkm/BusinessDetailPage';
 
 export const Route = createFileRoute('/_warga/umkm/$id')({
-  component: () => <PlaceholderPage title="Detail Usaha" backTo="/umkm" />,
+  beforeLoad: requireBusinessResident,
+  component: BusinessDetailRoute,
 });
+
+function BusinessDetailRoute() {
+  return <BusinessDetailPage businessId={Route.useParams().id} />;
+}

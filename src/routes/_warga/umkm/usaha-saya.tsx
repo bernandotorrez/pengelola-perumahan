@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { requireBusinessResident } from '@/features/umkm/access';
+import { OwnerBusinessesPage } from '@/features/umkm/OwnerBusinessesPage';
 
 export const Route = createFileRoute('/_warga/umkm/usaha-saya')({
-  component: () => <PlaceholderPage title="Usaha Saya" backTo="/umkm" />,
+  beforeLoad: requireBusinessResident,
+  component: OwnerBusinessesPage,
 });

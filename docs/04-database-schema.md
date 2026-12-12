@@ -882,7 +882,7 @@ create table public.businesses (
   category public.business_category not null,
   description text check (char_length(description) <= 1000),
   logo_path text,
-  photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 5),
+  photo_paths text[] not null default '{}',
   whatsapp text not null check (whatsapp ~ '^62[0-9]{8,13}$'),
   instagram text,
   open_hours text,
@@ -894,7 +894,8 @@ create table public.businesses (
   search tsvector generated always as (
     to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(description,''))) stored,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (cardinality(photo_paths) + case when logo_path is null then 0 else 1 end <= 5)
 );
 create index businesses_estate_status_cat_idx on public.businesses (estate_id, status, category);
 create index businesses_owner_idx on public.businesses (owner_id);
@@ -916,6 +917,8 @@ create table public.business_products (
 );
 create index business_products_business_idx on public.business_products (business_id, sort_order);
 ```
+
+FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
 
 ## 11. Panic Button
 

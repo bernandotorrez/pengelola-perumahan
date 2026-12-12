@@ -81,8 +81,9 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset, sesi MFA |
 | `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | peran yang sama dengan persetujuan, sesi MFA. Minimal satu foto dari folder privat pinjaman |
 | `cancel_asset_loan` | `p_loan_id` | peminjam. Tagihan sewa yang belum dibayar dibatalkan dengan alasan. Tagihan dengan pembayaran dalam verifikasi atau yang sudah lunas tetap tercatat untuk penanganan bendahara |
-| `submit_business_for_review` | `p_business_id` | pemilik |
-| `moderate_business` | `p_business_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin |
+| `submit_business_for_review` | `p_business_id` | pemilik, dari draft/rejected/inactive |
+| `moderate_business` | `p_business_id, p_decision (active/rejected), p_reason?` | sekretaris, ketua_rw, super_admin dengan MFA. Alasan wajib untuk penolakan |
+| `set_business_owner_status` | `p_business_id, p_status (draft/inactive)` | pemilik, untuk menarik pengajuan, membuka usaha aktif sebagai draf, atau menonaktifkannya |
 
 Jika stok kurang, `asset.unavailable` membawa jumlah yang masih tersedia pada `details`.
 

@@ -23,7 +23,8 @@ export type StatusDomain =
   | 'panic'
   | 'visitor'
   | 'cash_tx'
-  | 'publish';
+  | 'publish'
+  | 'business';
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
@@ -82,6 +83,12 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'cash_tx.posted': { tone: 'success', icon: CircleCheck },
   'cash_tx.rejected': { tone: 'danger', icon: CircleX },
   'cash_tx.void': { tone: 'neutral', icon: CircleSlash },
+
+  'business.draft': { tone: 'neutral', icon: CircleSlash },
+  'business.pending_review': { tone: 'warning', icon: Clock },
+  'business.active': { tone: 'success', icon: CircleCheck },
+  'business.rejected': { tone: 'danger', icon: CircleX },
+  'business.inactive': { tone: 'neutral', icon: CircleSlash },
 
   'publish.draft': { tone: 'neutral', icon: CircleSlash },
   'publish.scheduled': { tone: 'info', icon: Clock },

@@ -154,8 +154,8 @@ Aturan umum:
 | asset_loans | E and (borrower_id = auth.uid() or BOARD) | RPC `request_asset_loan` | RPC `decide_asset_loan`, `handover_asset`, `return_asset`, `cancel_asset_loan` | — |
 | — kalender ketersediaan | RPC `get_asset_availability` (tanpa nama peminjam) | | | |
 | cctv_cameras | E and (BOARD or ROLE(security)); warga via RPC `list_cameras()` (hanya `visibility='public'`, tanpa `device_serial`) | super_admin, sekretaris | sama | sama |
-| businesses | E and (status='active' or owner_id = auth.uid() or ROLE(sekretaris) or ROLE(ketua_rw) or ROLE(super_admin)) | warga: owner_id = auth.uid(), status in ('draft','pending_review') | owner: kolom konten (status → draft/pending_review/inactive); moderator: status via RPC | owner (status draft) |
-| business_products | ikut businesses | owner | owner | owner |
+| businesses | E and ((warga terverifikasi and (status='active' or owner_id = auth.uid())) or moderator MFA) | warga terverifikasi: rumah hunian sendiri, owner_id = auth.uid(), status draft | owner: kolom konten pada usaha draft/rejected/inactive; perubahan status via RPC | owner (status draft) |
+| business_products | ikut businesses | owner (usaha dapat diedit) | owner (usaha dapat diedit atau hanya ubah ketersediaan saat aktif) | owner (usaha dapat diedit) |
 | panic_events | E and (triggered_by = auth.uid() or BOARD or ROLE(security) or exists(panic_recipients where user_id = auth.uid())) | RPC `trigger_panic` | RPC (`set_panic_type`, `cancel_panic`, `acknowledge_panic`, `resolve_panic`) | — |
 | panic_recipients | user_id = auth.uid() or BOARD or ROLE(security) | sistem | penerima: `seen_at` | — |
 | panic_event_logs | ikut panic_events | RPC | — | — |
@@ -277,7 +277,7 @@ Semua bucket privat. Policy di `storage.objects` memakai path `{estate_id}/...` 
 | report-photos | sesuai akses laporan (lookup `reports.id` = segmen 2) | pelapor/pengurus |
 | announcement-files | semua warga estate | penulis pengumuman |
 | documents | sesuai `documents.access_level` (lookup `documents.id` = segmen 2) | sekretaris, super_admin, bendahara |
-| media | semua warga estate | pemilik entitas (UMKM, avatar) / pengurus (aset, kegiatan) |
+| media | foto UMKM yang terpasang mengikuti akses usaha. Pemilik dapat melihat unggahannya yang belum terpasang. Media modul lain mengikuti akses entitas | pemilik entitas (UMKM, avatar) / pengurus (aset, kegiatan) |
 | security-attendance | security pemilik + koordinator + super_admin | security |
 
 Contoh:

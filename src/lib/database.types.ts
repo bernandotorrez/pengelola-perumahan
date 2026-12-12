@@ -251,6 +251,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"business_products": {
+                  Row: {
+                    "business_id": string,"created_at": string,"estate_id": string,"id": string,"is_available": boolean,"name": string,"photo_path": string | null,"price": number | null,"price_is_starting": boolean,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"is_available"?: boolean,"name": string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_available"?: boolean,"name"?: string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_products_estate_id_business_id_fkey"
+      columns: ["estate_id","business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "business_products_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"businesses": {
+                  Row: {
+                    "category": Database["public"]['Enums']["business_category"],"created_at": string,"delivers": boolean,"description": string | null,"estate_id": string,"id": string,"instagram": string | null,"logo_path": string | null,"name": string,"open_hours": string | null,"owner_id": string,"photo_paths": (string)[],"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"search": unknown,"status": Database["public"]['Enums']["business_status"],"unit_id": string,"updated_at": string,"whatsapp": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["business_category"],"created_at"?: string,"delivers"?: boolean,"description"?: string | null,"estate_id": string,"id"?: string,"instagram"?: string | null,"logo_path"?: string | null,"name": string,"open_hours"?: string | null,"owner_id": string,"photo_paths"?: (string)[],"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["business_status"],"unit_id": string,"updated_at"?: string,"whatsapp": string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["business_category"],"created_at"?: string,"delivers"?: boolean,"description"?: string | null,"estate_id"?: string,"id"?: string,"instagram"?: string | null,"logo_path"?: string | null,"name"?: string,"open_hours"?: string | null,"owner_id"?: string,"photo_paths"?: (string)[],"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["business_status"],"unit_id"?: string,"updated_at"?: string,"whatsapp"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "businesses_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "businesses_estate_id_unit_id_fkey"
+      columns: ["estate_id","unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["estate_id","id"]
+    }
+                  ]
                 },"cash_accounts": {
                   Row: {
                     "account_holder": string | null,"account_number": string | null,"bank_name": string | null,"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"is_payment_destination": boolean,"name": string,"opening_balance": number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at": string
@@ -2131,6 +2183,9 @@ isOneToOne: false
 "mark_panic_seen":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"moderate_business":
+{ Args: { "p_business_id": string,"p_decision": Database["public"]['Enums']["business_status"],"p_reason"?: string }; Returns: undefined
+                           },
 "my_vote_status":
 { Args: { "p_poll_id": string }; Returns: {
               "can_vote": boolean,"eligible": boolean,"has_voted": boolean,"unit_label": string,"voted_on": string
@@ -2245,6 +2300,9 @@ isOneToOne: false
 "set_billing_rate":
 { Args: { "p_amount": number,"p_effective_from": string,"p_note"?: string }; Returns: string
                            },
+"set_business_owner_status":
+{ Args: { "p_business_id": string,"p_status": Database["public"]['Enums']["business_status"] }; Returns: undefined
+                           },
 "set_household_kk_number":
 { Args: { "p_household_id": string,"p_kk": string }; Returns: string
                            },
@@ -2253,6 +2311,9 @@ isOneToOne: false
                            },
 "set_resident_identity":
 { Args: { "p_nik": string,"p_resident_id": string }; Returns: string
+                           },
+"submit_business_for_review":
+{ Args: { "p_business_id": string }; Returns: undefined
                            },
 "submit_household":
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
