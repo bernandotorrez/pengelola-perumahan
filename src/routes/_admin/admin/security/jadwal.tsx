@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { SecuritySchedulePage } from '@/features/security-shifts/SecuritySchedulePage';
 
 export const Route = createFileRoute('/_admin/admin/security/jadwal')({
-  component: () => <PlaceholderPage title="Jadwal Security" />,
+  component: SecuritySchedulePage,
 });

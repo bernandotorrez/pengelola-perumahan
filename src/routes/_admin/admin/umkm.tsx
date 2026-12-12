@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { requireBusinessModerator } from '@/features/umkm/access';
+import { AdminBusinessesPage } from '@/features/umkm/AdminBusinessesPage';
 
 export const Route = createFileRoute('/_admin/admin/umkm')({
-  component: () => <PlaceholderPage title="Moderasi UMKM" />,
+  beforeLoad: requireBusinessModerator,
+  component: AdminBusinessesPage,
 });

@@ -43,3 +43,5 @@
    Skrip memasang kategori kas dan folder dokumen yang dipakai Fase 1. Buat dan konfirmasi akun Auth pengurus TI, lalu jalankan `PGSERVICE=warga-kir-prod node scripts/bootstrap-admin.ts kir2 <email-pengurus>` dengan Node.js 24. Setelah pengurus mengaktifkan MFA, gunakan menu **Struktur & Rumah** untuk impor CSV dan lengkapi tarif IPL dari bendahara serta rekening tujuan.
 8. 👤 Konfigurasikan salinan mingguan dan uji restore sebelum go-live. [Runbook backup dan restore](restore-backup.md).
 9. 👤 Cetak lembar kode undangan per rumah (fitur T1.02) dan bagikan lewat Ketua RT.
+
+Untuk retensi foto tamu Fase 2, simpan URL API proyek Supabase dalam Vault dengan nama `supabase_project_url`. Gunakan nilai `internal_function_secret` di Vault yang sama dengan `INTERNAL_FUNCTION_SECRET` di Edge Functions. Job `visitor_photo_retention` mencoba ulang penghapusan foto yang masih ada di antrean setiap hari.

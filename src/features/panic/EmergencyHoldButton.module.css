@@ -1,0 +1,19 @@
+.button {
+  -webkit-touch-callout: none;
+}
+
+.progress {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress {
+    animation: fill-ring 3s linear;
+  }
+}
+
+@keyframes fill-ring {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

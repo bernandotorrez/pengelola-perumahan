@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { VotingListPage } from '@/features/voting/VotingListPage';
 
-export const Route = createFileRoute('/_warga/voting/')({
-  component: () => <PlaceholderPage title="Voting & Musyawarah" />,
-});
+export const Route = createFileRoute('/_warga/voting/')({ component: VotingListPage });

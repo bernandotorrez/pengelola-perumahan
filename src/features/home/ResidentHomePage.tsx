@@ -6,6 +6,7 @@ import {
   CircleAlert,
   Package,
   Pin,
+  ShieldCheck,
   Store,
   Ticket,
   Vote,
@@ -16,11 +17,13 @@ import { useTranslation } from 'react-i18next';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
 import { formatDate, formatDateTime, formatPeriod } from '@/lib/format';
-import { getCurrentIpl, getHomeIdentity, getRecentAnnouncements } from './api';
+import { getCurrentIpl, getHomeIdentity, getOnDutySecurity, getRecentAnnouncements } from './api';
+import { SecurityPostContact } from './SecurityPostContact';
 
 const shortcuts = [
   { to: '/tamu', label: 'guest', Icon: Ticket },
@@ -63,6 +66,12 @@ export function ResidentHomePage() {
     queryKey: ['home', 'announcements', estateId, userId],
     enabled: Boolean(estateId && userId),
     queryFn: () => getRecentAnnouncements(estateId),
+  });
+  const onDuty = useQuery({
+    queryKey: ['home', 'security-on-duty', estateId, userId],
+    enabled: Boolean(estateId && userId),
+    queryFn: getOnDutySecurity,
+    refetchInterval: 60_000,
   });
   const bill = currentIpl.data;
 
@@ -116,6 +125,30 @@ export function ResidentHomePage() {
           )}
         </CardContent>
       </Card>
+
+      <section aria-labelledby="home-security" className="space-y-3">
+        <h2 id="home-security" className="flex items-center gap-2 text-lg font-semibold">
+          <ShieldCheck className="size-5 shrink-0 text-action" aria-hidden="true" />
+          {t('residentEmergency.onDuty')}
+        </h2>
+        {onDuty.isLoading ? (
+          <p role="status">{t('common.loading')}</p>
+        ) : onDuty.isError ? (
+          <p className="text-sm text-text-muted">{t('residentEmergency.onDutyUnavailable')}</p>
+        ) : onDuty.data?.length ? (
+          <ul className="space-y-1">
+            {onDuty.data.map((officer, index) => (
+              <li className="break-words" key={`${officer.full_name}:${officer.start_at}:${index}`}>
+                {officer.post_name
+                  ? t('residentEmergency.officerAtPost', { name: officer.full_name, post: officer.post_name })
+                  : officer.full_name}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-text-muted">{t('residentEmergency.noneOnDuty')}</p>}
+        <SecurityPostContact />
+        <Alert variant="info">{t('residentEmergency.androidBanner')}</Alert>
+      </section>
 
       <section aria-labelledby="home-shortcuts" className="space-y-3">
         <h2 id="home-shortcuts" className="text-lg font-semibold">

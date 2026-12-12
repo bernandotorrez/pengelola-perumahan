@@ -1,6 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { z } from 'zod';
+import { VisitorPassListPage } from '@/features/visitors/VisitorPassListPage';
 
 export const Route = createFileRoute('/_warga/tamu/')({
-  component: () => <PlaceholderPage title="Tamu" />,
+  validateSearch: (search): { permintaan?: string } => {
+    const request = z.uuid().safeParse(search.permintaan);
+    return request.success ? { permintaan: request.data } : {};
+  },
+  component: VisitorPassListRoute,
 });
+
+function VisitorPassListRoute() {
+  const { permintaan } = Route.useSearch();
+  return <VisitorPassListPage requestId={permintaan} />;
+}

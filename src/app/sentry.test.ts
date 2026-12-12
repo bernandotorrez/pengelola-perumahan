@@ -28,6 +28,21 @@ describe('sentry PII scrubbing', () => {
     });
   });
 
+  it('keeps visitor links and guest details out of error reports', () => {
+    const token = 'AAAAAAAAAAAAAAAAAAAAAA';
+    const event = {
+      type: undefined,
+      request: { url: `https://example.test/g/${token}` },
+      breadcrumbs: [{ data: { url: `/functions/v1/visitor-pass-public?token=${token}` } }],
+      extra: { visitor_name: 'Tamu Sintetis', visitor_phone: '08000000000' },
+    } satisfies ErrorEvent;
+
+    const clean = scrubSentryEvent(event);
+    expect(clean.request?.url).toBe('https://example.test/g/[Filtered]');
+    expect(clean.breadcrumbs?.[0]?.data?.url).toBe('/functions/v1/visitor-pass-public?token=[Filtered]');
+    expect(clean.extra).toEqual({ visitor_name: '[Filtered]', visitor_phone: '[Filtered]' });
+  });
+
   it('scrubs Sentry user PII, request headers, extras, breadcrumbs, and 16-digit NIKs in errors', () => {
     const event = {
       type: undefined,

@@ -882,7 +882,7 @@ create table public.businesses (
   category public.business_category not null,
   description text check (char_length(description) <= 1000),
   logo_path text,
-  photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 5),
+  photo_paths text[] not null default '{}',
   whatsapp text not null check (whatsapp ~ '^62[0-9]{8,13}$'),
   instagram text,
   open_hours text,
@@ -894,7 +894,8 @@ create table public.businesses (
   search tsvector generated always as (
     to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(description,''))) stored,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (cardinality(photo_paths) + case when logo_path is null then 0 else 1 end <= 5)
 );
 create index businesses_estate_status_cat_idx on public.businesses (estate_id, status, category);
 create index businesses_owner_idx on public.businesses (owner_id);
@@ -916,6 +917,8 @@ create table public.business_products (
 );
 create index business_products_business_idx on public.business_products (business_id, sort_order);
 ```
+
+FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
 
 ## 11. Panic Button
 
@@ -1123,6 +1126,8 @@ create table public.event_series (
   audience_type public.audience_type not null default 'all',
   audience_rt_ids uuid[] not null default '{}',
   audience_roles public.app_role[] not null default '{}',
+  poster_path text,
+  capacity integer check (capacity is null or (capacity > 0 and rsvp_enabled)),
   rsvp_enabled boolean not null default false,
   is_active boolean not null default true,
   generated_until date,
@@ -1448,12 +1453,14 @@ create table public.polls (
   status public.poll_status not null default 'draft',
   auto_open boolean not null default true,    -- cron membuka otomatis saat opens_at
   eligible_unit_count integer,               -- snapshot saat dibuka
+  voting_right_at_open public.voting_right,  -- mode hak suara saat voting dibuka
+  close_reason text,
   cancel_reason text,
   created_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (closes_at > opens_at),
-  check (type <> 'single_choice' or max_choices = 1)
+  check (type = 'multiple_choice' or max_choices = 1)
 );
 create index polls_estate_status_idx on public.polls (estate_id, status, closes_at);
 create index polls_event_idx on public.polls (event_id);
@@ -1662,7 +1669,7 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 
 | Data | Retensi | Mekanisme |
 |---|---|---|
-| Data pribadi tamu (`visitor_logs.visitor_name/phone/plate/photo`) | 12 bulan | cron bulanan → null-kan & `anonymized_at` |
+| Data pribadi tamu dalam riwayat dan kartu kunjungan | 12 bulan | Cron bulanan menghapus identitas di log dan kartu yang kedaluwarsa, serta menandai `visitor_logs.anonymized_at`. Foto dalam antrean kehilangan akses dan dihapus dari Storage lewat Edge Function. |
 | Foto absensi security | 6 bulan | cron hapus objek storage + null-kan path |
 | Warga pindah (`residents` di KK `moved_out`) | 12 bulan setelah `left_at` | cron: null-kan NIK, HP, tanggal lahir → tahun saja; nama dipertahankan untuk riwayat keuangan |
 | Notifikasi | 6 bulan | cron hapus |

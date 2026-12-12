@@ -67,17 +67,25 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 ### 2.3 Laporan, Aset, UMKM, CCTV
 | RPC | Parameter | Siapa |
 |---|---|---|
+| `create_report` | `p_id, p_unit_id, p_category, p_title, p_description, p_location, p_visibility, p_photo_paths` → ID | Warga terverifikasi di unit tersebut. Unggah foto ke path `{estate_id}/{p_id}/{uuid}.jpg` sebelum kirim. |
+| `list_reports` | `p_scope` (`mine`, `nearby`, `detail`, `staff`), ID laporan, kursor dan filter opsional | Akun di estate yang sama. Untuk laporan sekitar, identitas pelapor dan alamat rumah dibatasi pada pelapor dan petugas yang berwenang. |
+| `add_report_comment` | `p_report_id, p_body, p_internal` → ID | Pelapor dan pengurus dalam cakupan laporan. Komentar internal memerlukan peran pengurus dan MFA. |
 | `update_report_status` | `p_report_id, p_status, p_note` | pengurus yang berhak atas laporan |
 | `assign_report` | `p_report_id, p_user_id` | sama |
+| `list_report_assignees` | `p_report_id` → daftar pengurus dalam cakupan laporan | sama |
 | `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
 | `rate_report` | `p_report_id, p_rating, p_comment` | pelapor, status resolved |
 | `request_asset_loan` | `p_asset_id, p_quantity, p_start_at, p_end_at, p_purpose, p_event_id?` → loan id | warga terverifikasi; lock `assets` row `for update`; hitung `sum(quantity)` overlap status approved/borrowed/overdue; durasi ≤ `max_days` |
-| `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga |
-| `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset |
-| `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | sama |
-| `cancel_asset_loan` | `p_loan_id` | peminjam |
-| `submit_business_for_review` | `p_business_id` | pemilik |
-| `moderate_business` | `p_business_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin |
+| `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga dan staf dalam perumahan, tanpa identitas peminjam |
+| `list_assigned_asset_loans` | → pinjaman untuk aset yang ditangani pengguna | PIC aset, sesi MFA |
+| `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset, sesi MFA |
+| `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | peran yang sama dengan persetujuan, sesi MFA. Minimal satu foto dari folder privat pinjaman |
+| `cancel_asset_loan` | `p_loan_id` | peminjam. Tagihan sewa yang belum dibayar dibatalkan dengan alasan. Tagihan dengan pembayaran dalam verifikasi atau yang sudah lunas tetap tercatat untuk penanganan bendahara |
+| `submit_business_for_review` | `p_business_id` | pemilik, dari draft/rejected/inactive |
+| `moderate_business` | `p_business_id, p_decision (active/rejected), p_reason?` | sekretaris, ketua_rw, super_admin dengan MFA. Alasan wajib untuk penolakan |
+| `set_business_owner_status` | `p_business_id, p_status (draft/inactive)` | pemilik, untuk menarik pengajuan, membuka usaha aktif sebagai draf, atau menonaktifkannya |
+
+Jika stok kurang, `asset.unavailable` membawa jumlah yang masih tersedia pada `details`.
 
 ### 2.4 Panic
 | RPC | Parameter | Hasil | Siapa | Catatan |
@@ -89,6 +97,8 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `join_panic_response` | `p_id` | void | penerima mana pun (ketua_rt, tetangga, pengurus) | hanya mencatat `panic_event_logs(action='helping')` + Realtime; **tidak** mengubah status/eskalasi |
 | `resolve_panic` | `p_id, p_outcome ('resolved'|'false_alarm'), p_note` | void | security (yang acknowledge), koordinator, ketua_rw, super_admin | `false_alarm` ≥2/30 hari → notif ketua_rt |
 | `mark_panic_seen` | `p_id` | void | penerima | isi `panic_recipients.seen_at` |
+| `get_panic_event` | `p_id` | detail dan aksi yang diizinkan | pengirim, penerima, pengurus, petugas | Memakai cakupan estate dan akses kejadian. |
+| `list_panic_events` | `p_before?, p_limit?, p_open_only?, p_before_id?` | ringkasan kejadian | sesuai akses RLS | Urut terbaru. Sertakan waktu dan ID baris terakhir untuk halaman berikutnya. |
 | `get_panic_dispatch_targets` (private) | `p_event_id, p_stage` | `user_id[]` | internal | initial: on-duty security ∪ ketua_rt(rt) — jika kosong: semua security + koordinator; neighbors: residents aktif dgn user_id di block (verified) − pengirim − sudah menerima; escalation: semua security, koordinator, ketua_rw, super_admin − sudah menerima |
 
 ### 2.5 Pengumuman, Kegiatan, Rapat
@@ -110,15 +120,22 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `security_check_in` / `security_check_out` | `p_shift_id, p_photo_path, p_lat, p_lng` | petugas shift | jendela -15..+30 mnt; set `is_late` |
 | `get_security_roster` | `p_from, p_to` | security, koordinator, pengurus | nama + shift + pos |
 | `copy_security_schedule` | `p_from_start, p_from_end, p_to_start` | koordinator | lewati tumpang tindih, laporkan konflik |
-| `request_shift_swap` / `respond_shift_swap` / `decide_shift_swap` | | petugas / target / koordinator | |
-| `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan sha256 |
+| `request_shift_swap` | `p_shift_id, p_target_user_id, p_target_shift_id?, p_reason?` → ID permintaan | petugas pemilik shift | Target shift kosong berarti alih tugas. |
+| `respond_shift_swap` / `decide_shift_swap` | `p_request_id, p_approve` | petugas tujuan / koordinator dengan MFA | Perubahan penugasan berlaku setelah keputusan koordinator. |
+| `list_shift_swap_requests` | — | pihak terkait, koordinator dengan MFA | Nama, jadwal, alasan, dan status dalam estate. |
+| `get_security_attendance_summary` | `p_month` | petugas sendiri, koordinator, Ketua RW, super_admin | Jumlah shift, selesai, absen, dan terlambat per petugas. |
+| `create_visitor_pass` | `p_unit_id, p_visitor_name, p_type, p_phone?, p_plate?, p_purpose?, p_valid_from, p_valid_until, p_multi_entry, p_client_request_id` → `{pass_id, token, url}` | anggota unit | token = 16 byte acak base64url; simpan SHA-256; `url` berisi jalur `/g/{token}` pada origin web |
 | `cancel_visitor_pass` | `p_pass_id` | host / anggota unit | |
+| `preview_visitor_entry` | `p_token` → `{action, log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning}` | security | Periksa kartu dan tawarkan masuk atau keluar. Pratinjau tidak menulis log. |
 | `visitor_check_in` | `p_token` → `{log_id, visitor_name, unit_label, host_name, purpose, watchlist_warning?}` | security | validasi waktu & status; multi-entry: tidak berubah `used` sampai kedaluwarsa |
-| `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | notifikasi ke semua akun unit (prioritas high) |
+| `visitor_walk_in` | `p_unit_id, p_name, p_type, p_purpose, p_plate?, p_photo_path?` → log id | security | Notifikasi di aplikasi untuk penghuni aktif. Tautan membuka `/tamu?permintaan=<log_id>`. |
 | `visitor_courier` | `p_unit_id, p_type ('courier'|'ride_hailing'), p_note?` | security | langsung checked_in |
 | `visitor_host_decide` | `p_log_id, p_decision` | anggota unit tujuan | hanya saat `awaiting_host` |
 | `visitor_security_decide` | `p_log_id, p_allow boolean, p_note` | security | setelah `decision_deadline_at` |
 | `visitor_check_out` | `p_log_id` | security | |
+| `list_inside_visitors` | — | security, koordinator | Tamu yang belum keluar dalam estate, dengan tanda lewat 24 jam. |
+
+Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang permintaan. Cache idempotensi menyimpan respons terenkripsi selama jendela ulang 24 jam. UUID permintaan asli diperlukan untuk membuka hasil dan tidak disimpan di database.
 
 ### 2.7 Maintenance, Vendor, Dokumen
 | RPC | Parameter | Siapa |
@@ -132,11 +149,15 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 ### 2.8 Voting
 | RPC | Parameter | Siapa | Catatan |
 |---|---|---|---|
+| `save_poll` | ID draf, isi voting, opsi, audiens, jadwal, pengaturan hasil | pengurus berwenang | Buat draf atau ubah draf sendiri. Opsi terkunci setelah dibuka. |
 | `open_poll` | `p_poll_id` | pembuat/sekretaris/ketua_rw/super_admin; cron (jika `auto_open`) | snapshot eligible units: mode `occupant` = unit dengan KK verified aktif di audiens; mode `owner` = unit di audiens yang punya pemilik berakun — yaitu `unit_owners.user_id` (pemilik non-penghuni) **atau**, bila tidak ada, kepala KK dari household `occupancy='owner'` (pemilik yang tinggal sendiri). Pemilih yang sah dihitung dengan aturan yang sama di `cast_vote` |
 | `cast_vote` | `p_poll_id, p_option_ids uuid[], p_client_request_id` | lihat `05` §7 | |
 | `my_vote_status` | `p_poll_id` → `{eligible, has_voted, voted_on, can_vote}` | warga | |
 | `get_poll_results` | `p_poll_id` → `{options:[{id,label,votes,percent}], voted_units, eligible_units, participation_percent, quorum_met}` | audiens; syarat tampil `05` §7 | |
 | `close_poll_early` / `cancel_poll` | `p_poll_id, p_reason` | pembuat, ketua_rw, super_admin | |
+| `extend_poll` | `p_poll_id, p_closes_at` | pembuat, ketua_rw, super_admin | Waktu tutup baru harus lebih lambat dan voting masih terbuka. |
+| `list_poll_comments` | `p_poll_id`, kursor opsional | pembaca voting | Menyertakan nama serta blok penulis jika tersedia. |
+| `add_poll_comment` / `edit_poll_comment` | ID voting/komentar dan isi, ID komentar induk opsional untuk balasan | warga dengan rumah yang tercakup snapshot | Satu tingkat balasan. Penulis dapat mengubah komentar dalam lima menit. |
 | `hide_poll_comment` | `p_comment_id, p_reason` | sekretaris, ketua_rw, super_admin | |
 | `flag_poll_comment` | `p_comment_id` | warga | flag_count ≥ 3 → otomatis is_hidden menunggu moderasi |
 
@@ -148,6 +169,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `panic-dispatch` | internal secret | `{event_id, stage}` | panggil `get_panic_dispatch_targets`, insert `panic_recipients` + `notifications(category='panic', priority='critical')`, ambil `device_tokens`, kirim FCM data message (Android: `priority:'high'`, `ttl:'120s'`, `data:{type:'panic', event_id, unit_label, panic_type, triggered_at}`; web: `webpush.headers.Urgency: high`) | `{sent, failed}`; tandai token UNREGISTERED `disabled_at` |
 | `send-push` | internal secret | `{notification_ids[]}` atau `{since}` | gabung per user → token aktif; hormati `notification_preferences`; batch FCM HTTP v1 (OAuth dari service account); update `push_sent_at/push_error` | ringkasan |
 | `visitor-pass-public` | publik + rate limit IP (60/mnt) | `GET ?token=` | cari pass by sha256; kembalikan field minimal | `{estate_name, visitor_name, block_code, valid_from, valid_until, status}` — frontend `/g/$token` merender QR dari URL saat ini |
+| `visitor-retention` | internal secret | `POST` | Ambil foto kedaluwarsa dari antrean privat. Hapus lewat Storage API dan konfirmasi hanya setelah operasi berhasil. | jumlah foto dihapus |
 | `receipt-verify-public` | publik + rate limit | `GET ?code=` | cari `receipts.public_code` | `{estate_name, number, issued_at, total, status: valid|void}` |
 | `export-my-data` | JWT | — | kumpulkan profil, KK (NIK tersamar), tagihan, pembayaran, laporan, tamu milik pengguna | file JSON (signed URL 5 mnt) |
 | `delete-my-account` | JWT + konfirmasi password ulang di klien | — | **soft delete** sesuai `05` §9: anonimisasi profil & resident, hapus identitas private & device token, `auth.admin.updateUserById(id, {ban_duration:'876000h', email:'deleted+<uuid>@invalid.local'})`, `auth.admin.signOut` — **tanpa** `deleteUser` | 204 |
@@ -167,6 +189,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `generate_monthly_bills` | `5 17 * * *` | per estate: jika lokal tanggal 1 → `generate_monthly_bills(estate, period)` lalu `apply_unit_credits` |
 | `billing_reminders` | `0 1 * * *` (08:00 WIB) | notifikasi H-3, H0, tanggal 20 (tunggakan) |
 | `panic_watchdog` | `5 seconds` | tahap neighbors (`now() >= cancel_window_ends_at` & `neighbors_notified_at is null` & status active/acknowledged), escalation (`active` & `now() >= triggered_at + escalation_seconds` & `escalated_at is null`), resend initial jika tidak ada recipients 15 s, resend push ke security belum `seen_at` (maks 3×) → `net.http_post` ke `panic-dispatch` |
+| `panic_browser_watchdog` | `5 seconds` | Jalur web mengisi penerima dan notifikasi di aplikasi langsung. Job memproses tetangga, eskalasi, dan percobaan ulang awal bila belum ada penerima. Pengiriman ulang push menunggu integrasi FCM. |
 | `publish_due_announcements` | `* * * * *` | scheduled → published (+fanout), expired → archived |
 | `visitor_housekeeping` | `*/5 * * * *` | pass `active` lewat `valid_until` → `expired`; `awaiting_host` lewat deadline → notifikasi security |
 | `asset_loans_overdue` | `*/15 * * * *` | borrowed & `end_at < now()` → overdue + notif |

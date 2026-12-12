@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { ReportDetailPage } from '@/features/reports/ReportDetailPage';
 
 export const Route = createFileRoute('/_warga/lapor/$id')({
-  component: () => <PlaceholderPage title="Detail Laporan" backTo="/lapor" />,
+  component: function ResidentReportDetail() {
+    const { id } = Route.useParams();
+    return <ReportDetailPage id={id} />;
+  },
 });

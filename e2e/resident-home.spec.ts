@@ -13,7 +13,7 @@ test('resident home shows the linked house and a callable security number', asyn
   await expectNoA11yViolations(page);
 
   await page.getByRole('link', { name: 'Darurat', exact: true }).click();
-  await expect(page.getByText('Segera hadir')).toBeVisible();
+  await expect(page.getByText('Tekan dan tahan selama 3 detik.')).toBeVisible();
   await expect(page.getByRole('link', { name: /Telepon Pos Security/ })).toHaveAttribute(
     'href',
     /^tel:\+?\d+$/,

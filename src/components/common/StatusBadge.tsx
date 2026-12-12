@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 export type StatusDomain =
+  | 'loan'
   | 'bill'
   | 'payment'
   | 'household'
@@ -22,7 +23,8 @@ export type StatusDomain =
   | 'panic'
   | 'visitor'
   | 'cash_tx'
-  | 'publish';
+  | 'publish'
+  | 'business';
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
@@ -36,6 +38,14 @@ const TONE_CLASSES: Record<Tone, string> = {
 };
 
 const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
+  'loan.requested': { tone: 'warning', icon: Clock },
+  'loan.approved': { tone: 'success', icon: CircleCheck },
+  'loan.borrowed': { tone: 'info', icon: Info },
+  'loan.returned': { tone: 'success', icon: CircleCheck },
+  'loan.rejected': { tone: 'danger', icon: CircleX },
+  'loan.cancelled': { tone: 'neutral', icon: CircleSlash },
+  'loan.overdue': { tone: 'danger', icon: CircleAlert },
+
   'bill.unpaid': { tone: 'danger', icon: CircleAlert },
   'bill.pending_verification': { tone: 'warning', icon: Clock },
   'bill.paid': { tone: 'success', icon: CircleCheck },
@@ -73,6 +83,12 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'cash_tx.posted': { tone: 'success', icon: CircleCheck },
   'cash_tx.rejected': { tone: 'danger', icon: CircleX },
   'cash_tx.void': { tone: 'neutral', icon: CircleSlash },
+
+  'business.draft': { tone: 'neutral', icon: CircleSlash },
+  'business.pending_review': { tone: 'warning', icon: Clock },
+  'business.active': { tone: 'success', icon: CircleCheck },
+  'business.rejected': { tone: 'danger', icon: CircleX },
+  'business.inactive': { tone: 'neutral', icon: CircleSlash },
 
   'publish.draft': { tone: 'neutral', icon: CircleSlash },
   'publish.scheduled': { tone: 'info', icon: Clock },

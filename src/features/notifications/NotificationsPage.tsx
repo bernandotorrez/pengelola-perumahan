@@ -34,6 +34,7 @@ const PREF_CATEGORIES = [
   'announcement',
   'visitor',
   'report',
+  'loan',
   'event',
   'poll',
   'system',

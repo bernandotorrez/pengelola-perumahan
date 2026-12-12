@@ -2,6 +2,23 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-12 — Fase 3
+- `2026-12-12 · 04-database-schema.md, 05-security.md, 07-api-backend.md · Jelaskan batas gabungan logo dan foto UMKM, akses foto menurut status usaha, serta RPC yang mengatur status usaha · Selaraskan skema dan akses direktori dengan BR06.1–BR06.5 · Builder [T3.05].`
+- `2026-12-12 · 07-api-backend.md, 08-roadmap-tasks.md · Catat kuantitas tersedia, akses terbatas PIC, foto privat, dan penanganan tagihan saat pinjaman dibatalkan. Kaitkan peminjaman dengan jadwal kegiatan · Menjaga privasi peminjam dan status pembayaran · Builder [T3.04].`
+- `2026-12-12 · 04-database-schema.md, 07-api-backend.md · Catat mode hak suara saat voting dibuka, alasan tutup lebih awal, dan perubahan jadwal · Jaga konsistensi snapshot rumah meski pengaturan perumahan berubah · Builder [T3.08].`
+- `2026-12-12 · 01-prd.md, 04-database-schema.md · Selaraskan nilai enum kegiatan dan rapat dengan skema. Seri menyimpan poster dan kuota untuk diterapkan pada setiap jadwal · Ikuti skema resmi serta BR20.1–2 · Builder [T3.06].`
+- `2026-12-12 · 08-roadmap-tasks.md · Catat bahwa pengurus menonaktifkan aset dari katalog · Matriks akses 05-security tidak memberi izin hapus aset · Builder [T3.03].`
+- `2026-12-12 · 07-api-backend.md · Catat RPC pembuatan dan pembacaan laporan serta komentar · Jaga identitas pelapor publik dan validasi kepemilikan foto · Builder [T3.01].`
+
+## 2026-12-11 — Fase 2
+- `2026-12-11 · 04-database-schema.md, 07-api-backend.md, runbooks/setup-lingkungan.md · Catat anonimisasi riwayat dan kartu serta penghapusan foto tamu lewat Storage API · Penuhi retensi 12 bulan dan pertahankan antrean jika layanan sementara gagal · Builder [T2.14].`
+- `2026-12-11 · 07-api-backend.md · Catat konfirmasi tamu tanpa QR di aplikasi web · Tuan rumah bisa menanggapi lewat aplikasi tanpa menunggu push perangkat · Builder [T2.13].`
+- `2026-12-11 · 02-arsitektur.md, 07-api-backend.md · Catat RPC detail, riwayat, dan distribusi darurat dalam aplikasi · Memungkinkan pengujian web selama pengujian APK dan FCM tertunda · Builder [T2.07].`
+- `2026-12-11 · 06-alur-sistem.md, 07-api-backend.md · Pisahkan pratinjau hasil scan dan konfirmasi masuk · Pastikan log baru dibuat setelah petugas memilih Izinkan Masuk sesuai BR14.3 · Builder [T2.12].`
+- `2026-12-11 · 07-api-backend.md · Catat parameter tukar shift dan RPC rekap absensi · Menyelaraskan kontrak dengan implementasi F09 · Builder [T2.05].`
+- `2026-12-11 · 07-api-backend.md · Catat penyimpanan respons ulang kartu tamu secara terenkripsi dan URL publiknya · Memungkinkan pengulangan permintaan tanpa menyimpan token sebagai teks biasa · Builder [T2.11].`
+- `2026-12-11 · 02-arsitektur.md, spikes/T2.01-panic-alarm.md · Catat aturan izin layar penuh, perilaku FCM, opsi distribusi uji, dan matriks Android · Sesuaikan rancangan alarm dengan aturan Android yang berlaku dan pisahkan kajian dari hasil uji perangkat · Builder [T2.01].`
+
 ## 2026-12-11 — Fase 1
 - `2026-12-11 · 03-design-system.md, 04-database-schema.md · Jadikan Terang sebagai tema awal pengunjung dan profil baru · Permintaan pengguna · Builder [T0.15].`
 - `2026-12-11 · runbooks/setup-lingkungan.md · Catat opsi runner dengan IP tepercaya dan langkah pengaturan Auth serta SMTP produksi sesudah migrasi · Menyelaraskan rilis T1.31 dengan pembatasan jaringan dan konfigurasi Auth di dokumen arsitektur · Builder [T1.31].`

@@ -1,12 +1,15 @@
 import * as Sentry from '@sentry/react';
 
 const PII_KEY_PATTERN =
-  /^(nik|nik_masked|kk|kk_number|kk_number_masked|phone|no_hp|email|password|kata_sandi|token|secret|authorization|cookie|set-cookie)$/i;
+  /^(nik|nik_masked|kk|kk_number|kk_number_masked|phone|no_hp|visitor_name|visitor_phone|vehicle_plate|email|password|kata_sandi|token|secret|authorization|cookie|set-cookie)$/i;
 
 const NIK_OR_KK_INLINE_PATTERN = /\b\d{16}\b/g;
+const VISITOR_LINK_PATTERN = /(\/g\/|\/visitor-pass-public\?token=)[A-Za-z0-9_-]{22}/g;
 
 export function scrubPiiString(value: string): string {
-  return value.replace(NIK_OR_KK_INLINE_PATTERN, '[NIK_REDACTED]');
+  return value
+    .replace(VISITOR_LINK_PATTERN, '$1[Filtered]')
+    .replace(NIK_OR_KK_INLINE_PATTERN, '[NIK_REDACTED]');
 }
 
 export function scrubPii<T>(value: T, depth = 0): T {
