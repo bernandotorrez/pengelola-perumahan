@@ -1,3 +1,4 @@
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
@@ -102,7 +103,8 @@ export function ResidentDirectoryPage() {
   const rows = useMemo(() => query.data ?? [], [query.data]);
 
   const rtNumbers = useMemo(
-    () => Array.from(new Set(rows.map((r) => r.rt_number).filter((n) => n > 0))).sort((a, b) => a - b),
+    () =>
+      Array.from(new Set(rows.map((r) => r.rt_number).filter((n) => n > 0))).sort((a, b) => a - b),
     [rows],
   );
 
@@ -111,11 +113,7 @@ export function ResidentDirectoryPage() {
     return rows.filter((r) => {
       if (rtFilter !== 'all' && String(r.rt_number) !== rtFilter) return false;
       if (statusFilter !== 'all' && r.household_status !== statusFilter) return false;
-      if (
-        q &&
-        !r.full_name.toLowerCase().includes(q) &&
-        !r.unit_label.toLowerCase().includes(q)
-      ) {
+      if (q && !r.full_name.toLowerCase().includes(q) && !r.unit_label.toLowerCase().includes(q)) {
         return false;
       }
       return true;
@@ -294,7 +292,10 @@ export function ResidentDirectoryPage() {
             />
           </div>
         ) : (
-          <div ref={scrollContainerRef} className="sp-table-wrap max-h-[620px] overflow-auto">
+          <div
+            ref={scrollContainerRef}
+            {...scrollRegionProps('Tabel data warga', 'max-h-[620px] overflow-auto')}
+          >
             <table className="sp-table sp-table--stack" role="table">
               <thead>
                 {table.getHeaderGroups().map((hg) => (

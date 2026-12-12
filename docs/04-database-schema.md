@@ -436,6 +436,7 @@ create table public.audit_logs (
 create index audit_logs_estate_time_idx on public.audit_logs (estate_id, created_at desc);
 create index audit_logs_record_idx on public.audit_logs (table_name, record_id);
 create index audit_logs_actor_idx on public.audit_logs (actor_id, created_at desc);
+create index audit_logs_estate_table_time_idx on public.audit_logs (estate_id, table_name, created_at desc);  -- filter tabel di /admin/audit
 
 create table public.sensitive_access_logs (
   id bigint generated always as identity primary key,
@@ -1300,6 +1301,8 @@ create index visitor_logs_plate_trgm_idx on public.visitor_logs using gin (vehic
 
 ## 16. Fasilitas, Maintenance, Vendor
 
+> Implementasi T4.01–T4.04 menambah batas panjang teks, `unique (estate_id, id)` pada fasilitas/vendor/jadwal/tiket, `vendor_bank_accounts.account_number` hanya angka 5–30 digit, FK `vendor_contracts.document_id → documents`, trigger `validate_*` (blok, vendor, penanggung jawab, foto sesuai perumahan), dan trigger `validate_cash_tx_links` yang menolak `cash_transactions.vendor_id/maintenance_ticket_id` dari perumahan lain. Foto fasilitas/tiket ada di bucket `media`: `{estate}/facilities/{id}/…` dan `{estate}/tickets/{id}/…`. Tiket dan `ticket_events` hanya ditulis lewat RPC.
+
 ```sql
 create table public.vendors (
   id uuid primary key default gen_random_uuid(),
@@ -1559,6 +1562,8 @@ create table public.document_folders (
 );
 create unique index document_folders_code_uidx on public.document_folders (estate_id, system_code) where system_code is not null;
 create index document_folders_parent_idx on public.document_folders (parent_id);
+create unique index document_folders_root_name_uidx on public.document_folders (estate_id, lower(name)) where parent_id is null;  -- nama folder akar unik (NULL parent tidak tercakup unique di atas)
+-- Folder bawaan (BR18.1): Laporan Keuangan, Notulen Rapat, AD/ART & Peraturan, SK Pengurus, Surat Masuk/Keluar, Formulir, Kontrak Vendor, Lainnya (`private.ensure_default_document_folders`).
 
 create table public.documents (
   id uuid primary key default gen_random_uuid(),
@@ -1566,18 +1571,18 @@ create table public.documents (
   folder_id uuid not null references public.document_folders(id),
   title text not null check (char_length(title) between 2 and 200),
   description text,
-  tags text[] not null default '{}',
+  tags text[] not null default '{}',                      -- maks 10, huruf kecil, unik (check + normalisasi di RPC)
   access_level public.doc_access_level not null,
   access_roles public.app_role[] not null default '{}',  -- utk 'restricted'
   current_version integer not null default 1,
   file_path text not null,                    -- versi terbaru
+  file_name text,                             -- nama berkas asli (untuk unduhan)
   mime_type text not null,
   size_bytes bigint not null check (size_bytes <= 20971520),
   doc_date date,                              -- tanggal dokumen (mis. tgl SK)
   uploaded_by uuid references auth.users(id) default auth.uid(),
   archived_at timestamptz,
-  search tsvector generated always as (
-    to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(description,'') || ' ' || array_to_string(tags,' '))) stored,
+  search tsvector,                            -- diisi trigger private.documents_fill_search: to_tsvector('simple', unaccent(judul + keterangan + tag))
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (access_level <> 'restricted' or cardinality(access_roles) > 0)
@@ -1593,8 +1598,10 @@ create table public.document_versions (
   document_id uuid not null references public.documents(id),
   version integer not null,
   file_path text not null,
+  file_name text,
   mime_type text not null,
   size_bytes bigint not null,
+  note text,                                  -- catatan perubahan (maks 500)
   uploaded_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),
   unique (document_id, version)
@@ -1682,9 +1689,9 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 | Data | Retensi | Mekanisme |
 |---|---|---|
 | Data pribadi tamu dalam riwayat dan kartu kunjungan | 12 bulan | Cron bulanan menghapus identitas di log dan kartu yang kedaluwarsa, serta menandai `visitor_logs.anonymized_at`. Foto dalam antrean kehilangan akses dan dihapus dari Storage lewat Edge Function. |
-| Foto absensi security | 6 bulan | cron hapus objek storage + null-kan path |
-| Warga pindah (`residents` di KK `moved_out`) | 12 bulan setelah `left_at` | cron: null-kan NIK, HP, tanggal lahir → tahun saja; nama dipertahankan untuk riwayat keuangan |
-| Notifikasi | 6 bulan | cron hapus |
+| Foto absensi security | 6 bulan | cron hapus objek storage + null-kan path (belum diimplementasi; butuh Edge Function seperti `visitor-retention`) |
+| Warga pindah (`residents` di KK `moved_out`) | 12 bulan setelah `left_at` (atau `move_out_date` KK bila `left_at` kosong) | `private.anonymize_moved_out_residents` (job `data_retention`): null-kan NIK, HP, agama, pekerjaan, nama panggilan, tanggal lahir → tahun saja; hapus identitas terenkripsi; nama dipertahankan untuk riwayat keuangan |
+| Notifikasi | 6 bulan | job `cleanup_notifications` mingguan (`private.cleanup_notifications`) |
 | Bukti transfer | 5 tahun | (kebutuhan audit keuangan) |
 | Audit & sensitive access log | 5 tahun | |
-| Panic events | 3 tahun | |
+| Panic events | 3 tahun | job `data_retention`: koordinat (`lat/lng/accuracy_m`) dikosongkan setelah 3 tahun; barisnya tetap sebagai riwayat |

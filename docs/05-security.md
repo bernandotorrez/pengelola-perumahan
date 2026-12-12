@@ -172,15 +172,16 @@ Aturan umum:
 | visitor_logs | E and (OCC(unit_id) or ROLE(security) or ROLE(koordinator_security) or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id)) | RPC (`visitor_check_in`, `visitor_walk_in`, `visitor_courier`) | RPC (`visitor_host_decide`, `visitor_check_out`) | — |
 | visitor_watchlist | ROLE(security), koordinator, super_admin | koordinator, super_admin | sama | — |
 | facilities, maintenance_schedules | BOARD or ROLE(security) | sekretaris, super_admin | sama | — |
-| maintenance_tickets, ticket_events | BOARD or (ROLE(security) and created_by = auth.uid()) | BOARD, security | RPC `update_ticket_status`; penanggung jawab | — |
-| vendors, vendor_contracts, vendor_ratings | BOARD (rekening: tabel `vendor_bank_accounts`, SELECT hanya FIN) | sekretaris, super_admin; rating: BOARD | sama | — |
+| maintenance_tickets, ticket_events | BOARD or (ROLE(security) and created_by = auth.uid()) | RPC `create_maintenance_ticket`/`convert_report_to_ticket` (BOARD aal2, security) | RPC `update_maintenance_ticket`, `update_ticket_status` (penanggung jawab, sekretaris, ketua_rw, super_admin; aal2). Tidak ada INSERT/UPDATE langsung | — |
+| vendors, vendor_contracts, vendor_ratings | BOARD (rekening: tabel `vendor_bank_accounts`, SELECT hanya FIN + aal2 dengan peran segar; `vendors.bank_account_masked` tersamar untuk semua) | sekretaris, super_admin (aal2); rating lewat RPC `rate_vendor` (BOARD aal2); rekening lewat RPC `set_vendor_bank_account` (tulis-saja) | sama | — |
+| vendor_bank_accounts | E and FIN, aal2 | RPC `set_vendor_bank_account` | RPC | — (hapus lewat RPC) |
 | polls, poll_options | E and status <> 'draft' and (audience kosong or unit di audiens) or pembuat/BOARD | sekretaris, ketua_rw, super_admin; ketua_rt (audiens ⊆ RT) | pembuat saat draft; status via RPC | pembuat (draft) |
 | poll_eligible_units | BOARD | RPC `open_poll` | — | — |
 | poll_voters | `unit_id = any(my_unit_ids)` (untuk tahu "rumah saya sudah memilih") or BOARD (daftar rumah yang sudah memilih — tanpa pilihan) | RPC `cast_vote` | — | — |
 | **poll_ballots** | **tidak ada policy SELECT** (tertutup untuk semua role) | RPC `cast_vote` | — | — |
 | poll_comments, poll_comment_flags | ikut polls (is_hidden → hanya BOARD & penulis) | warga eligible | penulis (5 menit pertama); moderator `is_hidden` via RPC | — |
 | document_folders | E | sekretaris, super_admin | sama | — |
-| documents, document_versions | E and (access_level='residents' or (access_level='board' and BOARD) or (access_level='restricted' and (select auth.jwt()->'roles') ?\| access_roles::text[])) | sekretaris, super_admin, bendahara (folder finance) | sama | — (arsip) |
+| documents, document_versions | E and (access_level='residents' or (access_level='board' and BOARD) or (access_level='restricted' and (select auth.jwt()->'roles') ?\| access_roles::text[])) | sekretaris, super_admin, bendahara (folder finance) — lewat RPC `create_document` / `add_document_version` yang memeriksa visibilitas dokumen | sama (`update_document`) | — (arsip lewat `archive_document`) |
 
 \* **residents untuk pengurus**: `RT_SCOPE(rt_id)` (ketua_rt), `ROLE(super_admin)`, `ROLE(ketua_rw)`, `ROLE(sekretaris)` → akses tabel penuh. Ciphertext & hash NIK/KK **tidak ada** di tabel `public` — tersimpan di `private.resident_identities` / `private.household_identities` yang tidak bisa dijangkau API sama sekali; tabel publik hanya memuat `nik_masked`/`kk_number_masked`. Bendahara & security tidak membaca `residents`; mereka memakai view `v_unit_directory` (label rumah + nama kepala KK) melalui RPC `search_units`.
 \** Warga melihat kas **hanya** lewat RPC `get_cash_summary` (security definer): saldo per kas, total per kategori per bulan, dan daftar pengeluaran (tanggal, kategori, deskripsi, nominal) — **tanpa** lampiran nota, tanpa identitas pembayar IPL, tanpa transaksi reklasifikasi.
@@ -277,7 +278,7 @@ Semua bucket privat. Policy di `storage.objects` memakai path `{estate_id}/...` 
 | payment-proofs | `exists (select 1 from public.payments p where p.id = segmen 3)` — RLS `payments` berlaku di dalamnya (pengirim, pemilik, penghuni sejak masuk, FIN). Sebelum `submit_payment`, pengunggah membaca miliknya via `owner_id = auth.uid()::text` | warga untuk unit sendiri (segmen 2 ∈ my_unit_ids), segmen 3 = `payment_id` yang dibuat klien (UUID), hanya `insert` |
 | report-photos | sesuai akses laporan (lookup `reports.id` = segmen 2) | pelapor/pengurus |
 | announcement-files | semua warga estate | penulis pengumuman |
-| documents | sesuai `documents.access_level` (lookup `documents.id` = segmen 2) | sekretaris, super_admin, bendahara |
+| documents | sesuai `documents.access_level` (lookup `documents.id` = segmen 2, RLS `documents` berlaku; semua versi satu dokumen berada di folder yang sama sehingga versi lama mengikuti akses yang sama). Dokumen `restricted` tidak terbaca oleh peran di luar daftar, termasuk super_admin. Dokumen diarsipkan → berkas tidak terbaca. Lampiran kas di `{estate}/cash-tx/…` hanya BOARD. Pengunggah dapat membaca/menghapus berkasnya sendiri selama belum dipakai dokumen/versi (`private.document_file_in_use`) | sekretaris, super_admin, bendahara (aal2); RPC memverifikasi path `{estate}/{document_id}/{nama}.{ext}`, pemilik objek, MIME, dan ukuran |
 | media | foto UMKM yang terpasang mengikuti akses usaha. Pemilik dapat melihat unggahannya yang belum terpasang. Media modul lain mengikuti akses entitas | pemilik entitas (UMKM, avatar) / pengurus (aset, kegiatan) |
 | meeting-attachments | mengikuti akses rapat (`meeting_attachments`), berkas PDF atau gambar ≤ 10 MB | pembuat/sekretaris, path `{estate_id}/{event_id}/{uuid}.{ext}` |
 | security-attendance | security pemilik + koordinator + super_admin | security |
@@ -324,9 +325,9 @@ create policy proofs_read on storage.objects for select to authenticated using (
 | Dasar pemrosesan & persetujuan | Layar persetujuan saat daftar (teks ringkas + tautan Kebijakan Privasi lengkap); simpan versi & waktu. Data anak diisi oleh kepala KK (orang tua/wali) — persetujuan kepala KK mencakup anggota keluarganya. |
 | Minimisasi data | Tidak ada unggah KTP/KK; NIK & No. KK opsional; agama & pekerjaan opsional. |
 | Transparansi | Halaman `/akun/privasi`: data apa yang disimpan, siapa yang bisa melihat, untuk apa, berapa lama (tabel retensi `04` §22). |
-| Hak akses & portabilitas | Tombol "Unduh data saya" (JSON + PDF) — Edge Function `export-my-data`. |
+| Hak akses & portabilitas | Tombol "Unduh data saya" (JSON) — Edge Function `export-my-data` memanggil RPC `export_my_data()`; berkas dikirim langsung ke peramban dan tidak disimpan di server. NIK/No. KK tidak pernah disertakan (hanya versi tersamar), begitu pula pilihan voting (tidak pernah terhubung ke pemilih). PDF menyusul. |
 | Hak koreksi | Kepala KK mengedit langsung; anggota meminta via kepala KK atau Ketua RT. |
-| Hak hapus | "Hapus akun" = **soft delete** (D31): akun auth di-*ban* permanen dan email diganti alamat acak tak terpakai (`auth.admin.updateUserById`), sesi dicabut, `profiles` dianonimkan (`full_name='Pengguna dihapus'`, HP/avatar null, `anonymized_at`), `device_tokens` dihapus, resident milik sendiri dinonaktifkan + identitas di `private.resident_identities` dihapus. Baris `auth.users` **tidak** dihapus karena banyak FK riwayat (laporan, panic, voting, pembayaran) merujuknya. Nama pada kuitansi (`receipts.snapshot`) tetap untuk audit keuangan — dijelaskan di kebijakan. |
+| Hak hapus | "Hapus akun" = **soft delete** (D31): akun auth di-*ban* permanen dan email diganti alamat acak tak terpakai (`auth.admin.updateUserById`), sesi dicabut, `profiles` dianonimkan (`full_name='Pengguna dihapus'`, HP/avatar null, `anonymized_at`), `device_tokens` dihapus, resident milik sendiri dinonaktifkan + identitas di `private.resident_identities` dihapus. Baris `auth.users` **tidak** dihapus karena banyak FK riwayat (laporan, panic, voting, pembayaran) merujuknya. Nama pada kuitansi (`receipts.snapshot`) tetap untuk audit keuangan — dijelaskan di kebijakan. Pengguna harus memasukkan ulang kata sandi (diperiksa server) dan, bila memiliki faktor MFA, berada pada sesi aal2; Admin Sistem terakhir ditolak (`roles.last_super_admin`). Notifikasi dan preferensi pengguna dihapus, KK yang kehilangan semua anggota aktif ditutup (`moved_out`) dan nomor KK-nya dihapus, kartu tamu aktif dibatalkan. Snapshot `audit_logs` (retensi 5 tahun, append-only) tetap memuat nilai lama baris yang dianonimkan; hanya baris data hidup yang dianonimkan. |
 | Keamanan | Dokumen ini. |
 | Pejabat Pelindungan Data | Pengurus menunjuk satu orang (mis. sekretaris) sebagai kontak privasi; tercantum di Kebijakan Privasi. |
 | Notifikasi kegagalan pelindungan | Prosedur: deteksi → super_admin + kontak privasi menilai → pemberitahuan tertulis ke warga terdampak **≤ 3×24 jam** (prosedur & templat: `docs/runbooks/insiden-data.md`). |
@@ -334,8 +335,8 @@ create policy proofs_read on storage.objects for select to authenticated using (
 
 ## 10. Audit & Pemantauan
 - `audit_logs` untuk perubahan baris sensitif (trigger), `sensitive_access_logs` untuk buka NIK.
-- Halaman `/admin/audit` (super_admin, ketua_rw): filter tabel/aktor/tanggal.
-- Peringatan otomatis (notifikasi ke super_admin): > 10 reveal NIK/hari oleh satu aktor; pembayaran disetujui oleh akun yang sama dengan pengunggah; void transaksi > 3/hari; login pengurus dari perangkat baru.
+- Halaman `/admin/audit` (super_admin, ketua_rw): filter aktor/tabel/aksi/tanggal, paginasi keyset, lewat RPC `list_audit_logs` (hanya nama kolom yang berubah, tanpa nilai). Panel peringatan anomali hanya untuk super_admin (`list_security_alerts`).
+- Peringatan otomatis (notifikasi `security.alert` ke super_admin, cron `security_alerts` tiap 30 menit): > 10 reveal NIK/hari oleh satu aktor; ≥ 3 reveal gagal/hari; pembayaran transfer disetujui oleh akun yang sama dengan pengunggah; void transaksi > 3/hari; ≥ 3 alarm panic dibatalkan/hari oleh satu pengguna. **Belum diimplementasi:** login pengurus dari perangkat baru (belum ada tabel perangkat login) dan ekspor massal (ekspor dibuat di klien dan belum dicatat di log).
 
 ## 11. Checklist Keamanan per PR
 - [ ] Tabel baru: RLS enabled (+force bila sensitif), policy sesuai §4, FK terindeks, test pgTAP akses per peran (termasuk lintas RT & lintas estate).

@@ -164,7 +164,7 @@ Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-firs
 | `/admin/warga`, `/admin/warga/verifikasi`, `/admin/warga/$householdId`, `/admin/struktur` (RT/blok/rumah), `/admin/statistik` | F01/F19 | |
 | `/admin/tagihan`, `/admin/tagihan/verifikasi`, `/admin/tagihan/tarif`, `/admin/iuran` | F12 | bendahara |
 | `/admin/kas`, `/admin/kas/transaksi`, `/admin/kas/laporan`, `/admin/kepatuhan` | F02/F13 | |
-| `/admin/pengumuman`, `/admin/kegiatan`, `/admin/rapat`, `/admin/laporan`, `/admin/aset`, `/admin/umkm`, `/admin/voting`, `/admin/cctv`, `/admin/security/jadwal`, `/admin/tamu`, `/admin/panic`, `/admin/maintenance`, `/admin/fasilitas`, `/admin/vendor`, `/admin/dokumen` | | sesuai matriks |
+| `/admin/pengumuman`, `/admin/kegiatan`, `/admin/rapat`, `/admin/laporan`, `/admin/aset`, `/admin/umkm`, `/admin/voting`, `/admin/cctv`, `/admin/security/jadwal`, `/admin/tamu`, `/admin/panic`, `/admin/maintenance` (+ `/:id`), `/admin/fasilitas`, `/admin/vendor` (+ `/:id`), `/admin/dokumen` | | sesuai matriks |
 | `/admin/pengaturan`, `/admin/pengaturan/peran`, `/admin/audit` | | super_admin |
 | `/g/$token` | Kartu QR tamu publik | publik |
 | `/verifikasi/kuitansi/$code` | Verifikasi kuitansi publik | publik |
@@ -228,7 +228,7 @@ Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-firs
 | Bucket | Isi | Batas | Path |
 |---|---|---|---|
 | `payment-proofs` | bukti transfer | 5 MB, jpg/png/webp/pdf | `{estate_id}/{unit_id}/{payment_id}/{uuid}.{ext}` |
-| `report-photos` | foto laporan & tiket | 2 MB, jpg/png/webp | `{estate_id}/{report_id or ticket_id}/{uuid}.{ext}` |
+| `report-photos` | foto laporan (foto tiket dan fasilitas ada di `media`: `{estate_id}/tickets/{ticket_id}/…`, `{estate_id}/facilities/{id}/…`) | 2 MB, jpg/png/webp | `{estate_id}/{report_id}/{uuid}.{ext}` |
 | `announcement-files` | lampiran pengumuman | 10 MB, img/pdf | `{estate_id}/{announcement_id}/{uuid}.{ext}` |
 | `documents` | dokumen | 20 MB, pdf/docx/xlsx/img | `{estate_id}/{document_id}/v{version}/{uuid}.{ext}` |
 | `media` | foto aset, UMKM, poster kegiatan, logo, avatar | 2 MB, img | `{estate_id}/{module}/{entity_id}/{uuid}.{ext}` |

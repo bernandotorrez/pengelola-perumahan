@@ -12,6 +12,8 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
 
   expect(
     seriousOrCritical,
-    seriousOrCritical.map((v) => `${v.id} (${v.impact}): ${v.help}`).join('\n'),
+    seriousOrCritical
+      .map((v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.slice(0, 3).map((n) => `${page.url()} ${n.target.join(' ')}`).join('\n  ')}`)
+      .join('\n'),
   ).toEqual([]);
 }

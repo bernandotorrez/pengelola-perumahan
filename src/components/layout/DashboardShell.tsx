@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo, LogoMark } from '@/components/brand/Logo';
 import {
@@ -19,7 +19,7 @@ import { SecurityPostContact } from '@/features/home/SecurityPostContact';
 import { isBoard } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { findActiveNav, NAV_BY_AREA, type NavArea } from './navigation';
+import { filterNav, findActiveNav, NAV_BY_AREA, type NavArea } from './navigation';
 import { SidebarNav } from './SidebarNav';
 
 const COLLAPSE_KEY = 'sp.sidebar.collapsed';
@@ -45,7 +45,11 @@ function useProfileName(userId: string, fallback: string): string {
     enabled: Boolean(userId),
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('full_name').eq('id', userId).maybeSingle();
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', userId)
+        .maybeSingle();
       return data?.full_name ?? null;
     },
   });
@@ -72,6 +76,7 @@ function SidebarBody({
   const { session, claims, signOut } = useAuth();
   const email = session?.user.email ?? '';
   const name = useProfileName(session?.user.id ?? '', email.split('@')[0] ?? '');
+  const groups = useMemo(() => filterNav(NAV_BY_AREA[area], area, claims), [area, claims]);
   const showAdminLink = area === 'warga' && isBoard(claims);
   const showWargaLink = area === 'admin';
 
@@ -79,7 +84,7 @@ function SidebarBody({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex-1 overflow-y-auto px-3 py-4">
         <SidebarNav
-          groups={NAV_BY_AREA[area]}
+          groups={groups}
           pathname={pathname}
           collapsed={collapsed}
           badges={badges}
@@ -106,8 +111,12 @@ function SidebarBody({
           <Link
             to={showAdminLink ? '/admin' : '/'}
             onClick={onNavigate}
-            title={collapsed ? t(showAdminLink ? 'nav.shell.to_admin' : 'nav.shell.to_warga') : undefined}
-            aria-label={collapsed ? t(showAdminLink ? 'nav.shell.to_admin' : 'nav.shell.to_warga') : undefined}
+            title={
+              collapsed ? t(showAdminLink ? 'nav.shell.to_admin' : 'nav.shell.to_warga') : undefined
+            }
+            aria-label={
+              collapsed ? t(showAdminLink ? 'nav.shell.to_admin' : 'nav.shell.to_warga') : undefined
+            }
             className={cn(
               'sp-focus flex min-h-[44px] items-center gap-2 rounded-xl border border-border-control px-3 text-sm font-semibold text-text no-underline hover:bg-surface-subtle',
               collapsed && 'justify-center px-0',
@@ -256,7 +265,9 @@ export function DashboardShell({
             data-theme={area === 'security' ? 'dark' : undefined}
             className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[88vw] flex-col bg-surface text-text shadow-lg outline-none lg:hidden"
           >
-            <DialogPrimitive.Title className="sr-only">{t('nav.shell.main_menu')}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="sr-only">
+              {t('nav.shell.main_menu')}
+            </DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">
               {t('app.name')} · {areaLabel}
             </DialogPrimitive.Description>
@@ -303,7 +314,9 @@ export function DashboardShell({
                     key={`${crumb}-${index}`}
                     className={cn('flex min-w-0 items-center gap-1.5', !last && 'hidden sm:flex')}
                   >
-                    {index > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+                    {index > 0 ? (
+                      <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+                    ) : null}
                     <span
                       aria-current={last ? 'page' : undefined}
                       className={cn('truncate', last && 'font-semibold text-text')}

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AuditPage } from '@/features/audit/AuditPage';
 
 export const Route = createFileRoute('/_admin/admin/audit')({
-  component: () => <PlaceholderPage title="Log Audit" />,
+  component: AuditPage,
 });

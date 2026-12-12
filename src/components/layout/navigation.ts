@@ -31,6 +31,7 @@ import {
   Wrench,
   type IconComponent,
 } from '@/components/icons';
+import type { AppClaims, AppRole } from '@/features/auth/types';
 
 export interface NavItem {
   /** Route path. */
@@ -40,6 +41,10 @@ export interface NavItem {
   icon: IconComponent;
   /** Only highlight on an exact path match (dashboards / home). */
   exact?: boolean;
+  /** Roles allowed to see and open this item; empty/absent means everyone in the area. */
+  roles?: readonly AppRole[];
+  /** Needs a household (resident role); hidden for staff accounts without one. */
+  residentOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -247,4 +252,115 @@ export function findActiveNav(groups: NavGroup[], pathname: string): ActiveNav |
     }
   }
   return best;
+}
+
+const BOARD: readonly AppRole[] = [
+  'super_admin',
+  'ketua_rw',
+  'ketua_rt',
+  'bendahara',
+  'sekretaris',
+  'koordinator_security',
+];
+
+/**
+ * Who may open each admin page. This is the single source for the sidebar, the breadcrumb
+ * and the route guard (resolveGuard); the database (RLS/RPC) still enforces every action.
+ */
+export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
+  '/admin': BOARD,
+  '/admin/warga': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/struktur': BOARD,
+  '/admin/tagihan/tarif': ['super_admin', 'bendahara'],
+  '/admin/iuran': ['super_admin', 'bendahara', 'ketua_rt'],
+  '/admin/kas': ['super_admin', 'bendahara', 'ketua_rw', 'sekretaris'],
+  '/admin/aset': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/fasilitas': ['super_admin', 'ketua_rw', 'sekretaris'],
+  '/admin/vendor': ['super_admin', 'ketua_rw', 'bendahara', 'sekretaris'],
+  '/admin/warga/verifikasi': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/statistik': BOARD,
+  '/admin/tagihan/verifikasi': ['super_admin', 'bendahara', 'ketua_rw'],
+  '/admin/tagihan': ['super_admin', 'bendahara', 'ketua_rw', 'ketua_rt'],
+  '/admin/kas/transaksi': ['super_admin', 'bendahara', 'ketua_rw', 'sekretaris'],
+  '/admin/kas/laporan': ['super_admin', 'bendahara', 'ketua_rw', 'sekretaris'],
+  '/admin/kepatuhan': ['super_admin', 'bendahara', 'ketua_rw', 'ketua_rt'],
+  '/admin/security/jadwal': ['super_admin', 'ketua_rw', 'koordinator_security'],
+  '/admin/tamu': ['super_admin', 'ketua_rw', 'ketua_rt', 'koordinator_security'],
+  '/admin/panic': ['super_admin', 'ketua_rw', 'ketua_rt', 'koordinator_security'],
+  '/admin/cctv': BOARD,
+  '/admin/pengumuman': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris', 'koordinator_security'],
+  '/admin/kegiatan': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/rapat': BOARD,
+  '/admin/voting': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/laporan': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris', 'koordinator_security'],
+  '/admin/umkm': ['super_admin', 'ketua_rw', 'sekretaris'],
+  '/admin/dokumen': BOARD,
+  '/admin/maintenance': ['super_admin', 'ketua_rw', 'ketua_rt', 'bendahara', 'sekretaris'],
+  '/admin/pengaturan': ['super_admin'],
+  '/admin/pengaturan/peran': ['super_admin'],
+  '/admin/audit': ['super_admin', 'ketua_rw'],
+};
+
+/** Warga-area pages that only make sense for someone who lives in a household. */
+const RESIDENT_ONLY_PATHS = new Set([
+  '/tagihan',
+  '/tagihan/riwayat',
+  '/kas',
+  '/keluarga',
+  '/tamu',
+  '/lapor',
+  '/aset',
+  '/umkm',
+  '/voting',
+]);
+
+/** What a non-resident owner may open (mirrors resolveGuard). */
+const OWNER_PATHS = new Set(['/', '/tagihan', '/tagihan/riwayat', '/akun', '/notifikasi']);
+
+for (const group of ADMIN_NAV) {
+  for (const item of group.items) {
+    const roles = ADMIN_ACCESS[item.to];
+    if (roles) item.roles = roles;
+  }
+}
+for (const group of RESIDENT_NAV) {
+  for (const item of group.items) {
+    if (RESIDENT_ONLY_PATHS.has(item.to)) item.residentOnly = true;
+  }
+}
+
+const hasAny = (claims: AppClaims | null | undefined, roles: readonly AppRole[]): boolean =>
+  Boolean(claims && roles.some((role) => claims.roles.includes(role)));
+
+const isOwnerOnly = (claims: AppClaims): boolean =>
+  claims.owned_unit_ids.length > 0 &&
+  !hasAny(claims, ['warga', 'security', ...BOARD]);
+
+/** True when the account may see this menu item. */
+export function canSeeItem(item: NavItem, area: NavArea, claims: AppClaims | null | undefined): boolean {
+  if (!claims) return false;
+  if (area === 'admin') return !item.roles || hasAny(claims, item.roles);
+  if (area === 'warga') {
+    if (isOwnerOnly(claims)) return OWNER_PATHS.has(item.to);
+    if (item.residentOnly) return hasAny(claims, ['warga']);
+  }
+  return true;
+}
+
+/** The menu for one account: items it cannot use are removed, and empty groups with them. */
+export function filterNav(
+  groups: NavGroup[],
+  area: NavArea,
+  claims: AppClaims | null | undefined,
+): NavGroup[] {
+  return groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => canSeeItem(item, area, claims)) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** Route-level check that mirrors the menu; unknown paths are left to the page itself. */
+export function canAccessPath(area: NavArea, claims: AppClaims | null | undefined, pathname: string): boolean {
+  const active = findActiveNav(NAV_BY_AREA[area], pathname);
+  if (!active) return true;
+  return canSeeItem(active.item, area, claims);
 }

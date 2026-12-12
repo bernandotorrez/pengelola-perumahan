@@ -25,7 +25,12 @@ export type StatusDomain =
   | 'visitor'
   | 'cash_tx'
   | 'publish'
-  | 'business';
+  | 'business'
+  | 'facility'
+  | 'ticket'
+  | 'priority'
+  | 'vendor'
+  | 'contract';
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
@@ -101,6 +106,30 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'business.active': { tone: 'success', icon: CircleCheck },
   'business.rejected': { tone: 'danger', icon: CircleX },
   'business.inactive': { tone: 'neutral', icon: CircleSlash },
+
+  'facility.good': { tone: 'success', icon: CircleCheck },
+  'facility.needs_attention': { tone: 'warning', icon: CircleAlert },
+  'facility.broken': { tone: 'danger', icon: CircleX },
+
+  'ticket.open': { tone: 'info', icon: Info },
+  'ticket.scheduled': { tone: 'info', icon: Clock },
+  'ticket.in_progress': { tone: 'warning', icon: Hourglass },
+  'ticket.done': { tone: 'success', icon: CircleCheck },
+  'ticket.cancelled': { tone: 'neutral', icon: CircleSlash },
+
+  'priority.low': { tone: 'neutral', icon: Info },
+  'priority.medium': { tone: 'info', icon: Info },
+  'priority.high': { tone: 'warning', icon: CircleAlert },
+  'priority.urgent': { tone: 'danger', icon: Siren },
+
+  'vendor.active': { tone: 'success', icon: CircleCheck },
+  'vendor.inactive': { tone: 'neutral', icon: CircleSlash },
+  'vendor.blocked': { tone: 'danger', icon: CircleX },
+
+  'contract.draft': { tone: 'neutral', icon: CircleSlash },
+  'contract.active': { tone: 'success', icon: CircleCheck },
+  'contract.expired': { tone: 'danger', icon: CircleAlert },
+  'contract.terminated': { tone: 'neutral', icon: CircleSlash },
 
   'publish.draft': { tone: 'neutral', icon: CircleSlash },
   'publish.scheduled': { tone: 'info', icon: Clock },

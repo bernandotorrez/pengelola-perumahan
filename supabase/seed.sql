@@ -241,10 +241,10 @@ begin
   insert into public.document_folders (estate_id, name, system_code, default_access, sort_order) values
     (v_estate_id, 'Laporan Keuangan', 'finance_reports', 'residents', 1),
     (v_estate_id, 'Notulen Rapat', 'minutes', 'board', 2),
-    (v_estate_id, 'Peraturan & Tata Tertib', 'bylaws', 'residents', 3),
-    (v_estate_id, 'Surat Keputusan (SK)', 'decrees', 'board', 4),
-    (v_estate_id, 'Surat Menyurat', 'letters', 'board', 5),
-    (v_estate_id, 'Formulir Warga', 'forms', 'residents', 6),
+    (v_estate_id, 'AD/ART & Peraturan', 'bylaws', 'residents', 3),
+    (v_estate_id, 'SK Pengurus', 'decrees', 'board', 4),
+    (v_estate_id, 'Surat Masuk/Keluar', 'letters', 'board', 5),
+    (v_estate_id, 'Formulir', 'forms', 'residents', 6),
     (v_estate_id, 'Kontrak Vendor', 'contracts', 'board', 7),
     (v_estate_id, 'Lainnya', 'other', 'board', 8)
   on conflict (estate_id, system_code) where system_code is not null do nothing;

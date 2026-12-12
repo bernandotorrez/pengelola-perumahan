@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ManageReportActions } from '@/features/reports/ManageReportActions';
+import { ReportTicketActions } from '@/features/maintenance/ReportTicketActions';
 import { ReportDetailPage } from '@/features/reports/ReportDetailPage';
 
 export const Route = createFileRoute('/_admin/admin/laporan/$id')({
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_admin/admin/laporan/$id')({
         id={id}
         staff
         actions={(report, estateId) => (
-          <ManageReportActions
+          <ReportTicketActions
             key={`${report.id}:${report.status}`}
             report={report}
             estateId={estateId}

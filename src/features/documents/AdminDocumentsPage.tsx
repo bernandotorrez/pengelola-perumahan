@@ -1,223 +1,204 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, FileText, Upload } from '@/components/icons';
-import { useState } from 'react';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { EmptyState } from '@/components/common/EmptyState';
+import { FileText, Folder, FolderPlus, Lock, Pencil, Upload } from '@/components/icons';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { FileUpload } from '@/components/ui/file-upload';
-import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { hasAnyRole } from '@/lib/permissions';
 import {
-  createDocumentSignedUrl,
+  archiveDocument,
   listDocumentFolders,
-  listDocuments,
-  uploadDocumentFile,
-  type DocAccessLevel,
+  searchDocuments,
+  type DocumentFolderRow,
+  type DocumentItem,
 } from './api';
+import { DocumentFormDialog } from './DocumentFormDialog';
+import { DocumentLibrary, type DocumentManageActions } from './DocumentLibrary';
+import { FolderDialog } from './FolderDialog';
+import { NewVersionDialog } from './NewVersionDialog';
+
+type FormTarget = { kind: 'closed' } | { kind: 'create' } | { kind: 'edit'; doc: DocumentItem };
 
 export function AdminDocumentsPage() {
   const { t } = useTranslation();
   const { claims } = useAuth();
   const queryClient = useQueryClient();
   const estateId = claims?.estate_id ?? '';
+  const canManageAll = hasAnyRole(claims, ['sekretaris', 'super_admin']);
+  const canManageFinance = hasAnyRole(claims, ['bendahara']);
 
   const foldersQuery = useQuery({
     queryKey: ['documents', 'folders'],
     queryFn: listDocumentFolders,
   });
-  const docsQuery = useQuery({
-    queryKey: ['documents', 'list', 'admin'],
-    queryFn: () => listDocuments(),
+  const allDocsQuery = useQuery({
+    queryKey: ['documents', 'list', '', 'all', 'all'],
+    queryFn: () => searchDocuments(),
+  });
+  const folders = useMemo(() => foldersQuery.data ?? [], [foldersQuery.data]);
+  const docs = allDocsQuery.data ?? [];
+
+  const [form, setForm] = useState<FormTarget>({ kind: 'closed' });
+  const [versionDoc, setVersionDoc] = useState<DocumentItem | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<DocumentItem | null>(null);
+  const [folderDialog, setFolderDialog] = useState<{
+    open: boolean;
+    folder: DocumentFolderRow | null;
+  }>({
+    open: false,
+    folder: null,
   });
 
-  const [open, setOpen] = useState(false);
-  const [folderDraft, setFolderDraft] = useState('');
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [accessLevel, setAccessLevel] = useState<DocAccessLevel>('residents');
-  const [files, setFiles] = useState<File[]>([]);
-  const [saving, setSaving] = useState(false);
-
-  const folders = foldersQuery.data ?? [];
-  const effectiveFolderId = folderDraft || folders[0]?.id || '';
-
-  async function handleUpload(e: React.FormEvent) {
-    e.preventDefault();
-    const file = files[0];
-    if (!estateId || !effectiveFolderId || !title.trim() || !file) {
-      toast.error('Folder, judul, dan file dokumen wajib diisi.');
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await uploadDocumentFile({
-        estateId,
-        folderId: effectiveFolderId,
-        title,
-        description,
-        accessLevel,
-        file,
-        fileName: file.name,
-        mimeType: file.type || 'application/pdf',
-      });
-      toast.success('Dokumen berhasil diunggah.');
-      setOpen(false);
-      setTitle('');
-      setDescription('');
-      setFiles([]);
+  const archive = useMutation({
+    mutationFn: (doc: DocumentItem) => archiveDocument(doc.id),
+    onSuccess: async () => {
+      toast.success(t('documents.toast.archived'));
+      setArchiveTarget(null);
       await queryClient.invalidateQueries({ queryKey: ['documents'] });
-    } catch (err: unknown) {
+    },
+    onError: (err: unknown) => {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
-    } finally {
-      setSaving(false);
-    }
-  }
+    },
+  });
 
-  async function handleDownload(path: string) {
-    try {
-      const url = await createDocumentSignedUrl(path);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (err: unknown) {
-      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
-    }
-  }
+  const canManage = useCallback(
+    (_doc: DocumentItem, folder: DocumentFolderRow | undefined) =>
+      canManageAll || (canManageFinance && folder?.system_code === 'finance_reports'),
+    [canManageAll, canManageFinance],
+  );
 
-  const docs = docsQuery.data ?? [];
+  const manage: DocumentManageActions = {
+    canManage,
+    onEdit: (doc) => setForm({ kind: 'edit', doc }),
+    onNewVersion: setVersionDoc,
+    onArchive: setArchiveTarget,
+  };
+
+  const canUpload = canManageAll || canManageFinance;
+  const uploadFolders = canManageAll
+    ? folders
+    : folders.filter((f) => f.system_code === 'finance_reports');
+  const restrictedCount = docs.filter((d) => d.access_level === 'restricted').length;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Kelola Dokumen"
-        subtitle="Unggah dan atur tingkat akses dokumen resmi perumahan."
+        title={t('documents.admin.title')}
+        subtitle={t('documents.admin.subtitle')}
         actions={
-          <Button type="button" size="sm" onClick={() => setOpen(true)}>
-            <Upload className="h-4 w-4" aria-hidden="true" />
-            <span>Unggah Dokumen</span>
-          </Button>
-        }
-      />
-
-      {docsQuery.isLoading ? (
-        <Skeleton className="h-44 w-full" />
-      ) : docs.length === 0 ? (
-        <EmptyState
-          icon={<FileText className="h-6 w-6" aria-hidden="true" />}
-          title="Belum ada dokumen tersimpan"
-        />
-      ) : (
-        <div className="space-y-3">
-          {docs.map((doc) => (
-            <Card key={doc.id}>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-4">
-                <div>
-                  <p className="font-semibold text-text">{doc.title}</p>
-                  <p className="text-xs text-text-muted">
-                    Akses: {t(`enums.doc_access_level.${doc.access_level}`, doc.access_level)} ·{' '}
-                    Versi {doc.current_version} · {formatDate(doc.doc_date ?? doc.created_at)}
-                  </p>
-                </div>
+          canUpload ? (
+            <div className="flex flex-wrap gap-2">
+              {canManageAll ? (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => handleDownload(doc.file_path)}
+                  onClick={() => setFolderDialog({ open: true, folder: null })}
                 >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Unduh</span>
+                  <FolderPlus className="size-4" aria-hidden="true" />
+                  <span>{t('documents.folders.new')}</span>
                 </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+              ) : null}
+              <Button type="button" size="sm" onClick={() => setForm({ kind: 'create' })}>
+                <Upload className="size-4" aria-hidden="true" />
+                <span>{t('documents.admin.upload')}</span>
+              </Button>
+            </div>
+          ) : null
+        }
+      />
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Unggah Dokumen Resmi</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleUpload} className="space-y-4">
-            <FormField label="Folder" required>
-              <Select value={effectiveFolderId} onValueChange={setFolderDraft}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {folders.map((f) => (
-                    <SelectItem key={f.id} value={f.id}>
-                      {f.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormField>
+      <StatGrid className="xl:grid-cols-3">
+        <StatCard label={t('documents.stats.total')} value={docs.length} icon={FileText} />
+        <StatCard
+          label={t('documents.stats.folders')}
+          value={folders.length}
+          icon={Folder}
+          tone="info"
+        />
+        <StatCard
+          label={t('documents.stats.restricted')}
+          value={restrictedCount}
+          icon={Lock}
+          tone="warning"
+          hint={t('documents.stats.restricted_hint')}
+        />
+      </StatGrid>
 
-            <FormField label="Judul dokumen" required>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
-            </FormField>
+      <DocumentLibrary showAccess manage={manage} />
 
-            <FormField label="Keterangan (opsional)">
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} />
-            </FormField>
+      {canManageAll ? (
+        <DataPanel title={t('documents.folders.title')} count={folders.length} flush>
+          <div {...scrollRegionProps('Tabel dokumen')}>
+            <table className="sp-table sp-table--stack">
+              <thead>
+                <tr>
+                  <th scope="col">{t('documents.folders.name')}</th>
+                  <th scope="col">{t('documents.folders.default_access')}</th>
+                  <th scope="col">{t('documents.columns.actions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {folders.map((folder) => (
+                  <tr key={folder.id}>
+                    <td data-label={t('documents.folders.name')} className="font-semibold">
+                      {folder.name}
+                    </td>
+                    <td data-label={t('documents.folders.default_access')}>
+                      {t(`documents.access.${folder.default_access}`)}
+                    </td>
+                    <td data-label={t('documents.columns.actions')}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t('documents.folders.rename_for', { name: folder.name })}
+                        onClick={() => setFolderDialog({ open: true, folder })}
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                        <span>{t('documents.folders.rename')}</span>
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DataPanel>
+      ) : null}
 
-            <FormField label="Siapa yang boleh melihat">
-              <Select
-                value={accessLevel}
-                onValueChange={(v) => setAccessLevel(v as DocAccessLevel)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="residents">Semua Warga</SelectItem>
-                  <SelectItem value="board">Pengurus Saja</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField label="File dokumen (PDF/Gambar/Excel/Word, maks 20 MB)" required>
-              <FileUpload
-                accept={[
-                  'application/pdf',
-                  'image/jpeg',
-                  'image/png',
-                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                ]}
-                maxBytes={20 * 1024 * 1024}
-                maxFiles={1}
-                value={files}
-                onChange={setFiles}
-              />
-            </FormField>
-
-            <Button type="submit" size="lg" className="w-full" loading={saving}>
-              Simpan Dokumen
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <DocumentFormDialog
+        open={form.kind !== 'closed'}
+        doc={form.kind === 'edit' ? form.doc : null}
+        folders={form.kind === 'edit' ? folders : uploadFolders}
+        estateId={estateId}
+        onClose={() => setForm({ kind: 'closed' })}
+      />
+      <NewVersionDialog doc={versionDoc} estateId={estateId} onClose={() => setVersionDoc(null)} />
+      <FolderDialog
+        open={folderDialog.open}
+        folder={folderDialog.folder}
+        estateId={estateId}
+        onClose={() => setFolderDialog({ open: false, folder: null })}
+      />
+      <ConfirmDialog
+        open={archiveTarget !== null}
+        onOpenChange={(open) => (open ? undefined : setArchiveTarget(null))}
+        title={t('documents.archive.title')}
+        description={t('documents.archive.description', { title: archiveTarget?.title ?? '' })}
+        confirmLabel={t('documents.archive.confirm')}
+        cancelLabel={t('common.cancel')}
+        variant="destructive"
+        loading={archive.isPending}
+        onConfirm={() => archiveTarget && archive.mutate(archiveTarget)}
+      />
     </div>
   );
 }

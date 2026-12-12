@@ -40,7 +40,6 @@ import { Route as AdminAdminFasilitasRouteImport } from './routes/_admin/admin/f
 import { Route as AdminAdminIuranRouteImport } from './routes/_admin/admin/iuran'
 import { Route as AdminAdminKegiatanRouteImport } from './routes/_admin/admin/kegiatan'
 import { Route as AdminAdminKepatuhanRouteImport } from './routes/_admin/admin/kepatuhan'
-import { Route as AdminAdminMaintenanceRouteImport } from './routes/_admin/admin/maintenance'
 import { Route as AdminAdminPanicRouteImport } from './routes/_admin/admin/panic'
 import { Route as AdminAdminPengumumanRouteImport } from './routes/_admin/admin/pengumuman'
 import { Route as AdminAdminRapatRouteImport } from './routes/_admin/admin/rapat'
@@ -48,7 +47,6 @@ import { Route as AdminAdminStatistikRouteImport } from './routes/_admin/admin/s
 import { Route as AdminAdminStrukturRouteImport } from './routes/_admin/admin/struktur'
 import { Route as AdminAdminTamuRouteImport } from './routes/_admin/admin/tamu'
 import { Route as AdminAdminUmkmRouteImport } from './routes/_admin/admin/umkm'
-import { Route as AdminAdminVendorRouteImport } from './routes/_admin/admin/vendor'
 import { Route as AdminAdminVotingRouteImport } from './routes/_admin/admin/voting'
 import { Route as SecuritySecurityIndexRouteImport } from './routes/_security/security/index'
 import { Route as SecuritySecurityJadwalRouteImport } from './routes/_security/security/jadwal'
@@ -88,12 +86,16 @@ import { Route as AdminAdminKasLaporanRouteImport } from './routes/_admin/admin/
 import { Route as AdminAdminKasTransaksiRouteImport } from './routes/_admin/admin/kas/transaksi'
 import { Route as AdminAdminLaporanIndexRouteImport } from './routes/_admin/admin/laporan/index'
 import { Route as AdminAdminLaporanIdRouteImport } from './routes/_admin/admin/laporan/$id'
+import { Route as AdminAdminMaintenanceIndexRouteImport } from './routes/_admin/admin/maintenance/index'
+import { Route as AdminAdminMaintenanceIdRouteImport } from './routes/_admin/admin/maintenance/$id'
 import { Route as AdminAdminPengaturanIndexRouteImport } from './routes/_admin/admin/pengaturan/index'
 import { Route as AdminAdminPengaturanPeranRouteImport } from './routes/_admin/admin/pengaturan/peran'
 import { Route as AdminAdminSecurityJadwalRouteImport } from './routes/_admin/admin/security/jadwal'
 import { Route as AdminAdminTagihanIndexRouteImport } from './routes/_admin/admin/tagihan/index'
 import { Route as AdminAdminTagihanTarifRouteImport } from './routes/_admin/admin/tagihan/tarif'
 import { Route as AdminAdminTagihanVerifikasiRouteImport } from './routes/_admin/admin/tagihan/verifikasi'
+import { Route as AdminAdminVendorIndexRouteImport } from './routes/_admin/admin/vendor/index'
+import { Route as AdminAdminVendorIdRouteImport } from './routes/_admin/admin/vendor/$id'
 import { Route as AdminAdminWargaIndexRouteImport } from './routes/_admin/admin/warga/index'
 import { Route as AdminAdminWargaHouseholdIdRouteImport } from './routes/_admin/admin/warga/$householdId'
 import { Route as AdminAdminWargaVerifikasiRouteImport } from './routes/_admin/admin/warga/verifikasi'
@@ -256,11 +258,6 @@ const AdminAdminKepatuhanRoute = AdminAdminKepatuhanRouteImport.update({
   path: '/admin/kepatuhan',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAdminMaintenanceRoute = AdminAdminMaintenanceRouteImport.update({
-  id: '/admin/maintenance',
-  path: '/admin/maintenance',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminAdminPanicRoute = AdminAdminPanicRouteImport.update({
   id: '/admin/panic',
   path: '/admin/panic',
@@ -294,11 +291,6 @@ const AdminAdminTamuRoute = AdminAdminTamuRouteImport.update({
 const AdminAdminUmkmRoute = AdminAdminUmkmRouteImport.update({
   id: '/admin/umkm',
   path: '/admin/umkm',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAdminVendorRoute = AdminAdminVendorRouteImport.update({
-  id: '/admin/vendor',
-  path: '/admin/vendor',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAdminVotingRoute = AdminAdminVotingRouteImport.update({
@@ -496,6 +488,17 @@ const AdminAdminLaporanIdRoute = AdminAdminLaporanIdRouteImport.update({
   path: '/admin/laporan/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminMaintenanceIndexRoute =
+  AdminAdminMaintenanceIndexRouteImport.update({
+    id: '/admin/maintenance/',
+    path: '/admin/maintenance/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminAdminMaintenanceIdRoute = AdminAdminMaintenanceIdRouteImport.update({
+  id: '/admin/maintenance/$id',
+  path: '/admin/maintenance/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminPengaturanIndexRoute =
   AdminAdminPengaturanIndexRouteImport.update({
     id: '/admin/pengaturan/',
@@ -530,6 +533,16 @@ const AdminAdminTagihanVerifikasiRoute =
     path: '/admin/tagihan/verifikasi',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminVendorIndexRoute = AdminAdminVendorIndexRouteImport.update({
+  id: '/admin/vendor/',
+  path: '/admin/vendor/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminVendorIdRoute = AdminAdminVendorIdRouteImport.update({
+  id: '/admin/vendor/$id',
+  path: '/admin/vendor/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminWargaIndexRoute = AdminAdminWargaIndexRouteImport.update({
   id: '/admin/warga/',
   path: '/admin/warga/',
@@ -608,7 +621,6 @@ export interface FileRoutesByFullPath {
   '/admin/iuran': typeof AdminAdminIuranRoute
   '/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
-  '/admin/maintenance': typeof AdminAdminMaintenanceRoute
   '/admin/panic': typeof AdminAdminPanicRoute
   '/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/admin/rapat': typeof AdminAdminRapatRoute
@@ -616,7 +628,6 @@ export interface FileRoutesByFullPath {
   '/admin/struktur': typeof AdminAdminStrukturRoute
   '/admin/tamu': typeof AdminAdminTamuRoute
   '/admin/umkm': typeof AdminAdminUmkmRoute
-  '/admin/vendor': typeof AdminAdminVendorRoute
   '/admin/voting': typeof AdminAdminVotingRoute
   '/security/jadwal': typeof SecuritySecurityJadwalRoute
   '/security/scan': typeof SecuritySecurityScanRoute
@@ -655,10 +666,12 @@ export interface FileRoutesByFullPath {
   '/admin/kas/laporan': typeof AdminAdminKasLaporanRoute
   '/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
+  '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
+  '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
   '/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/security/panic/$id': typeof SecuritySecurityPanicIdRoute
@@ -667,8 +680,10 @@ export interface FileRoutesByFullPath {
   '/keluarga/anggota/$id': typeof WargaKeluargaAnggotaIdRoute
   '/admin/kas/': typeof AdminAdminKasIndexRoute
   '/admin/laporan/': typeof AdminAdminLaporanIndexRoute
+  '/admin/maintenance/': typeof AdminAdminMaintenanceIndexRoute
   '/admin/pengaturan/': typeof AdminAdminPengaturanIndexRoute
   '/admin/tagihan/': typeof AdminAdminTagihanIndexRoute
+  '/admin/vendor/': typeof AdminAdminVendorIndexRoute
   '/admin/warga/': typeof AdminAdminWargaIndexRoute
   '/security/tamu/': typeof SecuritySecurityTamuIndexRoute
   '/akun/keamanan/': typeof WargaAkunKeamananIndexRoute
@@ -701,7 +716,6 @@ export interface FileRoutesByTo {
   '/admin/iuran': typeof AdminAdminIuranRoute
   '/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
-  '/admin/maintenance': typeof AdminAdminMaintenanceRoute
   '/admin/panic': typeof AdminAdminPanicRoute
   '/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/admin/rapat': typeof AdminAdminRapatRoute
@@ -709,7 +723,6 @@ export interface FileRoutesByTo {
   '/admin/struktur': typeof AdminAdminStrukturRoute
   '/admin/tamu': typeof AdminAdminTamuRoute
   '/admin/umkm': typeof AdminAdminUmkmRoute
-  '/admin/vendor': typeof AdminAdminVendorRoute
   '/admin/voting': typeof AdminAdminVotingRoute
   '/security/jadwal': typeof SecuritySecurityJadwalRoute
   '/security/scan': typeof SecuritySecurityScanRoute
@@ -748,10 +761,12 @@ export interface FileRoutesByTo {
   '/admin/kas/laporan': typeof AdminAdminKasLaporanRoute
   '/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
+  '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
+  '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
   '/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/security/panic/$id': typeof SecuritySecurityPanicIdRoute
@@ -760,8 +775,10 @@ export interface FileRoutesByTo {
   '/keluarga/anggota/$id': typeof WargaKeluargaAnggotaIdRoute
   '/admin/kas': typeof AdminAdminKasIndexRoute
   '/admin/laporan': typeof AdminAdminLaporanIndexRoute
+  '/admin/maintenance': typeof AdminAdminMaintenanceIndexRoute
   '/admin/pengaturan': typeof AdminAdminPengaturanIndexRoute
   '/admin/tagihan': typeof AdminAdminTagihanIndexRoute
+  '/admin/vendor': typeof AdminAdminVendorIndexRoute
   '/admin/warga': typeof AdminAdminWargaIndexRoute
   '/security/tamu': typeof SecuritySecurityTamuIndexRoute
   '/akun/keamanan': typeof WargaAkunKeamananIndexRoute
@@ -798,7 +815,6 @@ export interface FileRoutesById {
   '/_admin/admin/iuran': typeof AdminAdminIuranRoute
   '/_admin/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/_admin/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
-  '/_admin/admin/maintenance': typeof AdminAdminMaintenanceRoute
   '/_admin/admin/panic': typeof AdminAdminPanicRoute
   '/_admin/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/_admin/admin/rapat': typeof AdminAdminRapatRoute
@@ -806,7 +822,6 @@ export interface FileRoutesById {
   '/_admin/admin/struktur': typeof AdminAdminStrukturRoute
   '/_admin/admin/tamu': typeof AdminAdminTamuRoute
   '/_admin/admin/umkm': typeof AdminAdminUmkmRoute
-  '/_admin/admin/vendor': typeof AdminAdminVendorRoute
   '/_admin/admin/voting': typeof AdminAdminVotingRoute
   '/_security/security/jadwal': typeof SecuritySecurityJadwalRoute
   '/_security/security/scan': typeof SecuritySecurityScanRoute
@@ -845,10 +860,12 @@ export interface FileRoutesById {
   '/_admin/admin/kas/laporan': typeof AdminAdminKasLaporanRoute
   '/_admin/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/_admin/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
+  '/_admin/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/_admin/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/_admin/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/_admin/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/_admin/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
+  '/_admin/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/_admin/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
   '/_admin/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/_security/security/panic/$id': typeof SecuritySecurityPanicIdRoute
@@ -857,8 +874,10 @@ export interface FileRoutesById {
   '/_warga/keluarga/anggota/$id': typeof WargaKeluargaAnggotaIdRoute
   '/_admin/admin/kas/': typeof AdminAdminKasIndexRoute
   '/_admin/admin/laporan/': typeof AdminAdminLaporanIndexRoute
+  '/_admin/admin/maintenance/': typeof AdminAdminMaintenanceIndexRoute
   '/_admin/admin/pengaturan/': typeof AdminAdminPengaturanIndexRoute
   '/_admin/admin/tagihan/': typeof AdminAdminTagihanIndexRoute
+  '/_admin/admin/vendor/': typeof AdminAdminVendorIndexRoute
   '/_admin/admin/warga/': typeof AdminAdminWargaIndexRoute
   '/_security/security/tamu/': typeof SecuritySecurityTamuIndexRoute
   '/_warga/akun/keamanan/': typeof WargaAkunKeamananIndexRoute
@@ -893,7 +912,6 @@ export interface FileRouteTypes {
     | '/admin/iuran'
     | '/admin/kegiatan'
     | '/admin/kepatuhan'
-    | '/admin/maintenance'
     | '/admin/panic'
     | '/admin/pengumuman'
     | '/admin/rapat'
@@ -901,7 +919,6 @@ export interface FileRouteTypes {
     | '/admin/struktur'
     | '/admin/tamu'
     | '/admin/umkm'
-    | '/admin/vendor'
     | '/admin/voting'
     | '/security/jadwal'
     | '/security/scan'
@@ -940,10 +957,12 @@ export interface FileRouteTypes {
     | '/admin/kas/laporan'
     | '/admin/kas/transaksi'
     | '/admin/laporan/$id'
+    | '/admin/maintenance/$id'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
     | '/admin/tagihan/tarif'
     | '/admin/tagihan/verifikasi'
+    | '/admin/vendor/$id'
     | '/admin/warga/$householdId'
     | '/admin/warga/verifikasi'
     | '/security/panic/$id'
@@ -952,8 +971,10 @@ export interface FileRouteTypes {
     | '/keluarga/anggota/$id'
     | '/admin/kas/'
     | '/admin/laporan/'
+    | '/admin/maintenance/'
     | '/admin/pengaturan/'
     | '/admin/tagihan/'
+    | '/admin/vendor/'
     | '/admin/warga/'
     | '/security/tamu/'
     | '/akun/keamanan/'
@@ -986,7 +1007,6 @@ export interface FileRouteTypes {
     | '/admin/iuran'
     | '/admin/kegiatan'
     | '/admin/kepatuhan'
-    | '/admin/maintenance'
     | '/admin/panic'
     | '/admin/pengumuman'
     | '/admin/rapat'
@@ -994,7 +1014,6 @@ export interface FileRouteTypes {
     | '/admin/struktur'
     | '/admin/tamu'
     | '/admin/umkm'
-    | '/admin/vendor'
     | '/admin/voting'
     | '/security/jadwal'
     | '/security/scan'
@@ -1033,10 +1052,12 @@ export interface FileRouteTypes {
     | '/admin/kas/laporan'
     | '/admin/kas/transaksi'
     | '/admin/laporan/$id'
+    | '/admin/maintenance/$id'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
     | '/admin/tagihan/tarif'
     | '/admin/tagihan/verifikasi'
+    | '/admin/vendor/$id'
     | '/admin/warga/$householdId'
     | '/admin/warga/verifikasi'
     | '/security/panic/$id'
@@ -1045,8 +1066,10 @@ export interface FileRouteTypes {
     | '/keluarga/anggota/$id'
     | '/admin/kas'
     | '/admin/laporan'
+    | '/admin/maintenance'
     | '/admin/pengaturan'
     | '/admin/tagihan'
+    | '/admin/vendor'
     | '/admin/warga'
     | '/security/tamu'
     | '/akun/keamanan'
@@ -1082,7 +1105,6 @@ export interface FileRouteTypes {
     | '/_admin/admin/iuran'
     | '/_admin/admin/kegiatan'
     | '/_admin/admin/kepatuhan'
-    | '/_admin/admin/maintenance'
     | '/_admin/admin/panic'
     | '/_admin/admin/pengumuman'
     | '/_admin/admin/rapat'
@@ -1090,7 +1112,6 @@ export interface FileRouteTypes {
     | '/_admin/admin/struktur'
     | '/_admin/admin/tamu'
     | '/_admin/admin/umkm'
-    | '/_admin/admin/vendor'
     | '/_admin/admin/voting'
     | '/_security/security/jadwal'
     | '/_security/security/scan'
@@ -1129,10 +1150,12 @@ export interface FileRouteTypes {
     | '/_admin/admin/kas/laporan'
     | '/_admin/admin/kas/transaksi'
     | '/_admin/admin/laporan/$id'
+    | '/_admin/admin/maintenance/$id'
     | '/_admin/admin/pengaturan/peran'
     | '/_admin/admin/security/jadwal'
     | '/_admin/admin/tagihan/tarif'
     | '/_admin/admin/tagihan/verifikasi'
+    | '/_admin/admin/vendor/$id'
     | '/_admin/admin/warga/$householdId'
     | '/_admin/admin/warga/verifikasi'
     | '/_security/security/panic/$id'
@@ -1141,8 +1164,10 @@ export interface FileRouteTypes {
     | '/_warga/keluarga/anggota/$id'
     | '/_admin/admin/kas/'
     | '/_admin/admin/laporan/'
+    | '/_admin/admin/maintenance/'
     | '/_admin/admin/pengaturan/'
     | '/_admin/admin/tagihan/'
+    | '/_admin/admin/vendor/'
     | '/_admin/admin/warga/'
     | '/_security/security/tamu/'
     | '/_warga/akun/keamanan/'
@@ -1388,13 +1413,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminKepatuhanRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/_admin/admin/maintenance': {
-      id: '/_admin/admin/maintenance'
-      path: '/admin/maintenance'
-      fullPath: '/admin/maintenance'
-      preLoaderRoute: typeof AdminAdminMaintenanceRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/_admin/admin/panic': {
       id: '/_admin/admin/panic'
       path: '/admin/panic'
@@ -1442,13 +1460,6 @@ declare module '@tanstack/react-router' {
       path: '/admin/umkm'
       fullPath: '/admin/umkm'
       preLoaderRoute: typeof AdminAdminUmkmRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/_admin/admin/vendor': {
-      id: '/_admin/admin/vendor'
-      path: '/admin/vendor'
-      fullPath: '/admin/vendor'
-      preLoaderRoute: typeof AdminAdminVendorRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/admin/voting': {
@@ -1724,6 +1735,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminLaporanIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/maintenance/': {
+      id: '/_admin/admin/maintenance/'
+      path: '/admin/maintenance'
+      fullPath: '/admin/maintenance/'
+      preLoaderRoute: typeof AdminAdminMaintenanceIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/maintenance/$id': {
+      id: '/_admin/admin/maintenance/$id'
+      path: '/admin/maintenance/$id'
+      fullPath: '/admin/maintenance/$id'
+      preLoaderRoute: typeof AdminAdminMaintenanceIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/pengaturan/': {
       id: '/_admin/admin/pengaturan/'
       path: '/admin/pengaturan'
@@ -1764,6 +1789,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/tagihan/verifikasi'
       fullPath: '/admin/tagihan/verifikasi'
       preLoaderRoute: typeof AdminAdminTagihanVerifikasiRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/vendor/': {
+      id: '/_admin/admin/vendor/'
+      path: '/admin/vendor'
+      fullPath: '/admin/vendor/'
+      preLoaderRoute: typeof AdminAdminVendorIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/vendor/$id': {
+      id: '/_admin/admin/vendor/$id'
+      path: '/admin/vendor/$id'
+      fullPath: '/admin/vendor/$id'
+      preLoaderRoute: typeof AdminAdminVendorIdRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/admin/warga/': {
@@ -1841,7 +1880,6 @@ interface AdminRouteChildren {
   AdminAdminIuranRoute: typeof AdminAdminIuranRoute
   AdminAdminKegiatanRoute: typeof AdminAdminKegiatanRoute
   AdminAdminKepatuhanRoute: typeof AdminAdminKepatuhanRoute
-  AdminAdminMaintenanceRoute: typeof AdminAdminMaintenanceRoute
   AdminAdminPanicRoute: typeof AdminAdminPanicRoute
   AdminAdminPengumumanRoute: typeof AdminAdminPengumumanRoute
   AdminAdminRapatRoute: typeof AdminAdminRapatRoute
@@ -1849,22 +1887,25 @@ interface AdminRouteChildren {
   AdminAdminStrukturRoute: typeof AdminAdminStrukturRoute
   AdminAdminTamuRoute: typeof AdminAdminTamuRoute
   AdminAdminUmkmRoute: typeof AdminAdminUmkmRoute
-  AdminAdminVendorRoute: typeof AdminAdminVendorRoute
   AdminAdminVotingRoute: typeof AdminAdminVotingRoute
   AdminAdminIndexRoute: typeof AdminAdminIndexRoute
   AdminAdminKasLaporanRoute: typeof AdminAdminKasLaporanRoute
   AdminAdminKasTransaksiRoute: typeof AdminAdminKasTransaksiRoute
   AdminAdminLaporanIdRoute: typeof AdminAdminLaporanIdRoute
+  AdminAdminMaintenanceIdRoute: typeof AdminAdminMaintenanceIdRoute
   AdminAdminPengaturanPeranRoute: typeof AdminAdminPengaturanPeranRoute
   AdminAdminSecurityJadwalRoute: typeof AdminAdminSecurityJadwalRoute
   AdminAdminTagihanTarifRoute: typeof AdminAdminTagihanTarifRoute
   AdminAdminTagihanVerifikasiRoute: typeof AdminAdminTagihanVerifikasiRoute
+  AdminAdminVendorIdRoute: typeof AdminAdminVendorIdRoute
   AdminAdminWargaHouseholdIdRoute: typeof AdminAdminWargaHouseholdIdRoute
   AdminAdminWargaVerifikasiRoute: typeof AdminAdminWargaVerifikasiRoute
   AdminAdminKasIndexRoute: typeof AdminAdminKasIndexRoute
   AdminAdminLaporanIndexRoute: typeof AdminAdminLaporanIndexRoute
+  AdminAdminMaintenanceIndexRoute: typeof AdminAdminMaintenanceIndexRoute
   AdminAdminPengaturanIndexRoute: typeof AdminAdminPengaturanIndexRoute
   AdminAdminTagihanIndexRoute: typeof AdminAdminTagihanIndexRoute
+  AdminAdminVendorIndexRoute: typeof AdminAdminVendorIndexRoute
   AdminAdminWargaIndexRoute: typeof AdminAdminWargaIndexRoute
 }
 
@@ -1877,7 +1918,6 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminIuranRoute: AdminAdminIuranRoute,
   AdminAdminKegiatanRoute: AdminAdminKegiatanRoute,
   AdminAdminKepatuhanRoute: AdminAdminKepatuhanRoute,
-  AdminAdminMaintenanceRoute: AdminAdminMaintenanceRoute,
   AdminAdminPanicRoute: AdminAdminPanicRoute,
   AdminAdminPengumumanRoute: AdminAdminPengumumanRoute,
   AdminAdminRapatRoute: AdminAdminRapatRoute,
@@ -1885,22 +1925,25 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminStrukturRoute: AdminAdminStrukturRoute,
   AdminAdminTamuRoute: AdminAdminTamuRoute,
   AdminAdminUmkmRoute: AdminAdminUmkmRoute,
-  AdminAdminVendorRoute: AdminAdminVendorRoute,
   AdminAdminVotingRoute: AdminAdminVotingRoute,
   AdminAdminIndexRoute: AdminAdminIndexRoute,
   AdminAdminKasLaporanRoute: AdminAdminKasLaporanRoute,
   AdminAdminKasTransaksiRoute: AdminAdminKasTransaksiRoute,
   AdminAdminLaporanIdRoute: AdminAdminLaporanIdRoute,
+  AdminAdminMaintenanceIdRoute: AdminAdminMaintenanceIdRoute,
   AdminAdminPengaturanPeranRoute: AdminAdminPengaturanPeranRoute,
   AdminAdminSecurityJadwalRoute: AdminAdminSecurityJadwalRoute,
   AdminAdminTagihanTarifRoute: AdminAdminTagihanTarifRoute,
   AdminAdminTagihanVerifikasiRoute: AdminAdminTagihanVerifikasiRoute,
+  AdminAdminVendorIdRoute: AdminAdminVendorIdRoute,
   AdminAdminWargaHouseholdIdRoute: AdminAdminWargaHouseholdIdRoute,
   AdminAdminWargaVerifikasiRoute: AdminAdminWargaVerifikasiRoute,
   AdminAdminKasIndexRoute: AdminAdminKasIndexRoute,
   AdminAdminLaporanIndexRoute: AdminAdminLaporanIndexRoute,
+  AdminAdminMaintenanceIndexRoute: AdminAdminMaintenanceIndexRoute,
   AdminAdminPengaturanIndexRoute: AdminAdminPengaturanIndexRoute,
   AdminAdminTagihanIndexRoute: AdminAdminTagihanIndexRoute,
+  AdminAdminVendorIndexRoute: AdminAdminVendorIndexRoute,
   AdminAdminWargaIndexRoute: AdminAdminWargaIndexRoute,
 }
 

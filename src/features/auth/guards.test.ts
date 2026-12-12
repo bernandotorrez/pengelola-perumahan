@@ -69,3 +69,13 @@ describe('resolveGuard', () => {
     expect(resolveGuard(sec, 'security', '/security')).toBeNull();
   });
 });
+
+describe('resolveGuard admin role pages', () => {
+  it('sends board members away from admin pages their role may not open', () => {
+    const treasurer = makeAuthState({ claims: makeClaims({ roles: ['bendahara'], aal: 'aal2' }) });
+    expect(resolveGuard(treasurer, 'admin', '/admin/tagihan/tarif')).toBeNull();
+    expect(resolveGuard(treasurer, 'admin', '/admin/pengaturan/peran')).toEqual({ redirect: '/403' });
+    const admin = makeAuthState({ claims: makeClaims({ roles: ['super_admin'], aal: 'aal2' }) });
+    expect(resolveGuard(admin, 'admin', '/admin/pengaturan/peran')).toBeNull();
+  });
+});

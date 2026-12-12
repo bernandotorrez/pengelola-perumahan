@@ -1,6 +1,15 @@
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Banknote, CheckCircle2, Clock, FileCheck2, Receipt, Settings2, Wallet } from '@/components/icons';
+import {
+  Banknote,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  Receipt,
+  Settings2,
+  Wallet,
+} from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -12,12 +21,7 @@ import { FilterBar } from '@/components/dashboard/FilterBar';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { MoneyInput } from '@/components/ui/money-input';
@@ -84,9 +88,7 @@ export function AdminBillsPage() {
 
   const filtered = useMemo(() => {
     const q = unitSearch.trim().toLowerCase();
-    return (billsQuery.data ?? []).filter(
-      (b) => !q || b.unit_label.toLowerCase().includes(q),
-    );
+    return (billsQuery.data ?? []).filter((b) => !q || b.unit_label.toLowerCase().includes(q));
   }, [billsQuery.data, unitSearch]);
 
   const stats = useMemo(() => {
@@ -97,8 +99,9 @@ export function AdminBillsPage() {
       total: all.length,
       paid: all.filter((b) => b.status === 'paid').length,
       unpaidAmount: sum('unpaid'),
-      pending: all.filter((b) => b.status === 'pending_verification' || b.status === 'waiver_pending')
-        .length,
+      pending: all.filter(
+        (b) => b.status === 'pending_verification' || b.status === 'waiver_pending',
+      ).length,
     };
   }, [billsQuery.data]);
 
@@ -190,7 +193,12 @@ export function AdminBillsPage() {
       />
 
       <StatGrid>
-        <StatCard label="Total tagihan" value={stats.total} icon={Receipt} hint="Sesuai filter bulan" />
+        <StatCard
+          label="Total tagihan"
+          value={stats.total}
+          icon={Receipt}
+          hint="Sesuai filter bulan"
+        />
         <StatCard label="Sudah lunas" value={stats.paid} icon={CheckCircle2} tone="success" />
         <StatCard
           label="Belum dibayar"
@@ -243,7 +251,7 @@ export function AdminBillsPage() {
         />
       ) : (
         <DataPanel title="Daftar tagihan" count={filtered.length} flush>
-          <div className="sp-table-wrap">
+          <div {...scrollRegionProps('Tabel tagihan')}>
             <table className="sp-table sp-table--stack">
               <thead>
                 <tr>
@@ -259,7 +267,9 @@ export function AdminBillsPage() {
               <tbody>
                 {filtered.map((b) => (
                   <tr key={b.id}>
-                    <td data-label="Rumah" className="font-semibold">{b.unit_label}</td>
+                    <td data-label="Rumah" className="font-semibold">
+                      {b.unit_label}
+                    </td>
                     <td data-label="RT">RT {String(b.rt_number).padStart(2, '0')}</td>
                     <td data-label="Keterangan">{b.description || b.bill_type.toUpperCase()}</td>
                     <td data-label="Jatuh Tempo">{formatDate(b.due_date)}</td>
@@ -336,9 +346,7 @@ export function AdminBillsPage() {
       <Dialog open={Boolean(cashDialogBill)} onOpenChange={() => setCashDialogBill(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Catat Pembayaran Tunai — {cashDialogBill?.unit_label}
-            </DialogTitle>
+            <DialogTitle>Catat Pembayaran Tunai — {cashDialogBill?.unit_label}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleRecordCash} className="space-y-4">
             <FormField label="Nominal diterima" required>

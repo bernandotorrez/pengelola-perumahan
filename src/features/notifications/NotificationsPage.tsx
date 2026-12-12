@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PushRegistrationSection } from '@/features/push/PushRegistrationSection';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import {
@@ -96,12 +97,7 @@ export function NotificationsPage() {
         subtitle={t('notifications.subtitle')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPrefsOpen(true)}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={() => setPrefsOpen(true)}>
               <Settings2 className="h-4 w-4" aria-hidden="true" />
               <span>Preferensi</span>
             </Button>
@@ -127,73 +123,75 @@ export function NotificationsPage() {
           <TabsTrigger value="all">{t('notifications.filter_all')}</TabsTrigger>
           <TabsTrigger value="unread">{t('notifications.filter_unread')}</TabsTrigger>
         </TabsList>
-      </Tabs>
 
-      {isLoading ? (
-        <div className="space-y-3" aria-label={t('common.loading')}>
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ) : !items || items.length === 0 ? (
-        <EmptyState
-          icon={<Bell className="h-6 w-6" aria-hidden="true" />}
-          title={
-            filter === 'unread' ? t('notifications.empty_unread') : t('notifications.empty')
-          }
-          description="Notifikasi baru akan muncul di sini secara langsung."
-        />
-      ) : (
-        <ul className="space-y-3">
-          {items.map((item) => {
-            const isUnread = item.read_at === null;
-            return (
-              <li key={item.id}>
-                <Card className={isUnread ? 'border-action/50 bg-action-soft/30' : undefined}>
-                  <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <CardTitle className="text-base">{item.title}</CardTitle>
-                      <div className="flex items-center gap-2">
-                        {isUnread ? (
-                          <span className="inline-flex items-center rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-text">
-                            Baru
-                          </span>
-                        ) : null}
-                        <span className="text-xs text-text-subtle">
-                          {formatDateTime(item.created_at)}
-                        </span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <p className="text-sm text-text-muted">{item.body}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {item.link ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenNotification(item.id, item.link)}
-                        >
-                          Buka halaman
-                        </Button>
-                      ) : isUnread ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleOpenNotification(item.id, null)}
-                        >
-                          Tandai dibaca
-                        </Button>
-                      ) : null}
-                    </div>
-                  </CardContent>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+        <TabsContent value={filter} className="pt-4">
+          {isLoading ? (
+            <div className="space-y-3" aria-label={t('common.loading')}>
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : !items || items.length === 0 ? (
+            <EmptyState
+              icon={<Bell className="h-6 w-6" aria-hidden="true" />}
+              title={
+                filter === 'unread' ? t('notifications.empty_unread') : t('notifications.empty')
+              }
+              description="Notifikasi baru akan muncul di sini secara langsung."
+            />
+          ) : (
+            <ul className="space-y-3">
+              {items.map((item) => {
+                const isUnread = item.read_at === null;
+                return (
+                  <li key={item.id}>
+                    <Card className={isUnread ? 'border-action/50 bg-action-soft/30' : undefined}>
+                      <CardHeader className="pb-2">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <CardTitle className="text-base">{item.title}</CardTitle>
+                          <div className="flex items-center gap-2">
+                            {isUnread ? (
+                              <span className="inline-flex items-center rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-text">
+                                Baru
+                              </span>
+                            ) : null}
+                            <span className="text-xs text-text-subtle">
+                              {formatDateTime(item.created_at)}
+                            </span>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <p className="text-sm text-text-muted">{item.body}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.link ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => handleOpenNotification(item.id, item.link)}
+                            >
+                              Buka halaman
+                            </Button>
+                          ) : isUnread ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenNotification(item.id, null)}
+                            >
+                              Tandai dibaca
+                            </Button>
+                          ) : null}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={prefsOpen} onOpenChange={setPrefsOpen}>
         <DialogContent>
@@ -204,6 +202,7 @@ export function NotificationsPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 pt-2">
+            <PushRegistrationSection />
             {PREF_CATEGORIES.map((category) => {
               const locked = LOCKED_CATEGORIES.has(category);
               const enabled = locked ? true : (prefMap.get(category) ?? true);

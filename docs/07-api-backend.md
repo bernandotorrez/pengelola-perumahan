@@ -73,7 +73,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `update_report_status` | `p_report_id, p_status, p_note` | pengurus yang berhak atas laporan |
 | `assign_report` | `p_report_id, p_user_id` | sama |
 | `list_report_assignees` | `p_report_id` → daftar pengurus dalam cakupan laporan | sama |
-| `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
+| `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT); koordinator_security untuk kategori `security` (aturan `can_manage_report`, MFA). Laporan harus `new`/`in_progress` dan belum punya tiket |
 | `rate_report` | `p_report_id, p_rating, p_comment` | pelapor, status resolved |
 | `request_asset_loan` | `p_asset_id, p_quantity, p_start_at, p_end_at, p_purpose, p_event_id?` → loan id | warga terverifikasi; lock `assets` row `for update`; hitung `sum(quantity)` overlap status approved/borrowed/overdue; durasi ≤ `max_days` |
 | `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga dan staf dalam perumahan, tanpa identitas peminjam |
@@ -145,11 +145,29 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 ### 2.7 Maintenance, Vendor, Dokumen
 | RPC | Parameter | Siapa |
 |---|---|---|
-| `update_ticket_status` | `p_ticket_id, p_status, p_note, p_actual_cost?, p_after_photo_paths?` | assignee, sekretaris, ketua_rw, super_admin |
-| `record_ticket_expense` | `p_ticket_id, p_cash_account_id, p_category_id` → cash tx id | bendahara (prefill dari tiket) |
-| `rate_vendor` | `p_vendor_id, p_ticket_id, p_rating, p_comment` | BOARD |
-| `add_document_version` | `p_document_id, p_file_path, p_mime, p_size` | sekretaris, super_admin, bendahara (folder finance) |
-| `get_document_download_url` | (klien: `storage.createSignedUrl` 300 s setelah SELECT document lolos RLS) | |
+| `create_maintenance_ticket` | `p_id, p_title, p_description, p_facility_id, p_priority, p_assignee_id?, p_vendor_id?, p_cost_estimate?, p_before_photo_paths?` → id | pengurus (aal2) atau `security`. Security tidak boleh mengisi penanggung jawab, vendor, atau estimasi. Idempoten per `p_id`; foto diunggah dulu ke `media/{estate}/tickets/{p_id}/` (bukan `report-photos`, karena kebijakan bucket itu terikat ke tabel `reports`) |
+| `update_maintenance_ticket` | `p_ticket_id, p_title, p_description, p_priority, p_facility_id, p_assignee_id, p_vendor_id, p_cost_estimate, p_scheduled_at, p_before_photo_paths` | assignee, sekretaris, ketua_rw, super_admin (aal2); hanya tiket terbuka/dijadwalkan/dikerjakan. Vendor harus `active`, penanggung jawab harus berperan pengurus di perumahan yang sama |
+| `update_ticket_status` | `p_ticket_id, p_status, p_note, p_actual_cost?, p_after_photo_paths?, p_scheduled_at?` | assignee, sekretaris, ketua_rw, super_admin (aal2). Transisi: open→scheduled/in_progress/cancelled, scheduled→in_progress/cancelled, in_progress→done/cancelled. `done` dan `cancelled` wajib catatan; `scheduled` wajib jadwal. Efek samping: laporan tertaut ikut berubah (in_progress/resolved dengan catatan disalin; saat tiket dibatalkan laporan dilepas dari tiket dan alasan disimpan sebagai komentar internal), jadwal rutin dimajukan saat done/cancelled, pelapor diberi notifikasi |
+| `record_ticket_expense` | `p_ticket_id, p_cash_account_id, p_category_id` → cash tx id | bendahara/super_admin (aal2). Hanya tiket `done` dengan biaya aktual > 0 dan belum punya pengeluaran aktif; memanggil `record_cash_transaction`, sehingga ambang persetujuan (`pending_approval`) tetap berlaku |
+| `list_maintenance_assignees` | — | pengurus; daftar calon penanggung jawab |
+| `get_report_ticket` / `get_ticket_report` | `p_report_id` / `p_ticket_id` | pengurus yang berhak atas laporan; kolom `reports.maintenance_ticket_id` tidak dibuka ke klien |
+| `set_vendor_bank_account` | `p_vendor_id, p_bank_name, p_account_number, p_account_holder` (tiga teks null = hapus) | sekretaris, super_admin, bendahara (aal2). Hanya menulis; mengisi `vendors.bank_account_masked`. Pembacaan penuh lewat SELECT `vendor_bank_accounts` untuk bendahara, ketua_rw, super_admin (aal2, peran segar) |
+| `rate_vendor` | `p_vendor_id, p_ticket_id, p_rating, p_comment` | pengurus (aal2). Tiket harus `done` dan milik vendor itu; menilai ulang menggantikan penilaian sebelumnya |
+| `get_vendor_overview` | `p_vendor_id` | pengurus; jumlah tiket, rata-rata penilaian, total dibayar dan menunggu persetujuan (dari transaksi kas tertaut `vendor_id`) |
+| `create_document` | `p_document_id, p_folder_id, p_title, p_description, p_tags, p_access_level, p_access_roles, p_doc_date, p_file_path, p_file_name, p_mime, p_size` → uuid | sekretaris, super_admin, bendahara (folder finance), aal2 + peran fresh. Berkas diunggah klien lebih dulu ke `documents/{estate}/{document_id}/{uuid}.{ext}` oleh pemanggil; RPC memeriksa path, objek storage (pemilik = pemanggil), MIME (PDF/DOCX/XLSX/JPG/PNG) dan ukuran ≤ 20 MB dari metadata storage, menormalkan tag (huruf kecil, unik, maks 10 × 30 karakter), mewajibkan daftar peran untuk `restricted`, membuat versi 1 dan mencatat `audit_logs` |
+| `update_document` | `p_document_id, p_folder_id, p_title, p_description, p_tags, p_access_level, p_access_roles, p_doc_date` | peran penulis seperti di atas, **dan** dokumen harus terlihat oleh pemanggil (dokumen `restricted` yang tidak memuat peran pemanggil dijawab `documents.errors.not_found`). Perubahan akses dicatat di `audit_logs` (data lama/baru) |
+| `add_document_version` | `p_document_id, p_file_path, p_mime, p_size, p_file_name?, p_note?` → nomor versi | sama seperti `update_document`. Versi lama tetap di `document_versions` (versi 1 dibuat otomatis bila dokumen lama belum punya baris versi) dan bisa diunduh |
+| `archive_document` | `p_document_id` | sama; mengisi `archived_at` (dokumen dan berkas tidak dihapus) |
+| `search_documents` | `p_query?, p_folder_id?, p_year?, p_limit?` | **security invoker**, sehingga RLS `documents` yang menentukan hasil. Teks dipecah per kata, di-`unaccent`, lalu dicocokkan sebagai awalan (`kata:*`) terhadap vektor `simple` judul + keterangan + tag. Tahun = `doc_date` atau `created_at` (WIB) |
+| `list_document_years` | — | invoker; daftar tahun dokumen yang terlihat |
+| `get_document_download_url` | (klien: `storage.createSignedUrl` 300 s setelah SELECT document lolos RLS; unduhan memakai opsi `download` agar nama berkas asli dipakai. Pratinjau PDF diambil lewat URL bertanda tangan lalu ditampilkan dari `blob:` — CSP `frame-src blob:`) | |
+
+### 2.7b Audit & peringatan keamanan
+| RPC | Parameter | Siapa | Catatan |
+|---|---|---|---|
+| `list_audit_logs` | `p_actor_id?, p_table?, p_action?, p_from?, p_to?, p_limit? (≤100), p_before_created_at?, p_before_id?` | super_admin atau ketua_rw, aal2, peran fresh | Keyset `(created_at desc, id desc)`. Hanya mengembalikan **nama kolom yang berubah** (`changed_fields`), tidak pernah isi `old_data`/`new_data`, sehingga NIK/No. KK dan kontak tidak bisa bocor lewat halaman ini |
+| `get_audit_filter_options` | — | sama | Aktor (maks 200), tabel, dan aksi dalam 90 hari terakhir |
+| `list_security_alerts` | `p_days? (1–30, default 7)` | super_admin, aal2, peran fresh | Aturan anomali di `private.compute_security_alerts` (`05` §10) |
 
 ### 2.8 Voting
 | RPC | Parameter | Siapa | Catatan |
@@ -166,6 +184,14 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `hide_poll_comment` | `p_comment_id, p_reason` | sekretaris, ketua_rw, super_admin | |
 | `flag_poll_comment` | `p_comment_id` | warga | flag_count ≥ 3 → otomatis is_hidden menunggu moderasi |
 
+### 2.9 Data pribadi & push perangkat
+| RPC | Parameter | Hasil | Siapa | Catatan |
+|---|---|---|---|---|
+| `export_my_data` | — | `jsonb` | pengguna sendiri | Dipanggil oleh Edge Function `export-my-data`. Kolom eksplisit; tanpa NIK/No. KK, tanpa token kartu tamu/FCM, tanpa pilihan voting. Mencatat audit `account.export` |
+| `anonymize_user_account` | `p_user_id` | `jsonb` ringkasan | **hanya service_role** (dipanggil `delete-my-account`) | Idempoten. `roles.last_super_admin` bila pengguna Admin Sistem terakhir |
+| `register_device_token` | `p_token, p_platform (android/web/ios_pwa), p_app_version?` | `uuid` | pengguna sendiri | Upsert per token; token yang berpindah akun dipindahkan ke pemanggil dan diaktifkan lagi (`disabled_at = null`). `push.invalid_token` bila panjang di luar 20–4096 |
+| `unregister_device_token` | `p_token` | — | pemilik token | Menghapus hanya token milik pemanggil |
+
 ## 3. Edge Functions (Deno, `supabase/functions/*`)
 
 | Fungsi | Auth | Input | Proses | Output |
@@ -176,8 +202,8 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `visitor-pass-public` | publik + rate limit IP (60/mnt) | `GET ?token=` | cari pass by sha256; kembalikan field minimal | `{estate_name, visitor_name, block_code, valid_from, valid_until, status}` — frontend `/g/$token` merender QR dari URL saat ini |
 | `visitor-retention` | internal secret | `POST` | Ambil foto kedaluwarsa dari antrean privat. Hapus lewat Storage API dan konfirmasi hanya setelah operasi berhasil. | jumlah foto dihapus |
 | `receipt-verify-public` | publik + rate limit | `GET ?code=` | cari `receipts.public_code` | `{estate_name, number, issued_at, total, status: valid|void}` |
-| `export-my-data` | JWT | — | kumpulkan profil, KK (NIK tersamar), tagihan, pembayaran, laporan, tamu milik pengguna | file JSON (signed URL 5 mnt) |
-| `delete-my-account` | JWT + konfirmasi password ulang di klien | — | **soft delete** sesuai `05` §9: anonimisasi profil & resident, hapus identitas private & device token, `auth.admin.updateUserById(id, {ban_duration:'876000h', email:'deleted+<uuid>@invalid.local'})`, `auth.admin.signOut` — **tanpa** `deleteUser` | 204 |
+| `export-my-data` | JWT | — | memanggil RPC `export_my_data()` dengan identitas pemanggil: profil, peran, data warga & KK (NIK/No. KK **tersamar**), tagihan rumah, pembayaran & kuitansi sendiri, notifikasi, kartu tamu, laporan, partisipasi voting **tanpa** pilihan, riwayat darurat, persetujuan. Mencatat `audit_logs(action='account.export')` | file JSON (`Content-Disposition: attachment`, tanpa penyimpanan di server) |
+| `delete-my-account` | JWT + `{password}` (diperiksa ulang di server lewat `signInWithPassword`; pengguna ber-MFA wajib aal2) | `{password}` | **soft delete** sesuai `05` §9: RPC `anonymize_user_account` (service_role; anonimisasi profil & resident, hapus identitas private, device token, notifikasi; cabut peran; tutup KK yang kosong; batalkan kartu tamu aktif; menolak `roles.last_super_admin`), lalu `auth.admin.signOut(global)` dan `auth.admin.updateUserById(id, {ban_duration:'876000h', email:'deleted+<uuid>@invalid.local', password acak})` — **tanpa** `deleteUser` | 204; 401 `privacy_tools.wrong_password`; 403 `auth.mfa_required`; 409 `roles.last_super_admin` |
 | `invite-staff` | JWT super_admin, aal2 (cek fresh) | `{email, full_name, phone?, roles:[{role, rt_id?}]}` | `auth.admin.inviteUserByEmail` (redirect ke `/atur-sandi`), buat `profiles(estate_id)`, insert `user_roles`; tolak email yang sudah terdaftar (akun di estate yang sama dapat diatur lewat manajemen peran) | `{user_id}` |
 | `admin-signout-user` | JWT super_admin aal2 | `{user_id}` | `auth.admin.signOut` semua sesi | 204 |
 | `payment-webhook` (Fase 5) | signature provider | payload | verifikasi signature, simpan `payment_gateway_events` (idempoten), approve payment via RPC internal | 200 |
@@ -203,9 +229,10 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `generate_series_events` | `0 19 * * *` (02:00 WIB) | instance s/d +90 hari |
 | `open_close_polls` | `* * * * *` | draft dengan `opens_at <= now()` & ditandai `auto_open` → open; open & `closes_at <= now()` → closed + notif hasil |
 | `flush_ballot_buffer` | `*/10 * * * *` | `insert into poll_ballots select … from private.ballot_buffer order by random(); delete …` (satu transaksi) |
-| `maintenance_schedule_tickets` | `0 20 * * *` | jadwal jatuh tempo ≤ lead_days → tiket (unique cegah ganda) + majukan `next_due_date` saat tiket selesai |
-| `vendor_contract_reminders` | `0 1 * * *` | |
-| `data_retention` | `30 20 1 * *` | sesuai `04` §22 |
+| `maintenance_schedule_tickets` | `0 20 * * *` | `private.run_maintenance_schedule_tickets`: jadwal jatuh tempo ≤ lead_days → tiket `open` (unique cegah ganda; vendor/penanggung jawab yang tidak valid dikosongkan) + notifikasi sekretaris & penanggung jawab; `next_due_date` dimajukan (kelipatan interval dari tanggal asal) saat tiket selesai **atau** dibatalkan |
+| `vendor_contract_reminders` | `0 1 * * *` | `private.run_vendor_contract_reminders`: kontrak aktif yang berakhir dalam `reminder_days` (default 30) → notifikasi sekali ke sekretaris & ketua_rw (`reminder_sent_at`, direset saat tanggal berakhir diubah); kontrak lewat tanggal ditandai `expired` |
+| `data_retention` | `30 20 1 * *` | `private.run_data_retention()`: anonimisasi warga pindah > 12 bulan (`04` §22) dan koordinat panic > 3 tahun. Foto absensi 6 bulan belum diimplementasi |
+| `security_alerts` | `*/30 * * * *` | `private.run_security_alerts()`: hitung anomali hari ini dan kemarin per estate; kirim notifikasi `security.alert` (kategori `system`, prioritas `high`, tautan `/admin/audit`) ke setiap super_admin aktif. Idempoten per (alert, penerima) lewat `private.sent_reminders` |
 | `cleanup_notifications` | `0 21 * * 0` | hapus > 6 bulan; hapus `private.idempotency_keys` > 24 jam |
 
 ## 5. Katalog Notifikasi

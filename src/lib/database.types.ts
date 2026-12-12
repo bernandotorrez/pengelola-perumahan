@@ -385,6 +385,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payments"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_tx_ticket_fk"
+      columns: ["maintenance_ticket_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_tx_vendor_fk"
+      columns: ["vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
     }
                   ]
                 },"cctv_cameras": {
@@ -461,14 +473,14 @@ isOneToOne: false
                   ]
                 },"document_versions": {
                   Row: {
-                    "created_at": string,"document_id": string,"estate_id": string,"file_path": string,"id": string,"mime_type": string,"size_bytes": number,"uploaded_by": string | null,"version": number
+                    "created_at": string,"document_id": string,"estate_id": string,"file_name": string | null,"file_path": string,"id": string,"mime_type": string,"note": string | null,"size_bytes": number,"uploaded_by": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"document_id": string,"estate_id": string,"file_path": string,"id"?: string,"mime_type": string,"size_bytes": number,"uploaded_by"?: string | null,"version": number
+                    "created_at"?: string,"document_id": string,"estate_id": string,"file_name"?: string | null,"file_path": string,"id"?: string,"mime_type": string,"note"?: string | null,"size_bytes": number,"uploaded_by"?: string | null,"version": number
                   }
                   Update: {
-                    "created_at"?: string,"document_id"?: string,"estate_id"?: string,"file_path"?: string,"id"?: string,"mime_type"?: string,"size_bytes"?: number,"uploaded_by"?: string | null,"version"?: number
+                    "created_at"?: string,"document_id"?: string,"estate_id"?: string,"file_name"?: string | null,"file_path"?: string,"id"?: string,"mime_type"?: string,"note"?: string | null,"size_bytes"?: number,"uploaded_by"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -487,14 +499,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"archived_at": string | null,"created_at": string,"current_version": number,"description": string | null,"doc_date": string | null,"estate_id": string,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"search": unknown,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string | null
+                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"archived_at": string | null,"created_at": string,"current_version": number,"description": string | null,"doc_date": string | null,"estate_id": string,"file_name": string | null,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"search": unknown,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id": string,"file_path": string,"folder_id": string,"id"?: string,"mime_type": string,"search"?: unknown,"size_bytes": number,"tags"?: (string)[],"title": string,"updated_at"?: string,"uploaded_by"?: string | null
+                    "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id": string,"file_name"?: string | null,"file_path": string,"folder_id": string,"id"?: string,"mime_type": string,"search"?: unknown,"size_bytes": number,"tags"?: (string)[],"title": string,"updated_at"?: string,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "access_level"?: Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id"?: string,"file_path"?: string,"folder_id"?: string,"id"?: string,"mime_type"?: string,"search"?: unknown,"size_bytes"?: number,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"uploaded_by"?: string | null
+                    "access_level"?: Database["public"]['Enums']["doc_access_level"],"access_roles"?: (Database["public"]['Enums']["app_role"])[],"archived_at"?: string | null,"created_at"?: string,"current_version"?: number,"description"?: string | null,"doc_date"?: string | null,"estate_id"?: string,"file_name"?: string | null,"file_path"?: string,"folder_id"?: string,"id"?: string,"mime_type"?: string,"search"?: unknown,"size_bytes"?: number,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -627,6 +639,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "event_series"
       referencedColumns: ["estate_id","id"]
+    }
+                  ]
+                },"facilities": {
+                  Row: {
+                    "block_id": string | null,"condition": Database["public"]['Enums']["facility_condition"],"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"location_text": string | null,"name": string,"notes": string | null,"photo_paths": (string)[],"type": Database["public"]['Enums']["facility_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "block_id"?: string | null,"condition"?: Database["public"]['Enums']["facility_condition"],"created_at"?: string,"estate_id": string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name": string,"notes"?: string | null,"photo_paths"?: (string)[],"type": Database["public"]['Enums']["facility_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "block_id"?: string | null,"condition"?: Database["public"]['Enums']["facility_condition"],"created_at"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name"?: string,"notes"?: string | null,"photo_paths"?: (string)[],"type"?: Database["public"]['Enums']["facility_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "facilities_block_id_fkey"
+      columns: ["block_id"]
+isOneToOne: false
+      referencedRelation: "blocks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "facilities_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
     }
                   ]
                 },"finance_periods": {
@@ -788,6 +826,76 @@ isOneToOne: false
       columns: ["estate_id"]
 isOneToOne: false
       referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"maintenance_schedules": {
+                  Row: {
+                    "assignee_id": string | null,"created_at": string,"estate_id": string,"facility_id": string,"id": string,"interval": Database["public"]['Enums']["maintenance_interval"],"is_active": boolean,"lead_days": number,"next_due_date": string,"title": string,"updated_at": string,"vendor_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_id"?: string | null,"created_at"?: string,"estate_id": string,"facility_id": string,"id"?: string,"interval": Database["public"]['Enums']["maintenance_interval"],"is_active"?: boolean,"lead_days"?: number,"next_due_date": string,"title": string,"updated_at"?: string,"vendor_id"?: string | null
+                  }
+                  Update: {
+                    "assignee_id"?: string | null,"created_at"?: string,"estate_id"?: string,"facility_id"?: string,"id"?: string,"interval"?: Database["public"]['Enums']["maintenance_interval"],"is_active"?: boolean,"lead_days"?: number,"next_due_date"?: string,"title"?: string,"updated_at"?: string,"vendor_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_schedules_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_schedules_facility_id_fkey"
+      columns: ["facility_id"]
+isOneToOne: false
+      referencedRelation: "facilities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_schedules_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"maintenance_tickets": {
+                  Row: {
+                    "actual_cost": number | null,"after_photo_paths": (string)[],"assignee_id": string | null,"before_photo_paths": (string)[],"completed_at": string | null,"completion_note": string | null,"cost_estimate": number | null,"created_at": string,"created_by": string | null,"description": string | null,"estate_id": string,"facility_id": string | null,"id": string,"priority": Database["public"]['Enums']["ticket_priority"],"schedule_id": string | null,"scheduled_at": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"title": string,"updated_at": string,"vendor_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actual_cost"?: number | null,"after_photo_paths"?: (string)[],"assignee_id"?: string | null,"before_photo_paths"?: (string)[],"completed_at"?: string | null,"completion_note"?: string | null,"cost_estimate"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id": string,"facility_id"?: string | null,"id"?: string,"priority"?: Database["public"]['Enums']["ticket_priority"],"schedule_id"?: string | null,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"title": string,"updated_at"?: string,"vendor_id"?: string | null
+                  }
+                  Update: {
+                    "actual_cost"?: number | null,"after_photo_paths"?: (string)[],"assignee_id"?: string | null,"before_photo_paths"?: (string)[],"completed_at"?: string | null,"completion_note"?: string | null,"cost_estimate"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id"?: string,"facility_id"?: string | null,"id"?: string,"priority"?: Database["public"]['Enums']["ticket_priority"],"schedule_id"?: string | null,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"title"?: string,"updated_at"?: string,"vendor_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_tickets_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_tickets_facility_id_fkey"
+      columns: ["facility_id"]
+isOneToOne: false
+      referencedRelation: "facilities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_tickets_schedule_id_fkey"
+      columns: ["schedule_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_schedules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_tickets_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
       referencedColumns: ["id"]
     }
                   ]
@@ -1456,6 +1564,12 @@ isOneToOne: false
       referencedRelation: "rts"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "reports_ticket_fk"
+      columns: ["maintenance_ticket_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_tickets"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "reports_unit_id_fkey"
       columns: ["unit_id"]
 isOneToOne: false
@@ -1651,6 +1765,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ticket_events": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"estate_id": string,"from_status": Database["public"]['Enums']["ticket_status"] | null,"id": string,"note": string | null,"ticket_id": string,"to_status": Database["public"]['Enums']["ticket_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"estate_id": string,"from_status"?: Database["public"]['Enums']["ticket_status"] | null,"id"?: string,"note"?: string | null,"ticket_id": string,"to_status": Database["public"]['Enums']["ticket_status"]
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"estate_id"?: string,"from_status"?: Database["public"]['Enums']["ticket_status"] | null,"id"?: string,"note"?: string | null,"ticket_id"?: string,"to_status"?: Database["public"]['Enums']["ticket_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_events_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"unit_credits": {
                   Row: {
                     "amount": number,"applied_payment_id": string | null,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"note": string | null,"source_payment_id": string | null,"unit_id": string
@@ -1770,6 +1910,116 @@ isOneToOne: false
       columns: ["rt_id"]
 isOneToOne: false
       referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendor_bank_accounts": {
+                  Row: {
+                    "account_holder": string,"account_number": string,"bank_name": string,"estate_id": string,"updated_at": string,"vendor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_holder": string,"account_number": string,"bank_name": string,"estate_id": string,"updated_at"?: string,"vendor_id": string
+                  }
+                  Update: {
+                    "account_holder"?: string,"account_number"?: string,"bank_name"?: string,"estate_id"?: string,"updated_at"?: string,"vendor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendor_bank_accounts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_bank_accounts_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: true
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendor_contracts": {
+                  Row: {
+                    "created_at": string,"document_id": string | null,"end_date": string | null,"estate_id": string,"id": string,"reminder_days": number,"reminder_sent_at": string | null,"start_date": string,"status": Database["public"]['Enums']["contract_status"],"title": string,"updated_at": string,"value": number | null,"vendor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_id"?: string | null,"end_date"?: string | null,"estate_id": string,"id"?: string,"reminder_days"?: number,"reminder_sent_at"?: string | null,"start_date": string,"status"?: Database["public"]['Enums']["contract_status"],"title": string,"updated_at"?: string,"value"?: number | null,"vendor_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"document_id"?: string | null,"end_date"?: string | null,"estate_id"?: string,"id"?: string,"reminder_days"?: number,"reminder_sent_at"?: string | null,"start_date"?: string,"status"?: Database["public"]['Enums']["contract_status"],"title"?: string,"updated_at"?: string,"value"?: number | null,"vendor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendor_contracts_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_contracts_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_contracts_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendor_ratings": {
+                  Row: {
+                    "comment": string | null,"created_at": string,"estate_id": string,"id": string,"rated_by": string,"rating": number,"ticket_id": string | null,"vendor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"rated_by"?: string,"rating": number,"ticket_id"?: string | null,"vendor_id": string
+                  }
+                  Update: {
+                    "comment"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"rated_by"?: string,"rating"?: number,"ticket_id"?: string | null,"vendor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendor_ratings_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_ratings_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_ratings_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendors": {
+                  Row: {
+                    "address": string | null,"bank_account_masked": string | null,"category": Database["public"]['Enums']["vendor_category"],"contact_name": string | null,"created_at": string,"email": string | null,"estate_id": string,"id": string,"name": string,"notes": string | null,"phone": string | null,"status": Database["public"]['Enums']["vendor_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"bank_account_masked"?: string | null,"category": Database["public"]['Enums']["vendor_category"],"contact_name"?: string | null,"created_at"?: string,"email"?: string | null,"estate_id": string,"id"?: string,"name": string,"notes"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["vendor_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"bank_account_masked"?: string | null,"category"?: Database["public"]['Enums']["vendor_category"],"contact_name"?: string | null,"created_at"?: string,"email"?: string | null,"estate_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["vendor_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendors_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
       referencedColumns: ["id"]
     }
                   ]
@@ -1942,7 +2192,7 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: Json
                            },
 "add_document_version":
-{ Args: { "p_document_id": string,"p_file_path": string,"p_mime": string,"p_size": number }; Returns: number
+{ Args: { "p_document_id": string,"p_file_name"?: string,"p_file_path": string,"p_mime": string,"p_note"?: string,"p_size": number }; Returns: number
                            },
 "add_meeting_action_item":
 { Args: { "p_assignee": string,"p_due_date": string,"p_event_id": string,"p_title": string }; Returns: string
@@ -1952,6 +2202,9 @@ isOneToOne: false
                            },
 "add_report_comment":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_report_id": string }; Returns: string
+                           },
+"anonymize_user_account":
+{ Args: { "p_user_id": string }; Returns: Json
                            },
 "apply_unit_credits":
 { Args: { "p_unit_id"?: string }; Returns: number
@@ -1981,6 +2234,9 @@ isOneToOne: false
       } },
 "approve_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"archive_document":
+{ Args: { "p_document_id": string }; Returns: undefined
                            },
 "assign_report":
 { Args: { "p_report_id": string,"p_user_id"?: string }; Returns: undefined
@@ -2021,6 +2277,9 @@ isOneToOne: false
 "complete_action_item":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"convert_report_to_ticket":
+{ Args: { "p_facility_id"?: string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_report_id": string }; Returns: string
+                           },
 "copy_security_schedule":
 { Args: { "p_from_end": string,"p_from_start": string,"p_to_start": string }; Returns: {
               "conflict_count": number,"copied_count": number,"skipped_count": number
@@ -2055,11 +2314,17 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"create_document":
+{ Args: { "p_access_level": Database["public"]['Enums']["doc_access_level"],"p_access_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_doc_date": string,"p_document_id": string,"p_file_name": string,"p_file_path": string,"p_folder_id": string,"p_mime": string,"p_size": number,"p_tags": (string)[],"p_title": string }; Returns: string
+                           },
 "create_household_invite":
 { Args: { "p_resident_id": string }; Returns: string
                            },
 "create_levy":
 { Args: { "p_amount": number,"p_audience_rt_ids"?: (string)[],"p_cash_account_id"?: string,"p_description": string,"p_due_date": string,"p_name": string }; Returns: string
+                           },
+"create_maintenance_ticket":
+{ Args: { "p_assignee_id"?: string,"p_before_photo_paths"?: (string)[],"p_cost_estimate"?: number,"p_description": string,"p_facility_id": string,"p_id": string,"p_priority": Database["public"]['Enums']["ticket_priority"],"p_title": string,"p_vendor_id"?: string }; Returns: string
                            },
 "create_report":
 { Args: { "p_category": Database["public"]['Enums']["report_category"],"p_description": string,"p_id": string,"p_location": string,"p_photo_paths": (string)[],"p_title": string,"p_unit_id": string,"p_visibility": Database["public"]['Enums']["content_visibility"] }; Returns: string
@@ -2078,6 +2343,9 @@ isOneToOne: false
                            },
 "edit_poll_comment":
 { Args: { "p_body": string,"p_comment_id": string }; Returns: undefined
+                           },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "extend_poll":
 { Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
@@ -2107,6 +2375,9 @@ isOneToOne: false
 { Args: { "p_asset_id": string,"p_from": string,"p_to": string }; Returns: {
               "end_at": string,"quantity_used": number,"start_at": string
             }[]
+                           },
+"get_audit_filter_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_cash_summary":
 { Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json
@@ -2141,6 +2412,11 @@ isOneToOne: false
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
                            },
+"get_report_ticket":
+{ Args: { "p_report_id": string }; Returns: {
+              "status": Database["public"]['Enums']["ticket_status"],"ticket_id": string,"title": string
+            }[]
+                           },
 "get_security_attendance_summary":
 { Args: { "p_month": string }; Returns: {
               "absent_count": number,"completed_count": number,"full_name": string,"late_count": number,"shift_count": number,"user_id": string
@@ -2156,8 +2432,18 @@ isOneToOne: false
               "full_name": string,"user_id": string
             }[]
                            },
+"get_ticket_report":
+{ Args: { "p_ticket_id": string }; Returns: {
+              "report_id": string,"status": Database["public"]['Enums']["report_status"],"title": string
+            }[]
+                           },
 "get_unit_balance":
 { Args: { "p_unit_id": string }; Returns: Json
+                           },
+"get_vendor_overview":
+{ Args: { "p_vendor_id": string }; Returns: {
+              "done_count": number,"pending_amount": number,"rating_average": number,"rating_count": number,"ticket_count": number,"total_paid": number
+            }[]
                            },
 "get_visitor_pass_public":
 { Args: { "p_ip"?: unknown,"p_token": string }; Returns: Json
@@ -2211,6 +2497,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"list_audit_logs":
+{ Args: { "p_action"?: string,"p_actor_id"?: string,"p_before_created_at"?: string,"p_before_id"?: number,"p_from"?: string,"p_limit"?: number,"p_table"?: string,"p_to"?: string }; Returns: {
+              "action": string,"actor_id": string,"actor_name": string,"changed_fields": (string)[],"created_at": string,"id": number,"record_id": string,"table_name": string
+            }[]
+                           },
 "list_cameras":
 { Args: Record<PropertyKey, never>; Returns: {
               "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
@@ -2221,9 +2512,17 @@ isOneToOne: false
               "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
             }[]
                            },
+"list_document_years":
+{ Args: Record<PropertyKey, never>; Returns: (number)[]
+                           },
 "list_inside_visitors":
 { Args: Record<PropertyKey, never>; Returns: {
               "check_in_at": string,"id": string,"overdue": boolean,"unit_label": string,"visitor_name": string
+            }[]
+                           },
+"list_maintenance_assignees":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"user_id": string
             }[]
                            },
 "list_meeting_attendees":
@@ -2269,6 +2568,11 @@ isOneToOne: false
 "list_retired_visitor_photos":
 { Args: Record<PropertyKey, never>; Returns: {
               "object_path": string
+            }[]
+                           },
+"list_security_alerts":
+{ Args: { "p_days"?: number }; Returns: {
+              "actor_id": string,"actor_name": string,"alert_date": string,"alert_key": string,"event_count": number,"first_at": string,"kind": string,"last_at": string,"severity": string
             }[]
                            },
 "list_shift_swap_requests":
@@ -2323,6 +2627,9 @@ isOneToOne: false
 "rate_report":
 { Args: { "p_comment"?: string,"p_rating": number,"p_report_id": string }; Returns: undefined
                            },
+"rate_vendor":
+{ Args: { "p_comment"?: string,"p_rating": number,"p_ticket_id": string,"p_vendor_id": string }; Returns: undefined
+                           },
 "record_cash_payment":
 { Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id": string,"p_note"?: string,"p_unit_id": string }; Returns: {
               "estate_id": string,
@@ -2346,8 +2653,14 @@ isOneToOne: false
 "record_cash_transaction":
 { Args: { "p_amount": number,"p_attachment_paths"?: (string)[],"p_cash_account_id": string,"p_category_id": string,"p_description": string,"p_direction": Database["public"]['Enums']["cash_direction"],"p_ticket_id"?: string,"p_trx_date": string,"p_vendor_id"?: string }; Returns: string
                            },
+"record_ticket_expense":
+{ Args: { "p_cash_account_id": string,"p_category_id": string,"p_ticket_id": string }; Returns: string
+                           },
 "redeem_unit_invite_code":
 { Args: { "p_code": string,"p_ip"?: unknown }; Returns: Json
+                           },
+"register_device_token":
+{ Args: { "p_app_version"?: string,"p_platform": Database["public"]['Enums']["device_platform"],"p_token": string }; Returns: string
                            },
 "reject_cash_transaction":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
@@ -2397,6 +2710,11 @@ isOneToOne: false
 "save_security_shift":
 { Args: { "p_post_id": string,"p_shift_date": string,"p_shift_id"?: string,"p_template_id": string,"p_user_id": string }; Returns: string
                            },
+"search_documents":
+{ Args: { "p_folder_id"?: string,"p_limit"?: number,"p_query"?: string,"p_year"?: number }; Returns: {
+              "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"created_at": string,"current_version": number,"description": string,"doc_date": string,"file_name": string,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string
+            }[]
+                           },
 "search_units":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "head_name": string,"label": string,"occupancy_status": Database["public"]['Enums']["occupancy_status"],"rt_number": number,"unit_id": string
@@ -2426,6 +2744,9 @@ isOneToOne: false
 "set_resident_identity":
 { Args: { "p_nik": string,"p_resident_id": string }; Returns: string
                            },
+"set_vendor_bank_account":
+{ Args: { "p_account_holder": string,"p_account_number": string,"p_bank_name": string,"p_vendor_id": string }; Returns: undefined
+                           },
 "submit_business_for_review":
 { Args: { "p_business_id": string }; Returns: undefined
                            },
@@ -2441,6 +2762,12 @@ isOneToOne: false
 "trigger_panic":
 { Args: { "p_accuracy"?: number,"p_client_request_id"?: string,"p_lat"?: number,"p_lng"?: number,"p_unit_id"?: string }; Returns: Json
                            },
+"unregister_device_token":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"update_document":
+{ Args: { "p_access_level": Database["public"]['Enums']["doc_access_level"],"p_access_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_doc_date": string,"p_document_id": string,"p_folder_id": string,"p_tags": (string)[],"p_title": string }; Returns: undefined
+                           },
 "update_estate_contact":
 { Args: { "p_address": string,"p_city": string,"p_name": string,"p_security_post_phone": string }; Returns: undefined
                            },
@@ -2450,8 +2777,14 @@ isOneToOne: false
 "update_household":
 { Args: { "p_household_id": string,"p_patch": Json }; Returns: undefined
                            },
+"update_maintenance_ticket":
+{ Args: { "p_assignee_id": string,"p_before_photo_paths": (string)[],"p_cost_estimate": number,"p_description": string,"p_facility_id": string,"p_priority": Database["public"]['Enums']["ticket_priority"],"p_scheduled_at": string,"p_ticket_id": string,"p_title": string,"p_vendor_id": string }; Returns: undefined
+                           },
 "update_report_status":
 { Args: { "p_note": string,"p_report_id": string,"p_status": Database["public"]['Enums']["report_status"] }; Returns: undefined
+                           },
+"update_ticket_status":
+{ Args: { "p_actual_cost"?: number,"p_after_photo_paths"?: (string)[],"p_note": string,"p_scheduled_at"?: string,"p_status": Database["public"]['Enums']["ticket_status"],"p_ticket_id": string }; Returns: undefined
                            },
 "update_unit_billing_party":
 { Args: { "p_billing_party": Database["public"]['Enums']["billing_party"],"p_unit_id": string }; Returns: undefined

@@ -18,6 +18,10 @@ import {
 } from './api';
 
 type ActionProps = { report: Report; estateId: string };
+type ManageActionProps = ActionProps & {
+  /** A linked maintenance ticket drives the report status, so the manual status form is hidden. */
+  statusLocked?: boolean;
+};
 type ReportTransition = 'in_progress' | 'resolved' | 'rejected';
 
 function useRefreshReport(reportId: string, estateId: string) {
@@ -32,7 +36,7 @@ function useRefreshReport(reportId: string, estateId: string) {
     ]);
 }
 
-export function ManageReportActions({ report, estateId }: ActionProps) {
+export function ManageReportActions({ report, estateId, statusLocked = false }: ManageActionProps) {
   const { t } = useTranslation();
   const { session } = useAuth();
   const active = report.status === 'new' || report.status === 'in_progress';
@@ -97,42 +101,44 @@ export function ManageReportActions({ report, estateId }: ActionProps) {
               {t('reports.save_assignee')}
             </Button>
           </form>
-          <form
-            className="space-y-3 border-t border-divider pt-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              statusChange.mutate({
-                next,
-                note: String(new FormData(event.currentTarget).get('note') ?? ''),
-              });
-            }}
-          >
-            <FormField label={t('reports.next_status')}>
-              <select
-                className={reportSelectClass}
-                value={next}
-                onChange={(event) => {
-                  const status = nextStates.find((value) => value === event.target.value);
-                  if (status) setNext(status);
-                }}
-              >
-                {nextStates.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`status.report.${value}`)}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <FormField
-              label={t(next === 'rejected' ? 'reports.rejection' : 'reports.note')}
-              required={noteRequired}
+          {!statusLocked && (
+            <form
+              className="space-y-3 border-t border-divider pt-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                statusChange.mutate({
+                  next,
+                  note: String(new FormData(event.currentTarget).get('note') ?? ''),
+                });
+              }}
             >
-              <Textarea name="note" maxLength={1000} required={noteRequired} />
-            </FormField>
-            <Button type="submit" loading={statusChange.isPending}>
-              {t('reports.save_status')}
-            </Button>
-          </form>
+              <FormField label={t('reports.next_status')}>
+                <select
+                  className={reportSelectClass}
+                  value={next}
+                  onChange={(event) => {
+                    const status = nextStates.find((value) => value === event.target.value);
+                    if (status) setNext(status);
+                  }}
+                >
+                  {nextStates.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`status.report.${value}`)}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField
+                label={t(next === 'rejected' ? 'reports.rejection' : 'reports.note')}
+                required={noteRequired}
+              >
+                <Textarea name="note" maxLength={1000} required={noteRequired} />
+              </FormField>
+              <Button type="submit" loading={statusChange.isPending}>
+                {t('reports.save_status')}
+              </Button>
+            </form>
+          )}
         </>
       )}
       {error && <Alert variant="danger">{t(toAppError(error).messageKey)}</Alert>}

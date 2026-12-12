@@ -2,3 +2,5 @@ allowBuilds:
   esbuild: true
   supabase: true
   '@tailwindcss/oxide': true
+  '@firebase/util': false
+  protobufjs: false

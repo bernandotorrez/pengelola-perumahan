@@ -68,7 +68,7 @@ test('a 50-chair asset keeps ten chairs available when forty are approved', asyn
     const ownLoan = resident.getByRole('listitem').filter({ has: resident.getByRole('heading', { name, exact: true }) });
     await expect(ownLoan.getByRole('link', { name: /Tagihan sewa.*50.000/ })).toBeVisible();
     await resident.goto(assetUrl);
-    await expect(resident.getByText(/40 unit terpakai/)).toBeVisible();
+    await expect(resident.getByText(/40 unit terpakai/).first()).toBeVisible();
     await resident.getByLabel(/Jumlah dipinjam/).fill('20');
     await resident.getByLabel(/Mulai pinjam/).fill(start);
     await resident.getByLabel(/Batas pengembalian/).fill(end);

@@ -1,0 +1,67 @@
+import { expect, test, type Page } from '@playwright/test';
+import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
+
+const ADMIN_ROUTES = [
+  '/admin', '/admin/warga', '/admin/warga/verifikasi', '/admin/struktur', '/admin/statistik',
+  '/admin/tagihan', '/admin/tagihan/tarif', '/admin/tagihan/verifikasi', '/admin/iuran',
+  '/admin/kas', '/admin/kas/transaksi', '/admin/kas/laporan', '/admin/kepatuhan',
+  '/admin/security/jadwal', '/admin/tamu', '/admin/panic', '/admin/cctv', '/admin/pengumuman',
+  '/admin/kegiatan', '/admin/rapat', '/admin/voting', '/admin/laporan', '/admin/umkm',
+  '/admin/aset', '/admin/fasilitas', '/admin/vendor', '/admin/dokumen', '/admin/maintenance',
+  '/admin/pengaturan', '/admin/pengaturan/peran', '/admin/audit',
+];
+
+const ROLES = [
+  'super_admin@kir2.test',
+  'ketua_rw@kir2.test',
+  'ketua_rt3@kir2.test',
+  'bendahara@kir2.test',
+  'sekretaris@kir2.test',
+  'koordinator@kir2.test',
+];
+
+async function visibleMenuPaths(page: Page): Promise<Set<string>> {
+  await page.goto('/admin');
+  const nav = page.getByRole('navigation', { name: 'Menu utama' }).first();
+  await expect(nav).toBeVisible();
+  // Open every collapsed group so all links are in the DOM.
+  const collapsed = nav.locator('button[aria-expanded="false"]');
+  for (let n = await collapsed.count(); n > 0; n = await collapsed.count()) {
+    await collapsed.first().click();
+  }
+  const hrefs = await nav.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+  return new Set(hrefs);
+}
+
+test.describe('admin menu matches what each role may open', () => {
+  test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'desktop sidebar');
+  test.use({ viewport: { width: 1366, height: 820 } });
+  test.setTimeout(240_000);
+
+  for (const email of ROLES) {
+    test(`${email}: every menu link opens, every hidden page redirects to 403`, async ({ page }) => {
+      await loginWithMfa(page, email, '/admin');
+      try {
+        const menu = await visibleMenuPaths(page);
+        const problems: string[] = [];
+        for (const route of ADMIN_ROUTES) {
+          await page.goto(route);
+          await page.waitForLoadState('networkidle').catch(() => undefined);
+          const onForbidden = new URL(page.url()).pathname === '/403';
+          const shown = menu.has(route);
+          if (shown && onForbidden) problems.push(`${route}: in menu but redirected to /403`);
+          if (!shown && !onForbidden && route !== '/admin') problems.push(`${route}: hidden from menu but still opens`);
+          if (shown && !onForbidden) {
+            const body = (await page.locator('main').innerText()).toLowerCase();
+            if (body.includes('tidak memiliki izin') || body.includes('akses ditolak')) {
+              problems.push(`${route}: in menu but page says forbidden`);
+            }
+          }
+        }
+        expect(problems, `${email}\n${problems.join('\n')}`).toEqual([]);
+      } finally {
+        await unenrollCurrentUserFactors(page);
+      }
+    });
+  }
+});

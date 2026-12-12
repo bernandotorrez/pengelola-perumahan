@@ -1,4 +1,5 @@
 import { hasAnyRole, hasRole, isBoard } from '@/lib/permissions';
+import { canAccessPath } from '@/components/layout/navigation';
 import type { AuthState } from './types';
 
 export type GuardArea = 'warga' | 'admin' | 'security';
@@ -40,7 +41,7 @@ export function resolveGuard(
       }
       return { redirect: `/akun/keamanan/mfa?redirect=${encoded}` };
     }
-    return null;
+    return canAccessPath('admin', auth.claims, pathname) ? null : { redirect: '/403' };
   }
 
   if (area === 'security') {

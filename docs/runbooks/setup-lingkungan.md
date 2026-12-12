@@ -45,3 +45,27 @@
 9. 👤 Cetak lembar kode undangan per rumah (fitur T1.02) dan bagikan lewat Ketua RT.
 
 Untuk retensi foto tamu Fase 2, simpan URL API proyek Supabase dalam Vault dengan nama `supabase_project_url`. Gunakan nilai `internal_function_secret` di Vault yang sama dengan `INTERNAL_FUNCTION_SECRET` di Edge Functions. Job `visitor_photo_retention` mencoba ulang penghapusan foto yang masih ada di antrean setiap hari.
+
+## D. Notifikasi push web (T2.03) 👤
+
+Kode web push sudah ada tetapi **mati sendiri** selama variabel `VITE_FIREBASE_*` kosong. Halaman Notifikasi → Preferensi menampilkan "belum dikonfigurasi" dan paket `firebase` tidak pernah diunduh. Pengiriman FCM nyata (`send-push`) belum diaktifkan di server; langkah di bawah menyiapkan akun dan kunci supaya pengiriman dapat dipasang kemudian.
+
+1. 👤 Firebase console (akun Google milik pengurus): buat proyek `satupagar` (Spark). Matikan Google Analytics bila tidak perlu.
+2. 👤 Project settings → General → Your apps → tambah aplikasi **Web**. Salin nilai `apiKey`, `authDomain`, `projectId`, `messagingSenderId`, `appId`.
+3. 👤 Project settings → Cloud Messaging → Web configuration → **Web Push certificates** → Generate key pair. Salin *Key pair* publik sebagai VAPID key.
+4. 👤 Project settings → Service accounts → **Generate new private key** (berkas JSON). Simpan JSON itu hanya sebagai secret Edge Functions `FCM_SERVICE_ACCOUNT_JSON` (`supabase secrets set FCM_SERVICE_ACCOUNT_JSON="$(cat berkas.json)"`). Jangan commit, jangan tempel di chat atau tiket.
+5. 👤 Isi variabel build frontend (GitHub environment staging/production, bukan Edge Function):
+
+   | Variabel | Nilai |
+   |---|---|
+   | `VITE_FIREBASE_API_KEY` | `apiKey` |
+   | `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` (opsional) |
+   | `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+   | `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+   | `VITE_FIREBASE_APP_ID` | `appId` |
+   | `VITE_FIREBASE_VAPID_KEY` | VAPID key publik |
+
+   Nilai ini aman berada di bundel klien (bukan rahasia); `FCM_SERVICE_ACCOUNT_JSON` tidak pernah boleh berada di sana.
+6. 👤 Pastikan `_headers` mengizinkan `connect-src` ke `https://fcmregistrations.googleapis.com` dan `https://firebaseinstallations.googleapis.com` (sudah ada di CSP `docs/05-security.md` §8).
+7. 👤 Bangun ulang dan terapkan frontend. Di browser yang mendukung push, buka Notifikasi → Preferensi → **Aktifkan push di perangkat ini**. Baris baru muncul di tabel `device_tokens` lewat RPC `register_device_token`. iOS hanya mendukung push untuk PWA yang sudah ditambahkan ke Layar Utama (iOS 16.4+).
+8. Developer: pengiriman nyata memerlukan `send-push` memanggil FCM HTTP v1 memakai `FCM_SERVICE_ACCOUNT_JSON`; saat ini fungsi hanya menandai notifikasi tanpa mengirim.

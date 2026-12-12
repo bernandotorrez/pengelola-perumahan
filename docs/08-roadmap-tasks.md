@@ -190,7 +190,7 @@ Strategi: **web lebih dulu** (D38); pekerjaan APK/Capacitor menyusul.
 |---|---|---|
 | 0 Fondasi | T0.01–T0.15 | — |
 | 1 Administrasi inti | T1.01–T1.32 (T1.31 menunggu langkah 👤 produksi, T1.32 menunggu pilot nyata) | — |
-| 2 Keamanan | T2.01 (spike), T2.04–T2.16 versi web | **T2.02** Capacitor produksi, **T2.03** push (butuh proyek Firebase 👤; tabel `device_tokens` & `send-push` sudah ada), bagian native T2.09 (alarm layar penuh) dan T2.12 (scanner MLKit) |
+| 2 Keamanan | T2.01 (spike), T2.04–T2.16 versi web; T2.03 sisi web (registrasi push, service worker, `device_tokens`; mati otomatis tanpa `VITE_FIREBASE_*`) | **T2.02** Capacitor produksi; **T2.03** pengiriman FCM nyata (butuh proyek Firebase 👤); bagian native T2.09 (alarm layar penuh) dan T2.12 (scanner MLKit) |
 | 3 Komunitas | T3.01–T3.10 | — |
-| 4 Operasional & tata kelola | — | T4.01–T4.10 |
+| 4 Operasional & tata kelola | T4.01–T4.07, T4.10 (versi web; lihat catatan) | **T4.08** latihan runbook di staging 👤; **T4.09** audit manual NVDA/TalkBack (axe otomatis sudah jalan di e2e); sisa T4.07: retensi foto absensi 6 bulan, retensi audit 5 tahun, ekspor PDF; sisa T4.06: peringatan login perangkat baru dan ekspor massal |
 | 5 Opsional | — | T5.01–T5.05 |

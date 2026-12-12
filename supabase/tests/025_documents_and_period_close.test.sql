@@ -30,6 +30,9 @@ begin
   perform set_config('test.rw', '11111111-1111-1111-1111-111111111102', true);
   perform set_config('test.sek', '11111111-1111-1111-1111-111111111107', true);
   perform set_config('test.warga', '11111111-1111-1111-1111-111111111111', true);
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('documents', v_estate || '/' || v_doc_res || '/v2.pdf', '11111111-1111-1111-1111-111111111107');
+  perform set_config('test.v2_path', v_estate || '/' || v_doc_res || '/v2.pdf', true);
   perform set_config('test.doc_res', v_doc_res::text, true);
   perform set_config('test.doc_restr', v_doc_restr::text, true);
   perform set_config('test.tx_pending', v_tx_pending::text, true);
@@ -53,7 +56,7 @@ select is(
 
 -- 3. add_document_version increments current_version
 select is(
-  public.add_document_version(current_setting('test.doc_res')::uuid, 'est/doc/v2.pdf', 'application/pdf', 15000),
+  public.add_document_version(current_setting('test.doc_res')::uuid, current_setting('test.v2_path'), 'application/pdf', 15000),
   2,
   'add_document_version bumps document version to 2'
 );

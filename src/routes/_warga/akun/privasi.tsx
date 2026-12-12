@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { PrivacyTools } from '@/features/privacy/PrivacyTools';
 
 export const Route = createFileRoute('/_warga/akun/privasi')({ component: AccountPrivacyPage });
 
@@ -32,14 +33,7 @@ function AccountPrivacyPage() {
           </ul>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('account.downloadData')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>{t('common.coming_soon')}</p>
-        </CardContent>
-      </Card>
+      <PrivacyTools />
     </div>
   );
 }
