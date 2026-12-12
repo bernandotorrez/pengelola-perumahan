@@ -791,6 +791,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meeting_action_items": {
+                  Row: {
+                    "assignee_id": string | null,"created_at": string,"done_at": string | null,"due_date": string | null,"estate_id": string,"event_id": string,"id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_id"?: string | null,"created_at"?: string,"done_at"?: string | null,"due_date"?: string | null,"estate_id": string,"event_id": string,"id"?: string,"title": string
+                  }
+                  Update: {
+                    "assignee_id"?: string | null,"created_at"?: string,"done_at"?: string | null,"due_date"?: string | null,"estate_id"?: string,"event_id"?: string,"id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meeting_action_items_estate_id_event_id_fkey"
+      columns: ["estate_id","event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "meeting_action_items_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"meeting_attachments": {
+                  Row: {
+                    "created_at": string,"created_by": string,"estate_id": string,"event_id": string,"file_path": string,"id": string,"label": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"estate_id": string,"event_id": string,"file_path": string,"id"?: string,"label": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"estate_id"?: string,"event_id"?: string,"file_path"?: string,"id"?: string,"label"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meeting_attachments_estate_id_event_id_fkey"
+      columns: ["estate_id","event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "meeting_attachments_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"meeting_minutes": {
+                  Row: {
+                    "created_at": string,"decisions": NonNullable<Json>,"document_id": string | null,"estate_id": string,"event_id": string,"published_at": string | null,"published_by": string | null,"summary_md": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decisions"?: NonNullable<Json>,"document_id"?: string | null,"estate_id": string,"event_id": string,"published_at"?: string | null,"published_by"?: string | null,"summary_md"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decisions"?: NonNullable<Json>,"document_id"?: string | null,"estate_id"?: string,"event_id"?: string,"published_at"?: string | null,"published_by"?: string | null,"summary_md"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meeting_minutes_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: true
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meeting_minutes_estate_id_event_id_fkey"
+      columns: ["estate_id","event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "meeting_minutes_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_preferences": {
                   Row: {
                     "category": string,"push_enabled": boolean,"user_id": string
@@ -1860,6 +1944,9 @@ isOneToOne: false
 "add_document_version":
 { Args: { "p_document_id": string,"p_file_path": string,"p_mime": string,"p_size": number }; Returns: number
                            },
+"add_meeting_action_item":
+{ Args: { "p_assignee": string,"p_due_date": string,"p_event_id": string,"p_title": string }; Returns: string
+                           },
 "add_poll_comment":
 { Args: { "p_body": string,"p_parent_id"?: string,"p_poll_id": string }; Returns: string
                            },
@@ -1930,6 +2017,9 @@ isOneToOne: false
                            },
 "close_poll_early":
 { Args: { "p_poll_id": string,"p_reason": string }; Returns: undefined
+                           },
+"complete_action_item":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "copy_security_schedule":
 { Args: { "p_from_end": string,"p_from_start": string,"p_to_start": string }; Returns: {
@@ -2081,6 +2171,9 @@ isOneToOne: false
 "hide_poll_comment":
 { Args: { "p_comment_id": string,"p_reason": string }; Returns: undefined
                            },
+"invite_to_meeting":
+{ Args: { "p_event_id": string,"p_user_ids": (string)[] }; Returns: number
+                           },
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -2131,6 +2224,21 @@ isOneToOne: false
 "list_inside_visitors":
 { Args: Record<PropertyKey, never>; Returns: {
               "check_in_at": string,"id": string,"overdue": boolean,"unit_label": string,"visitor_name": string
+            }[]
+                           },
+"list_meeting_attendees":
+{ Args: { "p_event_id": string }; Returns: {
+              "attended": boolean,"full_name": string,"rsvp": Database["public"]['Enums']["rsvp_status"],"user_id": string
+            }[]
+                           },
+"list_meeting_invitees":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"roles": (Database["public"]['Enums']["app_role"])[],"user_id": string
+            }[]
+                           },
+"list_my_meeting_actions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "due_date": string,"event_id": string,"id": string,"title": string
             }[]
                            },
 "list_my_unit_claims":
@@ -2209,6 +2317,9 @@ isOneToOne: false
 "publish_levy":
 { Args: { "p_levy_id": string }; Returns: number
                            },
+"publish_minutes":
+{ Args: { "p_document_id": string,"p_event_id": string,"p_event_updated_at": string,"p_minutes_updated_at": string }; Returns: undefined
+                           },
 "rate_report":
 { Args: { "p_comment"?: string,"p_rating": number,"p_report_id": string }; Returns: undefined
                            },
@@ -2276,6 +2387,9 @@ isOneToOne: false
                            },
 "rsvp_event":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
+                           },
+"save_meeting_minutes":
+{ Args: { "p_decisions": Json,"p_event_id": string,"p_present_user_ids": (string)[],"p_summary": string }; Returns: undefined
                            },
 "save_poll":
 { Args: { "p_audience_rt_ids"?: (string)[],"p_auto_open"?: boolean,"p_closes_at": string,"p_description"?: string,"p_event_id"?: string,"p_id": string,"p_max_choices"?: number,"p_opens_at": string,"p_options": (string)[],"p_quorum_percent"?: number,"p_results_visibility"?: Database["public"]['Enums']["results_visibility"],"p_title": string,"p_type": Database["public"]['Enums']["poll_type"] }; Returns: string
