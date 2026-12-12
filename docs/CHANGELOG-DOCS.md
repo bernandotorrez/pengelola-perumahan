@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-12 — Fase 3
+- `2026-12-12 · 07-api-backend.md · Catat RPC pembuatan dan pembacaan laporan serta komentar · Jaga identitas pelapor publik dan validasi kepemilikan foto · Builder [T3.01].`
+
 ## 2026-12-11 — Fase 2
 - `2026-12-11 · 04-database-schema.md, 07-api-backend.md, runbooks/setup-lingkungan.md · Catat anonimisasi riwayat dan kartu serta penghapusan foto tamu lewat Storage API · Penuhi retensi 12 bulan dan pertahankan antrean jika layanan sementara gagal · Builder [T2.14].`
 - `2026-12-11 · 07-api-backend.md · Catat konfirmasi tamu tanpa QR di aplikasi web · Tuan rumah bisa menanggapi lewat aplikasi tanpa menunggu push perangkat · Builder [T2.13].`

@@ -67,6 +67,9 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 ### 2.3 Laporan, Aset, UMKM, CCTV
 | RPC | Parameter | Siapa |
 |---|---|---|
+| `create_report` | `p_id, p_unit_id, p_category, p_title, p_description, p_location, p_visibility, p_photo_paths` → ID | Warga terverifikasi di unit tersebut. Unggah foto ke path `{estate_id}/{p_id}/{uuid}.jpg` sebelum kirim. |
+| `list_reports` | `p_scope` (`mine`, `nearby`, `detail`, `staff`), ID laporan, kursor dan filter opsional | Akun di estate yang sama. Untuk laporan sekitar, identitas pelapor dan alamat rumah dibatasi pada pelapor dan petugas yang berwenang. |
+| `add_report_comment` | `p_report_id, p_body, p_internal` → ID | Pelapor dan pengurus dalam cakupan laporan. Komentar internal memerlukan peran pengurus dan MFA. |
 | `update_report_status` | `p_report_id, p_status, p_note` | pengurus yang berhak atas laporan |
 | `assign_report` | `p_report_id, p_user_id` | sama |
 | `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
