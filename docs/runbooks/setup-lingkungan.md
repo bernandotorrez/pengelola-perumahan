@@ -48,7 +48,7 @@ Untuk retensi foto tamu Fase 2, simpan URL API proyek Supabase dalam Vault denga
 
 ## D. Notifikasi push web (T2.03) 👤
 
-Kode web push sudah ada tetapi **mati sendiri** selama variabel `VITE_FIREBASE_*` kosong. Halaman Notifikasi → Preferensi menampilkan "belum dikonfigurasi" dan paket `firebase` tidak pernah diunduh. Pengiriman FCM nyata (`send-push`) belum diaktifkan di server; langkah di bawah menyiapkan akun dan kunci supaya pengiriman dapat dipasang kemudian.
+Kode web push mati sendiri selama variabel `VITE_FIREBASE_*` kosong. Halaman Notifikasi → Preferensi menampilkan "belum dikonfigurasi" dan paket `firebase` tidak pernah diunduh. Pengiriman server (`send-push`) memakai FCM HTTP v1 dengan service account; cron `push_dispatch` (tiap menit) memanggilnya hanya bila Vault berisi `supabase_project_url` dan `internal_function_secret`.
 
 1. 👤 Firebase console (akun Google milik pengurus): buat proyek `satupagar` (Spark). Matikan Google Analytics bila tidak perlu.
 2. 👤 Project settings → General → Your apps → tambah aplikasi **Web**. Salin nilai `apiKey`, `authDomain`, `projectId`, `messagingSenderId`, `appId`.
@@ -69,3 +69,8 @@ Kode web push sudah ada tetapi **mati sendiri** selama variabel `VITE_FIREBASE_*
 6. 👤 Pastikan `_headers` mengizinkan `connect-src` ke `https://fcmregistrations.googleapis.com` dan `https://firebaseinstallations.googleapis.com` (sudah ada di CSP `docs/05-security.md` §8).
 7. 👤 Bangun ulang dan terapkan frontend. Di browser yang mendukung push, buka Notifikasi → Preferensi → **Aktifkan push di perangkat ini**. Baris baru muncul di tabel `device_tokens` lewat RPC `register_device_token`. iOS hanya mendukung push untuk PWA yang sudah ditambahkan ke Layar Utama (iOS 16.4+).
 8. Developer: pengiriman nyata memerlukan `send-push` memanggil FCM HTTP v1 memakai `FCM_SERVICE_ACCOUNT_JSON`; saat ini fungsi hanya menandai notifikasi tanpa mengirim.
+
+8. 👤 Agar pengiriman berjalan di server (staging/produksi):
+   - Secret Edge Function: `supabase secrets set FCM_SERVICE_ACCOUNT_JSON="$(cat berkas.json)" INTERNAL_FUNCTION_SECRET=<acak 32 byte>`.
+   - Vault (SQL editor): `select vault.create_secret('https://<ref>.supabase.co', 'supabase_project_url');` dan `select vault.create_secret('<nilai INTERNAL_FUNCTION_SECRET yang sama>', 'internal_function_secret');`.
+   - Uji lokal: `supabase functions serve --env-file <berkas env berisi dua variabel di atas>`, lalu `curl -X POST http://127.0.0.1:54321/functions/v1/send-push -H "x-internal-secret: <nilai>" -d '{}'`. Kolom `notifications.push_error` mencatat sebab gagal (`no_device_tokens`, `fcm_not_configured`, `fcm.token_*`, `fcm_404_unregistered`, dst.); token mati otomatis dinonaktifkan.

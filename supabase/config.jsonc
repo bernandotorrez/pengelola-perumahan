@@ -484,6 +484,10 @@
     },
     "visitor-retention": {
       "verify_jwt": false
+    },
+    // Called by pg_cron/pg_net with the internal secret header, not a user JWT.
+    "send-push": {
+      "verify_jwt": false
     }
   },
 

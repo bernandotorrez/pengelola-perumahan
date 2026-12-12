@@ -40,6 +40,8 @@ describe('PushRegistrationSection', () => {
   });
 
   it('shows the not-configured state and no switch when VITE_FIREBASE_* is absent', () => {
+    // A developer's .env.local may define real values; this case needs them empty.
+    for (const key of Object.keys(FIREBASE_ENV)) vi.stubEnv(key, '');
     render(<PushRegistrationSection />);
     expect(screen.getByText(/belum dikonfigurasi/i)).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

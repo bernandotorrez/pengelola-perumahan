@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { fetchAccessToken, parseServiceAccount, sendFcmMessage } from '../_shared/fcm.ts';
 
 interface SendPushPayload {
   notification_ids?: string[];
@@ -47,9 +48,19 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: fetchErr.message }, 500);
   }
 
-  const fcmServiceJson = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
+  const serviceAccount = parseServiceAccount(Deno.env.get('FCM_SERVICE_ACCOUNT_JSON'));
+  let accessToken: string | null = null;
+  let tokenError: string | null = null;
+  if (serviceAccount && (pending?.length ?? 0) > 0) {
+    try {
+      accessToken = await fetchAccessToken(serviceAccount);
+    } catch (err) {
+      tokenError = err instanceof Error ? err.message : 'fcm.token_failed';
+    }
+  }
   let sent = 0;
   let skipped = 0;
+  let failed = 0;
 
   for (const notif of pending ?? []) {
     const { data: tokens } = await admin
@@ -58,25 +69,55 @@ Deno.serve(async (req: Request) => {
       .eq('user_id', notif.user_id)
       .is('disabled_at', null);
 
-    if (!tokens?.length || !fcmServiceJson) {
+    if (!tokens?.length || !serviceAccount || !accessToken) {
       skipped += 1;
       await admin
         .from('notifications')
         .update({
           push_sent_at: new Date().toISOString(),
-          push_error: tokens?.length ? 'fcm_not_configured' : 'no_device_tokens',
+          push_error: !tokens?.length
+            ? 'no_device_tokens'
+            : !serviceAccount
+              ? 'fcm_not_configured'
+              : (tokenError ?? 'fcm_auth_failed'),
         })
         .eq('id', notif.id);
       continue;
     }
 
-    // Production FCM HTTP v1 delivery runs here when FCM_SERVICE_ACCOUNT_JSON is provided.
-    sent += tokens.length;
+    let delivered = 0;
+    let lastError: string | null = null;
+    for (const device of tokens) {
+      const result = await sendFcmMessage(serviceAccount, accessToken, {
+        token: device.token,
+        title: notif.title,
+        body: notif.body,
+        link: notif.link,
+        notificationId: notif.id,
+        priority: notif.priority,
+      });
+      if (result.ok) {
+        delivered += 1;
+      } else {
+        lastError = result.error;
+        if (result.invalidToken) {
+          await admin
+            .from('device_tokens')
+            .update({ disabled_at: new Date().toISOString() })
+            .eq('id', device.id);
+        }
+      }
+    }
+    sent += delivered;
+    if (delivered === 0) failed += 1;
     await admin
       .from('notifications')
-      .update({ push_sent_at: new Date().toISOString(), push_error: null })
+      .update({
+        push_sent_at: new Date().toISOString(),
+        push_error: delivered > 0 ? null : lastError,
+      })
       .eq('id', notif.id);
   }
 
-  return jsonResponse({ processed: pending?.length ?? 0, sent, skipped });
+  return jsonResponse({ processed: pending?.length ?? 0, sent, skipped, failed });
 });
