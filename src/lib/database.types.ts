@@ -425,6 +425,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"data_export_logs": {
+                  Row: {
+                    "actor_id": string,"created_at": string,"estate_id": string,"id": number,"kind": string,"row_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"created_at"?: string,"estate_id": string,"id"?: never,"kind": string,"row_count": number
+                  }
+                  Update: {
+                    "actor_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: never,"kind"?: string,"row_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_export_logs_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"device_tokens": {
                   Row: {
                     "app_version": string | null,"created_at": string,"disabled_at": string | null,"estate_id": string | null,"id": string,"last_seen_at": string,"platform": Database["public"]['Enums']["device_platform"],"token": string,"user_id": string
@@ -2350,6 +2370,9 @@ isOneToOne: false
 "extend_poll":
 { Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
                            },
+"finish_retired_attendance_photos":
+{ Args: { "p_paths": (string)[] }; Returns: undefined
+                           },
 "finish_retired_visitor_photos":
 { Args: { "p_paths": (string)[] }; Returns: undefined
                            },
@@ -2463,6 +2486,11 @@ isOneToOne: false
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"list_archived_documents":
+{ Args: { "p_folder_id"?: string,"p_limit"?: number }; Returns: {
+              "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"archived_at": string,"created_at": string,"current_version": number,"description": string,"doc_date": string,"file_name": string,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string
+            }[]
+                           },
 "list_assigned_asset_loans":
 { Args: Record<PropertyKey, never>; Returns: {
               "asset_id": string,
@@ -2565,6 +2593,11 @@ isOneToOne: false
               "assigned_name": string,"assigned_to": string,"can_manage": boolean,"category": Database["public"]['Enums']["report_category"],"created_at": string,"description": string,"id": string,"is_mine": boolean,"location_text": string,"photo_paths": (string)[],"rating": number,"rating_comment": string,"rejection_reason": string,"reporter_name": string,"resolution_note": string,"rt_id": string,"rt_name": string,"status": Database["public"]['Enums']["report_status"],"title": string,"unit_label": string,"visibility": Database["public"]['Enums']["content_visibility"]
             }[]
                            },
+"list_retired_attendance_photos":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "object_path": string
+            }[]
+                           },
 "list_retired_visitor_photos":
 { Args: Record<PropertyKey, never>; Returns: {
               "object_path": string
@@ -2579,6 +2612,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"reason": string,"requester_id": string,"requester_name": string,"shift_start_at": string,"status": Database["public"]['Enums']["swap_status"],"target_name": string,"target_shift_start_at": string,"target_user_id": string
             }[]
+                           },
+"log_data_export":
+{ Args: { "p_kind": string,"p_row_count": number }; Returns: undefined
                            },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -2682,6 +2718,9 @@ isOneToOne: false
                            },
 "respond_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
+                           },
+"restore_document":
+{ Args: { "p_document_id": string }; Returns: undefined
                            },
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined

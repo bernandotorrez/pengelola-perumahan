@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Package } from '@/components/icons';
+import { CircleAlert, CircleCheck, HandHeart, Package } from '@/components/icons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -99,6 +101,29 @@ export function AdminAssetsPage() {
       {assets.isSuccess && (assets.data.length === 0 ? (
         <EmptyState title={t('assets.admin_empty')} icon={<Package aria-hidden="true" />} />
       ) : (
+        <>
+        <StatGrid>
+          <StatCard label={t('assets.stat_total')} value={assets.data.length} icon={Package} />
+          <StatCard
+            label={t('assets.active')}
+            value={assets.data.filter((asset) => asset.is_active).length}
+            icon={CircleCheck}
+            tone="success"
+          />
+          <StatCard
+            label={t('assets.borrowable')}
+            value={assets.data.filter((asset) => asset.is_borrowable).length}
+            icon={HandHeart}
+            tone="info"
+          />
+          <StatCard
+            label={t('assets.stat_attention')}
+            value={assets.data.filter((asset) => asset.condition === 'damaged' || asset.condition === 'lost').length}
+            icon={CircleAlert}
+            tone="warning"
+          />
+        </StatGrid>
+        <DataPanel title={t('assets.list_title')} count={assets.data.length}>
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {assets.data.map((asset) => (
             <li key={asset.id} className="min-w-0">
@@ -122,6 +147,8 @@ export function AdminAssetsPage() {
             </li>
           ))}
         </ul>
+        </DataPanel>
+        </>
       ))}
     </div>
   );

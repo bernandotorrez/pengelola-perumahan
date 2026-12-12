@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Download, ShieldAlert, Trash2 } from '@/components/icons';
-import { useState, type FormEvent } from 'react';
+import { Download, FileText, ShieldAlert, Trash2 } from '@/components/icons';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
@@ -19,10 +19,13 @@ import { FormField } from '@/components/ui/form-field';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useAuth } from '@/features/auth/useAuth';
 import {
+  buildMyDataPdf,
   deleteErrorMessageKey,
   deleteMyAccount,
+  exportErrorMessageKey,
   exportFileName,
   requestMyDataExport,
+  saveBlobDownload,
   saveJsonDownload,
 } from './api';
 
@@ -50,6 +53,12 @@ function DownloadDataCard() {
     mutationFn: async () => saveJsonDownload(await requestMyDataExport(), exportFileName()),
     onSuccess: () => toast.success(t('privacy_tools.download_done')),
   });
+  const downloadPdf = useMutation({
+    mutationFn: async () => saveBlobDownload(await buildMyDataPdf(), exportFileName(new Date(), 'pdf')),
+    onSuccess: () => toast.success(t('privacy_tools.download_pdf_done')),
+  });
+  const failure = download.isError ? download.error : downloadPdf.isError ? downloadPdf.error : null;
+  const busy = download.isPending || downloadPdf.isPending;
 
   return (
     <Card>
@@ -58,18 +67,35 @@ function DownloadDataCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-text-muted">{t('privacy_tools.download_description')}</p>
-        {download.isError ? (
-          <Alert variant="danger" title={t('privacy_tools.export_failed')} />
-        ) : null}
-        <Button
-          variant="outline"
-          loading={download.isPending}
-          loadingText={t('privacy_tools.downloading')}
-          onClick={() => download.mutate()}
-        >
-          <Download className="size-4" aria-hidden="true" />
-          {t('privacy_tools.download_button')}
-        </Button>
+        {failure ? <Alert variant="danger" title={t(exportErrorMessageKey(failure))} /> : null}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            loading={download.isPending}
+            loadingText={t('privacy_tools.downloading')}
+            disabled={busy && !download.isPending}
+            onClick={() => {
+              downloadPdf.reset();
+              download.mutate();
+            }}
+          >
+            <Download className="size-4" aria-hidden="true" />
+            {t('privacy_tools.download_button')}
+          </Button>
+          <Button
+            variant="outline"
+            loading={downloadPdf.isPending}
+            loadingText={t('privacy_tools.downloading_pdf')}
+            disabled={busy && !downloadPdf.isPending}
+            onClick={() => {
+              download.reset();
+              downloadPdf.mutate();
+            }}
+          >
+            <FileText className="size-4" aria-hidden="true" />
+            {t('privacy_tools.download_pdf_button')}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
@@ -80,6 +106,7 @@ function DeleteAccountCard() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const client = useQueryClient();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [missingPassword, setMissingPassword] = useState(false);
@@ -121,13 +148,19 @@ function DeleteAccountCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-text-muted">{t('privacy_tools.delete_description')}</p>
-        <Button variant="destructive" onClick={() => setOpen(true)}>
+        <Button ref={triggerRef} variant="destructive" onClick={() => setOpen(true)}>
           <Trash2 className="size-4" aria-hidden="true" />
           {t('privacy_tools.delete_button')}
         </Button>
       </CardContent>
       <Dialog open={open} onOpenChange={changeOpen}>
-        <DialogContent>
+        <DialogContent
+          onCloseAutoFocus={(event) => {
+            // The dialog is opened from state, not a Radix trigger, so return focus ourselves (WCAG 2.4.3).
+            event.preventDefault();
+            triggerRef.current?.focus();
+          }}
+        >
           <form onSubmit={submit} noValidate>
             <DialogHeader>
               <DialogTitle>{t('privacy_tools.delete_dialog_title')}</DialogTitle>

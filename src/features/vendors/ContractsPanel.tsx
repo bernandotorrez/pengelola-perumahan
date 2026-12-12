@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FileText, Plus } from '@/components/icons';
+import { ExternalLink, FileText, Plus } from '@/components/icons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -21,18 +21,22 @@ import {
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { MoneyInput } from '@/components/ui/money-input';
+import { downloadName } from '@/features/documents/files';
+import { useDocumentDownload } from '@/features/documents/useDocumentDownload';
 import { useOperationsAccess } from '@/features/maintenance/access';
 import { MutationError } from '@/features/maintenance/MutationError';
 import { formatDate } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
 import { contractStatuses } from './constants';
-import { listContracts, saveContract, type ContractDraft, type VendorContract } from './api';
+import { listContracts, saveContract, type ContractDraft, type ContractRow } from './api';
+import { ContractDocumentPicker } from './ContractDocumentPicker';
 
 export function ContractsPanel({ vendorId }: { vendorId: string }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const { estateId, scope, canManageOperations } = useOperationsAccess();
-  const [editor, setEditor] = useState<{ contract: VendorContract | null } | null>(null);
+  const { download, busyPath } = useDocumentDownload();
+  const [editor, setEditor] = useState<{ contract: ContractRow | null } | null>(null);
 
   const contracts = useQuery({
     queryKey: ['vendors', estateId, vendorId, 'contracts', ...scope],
@@ -49,7 +53,7 @@ export function ContractsPanel({ vendorId }: { vendorId: string }) {
     },
   });
 
-  function open(contract: VendorContract | null) {
+  function open(contract: ContractRow | null) {
     save.reset();
     setEditor({ contract });
   }
@@ -94,6 +98,7 @@ export function ContractsPanel({ vendorId }: { vendorId: string }) {
                     <th scope="col">{t('vendors.contract_period')}</th>
                     <th scope="col">{t('vendors.contract_value')}</th>
                     <th scope="col">{t('vendors.status')}</th>
+                    <th scope="col">{t('vendors.contract_document')}</th>
                     {canManageOperations && <th scope="col">{t('facilities.actions')}</th>}
                   </tr>
                 </thead>
@@ -112,6 +117,34 @@ export function ContractsPanel({ vendorId }: { vendorId: string }) {
                       </td>
                       <td data-label={t('vendors.status')}>
                         <StatusBadge domain="contract" value={item.status} />
+                      </td>
+                      <td data-label={t('vendors.contract_document')}>
+                        {item.documents ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            loading={busyPath === item.documents.file_path}
+                            title={item.documents.title}
+                            aria-label={t('vendors.open_document_named', { name: item.title })}
+                            onClick={() =>
+                              void download(
+                                item.documents?.file_path ?? '',
+                                downloadName(
+                                  item.documents?.file_name ?? null,
+                                  item.documents?.title ?? item.title,
+                                  item.documents?.file_path ?? '',
+                                ),
+                              )
+                            }
+                          >
+                            <ExternalLink className="size-3.5" aria-hidden="true" />
+                            {t('vendors.open_document')}
+                          </Button>
+                        ) : item.document_id ? (
+                          <span className="text-sm text-text-muted">{t('vendors.document_unavailable')}</span>
+                        ) : (
+                          '-'
+                        )}
                       </td>
                       {canManageOperations && (
                         <td data-label={t('facilities.actions')}>
@@ -153,7 +186,7 @@ function ContractDialog({
   onSave,
   onClose,
 }: {
-  contract: VendorContract | null;
+  contract: ContractRow | null;
   saving: boolean;
   error: unknown;
   onSave: (draft: ContractDraft) => void;
@@ -161,6 +194,7 @@ function ContractDialog({
 }) {
   const { t } = useTranslation();
   const [value, setValue] = useState<number | null>(contract?.value ?? null);
+  const [documentId, setDocumentId] = useState<string | null>(contract?.document_id ?? null);
   const [problem, setProblem] = useState<'title' | 'start' | 'range' | null>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -182,6 +216,7 @@ function ContractDialog({
       end_date: end || null,
       status: contractStatuses.find((item) => item === read('status')) ?? 'active',
       reminder_days: Number.isInteger(reminder) && reminder >= 1 && reminder <= 180 ? reminder : 30,
+      document_id: documentId,
     });
   }
 
@@ -232,6 +267,13 @@ function ContractDialog({
                 ))}
               </select>
             </FormField>
+            <div className="sm:col-span-2">
+              <ContractDocumentPicker
+                value={documentId}
+                currentTitle={contract?.documents?.title ?? null}
+                onChange={setDocumentId}
+              />
+            </div>
             <FormField
               label={t('vendors.reminder_days')}
               hint={t('vendors.reminder_hint')}

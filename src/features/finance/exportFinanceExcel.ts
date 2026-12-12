@@ -1,5 +1,7 @@
 import * as XLSX from 'xlsx';
+import { logDataExport } from '@/lib/dataExportLog';
 import type { FinanceReportData } from './api';
+import { countFinanceReportRows } from './exportRowCount';
 
 export function buildFinanceReportsWorkbook(data: FinanceReportData): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
@@ -71,5 +73,6 @@ export function buildFinanceReportsWorkbook(data: FinanceReportData): XLSX.WorkB
 
 export function downloadFinanceReportsExcel(data: FinanceReportData): void {
   const wb = buildFinanceReportsWorkbook(data);
+  void logDataExport('finance_excel', countFinanceReportRows(data));
   XLSX.writeFile(wb, `laporan-keuangan-${data.meta.period.slice(0, 7)}.xlsx`);
 }

@@ -12,8 +12,8 @@ async function functionErrorKey(error: unknown, fallback: string): Promise<strin
   return fallback;
 }
 
-export function exportFileName(now: Date = new Date()): string {
-  return `data-saya-satupagar-${now.toISOString().slice(0, 10)}.json`;
+export function exportFileName(now: Date = new Date(), extension: 'json' | 'pdf' = 'json'): string {
+  return `data-saya-satupagar-${now.toISOString().slice(0, 10)}.${extension}`;
 }
 
 export async function requestMyDataExport(): Promise<unknown> {
@@ -26,7 +26,10 @@ export async function requestMyDataExport(): Promise<unknown> {
 
 /** Hands the JSON to the browser as a file. The data only ever lives in memory and the user's download. */
 export function saveJsonDownload(data: unknown, fileName: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  saveBlobDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileName);
+}
+
+export function saveBlobDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -45,6 +48,20 @@ export async function deleteMyAccount(password: string): Promise<void> {
   if (error) {
     throw new AppError('DELETE_FAILED', await functionErrorKey(error, 'privacy_tools.delete_failed'));
   }
+}
+
+/** Message key for a failed export; the hourly limit (HTTP 429) gets its own wording. */
+export function exportErrorMessageKey(error: unknown): string {
+  return error instanceof AppError && error.messageKey === 'privacy_tools.export_rate_limited'
+    ? 'privacy_tools.export_rate_limited'
+    : 'privacy_tools.export_failed';
+}
+
+/** Fetches the export and renders it as a PDF in the browser. The PDF code is only loaded on demand. */
+export async function buildMyDataPdf(): Promise<Blob> {
+  const data = await requestMyDataExport();
+  const { generateDataExportPdfBlob } = await import('./DataExportPdf');
+  return generateDataExportPdfBlob(data);
 }
 
 const DELETE_ERROR_KEYS: Record<string, string> = {

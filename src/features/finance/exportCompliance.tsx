@@ -1,3 +1,4 @@
+import { logDataExport, sumSheetRows } from '@/lib/dataExportLog';
 import {
   getArrearsList,
   type ArrearItem,
@@ -79,6 +80,7 @@ export async function exportCompliance(
     },
   ];
   const filename = `kepatuhan-ipl-${report.period.slice(0, 7)}`;
+  await logDataExport(kind === 'excel' ? 'compliance_excel' : 'compliance_pdf', sumSheetRows(sheets));
   if (kind === 'excel') {
     const xlsx = await import('xlsx');
     const book = xlsx.utils.book_new();

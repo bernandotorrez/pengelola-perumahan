@@ -24,7 +24,7 @@ const ADMIN_ROUTES = [
   '/admin/pengaturan', '/admin/pengaturan/peran', '/admin/audit',
 ];
 
-const SECURITY_ROUTES = ['/security', '/security/jadwal', '/security/scan', '/security/tamu', '/security/tamu/baru'];
+const SECURITY_ROUTES = ['/security', '/security/jadwal', '/security/perawatan', '/security/scan', '/security/tamu', '/security/tamu/baru'];
 
 async function overflowOf(page: Page): Promise<string | null> {
   return page.evaluate(() => {

@@ -58,6 +58,11 @@ vi.mock('./api', async (importOriginal) => ({
   updateDocument: vi.fn(async () => undefined),
   addDocumentVersion: vi.fn(async () => 2),
   archiveDocument: vi.fn(async () => undefined),
+  listArchivedDocuments: vi.fn(async () => [
+    { ...DOC, id: 'doc-old', title: 'Berkas Lama', archived_at: '2026-04-01T03:00:00+00:00' },
+    { ...DOC, id: 'doc-old-2', title: 'Surat Usang', folder_id: 'fold-2', archived_at: '2026-04-02T03:00:00+00:00' },
+  ]),
+  restoreDocument: vi.fn(async () => undefined),
   createDocumentFolder: vi.fn(async () => undefined),
   renameDocumentFolder: vi.fn(async () => undefined),
   listDocumentVersions: vi.fn(async () => []),
@@ -83,6 +88,8 @@ describe('AdminDocumentsPage', () => {
     vi.mocked(api.updateDocument).mockClear();
     vi.mocked(api.addDocumentVersion).mockClear();
     vi.mocked(api.archiveDocument).mockClear();
+    vi.mocked(api.restoreDocument).mockClear();
+    vi.mocked(api.listArchivedDocuments).mockClear();
   });
 
   it('shows access, roles and the management actions for sekretaris', async () => {
@@ -225,6 +232,33 @@ describe('AdminDocumentsPage', () => {
     expect(api.archiveDocument).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: 'Arsipkan' }));
     await waitFor(() => expect(api.archiveDocument).toHaveBeenCalledWith('doc-1'));
+  });
+
+  it('lists archived documents on demand and restores one without a confirmation step', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Berkas Bendahara');
+    expect(api.listArchivedDocuments).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tampilkan arsip' }));
+    const row = (await screen.findByText('Berkas Lama')).closest('tr') as HTMLElement;
+    expect(screen.queryByText('Berkas Bendahara')).not.toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: /Unduh|Arsipkan/ })).not.toBeInTheDocument();
+
+    await user.click(within(row).getByRole('button', { name: 'Pulihkan Berkas Lama' }));
+    await waitFor(() => expect(api.restoreDocument).toHaveBeenCalledWith('doc-old'));
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tampilkan arsip' }));
+    expect(await screen.findByText('Berkas Bendahara')).toBeInTheDocument();
+  });
+
+  it('offers restore only inside the finance folder to a bendahara', async () => {
+    auth.roles = ['bendahara'];
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('checkbox', { name: 'Tampilkan arsip' }));
+    expect(await screen.findByRole('button', { name: 'Pulihkan Berkas Lama' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pulihkan Surat Usang' })).not.toBeInTheDocument();
   });
 
   it('creates and renames folders', async () => {

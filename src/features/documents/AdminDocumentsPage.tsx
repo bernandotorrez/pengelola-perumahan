@@ -15,7 +15,9 @@ import { hasAnyRole } from '@/lib/permissions';
 import {
   archiveDocument,
   listDocumentFolders,
+  restoreDocument,
   searchDocuments,
+  type ArchivedDocumentItem,
   type DocumentFolderRow,
   type DocumentItem,
 } from './api';
@@ -68,6 +70,17 @@ export function AdminDocumentsPage() {
     },
   });
 
+  const restore = useMutation({
+    mutationFn: (doc: ArchivedDocumentItem) => restoreDocument(doc.id),
+    onSuccess: async () => {
+      toast.success(t('documents.toast.restored'));
+      await queryClient.invalidateQueries({ queryKey: ['documents'] });
+    },
+    onError: (err: unknown) => {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    },
+  });
+
   const canManage = useCallback(
     (_doc: DocumentItem, folder: DocumentFolderRow | undefined) =>
       canManageAll || (canManageFinance && folder?.system_code === 'finance_reports'),
@@ -79,6 +92,8 @@ export function AdminDocumentsPage() {
     onEdit: (doc) => setForm({ kind: 'edit', doc }),
     onNewVersion: setVersionDoc,
     onArchive: setArchiveTarget,
+    onRestore: canManageAll || canManageFinance ? (doc) => restore.mutate(doc) : undefined,
+    restoringId: restore.isPending ? restore.variables?.id : null,
   };
 
   const canUpload = canManageAll || canManageFinance;

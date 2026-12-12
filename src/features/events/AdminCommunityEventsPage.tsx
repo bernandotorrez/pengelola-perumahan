@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CalendarDays, Plus } from '@/components/icons';
+import { CalendarDays, CircleSlash, Plus, Repeat } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -121,107 +123,164 @@ export function AdminCommunityEventsPage() {
       {(events.isError || series.isError || zone.isError || rts.isError) && (
         <Alert variant="danger" title={t('events.load_error')} />
       )}
-      <section aria-labelledby="event-list-heading" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="event-list-heading" className="text-lg font-semibold">
-            {history ? t('events.history') : t('events.upcoming')}
-          </h2>
-          <Button variant="outline" aria-pressed={history} onClick={() => setHistory(!history)}>
-            {t('events.history')}
-          </Button>
-        </div>
-        {events.isSuccess && events.data.length === 0 && (
-          <EmptyState title={t('events.empty')} icon={<CalendarDays aria-hidden="true" />} />
-        )}
-        {events.isSuccess && events.data.length > 0 && (
-          <ul className="divide-y divide-divider rounded-lg border border-divider bg-surface">
-            {events.data.map((event) => (
-              <li
-                key={event.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
-                <div className="min-w-0 space-y-1">
-                  <Link
-                    className="sp-focus wrap-anywhere font-semibold underline"
-                    to="/kegiatan/$id"
-                    params={{ id: event.id }}
-                  >
-                    {event.title}
-                  </Link>
-                  {format && (
-                    <p className="text-sm text-text-muted">
-                      <time dateTime={event.start_at}>
-                        {format.format(new Date(event.start_at))}
-                      </time>
-                    </p>
-                  )}
-                  {event.status === 'cancelled' && (
-                    <p className="text-sm text-text-muted">{t('events.cancelled')}</p>
-                  )}
-                </div>
-                {event.status === 'scheduled' && mayEdit(event) && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => setEditor({ event })}
-                      aria-label={t('events.edit_named', { title: event.title })}
-                    >
-                      {t('events.edit')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => openCancel({ event })}
-                      aria-label={t('events.cancel_named', { title: event.title })}
-                    >
-                      {t('events.cancel')}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section aria-labelledby="event-series-heading" className="space-y-3">
-        <h2 id="event-series-heading" className="text-lg font-semibold">
-          {t('events.series')}
-        </h2>
-        {series.isSuccess && series.data.length === 0 && (
-          <p className="text-text-muted">{t('events.no_series')}</p>
-        )}
-        {series.isSuccess &&
-          series.data.map((row) => (
-            <Card key={row.id} className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <h3 className="wrap-anywhere font-semibold">{row.title}</h3>
-                <p className="text-sm text-text-muted">
-                  {t('events.frequency.' + row.frequency)} · {row.start_time.slice(0, 5)}
-                </p>
-                {!row.is_active && (
-                  <p className="text-sm text-text-muted">{t('events.series_stopped')}</p>
-                )}
-              </div>
-              {row.is_active && mayEdit(row) && (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setEditor({ series: row })}
-                    aria-label={t('events.edit_named', { title: row.title })}
-                  >
-                    {t('events.edit')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => openCancel({ series: row })}
-                    aria-label={t('events.stop_named', { title: row.title })}
-                  >
-                    {t('events.stop')}
-                  </Button>
-                </div>
-              )}
-            </Card>
-          ))}
-      </section>
+      {events.isSuccess && series.isSuccess && (
+        <StatGrid className="xl:grid-cols-3">
+          <StatCard
+            label={t('events.stat_scheduled')}
+            value={events.data.filter((event) => event.status === 'scheduled').length}
+            icon={CalendarDays}
+            tone="info"
+          />
+          <StatCard
+            label={t('events.stat_cancelled')}
+            value={events.data.filter((event) => event.status === 'cancelled').length}
+            icon={CircleSlash}
+          />
+          <StatCard
+            label={t('events.stat_series')}
+            value={series.data.filter((row) => row.is_active).length}
+            icon={Repeat}
+            tone="success"
+          />
+        </StatGrid>
+      )}
+      {events.isSuccess && (
+        <DataPanel
+          title={history ? t('events.history') : t('events.upcoming')}
+          count={events.data.length}
+          flush={events.data.length > 0}
+          actions={
+            <Button variant="outline" aria-pressed={history} onClick={() => setHistory(!history)}>
+              {t('events.history')}
+            </Button>
+          }
+        >
+          {events.data.length === 0 && (
+            <EmptyState title={t('events.empty')} icon={<CalendarDays aria-hidden="true" />} />
+          )}
+          {events.data.length > 0 && (
+            <div {...scrollRegionProps(t('events.table_label'))}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('events.col_event')}</th>
+                    <th scope="col">{t('events.col_time')}</th>
+                    <th scope="col">{t('events.col_status')}</th>
+                    <th scope="col">{t('events.col_actions')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {events.data.map((event) => (
+                    <tr key={event.id}>
+                      <td data-label={t('events.col_event')} className="min-w-0">
+                        <Link
+                          className="sp-focus wrap-anywhere font-semibold underline"
+                          to="/kegiatan/$id"
+                          params={{ id: event.id }}
+                        >
+                          {event.title}
+                        </Link>
+                      </td>
+                      <td data-label={t('events.col_time')}>
+                        {format ? (
+                          <time dateTime={event.start_at} className="text-sm text-text-muted">
+                            {format.format(new Date(event.start_at))}
+                          </time>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+                      <td data-label={t('events.col_status')} className="text-sm text-text-muted">
+                        {event.status === 'cancelled'
+                          ? t('events.cancelled')
+                          : t('events.status_scheduled')}
+                      </td>
+                      <td data-label={t('events.col_actions')}>
+                        {event.status === 'scheduled' && mayEdit(event) ? (
+                          <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+                            <Button
+                              variant="outline"
+                              onClick={() => setEditor({ event })}
+                              aria-label={t('events.edit_named', { title: event.title })}
+                            >
+                              {t('events.edit')}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              onClick={() => openCancel({ event })}
+                              aria-label={t('events.cancel_named', { title: event.title })}
+                            >
+                              {t('events.cancel')}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </DataPanel>
+      )}
+      {series.isSuccess && (
+        <DataPanel
+          title={t('events.series')}
+          count={series.data.length}
+          flush={series.data.length > 0}
+        >
+          {series.data.length === 0 && <p className="text-text-muted">{t('events.no_series')}</p>}
+          {series.data.length > 0 && (
+            <div {...scrollRegionProps(t('events.series_table_label'))}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('events.col_series')}</th>
+                    <th scope="col">{t('events.col_schedule')}</th>
+                    <th scope="col">{t('events.col_status')}</th>
+                    <th scope="col">{t('events.col_actions')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {series.data.map((row) => (
+                    <tr key={row.id}>
+                      <td data-label={t('events.col_series')} className="min-w-0">
+                        <span className="wrap-anywhere font-semibold">{row.title}</span>
+                      </td>
+                      <td data-label={t('events.col_schedule')} className="text-sm text-text-muted">
+                        {t('events.frequency.' + row.frequency)} · {row.start_time.slice(0, 5)}
+                      </td>
+                      <td data-label={t('events.col_status')} className="text-sm text-text-muted">
+                        {row.is_active ? t('events.series_active') : t('events.series_stopped')}
+                      </td>
+                      <td data-label={t('events.col_actions')}>
+                        {row.is_active && mayEdit(row) ? (
+                          <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+                            <Button
+                              variant="outline"
+                              onClick={() => setEditor({ series: row })}
+                              aria-label={t('events.edit_named', { title: row.title })}
+                            >
+                              {t('events.edit')}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              onClick={() => openCancel({ series: row })}
+                              aria-label={t('events.stop_named', { title: row.title })}
+                            >
+                              {t('events.stop')}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </DataPanel>
+      )}
       <Dialog
         open={Boolean(editor)}
         onOpenChange={(open) => {

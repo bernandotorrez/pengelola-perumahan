@@ -3,6 +3,8 @@ import { addMonths, parseISO } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CalendarDays, CircleAlert, Users } from '@/components/icons';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -12,7 +14,7 @@ import { toAppError } from '@/lib/errors';
 import { formatPeriod } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
 import { readScheduleOptions, readSecurityRoster, type RosterShift } from './api';
-import { getRosterRange, localDate } from './calendar';
+import { findConsecutiveShifts, getRosterRange, localDate } from './calendar';
 import { AssignShiftDialog, CopyScheduleDialog } from './ScheduleDialogs';
 import { ScheduleGrid } from './ScheduleGrid';
 import { ScheduleSettings } from './ScheduleSettings';
@@ -45,6 +47,8 @@ export function SecuritySchedulePage() {
     enabled: Boolean(estateId),
   });
   const error = options.error ?? roster.error;
+  const monthShifts = roster.data?.filter((shift) => shift.shift_date.startsWith(monthStart.slice(0, 7))) ?? [];
+  const warningIds = findConsecutiveShifts(roster.data ?? []);
 
   function refreshRoster() {
     void queryClient.invalidateQueries({ queryKey: ['security-roster', estateId] });
@@ -92,6 +96,23 @@ export function SecuritySchedulePage() {
       {error && <Alert variant="danger">{t(toAppError(error).messageKey)}</Alert>}
       {(options.isPending || roster.isPending) && <p role="status">{t('securitySchedule.loading')}</p>}
       {copyResult && <Alert variant="info">{copyResult}</Alert>}
+      {roster.data && (
+        <StatGrid className="xl:grid-cols-3">
+          <StatCard label={t('securitySchedule.statShifts')} value={monthShifts.length} icon={CalendarDays} />
+          <StatCard
+            label={t('securitySchedule.statOfficers')}
+            value={new Set(monthShifts.map((shift) => shift.user_id)).size}
+            icon={Users}
+            tone="info"
+          />
+          <StatCard
+            label={t('securitySchedule.statConsecutive')}
+            value={monthShifts.filter((shift) => warningIds.has(shift.shift_id)).length}
+            icon={CircleAlert}
+            tone="warning"
+          />
+        </StatGrid>
+      )}
       {options.data && roster.data && (
         <ScheduleGrid
           month={month}

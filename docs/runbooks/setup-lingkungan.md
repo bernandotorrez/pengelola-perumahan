@@ -46,6 +46,10 @@
 
 Untuk retensi foto tamu Fase 2, simpan URL API proyek Supabase dalam Vault dengan nama `supabase_project_url`. Gunakan nilai `internal_function_secret` di Vault yang sama dengan `INTERNAL_FUNCTION_SECRET` di Edge Functions. Job `visitor_photo_retention` mencoba ulang penghapusan foto yang masih ada di antrean setiap hari.
 
+Retensi foto absensi security (6 bulan, T4.07) memakai **dua secret Vault yang sama** (`supabase_project_url`, `internal_function_secret`) dan tidak butuh secret baru. Deploy Edge Function `attendance-retention` (`supabase functions deploy attendance-retention --no-verify-jwt`; `verify_jwt=false` sudah ada di `supabase/config.jsonc`) dengan secret fungsi `INTERNAL_FUNCTION_SECRET` yang sama. Cron `attendance_photo_retirement` (03:15 WIB) mengosongkan path dan mengantre; `attendance_photo_retention` (03:50 WIB) memanggil fungsi hanya bila antrean berisi dan kedua secret ada. Bila secret belum diisi, antrean menumpuk (foto tetap tidak terbaca) sampai secret ada.
+
+Peringatan "login dari perangkat baru" memakai cron `login_device_scan` (tiap 5 menit) yang hanya membaca `auth.sessions`; tidak ada secret atau pengaturan tambahan. Pastikan ekstensi `pg_cron` aktif di proyek hosted.
+
 ## D. Notifikasi push web (T2.03) 👤
 
 Kode web push mati sendiri selama variabel `VITE_FIREBASE_*` kosong. Halaman Notifikasi → Preferensi menampilkan "belum dikonfigurasi" dan paket `firebase` tidak pernah diunduh. Pengiriman server (`send-push`) memakai FCM HTTP v1 dengan service account; cron `push_dispatch` (tiap menit) memanggilnya hanya bila Vault berisi `supabase_project_url` dan `internal_function_secret`.

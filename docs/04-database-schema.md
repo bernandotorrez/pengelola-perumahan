@@ -457,6 +457,33 @@ create index sensitive_access_logs_estate_time_idx on public.sensitive_access_lo
 create index sensitive_access_logs_resident_idx on public.sensitive_access_logs (resident_id);
 create index sensitive_access_logs_actor_idx on public.sensitive_access_logs (actor_id, created_at desc);
 
+-- Log ekspor massal (migration 20261214010100). Terisi hanya lewat RPC log_data_export; RLS: SELECT super_admin + aal2.
+create table public.data_export_logs (
+  id bigint generated always as identity primary key,
+  estate_id uuid not null references public.estates(id),
+  actor_id uuid not null references auth.users(id),
+  kind text not null check (kind ~ '^[a-z_]{3,40}$'),   -- residents_excel | finance_excel | finance_pdf | compliance_excel | compliance_pdf
+  row_count integer not null check (row_count between 0 and 1000000),
+  created_at timestamptz not null default now()
+);
+create index data_export_logs_estate_time_idx on public.data_export_logs (estate_id, created_at desc);
+create index data_export_logs_actor_time_idx on public.data_export_logs (actor_id, created_at desc);
+
+-- Perangkat login yang pernah terlihat (migration 20261214010200), schema private, tanpa grant ke klien.
+-- Hanya label kasar dan hash-nya; IP dan user agent mentah tidak disimpan.
+create table private.login_devices (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  fingerprint text not null,            -- sha256(label)
+  estate_id uuid not null references public.estates(id),
+  label text not null,                  -- mis. 'Chrome di Windows'
+  first_seen_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),
+  is_baseline boolean not null default false,   -- perangkat pertama akun (diam-diam)
+  alert boolean not null default false,         -- perangkat baru pada akun pengurus/security/super_admin
+  primary key (user_id, fingerprint)
+);
+-- private.login_device_scan_state (kursor pemindaian), private.retired_attendance_photos (antrean hapus foto absensi)
+
 create table public.job_runs (
   id bigint generated always as identity primary key,
   job_name text not null,
@@ -1689,7 +1716,9 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 | Data | Retensi | Mekanisme |
 |---|---|---|
 | Data pribadi tamu dalam riwayat dan kartu kunjungan | 12 bulan | Cron bulanan menghapus identitas di log dan kartu yang kedaluwarsa, serta menandai `visitor_logs.anonymized_at`. Foto dalam antrean kehilangan akses dan dihapus dari Storage lewat Edge Function. |
-| Foto absensi security | 6 bulan | cron hapus objek storage + null-kan path (belum diimplementasi; butuh Edge Function seperti `visitor-retention`) |
+| Foto absensi security | 6 bulan setelah `security_shifts.end_at` | Cron harian `attendance_photo_retirement` (`private.retire_attendance_photos`): mengosongkan `check_in_photo_path`/`check_out_photo_path`, memasukkan path ke antrean `private.retired_attendance_photos` (foto antrean langsung tidak terbaca lewat policy `security_attendance_select`). Cron `attendance_photo_retention` memanggil Edge Function `attendance-retention` yang menghapus objek lewat Storage API lalu mengonfirmasi antrean. Baris absensi (status, jam, lokasi check-in) tetap |
+| Log ekspor data (`data_export_logs`) | 5 tahun | mengikuti audit log; append-only (belum ada job purge, sama seperti `audit_logs`) |
+| Perangkat login (`private.login_devices`) | selama akun aktif | label peramban+OS dan sidik SHA-256 saja; dihapus oleh trigger saat `profiles.anonymized_at` terisi |
 | Warga pindah (`residents` di KK `moved_out`) | 12 bulan setelah `left_at` (atau `move_out_date` KK bila `left_at` kosong) | `private.anonymize_moved_out_residents` (job `data_retention`): null-kan NIK, HP, agama, pekerjaan, nama panggilan, tanggal lahir → tahun saja; hapus identitas terenkripsi; nama dipertahankan untuk riwayat keuangan |
 | Notifikasi | 6 bulan | job `cleanup_notifications` mingguan (`private.cleanup_notifications`) |
 | Bukti transfer | 5 tahun | (kebutuhan audit keuangan) |

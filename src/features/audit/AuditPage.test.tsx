@@ -153,6 +153,28 @@ describe('AuditPage', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Muat lebih banyak' })).not.toBeInTheDocument());
   });
 
+  it('shows bulk export and new device alerts with their own wording', async () => {
+    const base = {
+      severity: 'medium' as const,
+      alert_date: '2026-12-12',
+      actor_id: 'user-3',
+      actor_name: 'Bu Bendahara',
+      first_at: '2026-12-12T01:00:00+00:00',
+      last_at: '2026-12-12T02:00:00+00:00',
+    };
+    vi.mocked(api.listSecurityAlerts).mockResolvedValueOnce([
+      { ...base, alert_key: 'bulk_export:user-3:2026-12-12', kind: 'bulk_export', event_count: 7 },
+      { ...base, alert_key: 'new_device:user-3:2026-12-12', kind: 'new_device', event_count: 1 },
+    ]);
+    renderPage();
+
+    const exportRow = (await screen.findByText('Ekspor data massal')).closest('tr') as HTMLElement;
+    expect(within(exportRow).getByText('Bu Bendahara')).toBeInTheDocument();
+    expect(within(exportRow).getByText('7')).toBeInTheDocument();
+    expect(within(exportRow).getByText(/Lebih dari 5 ekspor atau 3\.000 baris/)).toBeInTheDocument();
+    expect(screen.getByText('Login dari perangkat baru')).toBeInTheDocument();
+  });
+
   it('shows the empty alert state', async () => {
     vi.mocked(api.listSecurityAlerts).mockResolvedValueOnce([]);
     renderPage();

@@ -52,3 +52,20 @@ export function mapAnonymizeError(error: { code?: string; message?: string }): D
   if (error.message === 'common.not_found') return { status: 404, error: 'common.not_found' };
   return { status: 500, error: 'privacy_tools.delete_failed' };
 }
+
+export type ExportFailure = { status: number; error: string; retryAfterSeconds?: number };
+
+/**
+ * Maps an RPC error from export_my_data to an HTTP failure. The rate-limit error carries the seconds until the
+ * next export in its detail field; it is clamped so a bad value can never produce an absurd Retry-After.
+ */
+export function mapExportError(error: { code?: string; message?: string; details?: string | null }): ExportFailure {
+  if (error.code === '42501') return { status: 401, error: 'errors.forbidden' };
+  if (error.message === 'privacy_tools.export_rate_limited') {
+    const seconds = Number.parseInt(error.details ?? '', 10);
+    const retryAfterSeconds = Number.isFinite(seconds) ? Math.min(Math.max(seconds, 1), 3600) : 3600;
+    return { status: 429, error: 'privacy_tools.export_rate_limited', retryAfterSeconds };
+  }
+  if (error.message === 'common.not_found') return { status: 404, error: 'common.not_found' };
+  return { status: 500, error: 'privacy_tools.export_failed' };
+}

@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera } from '@/components/icons';
+import { Camera, CircleSlash, Eye, Lock } from '@/components/icons';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -112,42 +114,85 @@ export function AdminCamerasPage() {
       ) : cameras.data.length === 0 ? (
         <EmptyState title={t('cctv.empty_admin')} icon={<Camera aria-hidden="true" />} />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {cameras.data.map((camera) => (
-            <li key={camera.id}>
-              <Card className="space-y-3">
-                <div className="space-y-1 break-words">
-                  <CardTitle>{camera.name}</CardTitle>
-                  {camera.location_text && <CardDescription>{camera.location_text}</CardDescription>}
-                  <CardDescription>
-                    {[
-                      t(`cctv.${camera.visibility}`),
-                      t(camera.is_active ? 'cctv.active' : 'cctv.inactive'),
-                      camera.block_id && blockNames.get(camera.block_id),
-                    ].filter(Boolean).join(' · ')}
-                  </CardDescription>
-                </div>
-                {canManage && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={(event) => openEditor(camera, event.currentTarget)}>
-                      {t('common.edit')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={(event) => {
-                        dialogTrigger.current = event.currentTarget;
-                        remove.reset();
-                        setRemoving(camera);
-                      }}
-                    >
-                      {t('common.delete')}
-                    </Button>
-                  </div>
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <StatGrid>
+            <StatCard label={t('cctv.stat_total')} value={cameras.data.length} icon={Camera} />
+            <StatCard
+              label={t('cctv.stat_public')}
+              value={cameras.data.filter((camera) => camera.visibility === 'public').length}
+              icon={Eye}
+              tone="info"
+            />
+            <StatCard
+              label={t('cctv.stat_internal')}
+              value={cameras.data.filter((camera) => camera.visibility === 'internal').length}
+              icon={Lock}
+              tone="warning"
+            />
+            <StatCard
+              label={t('cctv.stat_inactive')}
+              value={cameras.data.filter((camera) => !camera.is_active).length}
+              icon={CircleSlash}
+            />
+          </StatGrid>
+          <DataPanel title={t('cctv.list_title')} count={cameras.data.length} flush>
+            <div {...scrollRegionProps(t('cctv.table_label'))}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('cctv.col_camera')}</th>
+                    <th scope="col">{t('cctv.col_location')}</th>
+                    <th scope="col">{t('cctv.col_visibility')}</th>
+                    <th scope="col">{t('cctv.col_status')}</th>
+                    {canManage && <th scope="col">{t('cctv.col_actions')}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {cameras.data.map((camera) => (
+                    <tr key={camera.id}>
+                      <td data-label={t('cctv.col_camera')} className="font-semibold break-words">
+                        {camera.name}
+                      </td>
+                      <td data-label={t('cctv.col_location')} className="break-words">
+                        {[camera.location_text, camera.block_id && blockNames.get(camera.block_id)]
+                          .filter(Boolean)
+                          .join(' · ') || '-'}
+                      </td>
+                      <td data-label={t('cctv.col_visibility')}>{t(`cctv.${camera.visibility}`)}</td>
+                      <td data-label={t('cctv.col_status')}>
+                        {t(camera.is_active ? 'cctv.active' : 'cctv.inactive')}
+                      </td>
+                      {canManage && (
+                        <td data-label={t('cctv.col_actions')}>
+                          <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={(event) => openEditor(camera, event.currentTarget)}
+                            >
+                              {t('common.edit')}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(event) => {
+                                dialogTrigger.current = event.currentTarget;
+                                remove.reset();
+                                setRemoving(camera);
+                              }}
+                            >
+                              {t('common.delete')}
+                            </Button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </DataPanel>
+        </>
       )}
       <Dialog open={canManage && editor !== null} onOpenChange={(open) => !open && !save.isPending && setEditor(null)}>
         <DialogContent onCloseAutoFocus={returnFocus}>

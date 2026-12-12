@@ -112,6 +112,7 @@ describe('DocumentsPage (resident)', () => {
     expect(screen.queryByRole('button', { name: /Ubah /i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Arsipkan/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Akses' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Tampilkan arsip' })).not.toBeInTheDocument();
   });
 
   it('searches with a debounced query and shows the filtered empty state', async () => {

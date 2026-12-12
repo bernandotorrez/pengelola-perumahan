@@ -1,11 +1,21 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Coins, Download, FileSpreadsheet, Lock, Receipt, TrendingUp, Wallet } from '@/components/icons';
+import {
+  ArrowLeft,
+  Coins,
+  Download,
+  FileSpreadsheet,
+  Lock,
+  Receipt,
+  TrendingUp,
+  Wallet,
+} from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -18,14 +28,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/features/auth/useAuth';
 import { listDocumentFolders, uploadDocumentFile } from '@/features/documents/api';
+import { logDataExport } from '@/lib/dataExportLog';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
-import {
-  closeFinancePeriod,
-  getFinanceReportData,
-  previewFinancePeriod,
-} from './api';
+import { closeFinancePeriod, getFinanceReportData, previewFinancePeriod } from './api';
+import { countFinanceReportRows } from './exportRowCount';
 import type { ReportKind } from './FinanceReportPdf';
 
 function currentMonth(): string {
@@ -73,6 +81,7 @@ export function FinanceReportsPage() {
     try {
       const { generateFinanceReportPdfBlob } = await import('./FinanceReportPdf');
       const blob = await generateFinanceReportPdfBlob(report, kind);
+      void logDataExport('finance_pdf', countFinanceReportRows(report, kind));
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -209,7 +218,11 @@ export function FinanceReportsPage() {
 
       {report ? (
         <StatGrid>
-          <StatCard label="Saldo awal" value={<Money amount={cashTotals.opening} />} icon={Wallet} />
+          <StatCard
+            label="Saldo awal"
+            value={<Money amount={cashTotals.opening} />}
+            icon={Wallet}
+          />
           <StatCard
             label="Pemasukan"
             value={<Money amount={cashTotals.totalIn} />}
@@ -250,7 +263,7 @@ export function FinanceReportsPage() {
               <CardHeader>
                 <CardTitle className="text-base">Saldo Awal & Akhir per Akun Kas</CardTitle>
               </CardHeader>
-              <CardContent className="overflow-x-auto">
+              <CardContent {...scrollRegionProps('Tabel laporan keuangan', 'pt-4')}>
                 <table className="sp-table">
                   <thead>
                     <tr>
@@ -263,7 +276,10 @@ export function FinanceReportsPage() {
                   </thead>
                   <tbody>
                     {report.cash_flow.map((acc) => (
-                      <tr key={acc.cash_account_id} className="border-b border-divider last:border-b-0">
+                      <tr
+                        key={acc.cash_account_id}
+                        className="border-b border-divider last:border-b-0"
+                      >
                         <td className="font-medium">{acc.name}</td>
                         <td className="num">
                           <Money amount={acc.opening_balance} />
@@ -287,7 +303,7 @@ export function FinanceReportsPage() {
 
           <TabsContent value="daily_ledger">
             <Card>
-              <CardContent className="pt-4 overflow-x-auto">
+              <CardContent {...scrollRegionProps('Tabel laporan keuangan', 'pt-4')}>
                 <table className="sp-table">
                   <thead>
                     <tr>
@@ -319,7 +335,7 @@ export function FinanceReportsPage() {
 
           <TabsContent value="ipl_recap">
             <Card>
-              <CardContent className="pt-4 overflow-x-auto">
+              <CardContent {...scrollRegionProps('Tabel laporan keuangan', 'pt-4')}>
                 <table className="sp-table">
                   <thead>
                     <tr>
@@ -331,7 +347,10 @@ export function FinanceReportsPage() {
                   </thead>
                   <tbody>
                     {report.ipl_recap.map((r) => (
-                      <tr key={`${r.rt_number}-${r.block_code}`} className="border-b border-divider last:border-b-0">
+                      <tr
+                        key={`${r.rt_number}-${r.block_code}`}
+                        className="border-b border-divider last:border-b-0"
+                      >
                         <td className="font-medium">
                           RT {String(r.rt_number).padStart(2, '0')} · Blok {r.block_code}
                         </td>
@@ -352,7 +371,7 @@ export function FinanceReportsPage() {
 
           <TabsContent value="arrears">
             <Card>
-              <CardContent className="pt-4 overflow-x-auto">
+              <CardContent {...scrollRegionProps('Tabel laporan keuangan', 'pt-4')}>
                 <table className="sp-table">
                   <thead>
                     <tr>
@@ -381,7 +400,7 @@ export function FinanceReportsPage() {
 
           <TabsContent value="levies_recap">
             <Card>
-              <CardContent className="pt-4 overflow-x-auto">
+              <CardContent {...scrollRegionProps('Tabel laporan keuangan', 'pt-4')}>
                 <table className="sp-table">
                   <thead>
                     <tr>

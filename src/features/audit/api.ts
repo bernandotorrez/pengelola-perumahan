@@ -29,6 +29,8 @@ export const ALERT_KINDS = [
   'void_burst',
   'self_approved_payment',
   'panic_cancel_burst',
+  'bulk_export',
+  'new_device',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 

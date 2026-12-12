@@ -224,6 +224,7 @@ export const SECURITY_NAV: NavGroup[] = [
     ],
   },
   direct('schedule', { to: '/security/jadwal', labelKey: 'my_schedule', icon: CalendarDays }),
+  direct('maintenance', { to: '/security/perawatan', labelKey: 'report_problem', icon: Wrench }),
 ];
 
 export const NAV_BY_AREA: Record<NavArea, NavGroup[]> = {

@@ -1,14 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Store } from '@/components/icons';
+import { Clock, Store } from '@/components/icons';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
+import { formatDate } from '@/lib/format';
 import { listBusinessesForReview, moderateBusiness } from './api';
 import { BusinessDetails } from './BusinessDetails';
 import { BusinessDialog } from './BusinessDialog';
@@ -74,37 +78,58 @@ export function AdminBusinessesPage() {
         <EmptyState title={t('umkm.no_reviews')} icon={<Store aria-hidden="true" />} />
       ) : (
         <>
-          <FormField label={t('umkm.review_queue')}>
-            <select
-              value={selected.id}
-              onChange={(event) => setSelectedId(event.target.value)}
-              disabled={review.isPending}
-              className="sp-field sm:w-auto sm:max-w-full"
-            >
-              {queue.data.map((business) => (
-                <option value={business.id} key={business.id}>
-                  {business.name}
-                </option>
-              ))}
-            </select>
-          </FormField>
-          <h2 className="break-words text-lg font-bold">{selected.name}</h2>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={review.isPending}
-              onClick={(event) => open('active', event.currentTarget)}
-            >
-              {t('umkm.approve')}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={review.isPending}
-              onClick={(event) => open('rejected', event.currentTarget)}
-            >
-              {t('umkm.reject')}
-            </Button>
-          </div>
-          <BusinessDetails business={selected} />
+          <StatGrid className="xl:grid-cols-2">
+            <StatCard
+              label={t('umkm.stat_waiting')}
+              value={queue.data.length}
+              icon={Store}
+              tone="warning"
+            />
+            <StatCard
+              label={t('umkm.stat_oldest')}
+              value={formatDate(queue.data[0]?.updated_at ?? '')}
+              icon={Clock}
+              tone="info"
+            />
+          </StatGrid>
+          <FilterBar label={t('umkm.review_filters')}>
+            <FormField label={t('umkm.review_queue')}>
+              <select
+                value={selected.id}
+                onChange={(event) => setSelectedId(event.target.value)}
+                disabled={review.isPending}
+                className="sp-field sm:w-auto sm:max-w-full"
+              >
+                {queue.data.map((business) => (
+                  <option value={business.id} key={business.id}>
+                    {business.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          </FilterBar>
+          <DataPanel
+            title={selected.name}
+            actions={
+              <>
+                <Button
+                  disabled={review.isPending}
+                  onClick={(event) => open('active', event.currentTarget)}
+                >
+                  {t('umkm.approve')}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={review.isPending}
+                  onClick={(event) => open('rejected', event.currentTarget)}
+                >
+                  {t('umkm.reject')}
+                </Button>
+              </>
+            }
+          >
+            <BusinessDetails business={selected} />
+          </DataPanel>
         </>
       )}
       {decision && selected && (

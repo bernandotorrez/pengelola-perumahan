@@ -10,8 +10,12 @@ export type VendorDraft = Pick<
 export type VendorContract = Tables<'vendor_contracts'>;
 export type ContractDraft = Pick<
   VendorContract,
-  'title' | 'value' | 'start_date' | 'end_date' | 'status' | 'reminder_days'
+  'title' | 'value' | 'start_date' | 'end_date' | 'status' | 'reminder_days' | 'document_id'
 >;
+/** The embedded document is null when it is archived or the caller may not read it (documents RLS). */
+export type ContractRow = VendorContract & {
+  documents: { title: string; file_path: string; file_name: string | null } | null;
+};
 export type BankAccount = Pick<
   Tables<'vendor_bank_accounts'>,
   'bank_name' | 'account_number' | 'account_holder'
@@ -73,10 +77,10 @@ export async function setVendorBank(vendorId: string, bank: BankAccount | null) 
   if (error) throw toAppError(error);
 }
 
-export async function listContracts(estateId: string, vendorId: string) {
+export async function listContracts(estateId: string, vendorId: string): Promise<ContractRow[]> {
   const { data, error } = await supabase
     .from('vendor_contracts')
-    .select('*')
+    .select('*, documents(title, file_path, file_name)')
     .eq('estate_id', estateId)
     .eq('vendor_id', vendorId)
     .order('start_date', { ascending: false });

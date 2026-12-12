@@ -1,11 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Building2, Lock, Plus, Wallet } from '@/components/icons';
+import { Building2, CircleCheck, Coins, Lock, Plus, ShieldCheck, Wallet } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -205,6 +208,11 @@ export function CashAccountsPage() {
   );
   const accounts = accountsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
+  const activeAccounts = accounts.filter((a) => a.is_active);
+  const totalBalance = activeAccounts.reduce(
+    (sum, a) => sum + (balanceMap.get(a.id) ?? a.opening_balance),
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -223,6 +231,33 @@ export function CashAccountsPage() {
           </div>
         }
       />
+
+      {accountsQuery.isSuccess && accounts.length > 0 ? (
+        <StatGrid>
+          {/* A single account already shows its balance on its own card. */}
+          {activeAccounts.length > 1 ? (
+            <StatCard
+              label="Total saldo kas aktif"
+              value={<Money amount={totalBalance} />}
+              icon={Coins}
+              tone="success"
+            />
+          ) : null}
+          <StatCard label="Akun kas aktif" value={activeAccounts.length} icon={Wallet} />
+          <StatCard
+            label="Tujuan pembayaran warga"
+            value={activeAccounts.filter((a) => a.is_payment_destination).length}
+            icon={ShieldCheck}
+            tone="info"
+          />
+          <StatCard
+            label="Kategori aktif"
+            value={categories.filter((c) => c.is_active).length}
+            icon={CircleCheck}
+            tone="neutral"
+          />
+        </StatGrid>
+      ) : null}
 
       {accountsQuery.isLoading ? (
         <Skeleton className="h-36 w-full" />
@@ -274,11 +309,8 @@ export function CashAccountsPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Pengaturan Keuangan</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <DataPanel title="Pengaturan Keuangan">
+          <div>
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <FormField label="Tanggal jatuh tempo IPL (1–28)" required>
                 <Input
@@ -332,14 +364,15 @@ export function CashAccountsPage() {
                 Simpan Pengaturan
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </DataPanel>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Kategori Pemasukan & Pengeluaran</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <DataPanel
+          title="Kategori Pemasukan & Pengeluaran"
+          count={categories.length}
+          className="self-start"
+        >
+          <div className="space-y-4">
             <form onSubmit={handleAddCategory} className="flex flex-wrap gap-2">
               <Select
                 value={catDirection}
@@ -365,38 +398,48 @@ export function CashAccountsPage() {
               </Button>
             </form>
 
-            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-              {categories.map((cat) => (
-                <div
-                  key={cat.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-divider px-3 py-2 text-sm"
-                >
-                  <div>
-                    <span className="font-medium text-text">{cat.name}</span>{' '}
-                    <span className="text-xs text-text-muted">
-                      ({cat.direction === 'in' ? 'Masuk' : 'Keluar'})
-                    </span>
-                  </div>
-                  {cat.is_system ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-text-muted">
-                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      Sistem
-                    </span>
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleToggleCategory(cat.id, !cat.is_active)}
-                    >
-                      {cat.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                    </Button>
-                  )}
-                </div>
-              ))}
+            <div {...scrollRegionProps('Tabel kategori kas', 'max-h-72 overflow-y-auto')}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Jenis</th>
+                    <th scope="col">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {categories.map((cat) => (
+                    <tr key={cat.id}>
+                      <td data-label="Kategori" className="font-medium text-text">
+                        {cat.name}
+                      </td>
+                      <td data-label="Jenis" className="text-sm text-text-muted">
+                        ({cat.direction === 'in' ? 'Masuk' : 'Keluar'})
+                      </td>
+                      <td data-label="Aksi">
+                        {cat.is_system ? (
+                          <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                            Sistem
+                          </span>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleToggleCategory(cat.id, !cat.is_active)}
+                          >
+                            {cat.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </DataPanel>
       </div>
 
       <Dialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>

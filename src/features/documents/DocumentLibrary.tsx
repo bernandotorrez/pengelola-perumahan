@@ -1,8 +1,8 @@
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Archive, Download, Eye, FileText, History, Pencil, Upload } from '@/components/icons';
+import { Archive, ArchiveRestore, Download, Eye, FileText, History, Pencil, Upload } from '@/components/icons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
@@ -19,9 +19,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/format';
 import {
+  listArchivedDocuments,
   listDocumentFolders,
   listDocumentYears,
   searchDocuments,
+  type ArchivedDocumentItem,
   type DocumentFolderRow,
   type DocumentItem,
 } from './api';
@@ -38,6 +40,10 @@ export interface DocumentManageActions {
   onEdit: (doc: DocumentItem) => void;
   onNewVersion: (doc: DocumentItem) => void;
   onArchive: (doc: DocumentItem) => void;
+  /** Present for roles that may restore archived documents; enables the "Tampilkan arsip" toggle. */
+  onRestore?: (doc: ArchivedDocumentItem) => void;
+  /** Id of the document being restored right now. */
+  restoringId?: string | null;
 }
 
 function useDebounced(value: string, delay: number): string {
@@ -77,6 +83,7 @@ export function DocumentLibrary({
   const [searchText, setSearchText] = useState('');
   const [folderId, setFolderId] = useState(ALL);
   const [year, setYear] = useState(ALL);
+  const [showArchived, setShowArchived] = useState(false);
   const query = useDebounced(searchText.trim(), SEARCH_DEBOUNCE_MS);
 
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
@@ -96,6 +103,14 @@ export function DocumentLibrary({
         folderId: folderId === ALL ? undefined : folderId,
         year: year === ALL ? undefined : Number(year),
       }),
+  });
+
+  const canRestore = Boolean(manage?.onRestore);
+  const archivedMode = canRestore && showArchived;
+  const archivedQuery = useQuery({
+    queryKey: ['documents', 'archived', folderId],
+    queryFn: () => listArchivedDocuments(folderId === ALL ? undefined : folderId),
+    enabled: archivedMode,
   });
 
   const folders = useMemo(() => foldersQuery.data ?? [], [foldersQuery.data]);
@@ -148,9 +163,28 @@ export function DocumentLibrary({
             ))}
           </SelectContent>
         </Select>
+        {canRestore ? (
+          <label className="flex min-h-[44px] items-center gap-3 self-end">
+            <input
+              className="sp-focus h-4 w-4 accent-action"
+              type="checkbox"
+              checked={showArchived}
+              onChange={(event) => setShowArchived(event.target.checked)}
+            />
+            {t('documents.filters.show_archived')}
+          </label>
+        ) : null}
       </FilterBar>
 
-      {docsQuery.isLoading ? (
+      {archivedMode ? (
+        <ArchivedDocuments
+          query={archivedQuery}
+          searchText={query}
+          year={year}
+          folderById={folderById}
+          manage={manage}
+        />
+      ) : docsQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : docsQuery.isError ? (
         <Alert
@@ -335,5 +369,120 @@ export function DocumentLibrary({
         onDownload={(path, fileName) => void download(path, fileName)}
       />
     </div>
+  );
+}
+
+function ArchivedDocuments({
+  query,
+  searchText,
+  year,
+  folderById,
+  manage,
+}: {
+  query: UseQueryResult<ArchivedDocumentItem[]>;
+  searchText: string;
+  year: string;
+  folderById: Map<string, DocumentFolderRow>;
+  manage: DocumentManageActions | undefined;
+}) {
+  const { t } = useTranslation();
+  const needle = searchText.toLowerCase();
+  const docs = (query.data ?? []).filter(
+    (doc) =>
+      (year === ALL ||
+        new Date(doc.doc_date ?? doc.created_at).getFullYear() === Number(year)) &&
+      (!needle ||
+        doc.title.toLowerCase().includes(needle) ||
+        doc.tags.some((tag) => tag.includes(needle))),
+  );
+
+  if (query.isLoading) return <Skeleton className="h-64 w-full" />;
+  if (query.isError) {
+    return (
+      <Alert
+        variant="danger"
+        title={t('documents.list.load_failed')}
+        action={
+          <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>
+            {t('common.retry')}
+          </Button>
+        }
+      >
+        {t('errors.unknown')}
+      </Alert>
+    );
+  }
+  if (docs.length === 0) {
+    return (
+      <EmptyState
+        icon={<Archive className="size-6" aria-hidden="true" />}
+        title={t('documents.archived.empty_title')}
+        description={t('documents.archived.empty_description')}
+      />
+    );
+  }
+  return (
+    <DataPanel
+      title={t('documents.archived.title')}
+      description={t('documents.archived.hint')}
+      count={docs.length}
+      flush
+    >
+      <p role="status" className="sr-only">
+        {t('documents.archived.result_count', { count: docs.length })}
+      </p>
+      <div {...scrollRegionProps('Tabel dokumen terarsip')}>
+        <table className="sp-table sp-table--stack">
+          <thead>
+            <tr>
+              <th scope="col">{t('documents.columns.document')}</th>
+              <th scope="col">{t('documents.columns.folder')}</th>
+              <th scope="col">{t('documents.archived.archived_on')}</th>
+              <th scope="col">{t('documents.columns.version')}</th>
+              <th scope="col">{t('documents.columns.actions')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {docs.map((doc) => {
+              const folder = folderById.get(doc.folder_id);
+              return (
+                <tr key={doc.id}>
+                  <td data-label={t('documents.columns.document')} className="min-w-0">
+                    <p className="font-semibold text-text">{doc.title}</p>
+                    {doc.description ? (
+                      <p className="line-clamp-2 text-sm text-text-muted">{doc.description}</p>
+                    ) : null}
+                  </td>
+                  <td data-label={t('documents.columns.folder')}>{folder?.name ?? '-'}</td>
+                  <td data-label={t('documents.archived.archived_on')} className="num">
+                    {formatDate(doc.archived_at)}
+                  </td>
+                  <td data-label={t('documents.columns.version')} className="num">
+                    v{doc.current_version} · {formatFileSize(doc.size_bytes)}
+                  </td>
+                  <td data-label={t('documents.columns.actions')}>
+                    {manage?.canManage(doc, folder) ? (
+                      <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          loading={manage.restoringId === doc.id}
+                          aria-label={t('documents.actions.restore_for', { title: doc.title })}
+                          onClick={() => manage.onRestore?.(doc)}
+                        >
+                          <ArchiveRestore className="size-3.5" aria-hidden="true" />
+                          <span>{t('documents.actions.restore')}</span>
+                        </Button>
+                      </div>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </DataPanel>
   );
 }

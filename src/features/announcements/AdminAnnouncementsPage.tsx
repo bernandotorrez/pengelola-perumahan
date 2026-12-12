@@ -1,14 +1,27 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bold, Italic, Link2, List, Megaphone, Pin, Plus } from '@/components/icons';
+import {
+  Bold,
+  CircleCheck,
+  CircleSlash,
+  Clock,
+  Italic,
+  Link2,
+  List,
+  Megaphone,
+  Pin,
+  Plus,
+} from '@/components/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { SafeMarkdown } from '@/components/common/SafeMarkdown';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -250,6 +263,7 @@ export function AdminAnnouncementsPage() {
   }
 
   const announcements = listQuery.data ?? [];
+  const countByStatus = (status: string) => announcements.filter((ann) => ann.status === status).length;
 
   return (
     <div className="space-y-6">
@@ -272,65 +286,93 @@ export function AdminAnnouncementsPage() {
           title="Belum ada pengumuman"
         />
       ) : (
-        <div className="space-y-3">
-          {announcements.map((ann) => (
-            <Card key={ann.id}>
-              <CardHeader className="pb-2">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {ann.is_pinned ? (
-                      <Pin className="h-4 w-4 shrink-0 text-action" aria-label="Disematkan" />
-                    ) : null}
-                    <CardTitle>{ann.title}</CardTitle>
-                  </div>
-                  <StatusBadge domain="publish" value={ann.status} />
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
-                <span>
-                  {t(`enums.announcement_category.${ann.category}`)} ·{' '}
-                  {ann.published_at
-                    ? `Terbit ${formatDateTime(ann.published_at)}`
-                    : ann.publish_at
-                      ? `Dijadwalkan ${formatDateTime(ann.publish_at)}`
-                      : `Dibuat ${formatDateTime(ann.created_at)}`}
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {ann.status === 'draft' ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handlePublishDraft(ann.id)}
-                    >
-                      Terbitkan
-                    </Button>
-                  ) : null}
-                  {ann.status === 'published' ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleOpenStats(ann.id, ann.title)}
-                    >
-                      Statistik Baca
-                    </Button>
-                  ) : null}
-                  {ann.status !== 'archived' ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleArchive(ann.id)}
-                    >
-                      Arsipkan
-                    </Button>
-                  ) : null}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <>
+          <StatGrid>
+            <StatCard
+              label="Terbit"
+              value={countByStatus('published')}
+              icon={CircleCheck}
+              tone="success"
+            />
+            <StatCard label="Dijadwalkan" value={countByStatus('scheduled')} icon={Clock} tone="info" />
+            <StatCard label="Draf" value={countByStatus('draft')} icon={Megaphone} tone="warning" />
+            <StatCard label="Diarsipkan" value={countByStatus('archived')} icon={CircleSlash} />
+          </StatGrid>
+          <DataPanel title="Daftar pengumuman" count={announcements.length} flush>
+            <div {...scrollRegionProps('Tabel pengumuman')}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">Judul</th>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Waktu</th>
+                    <th scope="col">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {announcements.map((ann) => (
+                    <tr key={ann.id}>
+                      <td data-label="Judul" className="min-w-0">
+                        <span className="flex items-center gap-2 font-semibold text-text">
+                          {ann.is_pinned ? (
+                            <Pin className="h-4 w-4 shrink-0 text-action" aria-label="Disematkan" />
+                          ) : null}
+                          {ann.title}
+                        </span>
+                      </td>
+                      <td data-label="Kategori">{t(`enums.announcement_category.${ann.category}`)}</td>
+                      <td data-label="Status">
+                        <StatusBadge domain="publish" value={ann.status} />
+                      </td>
+                      <td data-label="Waktu" className="text-sm text-text-muted">
+                        {ann.published_at
+                          ? `Terbit ${formatDateTime(ann.published_at)}`
+                          : ann.publish_at
+                            ? `Dijadwalkan ${formatDateTime(ann.publish_at)}`
+                            : `Dibuat ${formatDateTime(ann.created_at)}`}
+                      </td>
+                      <td data-label="Aksi">
+                        <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+                          {ann.status === 'draft' ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="primary"
+                              onClick={() => handlePublishDraft(ann.id)}
+                            >
+                              Terbitkan
+                            </Button>
+                          ) : null}
+                          {ann.status === 'published' ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenStats(ann.id, ann.title)}
+                            >
+                              Statistik Baca
+                            </Button>
+                          ) : null}
+                          {ann.status !== 'archived' ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleArchive(ann.id)}
+                            >
+                              Arsipkan
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </DataPanel>
+        </>
       )}
 
       <Dialog open={composeOpen} onOpenChange={setComposeOpen}>

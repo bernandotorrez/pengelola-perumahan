@@ -159,7 +159,7 @@ Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-firs
 | `/darurat`, `/darurat/$id` | Panic (kirim & status) | semua |
 | `/notifikasi`, `/akun`, `/akun/keamanan`, `/akun/privasi` | Akun | semua |
 | `/security` | Beranda security: shift, tombol Scan, Tamu manual, Panic aktif | security |
-| `/security/scan`, `/security/tamu`, `/security/tamu/baru`, `/security/panic/$id`, `/security/jadwal` | | security |
+| `/security/scan`, `/security/tamu`, `/security/tamu/baru`, `/security/panic/$id`, `/security/jadwal`, `/security/perawatan` | | security |
 | `/admin` | Dasbor pengurus | pengurus |
 | `/admin/warga`, `/admin/warga/verifikasi`, `/admin/warga/$householdId`, `/admin/struktur` (RT/blok/rumah), `/admin/statistik` | F01/F19 | |
 | `/admin/tagihan`, `/admin/tagihan/verifikasi`, `/admin/tagihan/tarif`, `/admin/iuran` | F12 | bendahara |

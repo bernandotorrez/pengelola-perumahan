@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import { buttonVariants as heroButtonVariants } from '@heroui/styles';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 import { Loader2 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +34,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean;
   loading?: boolean;
   loadingText?: string;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /**

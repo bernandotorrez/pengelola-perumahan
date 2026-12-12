@@ -430,4 +430,6 @@ Setiap halaman daftar/ringkasan memakai komponen di `src/components/dashboard/`:
 | `.sp-table` | Gaya tabel global (header lengket, hover, pemisah tipis). Tabel padat lain sudah memakainya. |
 | `.sp-table--stack` | Di bawah 768px baris tabel menjadi kartu berlabel (`data-label` wajib di setiap `td`); dipakai Daftar Warga dan Daftar Tagihan. |
 
+Halaman yang sudah memakai pola ini: Daftar Warga/Tagihan, tiket perawatan, vendor, dokumen, serta (2026-12-14) Buku Kas Harian, Kas & Rekening, pengumuman, kegiatan, aset, moderasi UMKM, CCTV, riwayat darurat (admin), struktur RT/blok/rumah, dan jadwal security (hanya baris KPI). Daftar yang berupa kartu foto (aset) tetap `<ul>` berisi kartu di dalam `DataPanel` agar judul item tetap heading; riwayat darurat area security tetap baris sentuh besar (≥56px), bukan tabel.
+
 Uji responsif: `e2e/responsive-sweep.spec.ts` membuka seluruh rute warga, security, dan admin di 320/768/1366 px dan memastikan tidak ada gulir horizontal.

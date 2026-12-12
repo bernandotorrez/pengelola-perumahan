@@ -38,6 +38,46 @@ describe('PrivacyTools', () => {
     expect(save).toHaveBeenCalledWith(exported, expect.stringMatching(/^data-saya-satupagar-\d{4}-\d{2}-\d{2}\.json$/));
   });
 
+  it('downloads the personal data as a PDF built in the browser', async () => {
+    const user = userEvent.setup();
+    const blob = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+    const build = vi.spyOn(api, 'buildMyDataPdf').mockResolvedValue(blob);
+    const save = vi.spyOn(api, 'saveBlobDownload').mockImplementation(() => undefined);
+    const saveJson = vi.spyOn(api, 'saveJsonDownload').mockImplementation(() => undefined);
+
+    renderTools();
+    await user.click(await screen.findByRole('button', { name: 'Unduh PDF' }));
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(build).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(blob, expect.stringMatching(/^data-saya-satupagar-\d{4}-\d{2}-\d{2}\.pdf$/));
+    expect(saveJson).not.toHaveBeenCalled();
+  });
+
+  it('explains the hourly limit when the export is rate limited', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'requestMyDataExport').mockRejectedValue(
+      new AppError('EXPORT_FAILED', 'privacy_tools.export_rate_limited'),
+    );
+
+    renderTools();
+    await user.click(await screen.findByRole('button', { name: 'Unduh data saya' }));
+
+    expect(await screen.findByText(/sudah mengunduh data 5 kali dalam satu jam/)).toBeInTheDocument();
+  });
+
+  it('shows the generic error when the PDF fails for another reason', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'buildMyDataPdf').mockRejectedValue(new Error('render failed'));
+    const save = vi.spyOn(api, 'saveBlobDownload').mockImplementation(() => undefined);
+
+    renderTools();
+    await user.click(await screen.findByRole('button', { name: 'Unduh PDF' }));
+
+    expect(await screen.findByText('Data gagal diunduh. Coba lagi.')).toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('shows an error when the export fails', async () => {
     const user = userEvent.setup();
     vi.spyOn(api, 'requestMyDataExport').mockRejectedValue(new AppError('EXPORT_FAILED', 'privacy_tools.export_failed'));

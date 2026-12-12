@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CashTransactionsPage } from './CashTransactionsPage';
@@ -101,5 +101,21 @@ describe('CashTransactionsPage', () => {
     expect(await screen.findByText('Perbaikan pompa air')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Setujui' }));
     expect(financeApi.decideCashTransaction).toHaveBeenCalledWith('tx-1', true);
+  });
+
+  it('summarises the loaded transactions and labels every table cell for the stacked layout', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <CashTransactionsPage />
+      </QueryClientProvider>,
+    );
+
+    const row = (await screen.findByText('Perbaikan pompa air')).closest('tr') as HTMLElement;
+    expect(screen.getByText('Menunggu persetujuan RW')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Tabel transaksi kas' })).toBeInTheDocument();
+    for (const cell of within(row).getAllByRole('cell')) {
+      expect(cell).toHaveAttribute('data-label');
+    }
   });
 });

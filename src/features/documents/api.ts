@@ -50,6 +50,9 @@ const documentSchema = z.object({
 });
 export type DocumentItem = z.infer<typeof documentSchema>;
 
+const archivedDocumentSchema = documentSchema.extend({ archived_at: z.string() });
+export type ArchivedDocumentItem = z.infer<typeof archivedDocumentSchema>;
+
 const versionSchema = z.object({
   id: z.string(),
   version: z.number(),
@@ -309,6 +312,20 @@ export async function addDocumentVersion(input: {
 
 export async function archiveDocument(documentId: string): Promise<void> {
   const { error } = await supabase.rpc('archive_document', { p_document_id: documentId });
+  if (error) throw toAppError(error);
+}
+
+/** Archived documents the caller may restore (managers only; the server applies the same visibility rule as archive). */
+export async function listArchivedDocuments(folderId?: string): Promise<ArchivedDocumentItem[]> {
+  const { data, error } = await supabase.rpc('list_archived_documents', {
+    p_folder_id: folderId || undefined,
+  });
+  if (error) throw toAppError(error);
+  return z.array(archivedDocumentSchema).parse(data ?? []);
+}
+
+export async function restoreDocument(documentId: string): Promise<void> {
+  const { error } = await supabase.rpc('restore_document', { p_document_id: documentId });
   if (error) throw toAppError(error);
 }
 

@@ -1,13 +1,27 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Check, Copy, FileDown, KeyRound, Plus, Upload } from '@/components/icons';
+import {
+  Building2,
+  Check,
+  CircleCheck,
+  Copy,
+  FileDown,
+  Home,
+  KeyRound,
+  MapPin,
+  Plus,
+  Upload,
+} from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -228,6 +242,20 @@ export function StructurePage() {
         }
       />
 
+      {!isLoading && units.length > 0 ? (
+        <StatGrid>
+          <StatCard label="Total rumah" value={units.length} icon={Home} />
+          <StatCard
+            label="Rumah ditagih IPL"
+            value={units.filter((unit) => unit.is_billable).length}
+            icon={CircleCheck}
+            tone="success"
+          />
+          <StatCard label="Blok" value={blocks.length} icon={Building2} tone="info" />
+          <StatCard label="RT" value={rts.length} icon={MapPin} tone="warning" />
+        </StatGrid>
+      ) : null}
+
       <Tabs value={tab} onValueChange={(v) => setTab(v as 'units' | 'blocks' | 'rts')}>
         <TabsList>
           <TabsTrigger value="units">Rumah ({units.length})</TabsTrigger>
@@ -236,7 +264,7 @@ export function StructurePage() {
         </TabsList>
 
         <TabsContent value="units" className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <FilterBar label="Cari dan saring rumah">
             <Input
               aria-label="Cari nomor rumah"
               placeholder="Cari blok atau nomor (mis. C-12)"
@@ -256,7 +284,7 @@ export function StructurePage() {
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </FilterBar>
 
           {isLoading ? (
             <Skeleton className="h-40 w-full" />
@@ -266,64 +294,114 @@ export function StructurePage() {
               title="Belum ada rumah yang sesuai"
             />
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-divider bg-surface">
-              <table className="sp-table">
-                <thead className="border-b border-divider bg-surface-subtle text-text-muted">
+            <DataPanel title="Daftar rumah" count={filteredUnits.length} flush>
+              <div {...scrollRegionProps('Tabel rumah')}>
+                <table className="sp-table sp-table--stack">
+                  <thead>
+                    <tr>
+                      <th scope="col">Unit</th>
+                      <th scope="col">RT</th>
+                      <th scope="col">Status Hunian</th>
+                      <th scope="col">Penanggung</th>
+                      <th scope="col">Ditagih IPL</th>
+                      <th scope="col">Undangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredUnits.map((unit) => {
+                      const rt = rtById.get(unit.rt_id);
+                      return (
+                        <tr key={unit.id}>
+                          <td data-label="Unit" className="num font-semibold text-text">
+                            {unit.label}
+                          </td>
+                          <td data-label="RT" className="text-text-muted">
+                            {rt ? `RT ${String(rt.number).padStart(2, '0')}` : '-'}
+                          </td>
+                          <td data-label="Status Hunian" className="text-text">
+                            {t(`enums.occupancy_status.${unit.occupancy_status}`)}
+                          </td>
+                          <td data-label="Penanggung" className="text-text-muted">
+                            {unit.billing_party === 'tenant' ? 'Penyewa' : 'Pemilik'}
+                          </td>
+                          <td data-label="Ditagih IPL">
+                            {canEdit ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={unit.is_billable ? 'secondary' : 'outline'}
+                                onClick={() => handleToggleBillable(unit.id, unit.is_billable)}
+                              >
+                                {unit.is_billable ? 'Aktif' : 'Nonaktif'}
+                              </Button>
+                            ) : unit.is_billable ? (
+                              'Aktif'
+                            ) : (
+                              'Nonaktif'
+                            )}
+                          </td>
+                          <td data-label="Undangan">
+                            {canGenerateInviteFor(unit) ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                loading={inviteBusyUnitId === unit.id}
+                                onClick={() => handleGenerateInvite(unit)}
+                              >
+                                <KeyRound className="h-4 w-4" aria-hidden="true" />
+                                <span>Buat Kode</span>
+                              </Button>
+                            ) : (
+                              <span className="text-xs text-text-subtle">-</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </DataPanel>
+          )}
+        </TabsContent>
+
+        <TabsContent value="blocks" className="space-y-4">
+          <DataPanel
+            title="Daftar blok"
+            count={blocks.length}
+            flush
+            actions={
+              canEdit ? (
+                <Button type="button" size="sm" onClick={() => setBlockDialog(true)}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Tambah Blok</span>
+                </Button>
+              ) : undefined
+            }
+          >
+            <div {...scrollRegionProps('Tabel blok')}>
+              <table className="sp-table sp-table--stack">
+                <thead>
                   <tr>
-                    <th className="font-semibold">Unit</th>
-                    <th className="font-semibold">RT</th>
-                    <th className="font-semibold">Status Hunian</th>
-                    <th className="font-semibold">Penanggung</th>
-                    <th className="font-semibold">Ditagih IPL</th>
-                    <th className="font-semibold">Undangan</th>
+                    <th scope="col">Blok</th>
+                    <th scope="col">Kode</th>
+                    <th scope="col">RT</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-divider">
-                  {filteredUnits.map((unit) => {
-                    const rt = rtById.get(unit.rt_id);
+                <tbody>
+                  {blocks.map((blk) => {
+                    const rt = rtById.get(blk.rt_id);
                     return (
-                      <tr key={unit.id}>
-                        <td className="num font-semibold text-text">{unit.label}</td>
-                        <td className="text-text-muted">
+                      <tr key={blk.id}>
+                        <td data-label="Blok" className="font-semibold text-text">
+                          {blk.name ?? `Blok ${blk.code}`}
+                        </td>
+                        <td data-label="Kode" className="num">
+                          {blk.code}
+                        </td>
+                        <td data-label="RT" className="text-text-muted">
                           {rt ? `RT ${String(rt.number).padStart(2, '0')}` : '-'}
-                        </td>
-                        <td className="text-text">
-                          {t(`enums.occupancy_status.${unit.occupancy_status}`)}
-                        </td>
-                        <td className="text-text-muted">
-                          {unit.billing_party === 'tenant' ? 'Penyewa' : 'Pemilik'}
-                        </td>
-                        <td>
-                          {canEdit ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={unit.is_billable ? 'secondary' : 'outline'}
-                              onClick={() => handleToggleBillable(unit.id, unit.is_billable)}
-                            >
-                              {unit.is_billable ? 'Aktif' : 'Nonaktif'}
-                            </Button>
-                          ) : unit.is_billable ? (
-                            'Aktif'
-                          ) : (
-                            'Nonaktif'
-                          )}
-                        </td>
-                        <td>
-                          {canGenerateInviteFor(unit) ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              loading={inviteBusyUnitId === unit.id}
-                              onClick={() => handleGenerateInvite(unit)}
-                            >
-                              <KeyRound className="h-4 w-4" aria-hidden="true" />
-                              <span>Buat Kode</span>
-                            </Button>
-                          ) : (
-                            <span className="text-xs text-text-subtle">-</span>
-                          )}
                         </td>
                       </tr>
                     );
@@ -331,57 +409,50 @@ export function StructurePage() {
                 </tbody>
               </table>
             </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="blocks" className="space-y-4">
-          {canEdit ? (
-            <div className="flex justify-end">
-              <Button type="button" size="sm" onClick={() => setBlockDialog(true)}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Tambah Blok</span>
-              </Button>
-            </div>
-          ) : null}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {blocks.map((blk) => {
-              const rt = rtById.get(blk.rt_id);
-              return (
-                <Card key={blk.id}>
-                  <CardHeader className="pb-2">
-                    <CardTitle>{blk.name ?? `Blok ${blk.code}`}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-sm text-text-muted">
-                    Kode: <strong className="text-text">{blk.code}</strong> ·{' '}
-                    {rt ? `RT ${String(rt.number).padStart(2, '0')}` : '-'}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+          </DataPanel>
         </TabsContent>
 
         <TabsContent value="rts" className="space-y-4">
-          {canEdit ? (
-            <div className="flex justify-end">
-              <Button type="button" size="sm" onClick={() => setRtDialog(true)}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Tambah RT</span>
-              </Button>
+          <DataPanel
+            title="Daftar RT"
+            count={rts.length}
+            flush
+            actions={
+              canEdit ? (
+                <Button type="button" size="sm" onClick={() => setRtDialog(true)}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Tambah RT</span>
+                </Button>
+              ) : undefined
+            }
+          >
+            <div {...scrollRegionProps('Tabel RT')}>
+              <table className="sp-table sp-table--stack">
+                <thead>
+                  <tr>
+                    <th scope="col">RT</th>
+                    <th scope="col">Nomor RT</th>
+                    <th scope="col">Jumlah blok</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rts.map((rt) => (
+                    <tr key={rt.id}>
+                      <td data-label="RT" className="font-semibold text-text">
+                        {rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}
+                      </td>
+                      <td data-label="Nomor RT" className="num">
+                        {String(rt.number).padStart(2, '0')}
+                      </td>
+                      <td data-label="Jumlah blok" className="num">
+                        {blocks.filter((blk) => blk.rt_id === rt.id).length}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ) : null}
-          <div className="grid gap-3 sm:grid-cols-3">
-            {rts.map((rt) => (
-              <Card key={rt.id}>
-                <CardHeader>
-                  <CardTitle>{rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}</CardTitle>
-                </CardHeader>
-                <CardContent className="num text-sm text-text-muted">
-                  Nomor RT: {String(rt.number).padStart(2, '0')}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          </DataPanel>
         </TabsContent>
       </Tabs>
 

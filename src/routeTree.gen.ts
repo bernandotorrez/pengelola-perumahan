@@ -50,6 +50,7 @@ import { Route as AdminAdminUmkmRouteImport } from './routes/_admin/admin/umkm'
 import { Route as AdminAdminVotingRouteImport } from './routes/_admin/admin/voting'
 import { Route as SecuritySecurityIndexRouteImport } from './routes/_security/security/index'
 import { Route as SecuritySecurityJadwalRouteImport } from './routes/_security/security/jadwal'
+import { Route as SecuritySecurityPerawatanRouteImport } from './routes/_security/security/perawatan'
 import { Route as SecuritySecurityScanRouteImport } from './routes/_security/security/scan'
 import { Route as WargaAkunIndexRouteImport } from './routes/_warga/akun/index'
 import { Route as WargaAkunPrivasiRouteImport } from './routes/_warga/akun/privasi'
@@ -308,6 +309,12 @@ const SecuritySecurityJadwalRoute = SecuritySecurityJadwalRouteImport.update({
   path: '/security/jadwal',
   getParentRoute: () => SecurityRoute,
 } as any)
+const SecuritySecurityPerawatanRoute =
+  SecuritySecurityPerawatanRouteImport.update({
+    id: '/security/perawatan',
+    path: '/security/perawatan',
+    getParentRoute: () => SecurityRoute,
+  } as any)
 const SecuritySecurityScanRoute = SecuritySecurityScanRouteImport.update({
   id: '/security/scan',
   path: '/security/scan',
@@ -630,6 +637,7 @@ export interface FileRoutesByFullPath {
   '/admin/umkm': typeof AdminAdminUmkmRoute
   '/admin/voting': typeof AdminAdminVotingRoute
   '/security/jadwal': typeof SecuritySecurityJadwalRoute
+  '/security/perawatan': typeof SecuritySecurityPerawatanRoute
   '/security/scan': typeof SecuritySecurityScanRoute
   '/akun/privasi': typeof WargaAkunPrivasiRoute
   '/akun/tampilan': typeof WargaAkunTampilanRoute
@@ -725,6 +733,7 @@ export interface FileRoutesByTo {
   '/admin/umkm': typeof AdminAdminUmkmRoute
   '/admin/voting': typeof AdminAdminVotingRoute
   '/security/jadwal': typeof SecuritySecurityJadwalRoute
+  '/security/perawatan': typeof SecuritySecurityPerawatanRoute
   '/security/scan': typeof SecuritySecurityScanRoute
   '/akun/privasi': typeof WargaAkunPrivasiRoute
   '/akun/tampilan': typeof WargaAkunTampilanRoute
@@ -824,6 +833,7 @@ export interface FileRoutesById {
   '/_admin/admin/umkm': typeof AdminAdminUmkmRoute
   '/_admin/admin/voting': typeof AdminAdminVotingRoute
   '/_security/security/jadwal': typeof SecuritySecurityJadwalRoute
+  '/_security/security/perawatan': typeof SecuritySecurityPerawatanRoute
   '/_security/security/scan': typeof SecuritySecurityScanRoute
   '/_warga/akun/privasi': typeof WargaAkunPrivasiRoute
   '/_warga/akun/tampilan': typeof WargaAkunTampilanRoute
@@ -921,6 +931,7 @@ export interface FileRouteTypes {
     | '/admin/umkm'
     | '/admin/voting'
     | '/security/jadwal'
+    | '/security/perawatan'
     | '/security/scan'
     | '/akun/privasi'
     | '/akun/tampilan'
@@ -1016,6 +1027,7 @@ export interface FileRouteTypes {
     | '/admin/umkm'
     | '/admin/voting'
     | '/security/jadwal'
+    | '/security/perawatan'
     | '/security/scan'
     | '/akun/privasi'
     | '/akun/tampilan'
@@ -1114,6 +1126,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/umkm'
     | '/_admin/admin/voting'
     | '/_security/security/jadwal'
+    | '/_security/security/perawatan'
     | '/_security/security/scan'
     | '/_warga/akun/privasi'
     | '/_warga/akun/tampilan'
@@ -1481,6 +1494,13 @@ declare module '@tanstack/react-router' {
       path: '/security/jadwal'
       fullPath: '/security/jadwal'
       preLoaderRoute: typeof SecuritySecurityJadwalRouteImport
+      parentRoute: typeof SecurityRoute
+    }
+    '/_security/security/perawatan': {
+      id: '/_security/security/perawatan'
+      path: '/security/perawatan'
+      fullPath: '/security/perawatan'
+      preLoaderRoute: typeof SecuritySecurityPerawatanRouteImport
       parentRoute: typeof SecurityRoute
     }
     '/_security/security/scan': {
@@ -1951,6 +1971,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface SecurityRouteChildren {
   SecuritySecurityJadwalRoute: typeof SecuritySecurityJadwalRoute
+  SecuritySecurityPerawatanRoute: typeof SecuritySecurityPerawatanRoute
   SecuritySecurityScanRoute: typeof SecuritySecurityScanRoute
   SecuritySecurityIndexRoute: typeof SecuritySecurityIndexRoute
   SecuritySecurityPanicIdRoute: typeof SecuritySecurityPanicIdRoute
@@ -1960,6 +1981,7 @@ interface SecurityRouteChildren {
 
 const SecurityRouteChildren: SecurityRouteChildren = {
   SecuritySecurityJadwalRoute: SecuritySecurityJadwalRoute,
+  SecuritySecurityPerawatanRoute: SecuritySecurityPerawatanRoute,
   SecuritySecurityScanRoute: SecuritySecurityScanRoute,
   SecuritySecurityIndexRoute: SecuritySecurityIndexRoute,
   SecuritySecurityPanicIdRoute: SecuritySecurityPanicIdRoute,

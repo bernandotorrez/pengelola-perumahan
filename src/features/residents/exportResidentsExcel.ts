@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { logDataExport } from '@/lib/dataExportLog';
 
 export interface ResidentExportInput {
   unit_label: string;
@@ -47,6 +48,7 @@ export function buildResidentExportRows(rows: ResidentExportInput[]): SafeReside
 
 export function downloadResidentsExcel(rows: ResidentExportInput[], filename = 'data-warga.xlsx') {
   const safeRows = buildResidentExportRows(rows);
+  void logDataExport('residents_excel', safeRows.length);
   const worksheet = XLSX.utils.json_to_sheet(safeRows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Daftar Warga');

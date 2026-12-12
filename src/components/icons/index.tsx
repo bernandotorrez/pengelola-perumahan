@@ -5,6 +5,7 @@ export type { IconComponent, IconProps } from './createIcon';
 export type { IconComponent as LucideIcon } from './createIcon';
 
 export const Archive = createIcon('icon-[lucide--archive]', 'Archive');
+export const ArchiveRestore = createIcon('icon-[lucide--archive-restore]', 'ArchiveRestore');
 export const ArrowDown = createIcon('icon-[lucide--arrow-down]', 'ArrowDown');
 export const ArrowLeft = createIcon('icon-[lucide--arrow-left]', 'ArrowLeft');
 export const ArrowRightLeft = createIcon('icon-[lucide--arrow-right-left]', 'ArrowRightLeft');
@@ -40,6 +41,7 @@ export const Copy = createIcon('icon-[lucide--copy]', 'Copy');
 export const CreditCard = createIcon('icon-[lucide--credit-card]', 'CreditCard');
 export const Database = createIcon('icon-[lucide--database]', 'Database');
 export const Download = createIcon('icon-[lucide--download]', 'Download');
+export const ExternalLink = createIcon('icon-[lucide--external-link]', 'ExternalLink');
 export const Eye = createIcon('icon-[lucide--eye]', 'Eye');
 export const EyeOff = createIcon('icon-[lucide--eye-off]', 'EyeOff');
 export const FileCheck2 = createIcon('icon-[lucide--file-check-2]', 'FileCheck2');
@@ -69,10 +71,7 @@ export const MapPin = createIcon('icon-[lucide--map-pin]', 'MapPin');
 export const Megaphone = createIcon('icon-[lucide--megaphone]', 'Megaphone');
 export const Menu = createIcon('icon-[lucide--menu]', 'Menu');
 export const MessageCircle = createIcon('icon-[lucide--message-circle]', 'MessageCircle');
-export const MessageSquareWarning = createIcon(
-  'icon-[lucide--message-square-warning]',
-  'MessageSquareWarning',
-);
+export const MessageSquareWarning = createIcon('icon-[lucide--message-square-warning]', 'MessageSquareWarning');
 export const Minus = createIcon('icon-[lucide--minus]', 'Minus');
 export const Package = createIcon('icon-[lucide--package]', 'Package');
 export const PanelLeftClose = createIcon('icon-[lucide--panel-left-close]', 'PanelLeftClose');
@@ -84,6 +83,7 @@ export const Pin = createIcon('icon-[lucide--pin]', 'Pin');
 export const Plus = createIcon('icon-[lucide--plus]', 'Plus');
 export const QrCode = createIcon('icon-[lucide--qr-code]', 'QrCode');
 export const Receipt = createIcon('icon-[lucide--receipt]', 'Receipt');
+export const Repeat = createIcon('icon-[lucide--repeat]', 'Repeat');
 export const RotateCw = createIcon('icon-[lucide--rotate-cw]', 'RotateCw');
 export const ScrollText = createIcon('icon-[lucide--scroll-text]', 'ScrollText');
 export const Settings = createIcon('icon-[lucide--settings]', 'Settings');
@@ -97,6 +97,7 @@ export const Store = createIcon('icon-[lucide--store]', 'Store');
 export const Table2 = createIcon('icon-[lucide--table-2]', 'Table2');
 export const Ticket = createIcon('icon-[lucide--ticket]', 'Ticket');
 export const Trash2 = createIcon('icon-[lucide--trash-2]', 'Trash2');
+export const TrendingDown = createIcon('icon-[lucide--trending-down]', 'TrendingDown');
 export const TrendingUp = createIcon('icon-[lucide--trending-up]', 'TrendingUp');
 export const TriangleAlert = createIcon('icon-[lucide--triangle-alert]', 'TriangleAlert');
 export const Upload = createIcon('icon-[lucide--upload]', 'Upload');

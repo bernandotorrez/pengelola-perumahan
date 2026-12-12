@@ -1,9 +1,34 @@
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from '@/components/icons';
-import type { ComponentPropsWithoutRef } from 'react';
+import { createContext, useContext, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 
-export const Select = SelectPrimitive.Root;
+interface SelectFieldProps {
+  id?: string;
+  'aria-invalid'?: boolean | 'true' | 'false';
+  'aria-describedby'?: string;
+}
+
+const SelectFieldContext = createContext<SelectFieldProps>({});
+
+/**
+ * Radix Select's root renders no element, so a FormField's id and aria props would be lost.
+ * They are passed down to the trigger instead, which keeps the <label for> association working.
+ */
+export function Select({
+  id,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  ...props
+}: ComponentPropsWithoutRef<typeof SelectPrimitive.Root> & SelectFieldProps) {
+  return (
+    <SelectFieldContext.Provider
+      value={{ id, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy }}
+    >
+      <SelectPrimitive.Root {...props} />
+    </SelectFieldContext.Provider>
+  );
+}
 export const SelectValue = SelectPrimitive.Value;
 export const SelectGroup = SelectPrimitive.Group;
 
@@ -12,12 +37,11 @@ export function SelectTrigger({
   children,
   ...props
 }: ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>) {
+  const field = useContext(SelectFieldContext);
   return (
     <SelectPrimitive.Trigger
-      className={cn(
-        'sp-field flex items-center justify-between gap-2 text-left',
-        className,
-      )}
+      {...field}
+      className={cn('sp-field flex items-center justify-between gap-2 text-left', className)}
       {...props}
     >
       {children}

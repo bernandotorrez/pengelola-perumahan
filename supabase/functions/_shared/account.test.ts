@@ -5,6 +5,7 @@ import {
   deletedAccountEmail,
   exportFileName,
   mapAnonymizeError,
+  mapExportError,
   needsMfaStepUp,
   parsePasswordBody,
 } from './account.ts';
@@ -55,5 +56,29 @@ describe('account helpers', () => {
       error: 'roles.last_super_admin',
     });
     expect(mapAnonymizeError({ message: 'boom' }).status).toBe(500);
+  });
+
+  it('maps export errors, including the one-hour rate limit', () => {
+    expect(mapExportError({ code: '42501', message: 'errors.forbidden' })).toEqual({
+      status: 401,
+      error: 'errors.forbidden',
+    });
+    expect(mapExportError({ message: 'common.not_found' })).toEqual({ status: 404, error: 'common.not_found' });
+    expect(mapExportError({ message: 'boom' })).toEqual({ status: 500, error: 'privacy_tools.export_failed' });
+    expect(mapExportError({ message: 'privacy_tools.export_rate_limited', details: '1800' })).toEqual({
+      status: 429,
+      error: 'privacy_tools.export_rate_limited',
+      retryAfterSeconds: 1800,
+    });
+  });
+
+  it('clamps and defaults the Retry-After seconds', () => {
+    const limited = (details: string | null | undefined) =>
+      mapExportError({ message: 'privacy_tools.export_rate_limited', details }).retryAfterSeconds;
+    expect(limited('0')).toBe(1);
+    expect(limited('999999')).toBe(3600);
+    expect(limited('abc')).toBe(3600);
+    expect(limited(null)).toBe(3600);
+    expect(limited(undefined)).toBe(3600);
   });
 });

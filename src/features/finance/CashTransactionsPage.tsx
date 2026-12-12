@@ -1,15 +1,29 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRightLeft, Ban, Check, Plus, Receipt, X } from '@/components/icons';
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  Ban,
+  Check,
+  Clock,
+  Plus,
+  Receipt,
+  TrendingDown,
+  TrendingUp,
+  X,
+} from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -195,6 +209,11 @@ export function CashTransactionsPage() {
   }
 
   const transactions = txQuery.data ?? [];
+  const postedTotal = (direction: CashDirection) =>
+    transactions
+      .filter((tx) => tx.status === 'posted' && tx.direction === direction)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+  const pendingCount = transactions.filter((tx) => tx.status === 'pending_approval').length;
 
   return (
     <div className="space-y-6">
@@ -224,7 +243,33 @@ export function CashTransactionsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      {txQuery.isSuccess && transactions.length > 0 ? (
+        <StatGrid className="xl:grid-cols-3">
+          <StatCard
+            label="Pemasukan tercatat"
+            value={<Money amount={postedTotal('in')} />}
+            icon={TrendingUp}
+            tone="success"
+            hint="Sesuai penyaring di bawah"
+          />
+          <StatCard
+            label="Pengeluaran tercatat"
+            value={<Money amount={postedTotal('out')} />}
+            icon={TrendingDown}
+            tone="danger"
+            hint="Sesuai penyaring di bawah"
+          />
+          <StatCard
+            label="Menunggu persetujuan RW"
+            value={pendingCount}
+            icon={Clock}
+            tone="warning"
+            hint="Belum masuk saldo kas"
+          />
+        </StatGrid>
+      ) : null}
+
+      <FilterBar label="Saring transaksi kas">
         <Select value={accFilter} onValueChange={setAccFilter}>
           <SelectTrigger aria-label="Filter akun kas">
             <SelectValue placeholder="Semua akun kas" />
@@ -251,7 +296,7 @@ export function CashTransactionsPage() {
             <SelectItem value="void">Dibatalkan (Void)</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FilterBar>
 
       {txQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
@@ -261,86 +306,87 @@ export function CashTransactionsPage() {
           title="Belum ada transaksi kas"
         />
       ) : (
-        <Card>
-          <CardContent className="pt-4">
-            <div className="overflow-x-auto">
-              <table className="sp-table">
-                <thead>
-                  <tr>
-                    <th className="font-medium">Tanggal</th>
-                    <th className="font-medium">Kas & Kategori</th>
-                    <th className="font-medium">Keterangan</th>
-                    <th className="font-medium">Nominal</th>
-                    <th className="font-medium">Status</th>
-                    <th className="font-medium">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b border-divider last:border-b-0">
-                      <td className="whitespace-nowrap">{formatDate(tx.trx_date)}</td>
-                      <td>
-                        <p className="font-medium text-text">{tx.category_name}</p>
-                        <p className="text-xs text-text-muted">{tx.account_name}</p>
-                      </td>
-                      <td>{tx.description}</td>
-                      <td
-                        className={`num py-2.5 pr-3 font-semibold whitespace-nowrap ${
-                          tx.direction === 'in' ? 'text-success-text' : 'text-danger-text'
-                        }`}
-                      >
-                        {tx.direction === 'in' ? '+' : '−'}
-                        <Money amount={tx.amount} />
-                      </td>
-                      <td>
-                        <StatusBadge domain="cash_tx" value={tx.status} />
-                      </td>
-                      <td>
-                        <div className="flex flex-wrap gap-1.5">
-                          {tx.status === 'pending_approval' && canApprove ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="primary"
-                                onClick={() => handleDecide(tx.id, true)}
-                              >
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Setujui</span>
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => handleDecide(tx.id, false)}
-                              >
-                                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Tolak</span>
-                              </Button>
-                            </>
-                          ) : null}
-                          {!tx.payment_id &&
-                          (tx.status === 'posted' || tx.status === 'pending_approval') &&
-                          canEdit ? (
+        <DataPanel title="Transaksi kas" count={transactions.length} flush>
+          <div {...scrollRegionProps('Tabel transaksi kas')}>
+            <table className="sp-table sp-table--stack">
+              <thead>
+                <tr>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Kas & Kategori</th>
+                  <th scope="col">Keterangan</th>
+                  <th scope="col">Nominal</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.map((tx) => (
+                  <tr key={tx.id}>
+                    <td data-label="Tanggal" className="whitespace-nowrap">
+                      {formatDate(tx.trx_date)}
+                    </td>
+                    <td data-label="Kas & Kategori">
+                      <p className="font-medium text-text">{tx.category_name}</p>
+                      <p className="text-xs text-text-muted">{tx.account_name}</p>
+                    </td>
+                    <td data-label="Keterangan">{tx.description}</td>
+                    <td
+                      data-label="Nominal"
+                      className={`num font-semibold whitespace-nowrap ${
+                        tx.direction === 'in' ? 'text-success-text' : 'text-danger-text'
+                      }`}
+                    >
+                      {tx.direction === 'in' ? '+' : '−'}
+                      <Money amount={tx.amount} />
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge domain="cash_tx" value={tx.status} />
+                    </td>
+                    <td data-label="Aksi">
+                      <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                        {tx.status === 'pending_approval' && canApprove ? (
+                          <>
                             <Button
                               type="button"
                               size="sm"
-                              variant="ghost"
-                              onClick={() => setVoidTargetId(tx.id)}
+                              variant="primary"
+                              onClick={() => handleDecide(tx.id, true)}
                             >
-                              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Void</span>
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Setujui</span>
                             </Button>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDecide(tx.id, false)}
+                            >
+                              <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Tolak</span>
+                            </Button>
+                          </>
+                        ) : null}
+                        {!tx.payment_id &&
+                        (tx.status === 'posted' || tx.status === 'pending_approval') &&
+                        canEdit ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setVoidTargetId(tx.id)}
+                          >
+                            <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Void</span>
+                          </Button>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DataPanel>
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
