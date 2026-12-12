@@ -83,6 +83,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"asset_loans": {
+                  Row: {
+                    "asset_id": string,"borrower_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"end_at": string,"estate_id": string,"event_id": string | null,"handover_at": string | null,"handover_by": string | null,"handover_condition": Database["public"]['Enums']["asset_condition"] | null,"handover_photo_paths": (string)[],"id": string,"notes": string | null,"purpose": string,"quantity": number,"received_by": string | null,"rejection_reason": string | null,"return_condition": Database["public"]['Enums']["asset_condition"] | null,"return_photo_paths": (string)[],"returned_at": string | null,"start_at": string,"status": Database["public"]['Enums']["loan_status"],"unit_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id": string,"borrower_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"end_at": string,"estate_id": string,"event_id"?: string | null,"handover_at"?: string | null,"handover_by"?: string | null,"handover_condition"?: Database["public"]['Enums']["asset_condition"] | null,"handover_photo_paths"?: (string)[],"id"?: string,"notes"?: string | null,"purpose": string,"quantity"?: number,"received_by"?: string | null,"rejection_reason"?: string | null,"return_condition"?: Database["public"]['Enums']["asset_condition"] | null,"return_photo_paths"?: (string)[],"returned_at"?: string | null,"start_at": string,"status"?: Database["public"]['Enums']["loan_status"],"unit_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "asset_id"?: string,"borrower_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"end_at"?: string,"estate_id"?: string,"event_id"?: string | null,"handover_at"?: string | null,"handover_by"?: string | null,"handover_condition"?: Database["public"]['Enums']["asset_condition"] | null,"handover_photo_paths"?: (string)[],"id"?: string,"notes"?: string | null,"purpose"?: string,"quantity"?: number,"received_by"?: string | null,"rejection_reason"?: string | null,"return_condition"?: Database["public"]['Enums']["asset_condition"] | null,"return_photo_paths"?: (string)[],"returned_at"?: string | null,"start_at"?: string,"status"?: Database["public"]['Enums']["loan_status"],"unit_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "asset_loans_estate_id_asset_id_fkey"
+      columns: ["estate_id","asset_id"]
+isOneToOne: false
+      referencedRelation: "assets"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "asset_loans_estate_id_event_id_fkey"
+      columns: ["estate_id","event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "asset_loans_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "asset_loans_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assets": {
                   Row: {
                     "category": string | null,"condition": Database["public"]['Enums']["asset_condition"],"created_at": string,"deposit": number,"description": string | null,"estate_id": string,"id": string,"is_active": boolean,"is_borrowable": boolean,"kind": Database["public"]['Enums']["asset_kind"],"max_days": number,"name": string,"photo_paths": (string)[],"pic_user_id": string | null,"rental_fee": number,"requires_approval": boolean,"storage_location": string | null,"total_quantity": number,"updated_at": string
@@ -150,6 +188,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "bills_asset_loan_fk"
+      columns: ["estate_id","asset_loan_id"]
+isOneToOne: false
+      referencedRelation: "asset_loans"
+      referencedColumns: ["estate_id","id"]
+    },{
       foreignKeyName: "bills_block_id_fkey"
       columns: ["block_id"]
 isOneToOne: false
@@ -1805,6 +1849,9 @@ isOneToOne: false
 "bulk_import_units":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"cancel_asset_loan":
+{ Args: { "p_loan_id": string }; Returns: undefined
+                           },
 "cancel_bill":
 { Args: { "p_bill_id": string,"p_reason": string }; Returns: undefined
                            },
@@ -1881,6 +1928,9 @@ isOneToOne: false
 "deactivate_resident":
 { Args: { "p_left_at"?: string,"p_reason"?: string,"p_resident_id": string }; Returns: undefined
                            },
+"decide_asset_loan":
+{ Args: { "p_decision": string,"p_loan_id": string,"p_reason"?: string }; Returns: undefined
+                           },
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
@@ -1910,6 +1960,11 @@ isOneToOne: false
                            },
 "get_arrears":
 { Args: { "p_block_id"?: string,"p_cursor"?: string,"p_limit"?: number,"p_min_months"?: number,"p_period"?: string,"p_rt_id"?: string,"p_status"?: Database["public"]['Enums']["bill_status"] }; Returns: Json
+                           },
+"get_asset_availability":
+{ Args: { "p_asset_id": string,"p_from": string,"p_to": string }; Returns: {
+              "end_at": string,"quantity_used": number,"start_at": string
+            }[]
                            },
 "get_cash_summary":
 { Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json
@@ -1968,12 +2023,49 @@ isOneToOne: false
 "grant_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
                            },
+"handover_asset":
+{ Args: { "p_condition": Database["public"]['Enums']["asset_condition"],"p_loan_id": string,"p_note"?: string,"p_photo_paths": (string)[] }; Returns: undefined
+                           },
 "hide_poll_comment":
 { Args: { "p_comment_id": string,"p_reason": string }; Returns: undefined
                            },
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"list_assigned_asset_loans":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "asset_id": string,
+"borrower_id": string,
+"created_at": string,
+"decided_at": string | null,
+"decided_by": string | null,
+"end_at": string,
+"estate_id": string,
+"event_id": string | null,
+"handover_at": string | null,
+"handover_by": string | null,
+"handover_condition": Database["public"]['Enums']["asset_condition"] | null,
+"handover_photo_paths": (string)[],
+"id": string,
+"notes": string | null,
+"purpose": string,
+"quantity": number,
+"received_by": string | null,
+"rejection_reason": string | null,
+"return_condition": Database["public"]['Enums']["asset_condition"] | null,
+"return_photo_paths": (string)[],
+"returned_at": string | null,
+"start_at": string,
+"status": Database["public"]['Enums']["loan_status"],
+"unit_id": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "asset_loans"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "list_cameras":
 { Args: Record<PropertyKey, never>; Returns: {
               "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
@@ -2100,6 +2192,9 @@ isOneToOne: false
 "reject_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
                            },
+"request_asset_loan":
+{ Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
+                           },
 "request_shift_swap":
 { Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
                            },
@@ -2111,6 +2206,9 @@ isOneToOne: false
                            },
 "resubmit_household":
 { Args: { "p_household_id": string,"p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"] }; Returns: undefined
+                           },
+"return_asset":
+{ Args: { "p_condition": Database["public"]['Enums']["asset_condition"],"p_loan_id": string,"p_note"?: string,"p_photo_paths": (string)[] }; Returns: undefined
                            },
 "reveal_household_kk_number":
 { Args: { "p_household_id": string,"p_reason_code": string,"p_reason_text"?: string }; Returns: Json

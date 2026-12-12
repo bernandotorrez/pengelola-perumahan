@@ -76,12 +76,15 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `convert_report_to_ticket` | `p_report_id, p_priority, p_facility_id?` → ticket id | sekretaris, ketua_rw, super_admin, ketua_rt (RT) |
 | `rate_report` | `p_report_id, p_rating, p_comment` | pelapor, status resolved |
 | `request_asset_loan` | `p_asset_id, p_quantity, p_start_at, p_end_at, p_purpose, p_event_id?` → loan id | warga terverifikasi; lock `assets` row `for update`; hitung `sum(quantity)` overlap status approved/borrowed/overdue; durasi ≤ `max_days` |
-| `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga |
-| `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset |
-| `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | sama |
-| `cancel_asset_loan` | `p_loan_id` | peminjam |
+| `get_asset_availability` | `p_asset_id, p_from, p_to` → `[{start_at,end_at,quantity_used}]` | semua warga dan staf dalam perumahan, tanpa identitas peminjam |
+| `list_assigned_asset_loans` | → pinjaman untuk aset yang ditangani pengguna | PIC aset, sesi MFA |
+| `decide_asset_loan` | `p_loan_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin, PIC aset, sesi MFA |
+| `handover_asset` / `return_asset` | `p_loan_id, p_condition, p_photo_paths, p_note` | peran yang sama dengan persetujuan, sesi MFA. Minimal satu foto dari folder privat pinjaman |
+| `cancel_asset_loan` | `p_loan_id` | peminjam. Tagihan sewa yang belum dibayar dibatalkan dengan alasan. Tagihan dengan pembayaran dalam verifikasi atau yang sudah lunas tetap tercatat untuk penanganan bendahara |
 | `submit_business_for_review` | `p_business_id` | pemilik |
 | `moderate_business` | `p_business_id, p_decision, p_reason` | sekretaris, ketua_rw, super_admin |
+
+Jika stok kurang, `asset.unavailable` membawa jumlah yang masih tersedia pada `details`.
 
 ### 2.4 Panic
 | RPC | Parameter | Hasil | Siapa | Catatan |

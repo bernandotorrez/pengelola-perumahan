@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 export type StatusDomain =
+  | 'loan'
   | 'bill'
   | 'payment'
   | 'household'
@@ -36,6 +37,14 @@ const TONE_CLASSES: Record<Tone, string> = {
 };
 
 const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
+  'loan.requested': { tone: 'warning', icon: Clock },
+  'loan.approved': { tone: 'success', icon: CircleCheck },
+  'loan.borrowed': { tone: 'info', icon: Info },
+  'loan.returned': { tone: 'success', icon: CircleCheck },
+  'loan.rejected': { tone: 'danger', icon: CircleX },
+  'loan.cancelled': { tone: 'neutral', icon: CircleSlash },
+  'loan.overdue': { tone: 'danger', icon: CircleAlert },
+
   'bill.unpaid': { tone: 'danger', icon: CircleAlert },
   'bill.pending_verification': { tone: 'warning', icon: Clock },
   'bill.paid': { tone: 'success', icon: CircleCheck },

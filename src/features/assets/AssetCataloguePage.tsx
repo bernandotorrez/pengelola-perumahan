@@ -24,7 +24,9 @@ export function AssetCataloguePage() {
 
   return (
     <>
-      <PageHeader title={t('assets.catalogue')} backTo="/" />
+      <PageHeader title={t('assets.catalogue')} backTo="/" actions={
+        <Button asChild variant="outline"><Link to="/aset/pinjaman">{t('assets.my_loans')}</Link></Button>
+      } />
       {assets.isPending && <p role="status">{t('common.loading')}</p>}
       {assets.isError && (
         <Alert variant="danger" title={t('assets.load_error')} action={

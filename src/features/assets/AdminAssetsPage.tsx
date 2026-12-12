@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { Package } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,9 +67,14 @@ export function AdminAssetsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('assets.admin')} actions={canManage && (
-        <Button id={addButtonId} onClick={(event) => open(null, event.currentTarget)}>{t('assets.add')}</Button>
-      )} />
+      <PageHeader title={t('assets.admin')} actions={
+        <>
+          <Button asChild variant="outline">
+            <Link to="/admin/aset" search={{ tab: 'pinjaman' }}>{t('assets.loan_queue')}</Link>
+          </Button>
+          {canManage && <Button id={addButtonId} onClick={(event) => open(null, event.currentTarget)}>{t('assets.add')}</Button>}
+        </>
+      } />
       {canManage && editor && (
         <div ref={editorRef} tabIndex={-1} className="outline-none">
           {contacts.isPending && <p role="status">{t('common.loading')}</p>}

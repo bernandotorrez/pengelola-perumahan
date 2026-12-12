@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-12 — Fase 3
+- `2026-12-12 · 07-api-backend.md, 08-roadmap-tasks.md · Catat kuantitas tersedia, akses terbatas PIC, foto privat, dan penanganan tagihan saat pinjaman dibatalkan. Kaitkan peminjaman dengan jadwal kegiatan · Menjaga privasi peminjam dan status pembayaran · Builder [T3.04].`
 - `2026-12-12 · 04-database-schema.md, 07-api-backend.md · Catat mode hak suara saat voting dibuka, alasan tutup lebih awal, dan perubahan jadwal · Jaga konsistensi snapshot rumah meski pengaturan perumahan berubah · Builder [T3.08].`
 - `2026-12-12 · 01-prd.md, 04-database-schema.md · Selaraskan nilai enum kegiatan dan rapat dengan skema. Seri menyimpan poster dan kuota untuk diterapkan pada setiap jadwal · Ikuti skema resmi serta BR20.1–2 · Builder [T3.06].`
 - `2026-12-12 · 08-roadmap-tasks.md · Catat bahwa pengurus menonaktifkan aset dari katalog · Matriks akses 05-security tidak memberi izin hapus aset · Builder [T3.03].`

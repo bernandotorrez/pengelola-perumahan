@@ -124,7 +124,7 @@
 | T3.01 | Laporan warga: buat (foto ≤5, kategori, visibilitas), daftar milik saya & sekitar, detail + timeline + komentar | T1.10 | L | Kategori ketertiban/kebisingan selalu privat |
 | T3.02 | Admin laporan: antrean per RT/kategori, ubah status, assign, komentar internal, rating | T3.01 | M | |
 | T3.03 | Aset: katalog (foto, jumlah, aturan), tambah, ubah, dan nonaktifkan oleh admin | T0.08 | M | |
-| T3.04 | Peminjaman: `request_asset_loan` (lock, overlap gist), kalender ketersediaan, persetujuan, serah-terima, pengembalian, overdue cron, tagihan sewa | T3.03, T1.15 | L | AC F04 (50 kursi) |
+| T3.04 | Peminjaman: `request_asset_loan` (lock, overlap gist), kalender ketersediaan, persetujuan, serah-terima, pengembalian, overdue cron, tagihan sewa | T3.03, T1.15, T3.06 (tautan kegiatan) | L | AC F04 (50 kursi) |
 | T3.05 | UMKM: daftar usaha & produk (pemilik), moderasi, direktori dengan cari & filter, tombol WhatsApp | T0.08 | L | |
 | T3.06 | Kegiatan warga: CRUD, poster, audiens, RSVP, kapasitas, kalender bulanan, unduh .ics, seri berulang + cron | T1.10 | L | |
 | T3.07 | Rapat pengurus: undangan, agenda, RSVP, pengingat, notulen + keputusan + tindak lanjut, publikasi PDF ke dokumen | T3.06, T1.22 | L | |
