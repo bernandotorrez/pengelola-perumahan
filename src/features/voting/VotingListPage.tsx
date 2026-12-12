@@ -58,7 +58,7 @@ function VotingList({ polls }: { polls: Awaited<ReturnType<typeof listResidentPo
             <Link
               to="/voting/$id"
               params={{ id: poll.id }}
-              className="focus-ring inline-flex min-h-11 items-center break-words font-semibold text-action underline underline-offset-4"
+              className="sp-focus inline-flex min-h-11 items-center break-words font-semibold text-action underline underline-offset-4"
             >
               {poll.title}
             </Link>

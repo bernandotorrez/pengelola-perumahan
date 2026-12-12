@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { Eye } from 'lucide-react';
+import { Eye } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -163,27 +163,27 @@ function HouseholdDetailPage() {
         />
       ) : null}
 
-      <div className="overflow-x-auto rounded-[14px] border border-divider bg-surface">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-divider bg-surface">
+        <table className="sp-table">
           <thead className="border-b border-divider bg-surface-subtle text-text-muted">
             <tr>
-              <th className="px-4 py-3 font-semibold">Nama</th>
-              <th className="px-4 py-3 font-semibold">Hubungan</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">NIK</th>
+              <th className="font-semibold">Nama</th>
+              <th className="font-semibold">Hubungan</th>
+              <th className="font-semibold">Status</th>
+              <th className="font-semibold">NIK</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-divider">
             {residents.map((r) => (
               <tr key={r.id}>
-                <td className="px-4 py-3 font-medium text-text">{r.full_name}</td>
-                <td className="px-4 py-3 text-text-muted">
+                <td className="font-medium text-text">{r.full_name}</td>
+                <td className="text-text-muted">
                   {t(`enums.relationship.${r.relationship}`)}
                 </td>
-                <td className="px-4 py-3 text-text-muted">
+                <td className="text-text-muted">
                   {r.is_active ? t(`enums.residency_status.${r.residency_status}`) : 'Tidak aktif'}
                 </td>
-                <td className="num px-4 py-3">
+                <td className="num">
                   <div className="flex items-center gap-2">
                     <span>{r.nik_masked ?? '-'}</span>
                     {canReveal && r.nik_masked ? (

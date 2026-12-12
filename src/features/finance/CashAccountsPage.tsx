@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Building2, Lock, Plus, Wallet } from 'lucide-react';
+import { Building2, Lock, Plus, Wallet } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -317,7 +317,7 @@ export function CashAccountsPage() {
                 </Select>
               </FormField>
 
-              <div className="flex items-center justify-between rounded-[10px] border border-divider px-3 py-2 text-sm">
+              <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
                 <label htmlFor="unique-code-toggle" className="cursor-pointer font-medium">
                   Aktifkan kode unik transfer (otomatis jadi deposit warga)
                 </label>
@@ -369,7 +369,7 @@ export function CashAccountsPage() {
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between gap-2 rounded-[10px] border border-divider px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-divider px-3 py-2 text-sm"
                 >
                   <div>
                     <span className="font-medium text-text">{cat.name}</span>{' '}
@@ -464,7 +464,7 @@ export function CashAccountsPage() {
               </div>
             ) : null}
 
-            <div className="flex items-center justify-between rounded-[10px] border border-divider px-3 py-2 text-sm">
+            <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
               <label htmlFor="acc-dest" className="cursor-pointer font-medium">
                 Tampilkan sebagai tujuan transfer warga
               </label>

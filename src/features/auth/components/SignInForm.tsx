@@ -101,7 +101,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       </FormField>
 
       <div className="flex justify-end">
-        <Link to="/lupa-sandi" className="focus-ring text-sm font-semibold text-action underline">
+        <Link to="/lupa-sandi" className="sp-focus text-sm font-semibold text-action underline">
           {t('auth.forgot_password')}?
         </Link>
       </div>

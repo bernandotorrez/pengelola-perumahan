@@ -84,7 +84,7 @@ function DevUiShowcase() {
             return (
               <div
                 key={p.name}
-                className="flex items-center justify-between gap-2 rounded-[10px] border-2 p-3"
+                className="flex items-center justify-between gap-2 rounded-xl border-2 p-3"
                 style={
                   isTextPair
                     ? { backgroundColor: p.bg, color: p.fg, borderColor: 'var(--wk-divider)' }

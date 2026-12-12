@@ -59,7 +59,7 @@ function AcceptHouseholdInvitePage() {
               <Link
                 to="/masuk"
                 search={{ redirect: `/undangan/${token}` }}
-                className="focus-ring inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-action px-4 py-2 font-semibold text-on-action no-underline"
+                className="sp-focus inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-action px-4 py-2 font-semibold text-on-action no-underline"
               >
                 Masuk untuk Menerima Undangan
               </Link>

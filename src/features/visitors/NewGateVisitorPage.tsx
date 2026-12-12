@@ -21,7 +21,7 @@ const schema = z.object({
   plate: z.string().trim().max(20),
   type: z.enum(visitorTypes),
 });
-const selectClass = 'focus-ring min-h-14 w-full rounded-[10px] border border-border-control bg-surface px-3 text-text';
+const selectClass = 'sp-field min-h-14';
 type Destination = Awaited<ReturnType<typeof searchVisitorDestinations>>[number];
 type VisitInput = { form: FormData; destination: Destination } | { type: 'courier' | 'ride_hailing'; destination: Destination };
 

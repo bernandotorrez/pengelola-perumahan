@@ -42,7 +42,7 @@ Pilih satu snapshot yang memiliki `database.dump.gpg`. Unduh arsip terenkripsi k
 
 ```sh
 gpg --output database.dump --decrypt database.dump.gpg
-PGSERVICE=warga-kir-restore PGOPTIONS='-c session_replication_role=replica' \
+PGSERVICE=satupagar-restore PGOPTIONS='-c session_replication_role=replica' \
   pg_restore --data-only --no-owner --no-privileges --exit-on-error \
     --single-transaction --dbname=postgres database.dump
 ```

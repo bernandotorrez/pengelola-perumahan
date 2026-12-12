@@ -26,7 +26,7 @@ export function enrollTotp(): Promise<EnrollTotpResult> {
 
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
-      friendlyName: `Warga KIR ${Date.now()}`,
+      friendlyName: `SatuPagar ${Date.now()}`,
     });
 
     if (error || !data) {

@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CreditCard, History, Receipt, Wallet } from 'lucide-react';
+import { Clock, CreditCard, History, Receipt, Wallet } from '@/components/icons';
 import { useState } from 'react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -104,50 +105,28 @@ export function ResidentBillsPage() {
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card>
-              <CardHeader className="pb-1">
-                <CardTitle className="text-sm font-medium text-text-muted">
-                  Total Belum Dibayar ({balance?.unpaid_count ?? 0} tagihan)
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="num text-2xl font-bold text-text">
-                  <Money amount={balance?.unpaid_total ?? 0} />
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-1">
-                <CardTitle className="text-sm font-medium text-text-muted">
-                  Sedang Diverifikasi
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="num text-2xl font-bold text-text">
-                  <Money amount={balance?.pending_total ?? 0} />
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-1">
-                <div className="flex items-center gap-2 text-sm font-medium text-text-muted">
-                  <Wallet className="h-4 w-4 text-action" aria-hidden="true" />
-                  <span>Saldo Deposit Rumah</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="num text-2xl font-bold text-text">
-                  <Money amount={balance?.credit_balance ?? 0} />
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Otomatis memotong tagihan bulan berikutnya.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          <StatGrid className="xl:grid-cols-3">
+            <StatCard
+              label={`Total Belum Dibayar (${balance?.unpaid_count ?? 0} tagihan)`}
+              value={<Money amount={balance?.unpaid_total ?? 0} />}
+              icon={Receipt}
+              tone="danger"
+            />
+            <StatCard
+              label="Sedang Diverifikasi"
+              value={<Money amount={balance?.pending_total ?? 0} />}
+              icon={Clock}
+              tone="warning"
+            />
+            <StatCard
+              label="Saldo Deposit Rumah"
+              value={<Money amount={balance?.credit_balance ?? 0} />}
+              icon={Wallet}
+              tone="success"
+              className="max-sm:col-span-2"
+              hint="Otomatis memotong tagihan bulan berikutnya."
+            />
+          </StatGrid>
 
           {(balance?.unpaid_total ?? 0) > 0 ? (
             <Button asChild size="lg" className="w-full sm:w-auto">
@@ -155,42 +134,39 @@ export function ResidentBillsPage() {
             </Button>
           ) : null}
 
-          <section aria-labelledby="bill-list-heading" className="space-y-3">
-            <h2 id="bill-list-heading" className="text-base font-semibold text-text">
-              Daftar Tagihan
-            </h2>
+          <DataPanel title="Daftar Tagihan" count={bills.length} flush>
             {billsQuery.isLoading ? (
-              <Skeleton className="h-40 w-full" />
-            ) : bills.length === 0 ? (
-              <EmptyState
-                icon={<Receipt className="h-6 w-6" aria-hidden="true" />}
-                title="Belum ada tagihan"
-              />
-            ) : (
-              <div className="space-y-2.5">
-                {bills.map((bill) => (
-                  <Card key={bill.id}>
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-4">
-                      <div>
-                        <p className="font-semibold text-text">
-                          {bill.description || bill.bill_type.toUpperCase()}
-                        </p>
-                        <p className="text-sm text-text-muted">
-                          Jatuh tempo {formatDate(bill.due_date)}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="num text-base font-bold text-text">
-                          <Money amount={bill.amount} />
-                        </span>
-                        <StatusBadge domain="bill" value={bill.status} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+              <div className="p-4">
+                <Skeleton className="h-40 w-full" />
               </div>
+            ) : bills.length === 0 ? (
+              <div className="p-4">
+                <EmptyState icon={<Receipt className="size-6" aria-hidden="true" />} title="Belum ada tagihan" />
+              </div>
+            ) : (
+              <ul className="divide-y divide-divider">
+                {bills.map((bill) => (
+                  <li
+                    key={bill.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-text">
+                        {bill.description || bill.bill_type.toUpperCase()}
+                      </p>
+                      <p className="text-sm text-text-muted">Jatuh tempo {formatDate(bill.due_date)}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="num text-base font-bold text-text">
+                        <Money amount={bill.amount} />
+                      </span>
+                      <StatusBadge domain="bill" value={bill.status} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
-          </section>
+          </DataPanel>
         </>
       )}
     </div>

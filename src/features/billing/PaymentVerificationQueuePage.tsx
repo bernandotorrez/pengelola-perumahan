@@ -8,7 +8,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-} from 'lucide-react';
+} from '@/components/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -320,7 +320,7 @@ export function PaymentVerificationQueuePage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-[10px] border border-divider p-3">
+                <div className="space-y-2 rounded-xl border border-divider p-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium">Bukti Transfer</span>
                     {!isPdf ? (
@@ -376,7 +376,7 @@ export function PaymentVerificationQueuePage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-[10px] border border-divider p-3">
+                <div className="space-y-2 rounded-xl border border-divider p-3">
                   <p className="text-sm font-medium text-text">
                     Alokasi Tagihan (Terpilih <Money amount={allocatedTotal} />)
                   </p>

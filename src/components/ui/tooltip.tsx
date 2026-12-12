@@ -16,7 +16,7 @@ export function TooltipContent({
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-w-xs rounded-[6px] border border-divider bg-surface-raised px-3 py-1.5 text-sm text-text shadow-md',
+          'z-50 max-w-xs rounded-lg border border-divider bg-overlay px-3 py-1.5 text-sm text-text shadow-overlay',
           className,
         )}
         {...props}

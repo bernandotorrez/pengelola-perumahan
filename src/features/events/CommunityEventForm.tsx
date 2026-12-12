@@ -144,7 +144,7 @@ export function CommunityEventForm({
   }
 
   const selectClass =
-    'focus-ring min-h-11 w-full rounded-md border border-border-control bg-surface px-3 text-text';
+    'sp-field';
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset disabled={save.isPending} className="min-w-0 space-y-4">

@@ -30,7 +30,7 @@ export function SecurityPanicPanel() {
       </Button>
       {sound.unavailable && <p role="status">{t('panicResponder.sound_unavailable')}</p>}
       <details onToggle={(event) => setShowHistory(event.currentTarget.open)}>
-        <summary className="focus-ring min-h-14 cursor-pointer rounded-[10px] px-2 py-4 font-semibold">
+        <summary className="sp-focus min-h-14 cursor-pointer rounded-xl px-2 py-4 font-semibold">
           {t('panicResponder.history')}
         </summary>
         {showHistory && <PanicHistoryList area="security" />}

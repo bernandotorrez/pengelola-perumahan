@@ -226,7 +226,7 @@ function SettingsActions({ active, pending, onCancel }: { active: boolean; pendi
   return (
     <>
       <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input className="focus-ring h-5 w-5 accent-action" type="checkbox" name="active" defaultChecked={active} />
+        <input className="sp-focus h-5 w-5 accent-action" type="checkbox" name="active" defaultChecked={active} />
         {t('securitySchedule.active')}
       </label>
       <div className="flex flex-wrap gap-2">

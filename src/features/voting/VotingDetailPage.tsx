@@ -151,7 +151,7 @@ function VoteForm({
         {options.map((option) => (
           <label
             key={option.id}
-            className="flex min-h-11 items-center gap-3 rounded-[10px] border border-divider px-3 py-2"
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-divider px-3 py-2"
           >
             <input
               type={multiple ? 'checkbox' : 'radio'}

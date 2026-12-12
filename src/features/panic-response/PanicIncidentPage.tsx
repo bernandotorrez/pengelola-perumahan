@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MapPin, Phone } from 'lucide-react';
+import { MapPin, Phone } from '@/components/icons';
 import { useEffect, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -156,7 +156,7 @@ function PanicBlockMap({ incident }: { incident: PanicIncident }) {
         <img
           src={map.data}
           alt={t('panicResponder.map_alt', { block: incident.block_code })}
-          className="block max-w-full rounded-[10px]"
+          className="block max-w-full rounded-xl"
         />
         {hasMarker && (
           <MapPin

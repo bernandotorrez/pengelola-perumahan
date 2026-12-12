@@ -1,0 +1,96 @@
+/*
+ * Data tables for the dashboard layout. `.sp-table` styles any table; add `.sp-table--stack`
+ * (and a `data-label` on every td) to turn rows into labelled cards below 768px instead of
+ * forcing horizontal scroll (docs/03 §6 DataTable).
+ */
+@layer components {
+  .sp-table-wrap {
+    overflow-x: auto;
+  }
+
+  .sp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  .sp-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--wk-divider);
+    background: var(--wk-surface-subtle);
+    color: var(--wk-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .sp-table tbody td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--wk-divider);
+    vertical-align: middle;
+  }
+
+  .sp-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .sp-table tbody tr:hover td {
+    background: color-mix(in oklab, var(--wk-action-soft) 55%, transparent);
+  }
+
+  @media (max-width: 767px) {
+    .sp-table--stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .sp-table--stack,
+    .sp-table--stack tbody,
+    .sp-table--stack tr,
+    .sp-table--stack td {
+      display: block;
+      width: 100%;
+    }
+
+    .sp-table--stack tbody tr {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--wk-divider);
+    }
+
+    .sp-table--stack tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .sp-table--stack tbody td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.3rem 0;
+      border: 0;
+      text-align: right;
+      background: transparent !important;
+    }
+
+    .sp-table--stack tbody td::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      color: var(--wk-text-muted);
+      font-size: 0.8125rem;
+      font-weight: 650;
+      text-align: left;
+    }
+
+    .sp-table--stack tbody td[data-label='']::before {
+      content: none;
+    }
+  }
+}

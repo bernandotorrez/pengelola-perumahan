@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CalendarDays, Plus } from 'lucide-react';
+import { CalendarDays, Plus } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -142,7 +142,7 @@ export function AdminCommunityEventsPage() {
               >
                 <div className="min-w-0 space-y-1">
                   <Link
-                    className="focus-ring wrap-anywhere font-semibold underline"
+                    className="sp-focus wrap-anywhere font-semibold underline"
                     to="/kegiatan/$id"
                     params={{ id: event.id }}
                   >

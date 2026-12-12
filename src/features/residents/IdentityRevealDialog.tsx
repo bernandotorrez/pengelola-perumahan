@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -151,7 +151,7 @@ export function IdentityRevealDialog({
             <Alert variant="warning" title={`Tertutup otomatis dalam ${secondsLeft} detik`}>
               Jangan membagikan atau menyebarkan nomor identitas ini ke pihak tidak berwenang.
             </Alert>
-            <div className="rounded-[10px] border border-divider bg-surface-subtle p-4 text-center">
+            <div className="rounded-xl border border-divider bg-surface-subtle p-4 text-center">
               <p
                 data-testid="revealed-identity-value"
                 className="num text-xl font-bold tracking-widest text-text"

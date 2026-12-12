@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Package } from 'lucide-react';
+import { Package } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { formatRupiah } from '@/lib/format';
@@ -23,7 +23,7 @@ export function AssetPhotos({ paths, name, privatePhotos = false, fallback = fal
 
   if (paths.length === 0) {
     return fallback ? (
-      <div className="grid aspect-[16/9] place-items-center rounded-[10px] bg-surface-subtle">
+      <div className="grid aspect-[16/9] place-items-center rounded-xl bg-surface-subtle">
         <Package className="h-10 w-10 text-text-muted" aria-hidden="true" />
       </div>
     ) : null;
@@ -41,7 +41,7 @@ export function AssetPhotos({ paths, name, privatePhotos = false, fallback = fal
           key={path}
           src={signedUrl}
           alt={t('assets.photo_alt', { name, index: index + 1, count: paths.length })}
-          className="aspect-[16/9] w-full rounded-[10px] bg-surface-subtle object-cover"
+          className="aspect-[16/9] w-full rounded-xl bg-surface-subtle object-cover"
           loading="lazy"
         />
       ))}

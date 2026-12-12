@@ -10,7 +10,8 @@ import {
   LogOut,
   Siren,
   type LucideIcon,
-} from 'lucide-react';
+} from '@/components/icons';
+import { Chip } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +29,8 @@ export type StatusDomain =
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
+// Tone classes pin the verified foreground/background pairs from docs/03-design-system.md §2.1
+// so every badge keeps at least 4.5:1 contrast regardless of HeroUI's default chip colors.
 const TONE_CLASSES: Record<Tone, string> = {
   danger: 'bg-danger-soft text-danger-text',
   warning: 'bg-warning-soft text-warning-text',
@@ -35,6 +38,15 @@ const TONE_CLASSES: Record<Tone, string> = {
   info: 'bg-info-soft text-info-text',
   neutral: 'bg-surface-subtle text-text-muted border border-divider',
   panic: 'bg-panic text-white font-bold',
+};
+
+const CHIP_COLOR: Record<Tone, 'danger' | 'warning' | 'success' | 'accent' | 'default'> = {
+  danger: 'danger',
+  warning: 'warning',
+  success: 'success',
+  info: 'accent',
+  neutral: 'default',
+  panic: 'danger',
 };
 
 const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
@@ -110,15 +122,18 @@ export function StatusBadge({ domain, value, className }: StatusBadgeProps) {
   const label = t(`status.${key}`, value);
 
   return (
-    <span
+    <Chip
+      variant="soft"
+      size="md"
+      color={CHIP_COLOR[entry.tone]}
       className={cn(
-        'inline-flex min-h-[24px] items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs font-semibold',
+        'min-h-[26px] gap-1.5 rounded-full px-2.5 text-xs font-semibold',
         TONE_CLASSES[entry.tone],
         className,
       )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
-    </span>
+    </Chip>
   );
 }

@@ -12,7 +12,7 @@ import { safeCameraUrl } from './hik-connect';
 
 type FormErrors = Partial<Record<keyof CameraDraft, string>>;
 
-const selectClass = 'focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text';
+const selectClass = 'sp-field';
 
 export function CameraForm({
   camera,

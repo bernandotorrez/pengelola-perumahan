@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ function MenungguVerifikasiPage() {
   const hh = hhQuery.data;
 
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
+    <AuthLayout>
       <PageHeader title="Menunggu Verifikasi" />
       <Card>
         <CardContent className="space-y-4">
@@ -56,7 +57,7 @@ function MenungguVerifikasiPage() {
             {hh?.status === 'rejected' || (!hhQuery.isLoading && !hh) ? (
               <Link
                 to="/daftar/keluarga"
-                className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-action px-4 py-2 font-semibold text-on-action no-underline hover:bg-action-hover"
+                className="sp-focus inline-flex min-h-[44px] items-center justify-center rounded-xl bg-action px-4 py-2 font-semibold text-on-action no-underline hover:bg-action-hover"
               >
                 {hh?.status === 'rejected' ? 'Perbaiki Data Keluarga' : 'Isi Data Keluarga'}
               </Link>
@@ -73,7 +74,7 @@ function MenungguVerifikasiPage() {
             )}
             <Link
               to="/info"
-              className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-border-control bg-surface px-4 py-2 font-semibold text-text no-underline hover:bg-surface-subtle"
+              className="sp-focus inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-control bg-surface px-4 py-2 font-semibold text-text no-underline hover:bg-surface-subtle"
             >
               Lihat pengumuman publik
             </Link>
@@ -89,6 +90,6 @@ function MenungguVerifikasiPage() {
           </div>
         </CardContent>
       </Card>
-    </main>
+    </AuthLayout>
   );
 }

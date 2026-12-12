@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { SignInForm } from '@/features/auth/components/SignInForm';
@@ -13,8 +14,8 @@ function MasukPage() {
   const { redirect } = Route.useSearch();
 
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
-      <PageHeader title="Masuk" subtitle="Masuk ke akun Warga KIR Anda" />
+    <AuthLayout>
+      <PageHeader title="Masuk" subtitle="Masuk ke akun SatuPagar Anda" />
       <Card>
         <CardContent>
           <SignInForm redirectTo={redirect} />
@@ -26,6 +27,6 @@ function MasukPage() {
           </p>
         </CardContent>
       </Card>
-    </main>
+    </AuthLayout>
   );
 }

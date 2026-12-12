@@ -1,5 +1,5 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from '@/components/icons';
 import { useId, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -59,7 +59,7 @@ export function Combobox({
           aria-controls={listboxId}
           disabled={disabled}
           className={cn(
-            'focus-ring flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[10px] border border-border-control bg-surface px-3 py-2 text-left text-base text-text disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
+            'sp-focus flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-border-control bg-surface px-3 py-2 text-left text-base text-text disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
           )}
           {...ariaProps}
         >
@@ -73,7 +73,7 @@ export function Combobox({
         <PopoverPrimitive.Content
           align="start"
           sideOffset={4}
-          className="z-50 w-[var(--radix-popover-trigger-width)] rounded-[10px] border border-divider bg-surface-raised p-2 shadow-md"
+          className="z-50 w-[var(--radix-popover-trigger-width)] rounded-xl border border-divider bg-surface-raised p-2 shadow-md"
         >
           <input
             type="search"
@@ -81,7 +81,7 @@ export function Combobox({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
-            className="focus-ring mb-2 flex min-h-[40px] w-full rounded-[6px] border border-border-control bg-surface px-3 py-1.5 text-sm text-text"
+            className="sp-focus mb-2 flex min-h-[40px] w-full rounded-md border border-border-control bg-surface px-3 py-1.5 text-sm text-text"
           />
           <div id={listboxId} role="listbox" className="max-h-56 overflow-y-auto">
             {filtered.length === 0 ? (
@@ -101,7 +101,7 @@ export function Combobox({
                       setQuery('');
                     }}
                     className={cn(
-                      'focus-ring flex min-h-[40px] w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-sm',
+                      'sp-focus flex min-h-[40px] w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm',
                       isSelected
                         ? 'bg-action-soft font-semibold text-action-soft-text'
                         : 'text-text hover:bg-surface-subtle',

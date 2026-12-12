@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Ban, CheckCircle2, Download } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, Download } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -149,13 +149,13 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
       {receipt.voided_at ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[10px] border border-danger-solid bg-danger-soft p-4 text-sm font-semibold text-danger-text"
+          className="flex items-center gap-2 rounded-xl border border-danger-solid bg-danger-soft p-4 text-sm font-semibold text-danger-text"
         >
           <Ban className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>DIBATALKAN — {receipt.void_reason || 'Kuitansi tidak berlaku'}</span>
         </div>
       ) : (
-        <div className="flex items-center gap-2 rounded-[10px] bg-success-soft px-4 py-3 text-sm font-semibold text-success-text">
+        <div className="flex items-center gap-2 rounded-xl bg-success-soft px-4 py-3 text-sm font-semibold text-success-text">
           <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>Kuitansi Resmi & Sah</span>
         </div>

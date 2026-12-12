@@ -1,57 +1,55 @@
-import { cva, type VariantProps } from 'class-variance-authority';
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { Alert as HeroAlert } from '@heroui/react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-const alertVariants = cva('flex gap-3 rounded-[14px] border p-4 text-sm', {
-  variants: {
-    variant: {
-      info: 'border-info-solid/30 bg-info-soft text-info-text',
-      success: 'border-success-solid/30 bg-success-soft text-success-text',
-      warning: 'border-warning-solid/30 bg-warning-soft text-warning-text',
-      danger: 'border-danger-solid/30 bg-danger-soft text-danger-text',
-    },
-  },
-  defaultVariants: {
-    variant: 'info',
-  },
-});
+type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 
-const icons = {
+const TONE: Record<AlertVariant, string> = {
+  info: 'border-info-solid/30 bg-info-soft text-info-text',
+  success: 'border-success-solid/30 bg-success-soft text-success-text',
+  warning: 'border-warning-solid/30 bg-warning-soft text-warning-text',
+  danger: 'border-danger-solid/30 bg-danger-soft text-danger-text',
+};
+
+const HERO_STATUS = {
+  info: 'accent',
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+} as const;
+
+const ICONS = {
   info: Info,
   success: CircleCheck,
   warning: TriangleAlert,
   danger: CircleAlert,
 } as const;
 
-export interface AlertProps
-  extends HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertVariants> {
+export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  variant?: AlertVariant | null;
   title?: string;
   action?: ReactNode;
 }
 
-export function Alert({
-  variant = 'info',
-  title,
-  action,
-  children,
-  className,
-  ...props
-}: AlertProps) {
-  const Icon = icons[variant ?? 'info'];
+export function Alert({ variant = 'info', title, action, children, className, ...props }: AlertProps) {
+  const resolved: AlertVariant = variant ?? 'info';
+  const Icon = ICONS[resolved];
   return (
-    <div
-      role={variant === 'danger' ? 'alert' : 'status'}
-      className={cn(alertVariants({ variant }), className)}
+    <HeroAlert
+      status={HERO_STATUS[resolved]}
+      role={resolved === 'danger' ? 'alert' : 'status'}
+      className={cn('gap-3 border shadow-none', TONE[resolved], className)}
       {...props}
     >
-      <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1 space-y-1">
-        {title ? <p className="font-semibold">{title}</p> : null}
-        <div>{children}</div>
+      <HeroAlert.Indicator className="text-current">
+        <Icon className="size-5" aria-hidden="true" />
+      </HeroAlert.Indicator>
+      <HeroAlert.Content className="min-w-0 space-y-1">
+        {title ? <HeroAlert.Title className="font-semibold text-current">{title}</HeroAlert.Title> : null}
+        <div className="text-sm text-current">{children}</div>
         {action ? <div className="pt-1">{action}</div> : null}
-      </div>
-    </div>
+      </HeroAlert.Content>
+    </HeroAlert>
   );
 }

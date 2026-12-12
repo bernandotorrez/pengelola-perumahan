@@ -30,5 +30,5 @@ Untuk setiap responden, kurangi 1 dari jawaban ganjil dan kurangi jawaban genap 
 
 Panduan ini memakai tangkapan layar dan akun sintetis dari aplikasi lokal. Periksa kembali label layar saat menyiapkan rilis pilot.
 
-- [Panduan warga bergambar](../pilot/panduan-warga-kir.pdf) mencakup pendaftaran, verifikasi Ketua RT, bayar IPL, dan unduh kuitansi.
-- [Video panduan warga](../pilot/panduan-warga-kir.mp4) berdurasi sekitar 58 detik dengan narasi dan teks Bahasa Indonesia.
+- [Panduan warga bergambar](../pilot/panduan-satupagar.pdf) mencakup pendaftaran, verifikasi Ketua RT, bayar IPL, dan unduh kuitansi.
+- [Video panduan warga](../pilot/panduan-satupagar.mp4) berdurasi sekitar 58 detik dengan narasi dan teks Bahasa Indonesia.

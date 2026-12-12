@@ -1,7 +1,7 @@
 import imageCompression from 'browser-image-compression';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, CalendarPlus, Check, CheckCircle2, Copy, Receipt } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Check, CheckCircle2, Copy, Receipt } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';

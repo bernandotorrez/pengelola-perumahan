@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Card, CardContent } from '@/components/ui/card';
@@ -53,9 +54,9 @@ function DaftarKeluargaPage() {
 
   if (claimsQuery.isLoading || hhQuery.isLoading) {
     return (
-      <main id="main" className="mx-auto max-w-xl px-4 py-8">
+      <AuthLayout wide>
         <Skeleton className="h-64 w-full" />
-      </main>
+      </AuthLayout>
     );
   }
 
@@ -64,7 +65,7 @@ function DaftarKeluargaPage() {
 
   if (existing?.status === 'pending_verification') {
     return (
-      <main id="main" className="mx-auto max-w-md px-4 py-8">
+      <AuthLayout>
         <PageHeader title="Data Keluarga" backTo="/menunggu-verifikasi" />
         <Card>
           <CardContent className="space-y-4">
@@ -73,19 +74,19 @@ function DaftarKeluargaPage() {
             </Alert>
             <Link
               to="/menunggu-verifikasi"
-              className="focus-ring inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-action px-4 py-2 font-semibold text-on-action no-underline"
+              className="sp-focus inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-action px-4 py-2 font-semibold text-on-action no-underline"
             >
               Ke Status Verifikasi
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </AuthLayout>
     );
   }
 
   if (claims.length === 0 && !existing) {
     return (
-      <main id="main" className="mx-auto max-w-md px-4 py-8">
+      <AuthLayout>
         <PageHeader title="Data Keluarga" />
         <Card>
           <CardContent className="space-y-4">
@@ -94,13 +95,13 @@ function DaftarKeluargaPage() {
             </Alert>
             <Link
               to="/daftar/kode"
-              className="focus-ring inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-action px-4 py-2 font-semibold text-on-action no-underline"
+              className="sp-focus inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-action px-4 py-2 font-semibold text-on-action no-underline"
             >
               Masukkan Kode Rumah
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </AuthLayout>
     );
   }
 
@@ -112,7 +113,7 @@ function DaftarKeluargaPage() {
         : [];
 
   return (
-    <main id="main" className="mx-auto max-w-xl px-4 py-8">
+    <AuthLayout wide>
       <PageHeader
         title="Data Keluarga & Penghuni"
         subtitle="Isi data kepala keluarga dan anggota rumah tangga untuk verifikasi Ketua RT."
@@ -128,6 +129,6 @@ function DaftarKeluargaPage() {
           await navigate({ to: '/menunggu-verifikasi' });
         }}
       />
-    </main>
+    </AuthLayout>
   );
 }

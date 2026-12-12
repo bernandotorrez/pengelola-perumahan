@@ -29,13 +29,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y rclone gnupg jq
 
-          mkdir -p "$RUNNER_TEMP/warga-kir-backup-bin"
-          cat > "$RUNNER_TEMP/warga-kir-backup-bin/pg_dump" <<'SCRIPT'
+          mkdir -p "$RUNNER_TEMP/satupagar-backup-bin"
+          cat > "$RUNNER_TEMP/satupagar-backup-bin/pg_dump" <<'SCRIPT'
           #!/usr/bin/env bash
           exec docker run --rm             --env PGHOST --env PGPORT --env PGUSER --env PGDATABASE --env PGPASSWORD             --env PGSSLMODE --env PGSSLROOTCERT             postgres:17 pg_dump "$@"
           SCRIPT
-          chmod u+x "$RUNNER_TEMP/warga-kir-backup-bin/pg_dump"
-          printf '%s\n' "$RUNNER_TEMP/warga-kir-backup-bin" >> "$GITHUB_PATH"
+          chmod u+x "$RUNNER_TEMP/satupagar-backup-bin/pg_dump"
+          printf '%s\n' "$RUNNER_TEMP/satupagar-backup-bin" >> "$GITHUB_PATH"
 
       - name: Back up the database and Storage
         env:

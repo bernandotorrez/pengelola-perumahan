@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AdminMeetingsPage } from '@/features/meetings/AdminMeetingsPage';
 
-export const Route = createFileRoute('/_admin/admin/rapat')({
-  component: () => <PlaceholderPage title="Jadwal Rapat" />,
-});
+export const Route = createFileRoute('/_admin/admin/rapat')({ component: AdminMeetingsPage });

@@ -30,7 +30,7 @@ describe('RouteFocus and PageHeader', () => {
     await waitFor(() => {
       const heading = screen.getByRole('heading', { level: 1, name: 'Info' });
       expect(heading).toHaveFocus();
-      expect(document.title).toBe('Info — Warga KIR');
+      expect(document.title).toBe('Info — SatuPagar');
     });
   });
 });

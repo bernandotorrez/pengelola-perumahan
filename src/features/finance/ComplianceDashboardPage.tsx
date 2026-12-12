@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BellRing, CheckCircle2, Table2, TrendingUp } from 'lucide-react';
+import { BellRing, CheckCircle2, CircleCheck, CircleDot, Minus, Table2, TrendingUp, TriangleAlert } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -58,27 +58,27 @@ function currentMonth(): string {
 function heatmapCellPresentation(pct: number | null) {
   if (pct === null) {
     return {
-      symbol: '—',
+      Icon: Minus,
       label: 'N/A',
       cls: 'bg-surface-subtle text-text-muted border-divider',
     };
   }
   if (pct >= 90) {
     return {
-      symbol: '✓',
+      Icon: CircleCheck,
       label: `${pct}%`,
       cls: 'bg-success-soft text-success-text border-divider font-semibold',
     };
   }
   if (pct >= 60) {
     return {
-      symbol: '◐',
+      Icon: CircleDot,
       label: `${pct}%`,
       cls: 'bg-warning-soft text-warning-text border-divider font-semibold',
     };
   }
   return {
-    symbol: '!',
+    Icon: TriangleAlert,
     label: `${pct}%`,
     cls: 'bg-danger-soft text-danger-text border-divider font-semibold',
   };
@@ -407,17 +407,17 @@ export function ComplianceDashboardPage() {
             <CardContent>
               {showTrendTable ? (
                 <div
-                  className="focus-ring overflow-x-auto"
+                  className="sp-focus overflow-x-auto"
                   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
                   tabIndex={0}
                   role="region"
                   aria-label={t('compliance.trendTable')}
                 >
-                  <table className="w-full border-collapse text-left text-sm">
+                  <table className="sp-table">
                     <thead>
-                      <tr className="border-b border-divider text-text-muted">
-                        <th className="py-2 pr-3">Bulan</th>
-                        <th className="py-2 pr-3">Lunas / Total</th>
+                      <tr>
+                        <th>Bulan</th>
+                        <th>Lunas / Total</th>
                         <th scope="col" className="py-2">
                           {t('compliance.rate')} (%)
                         </th>
@@ -429,12 +429,12 @@ export function ComplianceDashboardPage() {
                     <tbody>
                       {dash.trend_12m.map((row) => (
                         <tr key={row.period} className="border-b border-divider last:border-b-0">
-                          <td className="py-2 pr-3">{row.period.slice(0, 7)}</td>
-                          <td className="num py-2 pr-3">
+                          <td>{row.period.slice(0, 7)}</td>
+                          <td className="num">
                             {row.paid_units} / {row.billable_units}
                           </td>
-                          <td className="num py-2 font-semibold">{row.compliance_percent}%</td>
-                          <td className="num py-2">
+                          <td className="num font-semibold">{row.compliance_percent}%</td>
+                          <td className="num">
                             <Money amount={row.collected_amount} />
                           </td>
                         </tr>
@@ -495,11 +495,11 @@ export function ComplianceDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Peta Kepatuhan Blok × Bulan (✓ ≥90% · ◐ ≥60% · ! &lt;60%)
+                Peta Kepatuhan Blok × Bulan (baik ≥90% · sedang ≥60% · rendah &lt;60%)
               </CardTitle>
             </CardHeader>
             <CardContent
-              className="focus-ring overflow-x-auto"
+              className="sp-focus overflow-x-auto"
               tabIndex={0}
               role="region"
               aria-label={t('compliance.heatmap')}
@@ -527,9 +527,9 @@ export function ComplianceDashboardPage() {
                         return (
                           <td key={m} className="p-1.5">
                             <span
-                              className={`num inline-flex min-w-[64px] items-center justify-center gap-1 rounded-[6px] border px-2 py-1 ${pres.cls}`}
+                              className={`num inline-flex min-w-[64px] items-center justify-center gap-1 rounded-md border px-2 py-1 ${pres.cls}`}
                             >
-                              <span aria-hidden="true">{pres.symbol}</span>
+                              <pres.Icon className="size-3.5" aria-hidden="true" />
                               <span>{pres.label}</span>
                             </span>
                           </td>
@@ -590,24 +590,24 @@ export function ComplianceDashboardPage() {
             />
           ) : (
             <div
-              className="focus-ring overflow-x-auto"
+              className="sp-focus overflow-x-auto"
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
               tabIndex={0}
               role="region"
               aria-label={t('compliance.arrears')}
             >
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="sp-table">
                 <thead>
-                  <tr className="border-b border-divider text-text-muted">
+                  <tr>
                     {canRemind && (
                       <th scope="col" className="py-2 pr-2 font-medium">
                         Pilih
                       </th>
                     )}
-                    <th className="py-2 pr-3 font-medium">Rumah</th>
-                    <th className="py-2 pr-3 font-medium">RT</th>
-                    <th className="py-2 pr-3 font-medium">Penanggung</th>
-                    <th className="py-2 pr-3 font-medium">Bulan</th>
+                    <th className="font-medium">Rumah</th>
+                    <th className="font-medium">RT</th>
+                    <th className="font-medium">Penanggung</th>
+                    <th className="font-medium">Bulan</th>
                     <th scope="col" className="py-2 font-medium">
                       Total Tunggakan
                     </th>
@@ -623,7 +623,7 @@ export function ComplianceDashboardPage() {
                     return (
                       <tr key={row.unit_id} className="border-b border-divider last:border-b-0">
                         {canRemind && (
-                          <td className="py-2 pr-2">
+                          <td>
                             <Checkbox
                               id={boxId}
                               aria-label={`Pilih ${row.unit_label}`}
@@ -638,14 +638,14 @@ export function ComplianceDashboardPage() {
                             />
                           </td>
                         )}
-                        <td className="py-2 pr-3 font-semibold">{row.unit_label}</td>
-                        <td className="py-2 pr-3">RT {String(row.rt_number).padStart(2, '0')}</td>
-                        <td className="py-2 pr-3">{row.responsible_name}</td>
-                        <td className="num py-2 pr-3">{row.months_unpaid} bln</td>
-                        <td className="num py-2 font-bold text-danger-text">
+                        <td className="font-semibold">{row.unit_label}</td>
+                        <td>RT {String(row.rt_number).padStart(2, '0')}</td>
+                        <td>{row.responsible_name}</td>
+                        <td className="num">{row.months_unpaid} bln</td>
+                        <td className="num font-bold text-danger-text">
                           <Money amount={row.total_arrears} />
                         </td>
-                        <td className="py-2 pl-3">
+                        <td>
                           {row.last_paid_period ? formatPeriod(row.last_paid_period) : '—'}
                         </td>
                       </tr>

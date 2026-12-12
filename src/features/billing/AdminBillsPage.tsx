@@ -1,15 +1,17 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Banknote, FileCheck2, Receipt, Settings2 } from 'lucide-react';
+import { Banknote, CheckCircle2, Clock, FileCheck2, Receipt, Settings2, Wallet } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -86,6 +88,19 @@ export function AdminBillsPage() {
       (b) => !q || b.unit_label.toLowerCase().includes(q),
     );
   }, [billsQuery.data, unitSearch]);
+
+  const stats = useMemo(() => {
+    const all = billsQuery.data ?? [];
+    const sum = (status: BillStatus) =>
+      all.filter((b) => b.status === status).reduce((total, b) => total + b.amount, 0);
+    return {
+      total: all.length,
+      paid: all.filter((b) => b.status === 'paid').length,
+      unpaidAmount: sum('unpaid'),
+      pending: all.filter((b) => b.status === 'pending_verification' || b.status === 'waiver_pending')
+        .length,
+    };
+  }, [billsQuery.data]);
 
   const activeCashAccounts = (cashAccountsQuery.data ?? []).filter((a) => a.is_active);
   const effectiveCashAccId =
@@ -174,7 +189,19 @@ export function AdminBillsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
+        <StatCard label="Total tagihan" value={stats.total} icon={Receipt} hint="Sesuai filter bulan" />
+        <StatCard label="Sudah lunas" value={stats.paid} icon={CheckCircle2} tone="success" />
+        <StatCard
+          label="Belum dibayar"
+          value={<Money amount={stats.unpaidAmount} />}
+          icon={Wallet}
+          tone="danger"
+        />
+        <StatCard label="Menunggu proses" value={stats.pending} icon={Clock} tone="warning" />
+      </StatGrid>
+
+      <FilterBar label="Cari dan saring tagihan">
         <Input
           aria-label="Cari nomor rumah"
           placeholder="Cari rumah (mis. C-12)..."
@@ -204,112 +231,106 @@ export function AdminBillsPage() {
             <SelectItem value="cancelled">Dibatalkan</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FilterBar>
 
       {billsQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<Receipt className="h-6 w-6" aria-hidden="true" />}
+          icon={<Receipt className="size-6" aria-hidden="true" />}
           title="Tidak ada tagihan yang cocok"
           description="Terbitkan tagihan bulanan dari menu Tarif & Terbitkan."
         />
       ) : (
-        <Card>
-          <CardContent className="pt-4">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-divider text-text-muted">
-                    <th className="py-2 pr-3 font-medium">Rumah</th>
-                    <th className="py-2 pr-3 font-medium">RT</th>
-                    <th className="py-2 pr-3 font-medium">Keterangan</th>
-                    <th className="py-2 pr-3 font-medium">Jatuh Tempo</th>
-                    <th className="py-2 pr-3 font-medium">Nominal</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
-                    <th className="py-2 font-medium">Aksi</th>
+        <DataPanel title="Daftar tagihan" count={filtered.length} flush>
+          <div className="sp-table-wrap">
+            <table className="sp-table sp-table--stack">
+              <thead>
+                <tr>
+                  <th scope="col">Rumah</th>
+                  <th scope="col">RT</th>
+                  <th scope="col">Keterangan</th>
+                  <th scope="col">Jatuh Tempo</th>
+                  <th scope="col">Nominal</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => (
+                  <tr key={b.id}>
+                    <td data-label="Rumah" className="font-semibold">{b.unit_label}</td>
+                    <td data-label="RT">RT {String(b.rt_number).padStart(2, '0')}</td>
+                    <td data-label="Keterangan">{b.description || b.bill_type.toUpperCase()}</td>
+                    <td data-label="Jatuh Tempo">{formatDate(b.due_date)}</td>
+                    <td data-label="Nominal" className="num font-semibold">
+                      <Money amount={b.amount} />
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge domain="bill" value={b.status} />
+                    </td>
+                    <td data-label="Aksi">
+                      <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                        {b.status === 'unpaid' && canTreasurerAct ? (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setCashDialogBill(b);
+                                setCashAmount(b.amount);
+                              }}
+                            >
+                              <Banknote className="size-3.5" aria-hidden="true" />
+                              <span>Bayar Tunai</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setReasonAction({ type: 'waive', bill: b })}
+                            >
+                              Bebaskan
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setReasonAction({ type: 'cancel', bill: b })}
+                            >
+                              Batalkan
+                            </Button>
+                          </>
+                        ) : null}
+                        {b.status === 'waiver_pending' && canRwApproveWaiver ? (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="primary"
+                              onClick={() => setReasonAction({ type: 'approve_waiver', bill: b })}
+                            >
+                              Setujui Bebas
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => setReasonAction({ type: 'reject_waiver', bill: b })}
+                            >
+                              Tolak Bebas
+                            </Button>
+                          </>
+                        ) : null}
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((b) => (
-                    <tr key={b.id} className="border-b border-divider last:border-b-0">
-                      <td className="py-2.5 pr-3 font-semibold">{b.unit_label}</td>
-                      <td className="py-2.5 pr-3">RT {String(b.rt_number).padStart(2, '0')}</td>
-                      <td className="py-2.5 pr-3">{b.description || b.bill_type.toUpperCase()}</td>
-                      <td className="py-2.5 pr-3">{formatDate(b.due_date)}</td>
-                      <td className="num py-2.5 pr-3 font-medium">
-                        <Money amount={b.amount} />
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <StatusBadge domain="bill" value={b.status} />
-                      </td>
-                      <td className="py-2.5">
-                        <div className="flex flex-wrap gap-1.5">
-                          {b.status === 'unpaid' && canTreasurerAct ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setCashDialogBill(b);
-                                  setCashAmount(b.amount);
-                                }}
-                              >
-                                <Banknote className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Bayar Tunai</span>
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setReasonAction({ type: 'waive', bill: b })}
-                              >
-                                Bebaskan
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setReasonAction({ type: 'cancel', bill: b })}
-                              >
-                                Batalkan
-                              </Button>
-                            </>
-                          ) : null}
-                          {b.status === 'waiver_pending' && canRwApproveWaiver ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="primary"
-                                onClick={() =>
-                                  setReasonAction({ type: 'approve_waiver', bill: b })
-                                }
-                              >
-                                Setujui Bebas
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="destructive"
-                                onClick={() =>
-                                  setReasonAction({ type: 'reject_waiver', bill: b })
-                                }
-                              >
-                                Tolak Bebas
-                              </Button>
-                            </>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DataPanel>
       )}
 
       <Dialog open={Boolean(cashDialogBill)} onOpenChange={() => setCashDialogBill(null)}>

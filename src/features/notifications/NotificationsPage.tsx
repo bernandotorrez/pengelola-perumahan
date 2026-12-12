@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Bell, CheckCheck, Settings2 } from 'lucide-react';
+import { Bell, CheckCheck, Settings2 } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -211,7 +211,7 @@ export function NotificationsPage() {
               return (
                 <div
                   key={category}
-                  className="flex items-center justify-between gap-4 rounded-[10px] border border-divider px-3 py-2.5"
+                  className="flex items-center justify-between gap-4 rounded-xl border border-divider px-3 py-2.5"
                 >
                   <label htmlFor={switchId} className="space-y-0.5 text-sm">
                     <span className="block font-medium text-text">

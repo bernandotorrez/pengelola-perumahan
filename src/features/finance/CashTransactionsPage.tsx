@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRightLeft, Ban, Check, Plus, Receipt, X } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, Ban, Check, Plus, Receipt, X } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -264,26 +264,26 @@ export function CashTransactionsPage() {
         <Card>
           <CardContent className="pt-4">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="sp-table">
                 <thead>
-                  <tr className="border-b border-divider text-text-muted">
-                    <th className="py-2 pr-3 font-medium">Tanggal</th>
-                    <th className="py-2 pr-3 font-medium">Kas & Kategori</th>
-                    <th className="py-2 pr-3 font-medium">Keterangan</th>
-                    <th className="py-2 pr-3 font-medium">Nominal</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
-                    <th className="py-2 font-medium">Aksi</th>
+                  <tr>
+                    <th className="font-medium">Tanggal</th>
+                    <th className="font-medium">Kas & Kategori</th>
+                    <th className="font-medium">Keterangan</th>
+                    <th className="font-medium">Nominal</th>
+                    <th className="font-medium">Status</th>
+                    <th className="font-medium">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {transactions.map((tx) => (
                     <tr key={tx.id} className="border-b border-divider last:border-b-0">
-                      <td className="py-2.5 pr-3 whitespace-nowrap">{formatDate(tx.trx_date)}</td>
-                      <td className="py-2.5 pr-3">
+                      <td className="whitespace-nowrap">{formatDate(tx.trx_date)}</td>
+                      <td>
                         <p className="font-medium text-text">{tx.category_name}</p>
                         <p className="text-xs text-text-muted">{tx.account_name}</p>
                       </td>
-                      <td className="py-2.5 pr-3">{tx.description}</td>
+                      <td>{tx.description}</td>
                       <td
                         className={`num py-2.5 pr-3 font-semibold whitespace-nowrap ${
                           tx.direction === 'in' ? 'text-success-text' : 'text-danger-text'
@@ -292,10 +292,10 @@ export function CashTransactionsPage() {
                         {tx.direction === 'in' ? '+' : '−'}
                         <Money amount={tx.amount} />
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td>
                         <StatusBadge domain="cash_tx" value={tx.status} />
                       </td>
-                      <td className="py-2.5">
+                      <td>
                         <div className="flex flex-wrap gap-1.5">
                           {tx.status === 'pending_approval' && canApprove ? (
                             <>

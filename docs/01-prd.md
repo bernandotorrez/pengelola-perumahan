@@ -226,7 +226,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR06.1 Warga (akun terverifikasi) mendaftarkan usaha: nama, kategori (`makanan_minuman`, `kue_camilan`, `jasa`, `fashion`, `kerajinan`, `kesehatan_kecantikan`, `elektronik_servis`, `les_pendidikan`, `lainnya`), deskripsi, logo/foto (≤ 5), nomor WhatsApp, Instagram (opsional), jam buka, layanan antar (ya/tidak).
 - BR06.2 Produk/menu: nama, harga (Rp, opsional "mulai dari"), foto, tersedia (ya/tidak). Maks 30 produk per usaha.
 - BR06.3 Status: `draft` → `menunggu_moderasi` → `aktif`/`ditolak` (alasan) → `nonaktif` (oleh pemilik). Moderator: sekretaris/ketua_rw/super_admin.
-- BR06.4 Tombol "Pesan via WhatsApp" → `https://wa.me/62xxx?text=` dengan teks templat "Halo, saya warga [Blok-No] dari aplikasi Warga KIR, mau tanya ...". Tidak ada transaksi di aplikasi.
+- BR06.4 Tombol "Pesan via WhatsApp" → `https://wa.me/62xxx?text=` dengan teks templat "Halo, saya warga [Blok-No] dari aplikasi SatuPagar, mau tanya ...". Tidak ada transaksi di aplikasi.
 - BR06.5 Direktori hanya terlihat warga perumahan (bukan publik internet).
 
 ### F07 — Panic Button (Fase 2)

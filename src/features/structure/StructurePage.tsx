@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Check, Copy, FileDown, KeyRound, Plus, Upload } from 'lucide-react';
+import { Building2, Check, Copy, FileDown, KeyRound, Plus, Upload } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -266,16 +266,16 @@ export function StructurePage() {
               title="Belum ada rumah yang sesuai"
             />
           ) : (
-            <div className="overflow-x-auto rounded-[14px] border border-divider bg-surface">
-              <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto rounded-2xl border border-divider bg-surface">
+              <table className="sp-table">
                 <thead className="border-b border-divider bg-surface-subtle text-text-muted">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Unit</th>
-                    <th className="px-4 py-3 font-semibold">RT</th>
-                    <th className="px-4 py-3 font-semibold">Status Hunian</th>
-                    <th className="px-4 py-3 font-semibold">Penanggung</th>
-                    <th className="px-4 py-3 font-semibold">Ditagih IPL</th>
-                    <th className="px-4 py-3 font-semibold">Undangan</th>
+                    <th className="font-semibold">Unit</th>
+                    <th className="font-semibold">RT</th>
+                    <th className="font-semibold">Status Hunian</th>
+                    <th className="font-semibold">Penanggung</th>
+                    <th className="font-semibold">Ditagih IPL</th>
+                    <th className="font-semibold">Undangan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-divider">
@@ -283,17 +283,17 @@ export function StructurePage() {
                     const rt = rtById.get(unit.rt_id);
                     return (
                       <tr key={unit.id}>
-                        <td className="num px-4 py-3 font-semibold text-text">{unit.label}</td>
-                        <td className="px-4 py-3 text-text-muted">
+                        <td className="num font-semibold text-text">{unit.label}</td>
+                        <td className="text-text-muted">
                           {rt ? `RT ${String(rt.number).padStart(2, '0')}` : '-'}
                         </td>
-                        <td className="px-4 py-3 text-text">
+                        <td className="text-text">
                           {t(`enums.occupancy_status.${unit.occupancy_status}`)}
                         </td>
-                        <td className="px-4 py-3 text-text-muted">
+                        <td className="text-text-muted">
                           {unit.billing_party === 'tenant' ? 'Penyewa' : 'Pemilik'}
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {canEdit ? (
                             <Button
                               type="button"
@@ -309,7 +309,7 @@ export function StructurePage() {
                             'Nonaktif'
                           )}
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {canGenerateInviteFor(unit) ? (
                             <Button
                               type="button"
@@ -402,7 +402,7 @@ export function StructurePage() {
               <Alert variant="warning" title="Simpan atau cetak kode sekarang">
                 Kode hanya ditampilkan satu kali. Membuat kode baru akan menggantikan kode lama.
               </Alert>
-              <div className="flex items-center justify-between gap-2 rounded-[10px] border border-divider bg-surface-subtle p-3">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-divider bg-surface-subtle p-3">
                 <code
                   data-testid="unit-invite-code"
                   className="text-lg font-bold tracking-wider text-text"

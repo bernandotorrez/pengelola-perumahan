@@ -181,3 +181,16 @@ flowchart LR
 | HP security mati/baterai dioptimasi | Alarm tak sampai | Onboarding izin baterai, eskalasi 60 dtk, resend, checklist awal shift "uji alarm" |
 | Kebocoran kunci Vault | NIK terbuka | Akses dashboard Supabase ≤ 2 orang + MFA, runbook rotasi kunci (re-enkripsi) |
 | Ketergantungan Hik-Connect (deep link berubah) | CCTV tidak terbuka | Fallback ke toko aplikasi + instruksi manual |
+
+## 11. Status Pengerjaan (per 2026-12-12)
+
+Strategi: **web lebih dulu** (D38); pekerjaan APK/Capacitor menyusul.
+
+| Fase | Selesai | Belum |
+|---|---|---|
+| 0 Fondasi | T0.01–T0.15 | — |
+| 1 Administrasi inti | T1.01–T1.32 (T1.31 menunggu langkah 👤 produksi, T1.32 menunggu pilot nyata) | — |
+| 2 Keamanan | T2.01 (spike), T2.04–T2.16 versi web | **T2.02** Capacitor produksi, **T2.03** push (butuh proyek Firebase 👤; tabel `device_tokens` & `send-push` sudah ada), bagian native T2.09 (alarm layar penuh) dan T2.12 (scanner MLKit) |
+| 3 Komunitas | T3.01–T3.10 | — |
+| 4 Operasional & tata kelola | — | T4.01–T4.10 |
+| 5 Opsional | — | T5.01–T5.05 |

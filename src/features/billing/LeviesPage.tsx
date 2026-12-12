@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Plus, Receipt } from 'lucide-react';
+import { Calendar, Plus, Receipt } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -163,7 +163,7 @@ export function LeviesPage() {
               </FormField>
             </div>
 
-            <div className="space-y-2 rounded-[10px] border border-divider p-3">
+            <div className="space-y-2 rounded-xl border border-divider p-3">
               <p className="text-sm font-medium text-text">
                 Target RT (kosongkan untuk semua RT)
               </p>

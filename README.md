@@ -1,11 +1,11 @@
-# Warga KIR — Aplikasi Pengelola Perumahan
+# SatuPagar — Aplikasi Pengelola Perumahan
 
 Aplikasi web/PWA + APK Android untuk administrasi digital Perumahan KIR 2 (±500 rumah, per RT dan blok): data warga & keluarga, E-IPL dan keuangan bendahara, panic button, tamu QR, voting, laporan warga, dan lainnya.
 
 **Status:** tahap perencanaan. Belum ada kode; baru dokumen.
 
 ## Teknologi
-React + TanStack (Router, Query) + Tailwind/shadcn · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions) · Capacitor (APK Android) · Firebase Cloud Messaging.
+React + TanStack (Router, Query) + Tailwind v4 + HeroUI · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions) · Capacitor (APK Android) · Firebase Cloud Messaging.
 
 ## Dokumen
 Mulai dari [`docs/README.md`](docs/README.md).

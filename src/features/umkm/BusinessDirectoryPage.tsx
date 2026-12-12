@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Store } from 'lucide-react';
+import { Store } from '@/components/icons';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -87,7 +87,7 @@ export function BusinessDirectoryPage() {
                     <BusinessPhotoImage
                       path={business.logo_path}
                       alt={t('umkm.logo_alt', { name: business.name })}
-                      className="h-16 w-16 rounded-[10px] border border-divider object-cover"
+                      className="h-16 w-16 rounded-xl border border-divider object-cover"
                     />
                   )}
                   <div className="space-y-1 break-words">
@@ -95,7 +95,7 @@ export function BusinessDirectoryPage() {
                       <Link
                         to="/umkm/$id"
                         params={{ id: business.id }}
-                        className="focus-ring inline-flex min-h-[44px] max-w-full items-center font-bold text-action-text underline"
+                        className="sp-focus inline-flex min-h-[44px] max-w-full items-center font-bold text-action-text underline"
                       >
                         {business.name}
                       </Link>

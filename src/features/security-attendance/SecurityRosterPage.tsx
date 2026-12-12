@@ -67,7 +67,7 @@ export function SecurityRosterPage() {
   );
 }
 
-const selectClassName = 'focus-ring min-h-14 w-full rounded-[10px] border border-border-control bg-surface px-3';
+const selectClassName = 'sp-field min-h-14';
 
 function SwapForm({ own, peers }: { own: RosterShift[]; peers: RosterShift[] }) {
   const { t } = useTranslation();

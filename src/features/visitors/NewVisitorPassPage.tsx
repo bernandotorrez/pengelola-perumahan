@@ -29,7 +29,7 @@ const formSchema = z.object({
   validUntil: z.string().min(1),
 });
 
-const selectClass = 'focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text';
+const selectClass = 'sp-field';
 
 export function NewVisitorPassPage() {
   const { t } = useTranslation();
@@ -169,7 +169,7 @@ export function NewVisitorPassPage() {
               </FormField>
             </div>
             <label className="flex min-h-11 items-center gap-3 text-text">
-              <input type="checkbox" name="multiEntry" className="focus-ring size-5" />
+              <input type="checkbox" name="multiEntry" className="sp-focus size-5" />
               {t('visitors.multi_entry')}
             </label>
             {error ? <Alert variant="danger">{error}</Alert> : null}

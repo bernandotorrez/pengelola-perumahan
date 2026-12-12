@@ -19,7 +19,7 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 | `submit_household` | `p_unit_id, p_occupancy, p_move_in_date, p_members jsonb[]` (nama, relationship, gender, birth_date, phone, residency_status, nik?) | `households.id` | pengguna dengan `profiles.estate_id` = unit.estate dan telah menukar kode unit ini (dicatat di `private.unit_claims`) | `household.already_pending`, `household.head_required`, `residents.nik_duplicate` |
 | `resubmit_household` | `p_household_id, p_members` | void | pengaju, status rejected | |
 | `verify_household` | `p_household_id, p_decision ('approve'|'reject'), p_reason, p_replace_household_id?` | void | ketua_rt fresh (RT), aal2 | `household.not_pending` |
-| `update_household` | `p_household_id, p_patch jsonb` (occupancy, move_in_date, voting_delegate_resident_id) | void | kepala KK; ketua_rt (RT) | `household.delegate_not_adult` |
+| `update_household` | `p_household_id, p_patch jsonb` (occupancy, move_in_date, voting_delegate_resident_id) | void | kepala KK; ketua_rt (RT) untuk occupancy/move_in_date. **Delegasi suara hanya oleh kepala KK** (akun sendiri) dari KK `verified`; delegasi harus anggota aktif ≥ 17 tahun (tanggal lahir wajib, zona Asia/Jakarta), bukan kepala KK | `household.delegate_not_adult`, `common.not_found`, `common.invalid_input` |
 | `upsert_resident` | `p_household_id, p_resident jsonb` | `residents.id` | kepala KK; ketua_rt (RT) | `residents.head_change_requires_rt` |
 | `deactivate_resident` | `p_resident_id, p_left_at, p_reason` | void | kepala KK; ketua_rt | |
 | `mark_household_moved_out` | `p_household_id, p_move_out_date` | void | kepala KK; ketua_rt | |
@@ -108,9 +108,14 @@ Jika stok kurang, `asset.unavailable` membawa jumlah yang masih tersedia pada `d
 | `get_announcement_read_stats` | `p_id` → `{read_users, read_units, audience_units}` | penulis, sekretaris, ketua_rw, super_admin |
 | `mark_announcement_read` | `p_id` | semua (upsert) |
 | `rsvp_event` | `p_event_id, p_status` | audiens; kapasitas dicek |
-| `invite_to_meeting` | `p_event_id, p_user_ids` | sekretaris, ketua_rw, super_admin |
-| `publish_minutes` | `p_event_id, p_document_id` | sekretaris |
-| `complete_action_item` | `p_id` | assignee, sekretaris |
+| `list_meeting_invitees` | — | sekretaris, ketua_rw, super_admin (AAL2). Pengguna ber-peran di perumahan yang sama |
+| `invite_to_meeting` | `p_event_id, p_user_ids` | sekretaris, ketua_rw, super_admin. Hanya rapat `scheduled` yang belum mulai. Idempoten; mengembalikan jumlah undangan baru dan mengirim notifikasi |
+| `list_meeting_attendees` | `p_event_id` → `{user_id, full_name, rsvp, attended}` | BOARD (AAL2) |
+| `save_meeting_minutes` | `p_event_id, p_summary, p_decisions jsonb [{text}], p_present_user_ids` | sekretaris (AAL2). Hanya setelah rapat mulai dan sebelum diterbitkan. Mengisi daftar hadir |
+| `add_meeting_action_item` | `p_event_id, p_title, p_assignee, p_due_date` | sekretaris (AAL2). Notulen draf harus ada; penanggung jawab dari `list_meeting_invitees`; tenggat wajib |
+| `publish_minutes` | `p_event_id, p_document_id, p_minutes_updated_at, p_event_updated_at` | sekretaris. Rapat sudah berakhir; PDF diunggah klien ke `documents/{estate}/{document_id}/{event_id}.pdf`. Versi dari data yang menjadi sumber PDF harus sama dengan versi terkini (`meeting_minutes_changed`). Menyimpan dokumen di folder Notulen Rapat (akses `board`) |
+| `list_my_meeting_actions` | — | penanggung jawab. Hanya tindak lanjut belum selesai milik pemanggil |
+| `complete_action_item` | `p_id` | penanggung jawab, sekretaris |
 | `generate_series_events` | `p_series_id?` | internal + pembuat seri |
 | `download_event_ics` | (klien membuat .ics sendiri dari data event — tanpa RPC) | |
 

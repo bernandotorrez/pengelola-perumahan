@@ -58,7 +58,7 @@ export function BusinessDetails({ business }: { business: DirectoryBusiness }) {
                   index: index + 1,
                   total: gallery.length,
                 })}
-                className="aspect-square w-full rounded-[14px] border border-divider bg-surface-subtle object-cover"
+                className="aspect-square w-full rounded-2xl border border-divider bg-surface-subtle object-cover"
               />
             </li>
           ))}
@@ -93,7 +93,7 @@ export function BusinessDetails({ business }: { business: DirectoryBusiness }) {
               <dt className="font-semibold">{t('umkm.instagram')}</dt>
               <dd>
                 <a
-                  className="focus-ring inline-flex min-h-[44px] items-center break-all text-action-text underline"
+                  className="sp-focus inline-flex min-h-[44px] items-center break-all text-action-text underline"
                   href={`https://www.instagram.com/${encodeURIComponent(instagramName)}/`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -130,7 +130,7 @@ export function BusinessDetails({ business }: { business: DirectoryBusiness }) {
                     <BusinessPhotoImage
                       path={product.photo_path}
                       alt={t('umkm.product_photo_alt', { name: product.name })}
-                      className="h-20 w-20 shrink-0 rounded-[10px] object-cover"
+                      className="h-20 w-20 shrink-0 rounded-xl object-cover"
                     />
                   )}
                   <div className="min-w-0 space-y-1 break-words">

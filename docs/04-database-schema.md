@@ -1183,10 +1183,10 @@ create table public.event_attendees (
 create index event_attendees_user_idx on public.event_attendees (user_id);
 
 create table public.meeting_minutes (
-  event_id uuid primary key references public.events(id),
+  event_id uuid primary key references public.events(id),  -- implementasi: FK komposit (estate_id, event_id)
   estate_id uuid not null references public.estates(id),
-  summary_md text not null default '',
-  decisions jsonb not null default '[]',     -- [{"text":"..."}]
+  summary_md text not null default '' check (char_length(summary_md) <= 12000),
+  decisions jsonb not null default '[]' check (jsonb_typeof(decisions) = 'array'),  -- [{"text":"..."}]
   published_at timestamptz,
   published_by uuid references auth.users(id),
   document_id uuid,                          -- FK setelah documents
@@ -1198,14 +1198,26 @@ create table public.meeting_action_items (
   id uuid primary key default gen_random_uuid(),
   estate_id uuid not null references public.estates(id),
   event_id uuid not null references public.events(id),
-  title text not null,
+  title text not null check (char_length(btrim(title)) between 3 and 300),
   assignee_id uuid references auth.users(id),
-  due_date date,
+  due_date date,                             -- RPC add_meeting_action_item mewajibkan tenggat
   done_at timestamptz,
   created_at timestamptz not null default now()
 );
 create index action_items_event_idx on public.meeting_action_items (event_id);
 create index action_items_assignee_open_idx on public.meeting_action_items (assignee_id) where done_at is null;
+
+-- Lampiran rapat (bucket privat `meeting-attachments`, path {estate_id}/{event_id}/{uuid}.{pdf|jpg|png|webp}, <= 10 MB)
+create table public.meeting_attachments (
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  event_id uuid not null,                    -- FK komposit (estate_id, event_id) -> events
+  label text not null check (char_length(btrim(label)) between 1 and 200),
+  file_path text not null unique,
+  created_by uuid not null default auth.uid() references auth.users(id),
+  created_at timestamptz not null default now()
+);
+create index meeting_attachments_event_idx on public.meeting_attachments (estate_id, event_id);
 ```
 
 ## 15. Tamu (Visitor Management)

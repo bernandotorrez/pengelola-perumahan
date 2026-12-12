@@ -53,9 +53,9 @@ jobs:
           VITE_APP_ENV: staging
         run: pnpm build
 
-      - name: Deploy to Cloudflare Pages (warga-kir-staging)
+      - name: Deploy to Cloudflare Pages (satupagar-staging)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=warga-kir-staging --branch=main
+          command: pages deploy dist --project-name=satupagar-staging --branch=main

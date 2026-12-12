@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { SignUpForm } from '@/features/auth/components/SignUpForm';
@@ -9,8 +10,8 @@ export const Route = createFileRoute('/daftar/')({
 
 function DaftarPage() {
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
-      <PageHeader title="Daftar Akun" subtitle="Buat akun Warga KIR" backTo="/masuk" />
+    <AuthLayout>
+      <PageHeader title="Daftar Akun" subtitle="Buat akun SatuPagar" backTo="/masuk" />
       <Card>
         <CardContent>
           <SignUpForm />
@@ -22,6 +23,6 @@ function DaftarPage() {
           </p>
         </CardContent>
       </Card>
-    </main>
+    </AuthLayout>
   );
 }

@@ -55,7 +55,7 @@ export function PanicIncidentList({ incidents, area }: { incidents: PanicListIte
             <StatusBadge domain="panic" value={incident.status} />
           </>
         );
-        const className = 'focus-ring flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-[10px] border border-divider bg-surface px-4 py-3 text-text no-underline hover:bg-surface-subtle';
+        const className = 'sp-focus flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-xl border border-divider bg-surface px-4 py-3 text-text no-underline hover:bg-surface-subtle';
         return (
           <li key={incident.id}>
             {area === 'security' ? (

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Package } from 'lucide-react';
+import { Package } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -39,7 +39,7 @@ export function AssetCataloguePage() {
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {assets.data.map((asset) => (
             <li key={asset.id} className="min-w-0">
-              <Link to="/aset/$id" params={{ id: asset.id }} className="focus-ring block h-full rounded-[14px]">
+              <Link to="/aset/$id" params={{ id: asset.id }} className="sp-focus block h-full rounded-2xl">
                 <Card className="h-full space-y-3 break-words hover:border-action">
                   <AssetPhotos paths={asset.photo_paths.slice(0, 1)} name={asset.name} fallback />
                   <div className="space-y-1">

@@ -1,6 +1,6 @@
 # AGENTS.md — Panduan untuk AI Agent
 
-Proyek: **Warga KIR** — aplikasi pengelola perumahan KIR 2 (web/PWA + APK Android).
+Proyek: **SatuPagar** (dulu nama kerja *Warga KIR*) — aplikasi pengelola perumahan KIR 2 (web/PWA + APK Android; web lebih dulu, D38).
 Sumber kebenaran: folder [`docs/`](docs/README.md). **Baca `docs/README.md` lebih dulu.**
 
 ## Urutan membaca
@@ -21,7 +21,7 @@ Catat konflik di `docs/CHANGELOG-DOCS.md` dan perbaiki dokumen yang kalah dalam 
 6. Uang = `bigint` rupiah.
 7. Waktu = `timestamptz` UTC, tampil `Asia/Jakarta`.
 8. Data keuangan tidak pernah di-DELETE (void + alasan).
-9. UI bahasa Indonesia lewat i18n; kode & commit bahasa Inggris.
+9. UI bahasa Indonesia lewat i18n; kode & commit bahasa Inggris. UI memakai HeroUI + ikon CSS dari `@/components/icons` (tanpa emoji, D36–D37).
 10. WCAG 2.2 AA: axe 0 pelanggaran serius/kritis + checklist `03` §9.
 11. Satu tugas = satu PR kecil, judul diawali ID tugas (`[T1.07] …`).
 12. Dependensi hanya dari `02` §3 kecuali alasannya dicatat di PR.

@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { PdfLogoMark } from '@/components/brand/PdfLogo';
 import { formatDate, formatRupiah } from '@/lib/format';
 import type { FinanceReportData } from './api';
 
@@ -61,6 +62,7 @@ function FinanceReportPdfDocument({
     <Document title={`${REPORT_TITLES[kind]} — ${data.meta.period}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
+          <PdfLogoMark size={30} />
           <Text style={styles.estateTitle}>PAGUYUBAN WARGA {data.meta.estate_name.toUpperCase()}</Text>
           {data.meta.address ? (
             <Text style={styles.subText}>

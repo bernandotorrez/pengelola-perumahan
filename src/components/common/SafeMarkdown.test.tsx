@@ -6,7 +6,7 @@ describe('SafeMarkdown', () => {
   it('strips dangerous HTML/script payloads and blocks javascript: URLs while allowing safe links', () => {
     const { container } = render(
       <SafeMarkdown
-        content={`# Judul Pengumuman\n\nHalo **warga**, kunjungi [Situs Resmi](https://wargakir.id) atau [XSS](javascript:alert(1)).\n\n<script>alert('xss')</script><img src=x onerror=alert(1) />`}
+        content={`# Judul Pengumuman\n\nHalo **warga**, kunjungi [Situs Resmi](https://satupagar.id) atau [XSS](javascript:alert(1)).\n\n<script>alert('xss')</script><img src=x onerror=alert(1) />`}
       />,
     );
 

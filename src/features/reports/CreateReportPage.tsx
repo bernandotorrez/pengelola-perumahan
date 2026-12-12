@@ -15,7 +15,7 @@ import { toAppError } from '@/lib/errors';
 import { listReportingUnits, reportCategories, submitReport } from './api';
 
 const selectClass =
-  'focus-ring min-h-11 w-full rounded-[10px] border border-border-control bg-surface px-3 text-text';
+  'sp-field';
 
 export function CreateReportPage() {
   const { t } = useTranslation();

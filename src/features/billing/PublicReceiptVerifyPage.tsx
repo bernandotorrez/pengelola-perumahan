@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Ban, CheckCircle2, HelpCircle } from 'lucide-react';
+import { Ban, CheckCircle2, HelpCircle } from '@/components/icons';
 import { Money } from '@/components/common/Money';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export function PublicReceiptVerifyPage({ code }: { code: string }) {
             <HelpCircle className="mx-auto h-10 w-10 text-danger-text" aria-hidden="true" />
             <h2 className="text-lg font-bold text-text">Kuitansi Tidak Ditemukan</h2>
             <p className="text-sm text-text-muted">
-              Kode verifikasi ini tidak terdaftar dalam sistem Warga KIR.
+              Kode verifikasi ini tidak terdaftar dalam sistem SatuPagar.
             </p>
           </CardContent>
         </Card>
@@ -88,7 +88,7 @@ export function PublicReceiptVerifyPage({ code }: { code: string }) {
 
       <div className="text-center">
         <Button asChild variant="outline" size="sm">
-          <Link to="/masuk">Masuk ke Warga KIR</Link>
+          <Link to="/masuk">Masuk ke SatuPagar</Link>
         </Button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SafeMarkdown } from '@/components/common/SafeMarkdown';
@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { MeetingAttachments } from '@/features/meetings/MeetingAttachments';
 import {
   getEvent,
   getEventRsvp,
@@ -129,7 +130,7 @@ function EventContent({
               <dt className="font-semibold">{t('events.online_url')}</dt>
               <dd className="wrap-anywhere">
                 <a
-                  className="focus-ring underline"
+                  className="sp-focus underline"
                   href={event.online_url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -153,6 +154,7 @@ function EventContent({
             </ol>
           </section>
         )}
+        {event.kind === 'board_meeting' && <MeetingAttachments event={event} />}
         {event.status === 'scheduled' && (
           <Button variant="outline" onClick={() => downloadEventCalendar(event)}>
             <CalendarPlus aria-hidden="true" />

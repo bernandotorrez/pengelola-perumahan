@@ -8,6 +8,7 @@ import * as api from './api';
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({
+    session: { user: { id: 'u-head' } },
     claims: {
       estate_id: 'e-1',
       roles: ['warga'],

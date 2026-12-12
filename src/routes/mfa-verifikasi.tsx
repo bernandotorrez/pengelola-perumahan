@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { MfaChallenge } from '@/features/auth/mfa/MfaChallenge';
@@ -19,13 +20,13 @@ export const Route = createFileRoute('/mfa-verifikasi')({
 function MfaChallengePage() {
   const { redirect: redirectTo } = Route.useSearch();
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
+    <AuthLayout>
       <PageHeader title="Verifikasi Dua Langkah" />
       <Card>
         <CardContent>
           <MfaChallenge redirectTo={redirectTo} />
         </CardContent>
       </Card>
-    </main>
+    </AuthLayout>
   );
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Store } from 'lucide-react';
+import { Store } from '@/components/icons';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -79,7 +79,7 @@ export function AdminBusinessesPage() {
               value={selected.id}
               onChange={(event) => setSelectedId(event.target.value)}
               disabled={review.isPending}
-              className="focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 sm:w-auto sm:max-w-full"
+              className="sp-field sm:w-auto sm:max-w-full"
             >
               {queue.data.map((business) => (
                 <option value={business.id} key={business.id}>

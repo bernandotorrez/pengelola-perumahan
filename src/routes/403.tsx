@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 
@@ -8,7 +9,7 @@ export const Route = createFileRoute('/403')({
 
 function ForbiddenPage() {
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
+    <AuthLayout>
       <PageHeader title="Akses Ditolak" />
       <Alert variant="danger" title="Halaman khusus pengurus/petugas">
         Akun Anda tidak memiliki izin untuk membuka halaman ini.
@@ -18,6 +19,6 @@ function ForbiddenPage() {
           Kembali ke Beranda
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

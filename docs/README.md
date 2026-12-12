@@ -1,6 +1,6 @@
-# Warga KIR — Dokumen Perencanaan
+# SatuPagar — Dokumen Perencanaan
 
-> **Nama kerja aplikasi:** *Warga KIR* (bisa diganti; nama aplikasi disimpan di `estates.name` + konstanta `APP_NAME`, jangan di-hardcode di komponen).
+> **Nama aplikasi:** *SatuPagar* — "Satu pagar, satu kebersamaan." (sebelumnya nama kerja *Warga KIR*, lihat D35). Nama disimpan di konstanta `APP_NAME` (`src/lib/brand.ts`) dan i18n `app.name`; nama perumahan di `estates.name`. Jangan di-hardcode di komponen.
 > **Klien pertama:** Perumahan KIR 2 (±500 rumah, dibagi per **RT** lalu **Blok**).
 > **Tanggal dokumen:** 2026-12-10 · **Status:** Draft v1 — menunggu persetujuan pengurus.
 
@@ -37,7 +37,7 @@ Aplikasi web + APK Android untuk administrasi digital perumahan, menggantikan gr
 - **Pengurus** (Ketua RW, Ketua RT, Bendahara, Sekretaris, Koordinator Security): verifikasi warga, verifikasi pembayaran, kas & laporan, dasbor kepatuhan, pengumuman, rapat, dokumen, vendor, maintenance.
 - **Security**: terima alarm panic (APK, alarm layar penuh), scan QR tamu, catat tamu manual, absensi shift.
 
-**Stack:** React 19 + Vite + TypeScript + TanStack Router/Query/Table/Form + Tailwind v4 + shadcn/ui (Radix) · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions, pg_cron, Vault) · Capacitor (APK Android) · Firebase Cloud Messaging (push).
+**Stack:** React 19 + Vite + TypeScript + TanStack Router/Query/Table/Form + Tailwind v4 + HeroUI v3 (React Aria) + Radix untuk dialog/select · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions, pg_cron, Vault) · Capacitor (APK Android) · Firebase Cloud Messaging (push).
 
 ---
 
@@ -125,3 +125,8 @@ Kolom **Oleh**: *Pengurus* = diputuskan pengguna dalam diskusi · *Claude* = kep
 | D32 | Kelebihan bayar & kode unik → deposit rumah; pemakaian deposit dicatat sebagai reklasifikasi kas (net 0) | Claude | Saldo kas & laporan IPL sama-sama benar |
 | D33 | Staf non-warga (security outsourcing, pengurus yang tidak tinggal di sini) masuk lewat undangan staf dari super_admin | Claude | Tidak punya kode rumah |
 | D34 | Data rahasia (ciphertext NIK/KK, rekening vendor) di tabel terpisah, bukan revoke kolom; data yang perlu dibuka ke warga lewat RPC, bukan view | Claude | Hasil review teknis |
+| D35 | Nama produk **SatuPagar** (menggantikan nama kerja *Warga KIR*); logo = lima tiang pagar dengan atap rumah, tiang tengah terakota ("satu"); aset di `public/` dibuat ulang dari `scripts/generate-brand-assets.mjs` | Pengurus | Permintaan pengurus: nama lebih mudah diingat dan siap dipakai perumahan lain |
+| D36 | Lapisan UI memakai **HeroUI v3** (`@heroui/react` + `@heroui/styles`, berbasis React Aria + Tailwind v4): Card, Alert, Input, TextArea, Skeleton, Chip (StatusBadge) dan kelas/token tombol. Dialog, Select, Tabs, Checkbox, Switch, Tooltip tetap Radix dengan tampilan HeroUI. HeroUI Native (React Native) **tidak** dipakai karena APK memakai Capacitor (D11), tetapi token & komponen web yang sama dipakai di WebView APK | Pengurus | HeroUI aksesibel (React Aria), cocok dengan Tailwind v4, mudah ditema; mengganti seluruh Radix sekaligus berisiko regresi pada ±60 berkas |
+| D37 | Ikon = **ikon CSS** (Iconify lewat plugin Tailwind, set Lucide) dibungkus `src/components/icons`; **tanpa emoji** di UI. Daftar ikon dibuat otomatis oleh `scripts/generate-icons.mjs` | Pengurus | Permintaan pengurus; tanpa runtime SVG, ikut warna teks, konsisten di terang/gelap |
+| D38 | Urutan kerja: **web dulu**, APK/Capacitor (T2.02, bagian native T2.09/T2.12) menyusul belakangan | Pengurus | Fokus ke versi web |
+| D39 | Navigasi = **hanya sidebar kiri** bergaya panel admin (induk → submenu) untuk semua peran; tanpa top nav dan bottom nav. Tombol Darurat pindah ke top bar area warga agar tetap terjangkau dari layar mana pun | Pengurus | Permintaan pengurus: UI dasbor yang seragam dan menu terkelompok (mis. Master Data > Data Warga, Tipe Iuran) |

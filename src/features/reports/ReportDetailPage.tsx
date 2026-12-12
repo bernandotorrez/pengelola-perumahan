@@ -97,13 +97,13 @@ export function ReportDetailPage({
                   <li key={paths[index]}>
                     {url ? (
                       <a
-                        className="focus-ring block rounded-[10px]"
+                        className="sp-focus block rounded-xl"
                         href={url}
                         target="_blank"
                         rel="noreferrer"
                       >
                         <img
-                          className="max-h-72 w-full rounded-[10px] bg-surface-subtle object-contain"
+                          className="max-h-72 w-full rounded-xl bg-surface-subtle object-contain"
                           src={url}
                           alt={t('reports.photo_alt', {
                             title: data.title,

@@ -286,19 +286,19 @@
 
       "template": {
         "invite": {
-          "subject": "Undangan Akun Warga KIR",
+          "subject": "Undangan Akun SatuPagar",
           "content_path": "./supabase/templates/invite.html"
         },
         "confirmation": {
-          "subject": "Konfirmasi Email Warga KIR",
+          "subject": "Konfirmasi Email SatuPagar",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Atur Ulang Kata Sandi Warga KIR",
+          "subject": "Atur Ulang Kata Sandi SatuPagar",
           "content_path": "./supabase/templates/recovery.html"
         },
         "magic_link": {
-          "subject": "Tautan Masuk Warga KIR",
+          "subject": "Tautan Masuk SatuPagar",
           "content_path": "./supabase/templates/magic_link.html"
         }
       },

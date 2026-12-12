@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -72,20 +72,20 @@ export function MfaEnroll({ redirectTo }: { redirectTo?: string }) {
         pengelola sandi Anda, lalu masukkan 6 digit kodenya.
       </Alert>
 
-      <div className="flex flex-col items-center gap-3 rounded-[14px] border border-divider bg-surface-subtle p-4">
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-divider bg-surface-subtle p-4">
         <img
           src={enrollData.qrSvg}
           alt="Kode QR untuk aplikasi autentikator MFA"
           width={200}
           height={200}
-          className="rounded-[10px] bg-white p-2"
+          className="rounded-xl bg-white p-2"
         />
         <div className="w-full space-y-1 text-center">
           <p className="text-xs font-medium text-text-muted">Atau masukkan kunci rahasia manual:</p>
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <code
               data-testid="mfa-secret"
-              className="rounded-[6px] border border-divider bg-surface px-2.5 py-1 text-sm font-semibold tracking-wider text-text"
+              className="max-w-full rounded-md border border-divider bg-surface px-2.5 py-1 text-sm font-semibold tracking-wider break-all text-text"
             >
               {enrollData.secret}
             </code>

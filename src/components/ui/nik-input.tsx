@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '@/components/icons';
 import { useState, type InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +25,7 @@ export function NIKInput({ value, onValueChange, className, ...props }: NIKInput
           onValueChange(digits);
         }}
         className={cn(
-          'num focus-ring flex min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface py-2 pr-12 pl-3 text-base tracking-wider text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
+          'num sp-focus flex min-h-[44px] w-full rounded-xl border border-border-control bg-surface py-2 pr-12 pl-3 text-base tracking-wider text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
           className,
         )}
         {...props}
@@ -35,7 +35,7 @@ export function NIKInput({ value, onValueChange, className, ...props }: NIKInput
         aria-label={visible ? 'Sembunyikan digit NIK/KK' : 'Tampilkan digit NIK/KK'}
         aria-pressed={visible}
         onClick={() => setVisible((v) => !v)}
-        className="focus-ring absolute right-1 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[8px] text-text-muted hover:bg-surface-subtle hover:text-text"
+        className="sp-focus absolute right-1 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[8px] text-text-muted hover:bg-surface-subtle hover:text-text"
       >
         {visible ? (
           <EyeOff className="h-4 w-4" aria-hidden="true" />

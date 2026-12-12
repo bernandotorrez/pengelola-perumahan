@@ -1,5 +1,5 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +27,7 @@ export function SheetContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Tutup panel"
-          className="focus-ring absolute top-3 right-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-text-muted hover:bg-surface-subtle hover:text-text"
+          className="sp-focus absolute top-3 right-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-text-muted hover:bg-surface-subtle hover:text-text"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </DialogPrimitive.Close>

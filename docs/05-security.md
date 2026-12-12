@@ -124,7 +124,7 @@ Aturan umum:
 | unit_owners | E and (BOARD or user_id = auth.uid()) | super_admin, ketua_rt (RT) | sama | — |
 | profiles | `id = auth.uid()` or (E and BOARD) or (E and ROLE(security)); nama tampilan untuk warga lain via RPC `get_display_names` | via trigger `on auth.users insert` | `id = auth.uid()` (kolom non-klaim saja; `claims_version`, `estate_id`, `anonymized_at` hanya RPC) | — |
 | user_roles | E and (user_id = auth.uid() or BOARD) | RPC `grant_role` (super_admin, aal2) | RPC `revoke_role` | — |
-| households | E and (id = private.my_household_id() or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id) or ROLE(sekretaris)) | RPC `submit_household` | kepala KK (kolom non-status, non-enc) via RPC `update_household`; status via RPC `verify_household` | — |
+| households | E and (id = private.my_household_id() or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id) or ROLE(sekretaris)) | RPC `submit_household` | kepala KK (kolom non-status, non-enc) via RPC `update_household`; delegasi hak suara (`voting_delegate_resident_id`) hanya oleh kepala KK dari KK terverifikasi, bukan oleh pengurus; status via RPC `verify_household` | — |
 | residents | E and (household_id = private.my_household_id() or BOARD-terbatas*) | kepala KK via RPC `upsert_resident` | sama | — (nonaktifkan: `is_active=false`) |
 | household_invites | kepala KK pemilik household | RPC | RPC | — |
 | invite_attempts | — (tidak ada) | RPC | — | — |
@@ -166,7 +166,8 @@ Aturan umum:
 | shift_swap_requests | pihak terkait + koordinator | petugas (requester = auth.uid()) | RPC | — |
 | event_series, events | E and (kind='community_activity' and in_audience(...)) or (kind='board_meeting' and (BOARD or exists invite)) | sekretaris, ketua_rw, super_admin; ketua_rt (community, audiens RT) | pembuat/sekretaris | — (cancelled) |
 | event_attendees | user_id = auth.uid() or BOARD | user_id = auth.uid() (RSVP) ; pengurus (undang) | sama | — |
-| meeting_minutes, meeting_action_items | BOARD (published minutes juga via documents) | sekretaris | sekretaris; assignee: `done_at` | — |
+| meeting_minutes, meeting_action_items | BOARD (notulen terbit juga lewat documents, tindak lanjut sendiri lewat RPC) | sekretaris via RPC | sekretaris via RPC; penanggung jawab lewat `complete_action_item` | — |
+| meeting_attachments | mengikuti `events` rapat (undangan atau BOARD) | pembuat/sekretaris, rapat masih `scheduled` | — | — |
 | visitor_passes | E and (host_id = auth.uid() or OCC(unit_id) or ROLE(security) or ROLE(koordinator_security) or ROLE(super_admin)) | RPC `create_visitor_pass` | RPC `cancel_visitor_pass` | — |
 | visitor_logs | E and (OCC(unit_id) or ROLE(security) or ROLE(koordinator_security) or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id)) | RPC (`visitor_check_in`, `visitor_walk_in`, `visitor_courier`) | RPC (`visitor_host_decide`, `visitor_check_out`) | — |
 | visitor_watchlist | ROLE(security), koordinator, super_admin | koordinator, super_admin | sama | — |
@@ -278,6 +279,7 @@ Semua bucket privat. Policy di `storage.objects` memakai path `{estate_id}/...` 
 | announcement-files | semua warga estate | penulis pengumuman |
 | documents | sesuai `documents.access_level` (lookup `documents.id` = segmen 2) | sekretaris, super_admin, bendahara |
 | media | foto UMKM yang terpasang mengikuti akses usaha. Pemilik dapat melihat unggahannya yang belum terpasang. Media modul lain mengikuti akses entitas | pemilik entitas (UMKM, avatar) / pengurus (aset, kegiatan) |
+| meeting-attachments | mengikuti akses rapat (`meeting_attachments`), berkas PDF atau gambar ≤ 10 MB | pembuat/sekretaris, path `{estate_id}/{event_id}/{uuid}.{ext}` |
 | security-attendance | security pemilik + koordinator + super_admin | security |
 
 Contoh:

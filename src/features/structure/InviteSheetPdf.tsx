@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { PdfLogoMark } from '@/components/brand/PdfLogo';
 import QRCode from 'qrcode';
 
 export interface InviteCardItem {
@@ -81,10 +82,11 @@ const styles = StyleSheet.create({
 
 function InviteSheetDocument({ items }: { items: InviteCardItem[] }) {
   return (
-    <Document title="Kartu Kode Undangan Warga KIR">
+    <Document title="Kartu Kode Undangan SatuPagar">
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.title}>Kartu Kode Undangan Rumah — Warga KIR 2</Text>
+          <PdfLogoMark size={30} />
+          <Text style={styles.title}>Kartu Kode Undangan Rumah — SatuPagar</Text>
           <Text style={styles.subtitle}>
             Serahkan kartu ini kepada penghuni sah. Kode berlaku 90 hari sejak diterbitkan.
           </Text>

@@ -61,7 +61,7 @@ export function BusinessForm({ business, units, pending, failed, onSave }: Busin
               required
               value={unitId}
               onChange={(event) => setUnitId(event.target.value)}
-              className="focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2"
+              className="sp-field"
             >
               {units.map((unit) => (
                 <option value={unit.id} key={unit.id}>
@@ -132,7 +132,7 @@ export function BusinessForm({ business, units, pending, failed, onSave }: Busin
             type="checkbox"
             checked={delivers}
             onChange={(event) => setDelivers(event.target.checked)}
-            className="focus-ring h-5 w-5 accent-action"
+            className="sp-focus h-5 w-5 accent-action"
           />
           {t('umkm.delivery_yes')}
         </label>

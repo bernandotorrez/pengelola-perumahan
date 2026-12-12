@@ -47,7 +47,7 @@ export function DatePicker({ value, onValueChange, className, id, ...props }: Da
           }
         }}
         onBlur={() => setTextDraft(null)}
-        className="num focus-ring flex min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text placeholder:text-text-subtle aria-[invalid=true]:border-danger-solid"
+        className="num sp-focus flex min-h-[44px] w-full rounded-xl border border-border-control bg-surface px-3 py-2 text-base text-text placeholder:text-text-subtle aria-[invalid=true]:border-danger-solid"
         {...props}
       />
       <input
@@ -58,7 +58,7 @@ export function DatePicker({ value, onValueChange, className, id, ...props }: Da
           setTextDraft(null);
           onValueChange(e.target.value);
         }}
-        className="focus-ring min-h-[44px] rounded-[10px] border border-border-control bg-surface px-2 py-2 text-sm text-text"
+        className="sp-focus min-h-[44px] rounded-xl border border-border-control bg-surface px-2 py-2 text-sm text-text"
       />
     </div>
   );

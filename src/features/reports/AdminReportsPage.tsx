@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FilterBar } from '@/components/dashboard/FilterBar';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { FormField } from '@/components/ui/form-field';
@@ -9,8 +10,7 @@ import { hasAnyRole } from '@/lib/permissions';
 import { listReportRts, reportCategories, reportStatuses } from './api';
 import { ReportList } from './ReportListPage';
 
-export const reportSelectClass =
-  'focus-ring min-h-11 w-full rounded-[10px] border border-border-control bg-surface px-3 text-text';
+export const reportSelectClass = 'sp-field';
 
 export function AdminReportsPage() {
   const { t } = useTranslation();
@@ -33,11 +33,11 @@ export function AdminReportsPage() {
   const [status, setStatus] = useState<(typeof reportStatuses)[number]>();
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={t('reports.admin_title')} />
+    <div className="space-y-5">
+      <PageHeader title={t('reports.admin_title')} subtitle={t('reports.admin_subtitle')} />
       {allowed ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <FilterBar label={t('reports.admin_title')}>
             <FormField label={t('reports.filter_rt')}>
               <select
                 className={reportSelectClass}
@@ -84,7 +84,7 @@ export function AdminReportsPage() {
                 ))}
               </select>
             </FormField>
-          </div>
+          </FilterBar>
           {rts.error && <Alert variant="warning">{t('reports.rt_unavailable')}</Alert>}
           <ReportList
             scope="staff"

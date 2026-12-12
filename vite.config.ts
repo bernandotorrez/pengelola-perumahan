@@ -17,11 +17,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'og-image.png'],
       manifest: {
-        name: 'Warga KIR',
-        short_name: 'Warga KIR',
-        description: 'Aplikasi pengelolaan Perumahan KIR 2',
+        name: 'SatuPagar',
+        short_name: 'SatuPagar',
+        description: 'Satu pagar, satu kebersamaan. Aplikasi pengelolaan perumahan.',
         lang: 'id',
         start_url: '/',
         scope: '/',
@@ -29,6 +29,7 @@ export default defineConfig({
         orientation: 'portrait',
         theme_color: '#08614F',
         background_color: '#FAF8F5',
+        categories: ['lifestyle', 'utilities'],
         icons: [
           {
             src: '/icons/icon-192.png',
@@ -93,7 +94,7 @@ export default defineConfig({
           if (id.includes('node_modules/i18next') || id.includes('node_modules/react-i18next')) {
             return 'vendor-i18n';
           }
-          if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+          if (id.includes('node_modules/react-aria') || id.includes('node_modules/@react-aria') || id.includes('node_modules/@heroui/')) return 'vendor-heroui';
         },
       },
     },

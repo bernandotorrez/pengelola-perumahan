@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, CalendarPlus, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, CheckCircle2 } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -185,22 +185,22 @@ export function BillingRatesPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="sp-table">
                 <thead>
-                  <tr className="border-b border-divider text-text-muted">
-                    <th className="py-2 pr-4 font-medium">Berlaku Mulai</th>
-                    <th className="py-2 pr-4 font-medium">Nominal</th>
-                    <th className="py-2 font-medium">Catatan</th>
+                  <tr>
+                    <th className="font-medium">Berlaku Mulai</th>
+                    <th className="font-medium">Nominal</th>
+                    <th className="font-medium">Catatan</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rates.map((r) => (
                     <tr key={r.id} className="border-b border-divider last:border-b-0">
-                      <td className="py-2.5 pr-4">{formatDate(r.effective_from)}</td>
-                      <td className="num py-2.5 pr-4 font-semibold">
+                      <td>{formatDate(r.effective_from)}</td>
+                      <td className="num font-semibold">
                         <Money amount={r.amount} />
                       </td>
-                      <td className="py-2.5 text-text-muted">{r.note || '—'}</td>
+                      <td className="text-text-muted">{r.note || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

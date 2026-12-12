@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bold, Italic, Link2, List, Megaphone, Pin, Plus } from 'lucide-react';
+import { Bold, Italic, Link2, List, Megaphone, Pin, Plus } from '@/components/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -396,7 +396,7 @@ export function AdminAnnouncementsPage() {
             </div>
 
             {audienceType === 'rts' ? (
-              <div className="space-y-2 rounded-[10px] border border-divider p-3">
+              <div className="space-y-2 rounded-xl border border-divider p-3">
                 <p className="text-sm font-medium text-text">Pilih RT tujuan</p>
                 <div className="flex flex-wrap gap-4">
                   {availableRts.map((rt) => {
@@ -420,7 +420,7 @@ export function AdminAnnouncementsPage() {
             ) : null}
 
             {audienceType === 'blocks' ? (
-              <div className="space-y-2 rounded-[10px] border border-divider p-3">
+              <div className="space-y-2 rounded-xl border border-divider p-3">
                 <p className="text-sm font-medium text-text">Pilih blok tujuan</p>
                 <div className="flex flex-wrap gap-4">
                   {(blocksQuery.data ?? []).map((blk) => {
@@ -444,7 +444,7 @@ export function AdminAnnouncementsPage() {
             ) : null}
 
             {audienceType === 'roles' ? (
-              <div className="space-y-2 rounded-[10px] border border-divider p-3">
+              <div className="space-y-2 rounded-xl border border-divider p-3">
                 <p className="text-sm font-medium text-text">Pilih peran tujuan</p>
                 <div className="flex flex-wrap gap-4">
                   {TARGET_ROLES.map((r) => {
@@ -523,7 +523,7 @@ export function AdminAnnouncementsPage() {
                 />
               </TabsContent>
               <TabsContent value="preview">
-                <div className="min-h-32 rounded-[10px] border border-divider bg-surface-subtle p-4">
+                <div className="min-h-32 rounded-xl border border-divider bg-surface-subtle p-4">
                   <SafeMarkdown content={bodyMd || '_Belum ada isi pengumuman._'} />
                 </div>
               </TabsContent>
@@ -540,13 +540,13 @@ export function AdminAnnouncementsPage() {
             </FormField>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-[10px] border border-divider px-3 py-2 text-sm">
+              <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
                 <label htmlFor="ann-pin" className="cursor-pointer font-medium">
                   Sematkan di atas (maks. 3)
                 </label>
                 <Switch id="ann-pin" checked={isPinned} onCheckedChange={setIsPinned} />
               </div>
-              <div className="flex items-center justify-between rounded-[10px] border border-divider px-3 py-2 text-sm">
+              <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
                 <label htmlFor="ann-push" className="cursor-pointer font-medium">
                   Kirim notifikasi push
                 </label>
@@ -603,15 +603,15 @@ export function AdminAnnouncementsPage() {
           </DialogHeader>
           {statsDialog ? (
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-[10px] border border-divider p-3">
+              <div className="rounded-xl border border-divider p-3">
                 <p className="num text-xl font-bold text-text">{statsDialog.stats.read_users}</p>
                 <p className="text-xs text-text-muted">Akun membaca</p>
               </div>
-              <div className="rounded-[10px] border border-divider p-3">
+              <div className="rounded-xl border border-divider p-3">
                 <p className="num text-xl font-bold text-text">{statsDialog.stats.read_units}</p>
                 <p className="text-xs text-text-muted">Rumah membaca</p>
               </div>
-              <div className="rounded-[10px] border border-divider p-3">
+              <div className="rounded-xl border border-divider p-3">
                 <p className="num text-xl font-bold text-text">
                   {statsDialog.stats.audience_units}
                 </p>

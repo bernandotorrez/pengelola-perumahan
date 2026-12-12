@@ -1,4 +1,4 @@
-import { Siren } from 'lucide-react';
+import { Siren } from '@/components/icons';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './EmergencyHoldButton.module.css';
@@ -63,7 +63,7 @@ export function EmergencyHoldButton({ disabled, onHold, onTap }: Props) {
     <button
       type="button"
       disabled={disabled}
-      className={`${styles.button} focus-ring relative flex aspect-square w-42 max-w-full touch-manipulation select-none flex-col items-center justify-center gap-2 rounded-full bg-panic p-4 font-bold text-white disabled:opacity-60`}
+      className={`${styles.button} sp-focus relative flex aspect-square w-42 max-w-full touch-manipulation select-none flex-col items-center justify-center gap-2 rounded-full bg-panic p-4 font-bold text-white disabled:opacity-60`}
       onPointerDown={startHold}
       onPointerMove={trackHold}
       onPointerUp={(event) => { if (pointer.current === event.pointerId) stopHold(); }}

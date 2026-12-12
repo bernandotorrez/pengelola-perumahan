@@ -7,11 +7,14 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { FileSpreadsheet, Users } from 'lucide-react';
+import { Clock, FileSpreadsheet, Home, UserCheck, Users } from '@/components/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { DataPanel } from '@/components/dashboard/DataPanel';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,7 +51,7 @@ async function listResidentDirectory(): Promise<DirectoryResidentRow[]> {
   const { data, error } = await supabase
     .from('residents')
     .select(
-      'id, household_id, rt_id, full_name, relationship, gender, residency_status, phone, occupation, households(status, occupancy, units(label), rts(number))',
+      'id, household_id, rt_id, full_name, relationship, gender, residency_status, phone, occupation, households!residents_household_id_fkey(status, occupancy, units(label), rts(number))',
     )
     .eq('is_active', true)
     .order('full_name', { ascending: true });
@@ -131,7 +134,7 @@ export function ResidentDirectoryPage() {
           <Link
             to="/admin/warga/$householdId"
             params={{ householdId: info.row.original.household_id }}
-            className="font-medium text-action underline"
+            className="font-semibold text-action underline-offset-2 hover:underline"
           >
             {info.getValue()}
           </Link>
@@ -165,9 +168,29 @@ export function ResidentDirectoryPage() {
   const virtualizer = useVirtualizer({
     count: tableRows.length,
     getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => 56,
+    estimateSize: () => 60,
     overscan: 10,
+    // The scroll box starts empty (its header is hidden on phones), so seed a height to render the first rows.
+    initialRect: { width: 0, height: 620 },
   });
+  const virtualItems = virtualizer.getVirtualItems();
+  const paddingTop = virtualItems.length > 0 ? (virtualItems[0]?.start ?? 0) : 0;
+  const paddingBottom =
+    virtualItems.length > 0
+      ? virtualizer.getTotalSize() - (virtualItems[virtualItems.length - 1]?.end ?? 0)
+      : 0;
+
+  const stats = useMemo(() => {
+    const households = new Map<string, string>();
+    for (const r of rows) households.set(r.household_id, r.household_status);
+    const statuses = Array.from(households.values());
+    return {
+      residents: rows.length,
+      households: households.size,
+      verified: statuses.filter((v) => v === 'verified').length,
+      pending: statuses.filter((v) => v === 'pending_verification').length,
+    };
+  }, [rows]);
 
   function handleExportExcel() {
     const exportInput: ResidentExportInput[] = filteredRows.map((r) => ({
@@ -186,27 +209,41 @@ export function ResidentDirectoryPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Daftar Warga"
         subtitle="Direktori penghuni terdaftar sesuai cakupan hak akses peran Anda."
+      />
+
+      <StatGrid>
+        <StatCard label="Jiwa tercatat" value={stats.residents} icon={Users} />
+        <StatCard label="Kepala keluarga (KK)" value={stats.households} icon={Home} tone="info" />
+        <StatCard label="KK terverifikasi" value={stats.verified} icon={UserCheck} tone="success" />
+        <StatCard
+          label="Menunggu verifikasi"
+          value={stats.pending}
+          icon={Clock}
+          tone="warning"
+          hint="Diperiksa oleh Ketua RT"
+        />
+      </StatGrid>
+
+      <FilterBar
+        label="Cari dan saring warga"
         actions={
           canExport ? (
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={filteredRows.length === 0}
               onClick={handleExportExcel}
             >
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+              <FileSpreadsheet className="size-4" aria-hidden="true" />
               <span>Ekspor Excel ({filteredRows.length})</span>
             </Button>
           ) : null
         }
-      />
-
-      <div className="grid gap-3 sm:grid-cols-3">
+      >
         <Input
           aria-label="Cari nama warga atau nomor rumah"
           placeholder="Cari nama atau unit (mis. C-12)"
@@ -237,53 +274,77 @@ export function ResidentDirectoryPage() {
             <SelectItem value="rejected">Perlu perbaikan</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FilterBar>
 
-      {query.isLoading ? (
-        <Skeleton className="h-64 w-full" />
-      ) : tableRows.length === 0 ? (
-        <EmptyState
-          icon={<Users className="h-6 w-6" aria-hidden="true" />}
-          title="Belum ada data warga yang cocok"
-        />
-      ) : (
-        <div
-          ref={scrollContainerRef}
-          className="max-h-[540px] overflow-auto rounded-[14px] border border-divider bg-surface"
-        >
-          <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 border-b border-divider bg-surface-subtle text-text-muted">
-              {table.getHeaderGroups().map((hg) => (
-                <tr key={hg.id}>
-                  {hg.headers.map((header) => (
-                    <th key={header.id} className="px-4 py-3 font-semibold">
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody
-              style={{ height: `${virtualizer.getTotalSize()}px`, position: 'relative' }}
-              className="divide-y divide-divider"
-            >
-              {virtualizer.getVirtualItems().map((vRow) => {
-                const row = tableRows[vRow.index];
-                if (!row) return null;
-                return (
-                  <tr key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-3 text-text">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
+      <DataPanel
+        title="Data warga"
+        count={`${filteredRows.length} dari ${rows.length}`}
+        description="Klik nama untuk membuka detail keluarga."
+        flush
+      >
+        {query.isLoading ? (
+          <div className="p-4">
+            <Skeleton className="h-64 w-full" />
+          </div>
+        ) : tableRows.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              icon={<Users className="size-6" aria-hidden="true" />}
+              title="Belum ada data warga yang cocok"
+            />
+          </div>
+        ) : (
+          <div ref={scrollContainerRef} className="sp-table-wrap max-h-[620px] overflow-auto">
+            <table className="sp-table sp-table--stack" role="table">
+              <thead>
+                {table.getHeaderGroups().map((hg) => (
+                  <tr key={hg.id} role="row">
+                    {hg.headers.map((header) => (
+                      <th key={header.id} role="columnheader" scope="col">
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      </th>
                     ))}
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+                ))}
+              </thead>
+              <tbody>
+                {paddingTop > 0 ? (
+                  <tr aria-hidden="true" style={{ height: paddingTop, padding: 0, border: 0 }}>
+                    <td colSpan={columns.length} data-label="" style={{ padding: 0, border: 0 }} />
+                  </tr>
+                ) : null}
+                {virtualItems.map((vRow) => {
+                  const row = tableRows[vRow.index];
+                  if (!row) return null;
+                  return (
+                    <tr
+                      key={row.id}
+                      role="row"
+                      data-index={vRow.index}
+                      ref={virtualizer.measureElement}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td
+                          key={cell.id}
+                          data-label={String(cell.column.columnDef.header ?? '')}
+                          className="text-text"
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+                {paddingBottom > 0 ? (
+                  <tr aria-hidden="true" style={{ height: paddingBottom, padding: 0, border: 0 }}>
+                    <td colSpan={columns.length} data-label="" style={{ padding: 0, border: 0 }} />
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </DataPanel>
     </div>
   );
 }

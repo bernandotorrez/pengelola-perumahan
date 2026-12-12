@@ -45,7 +45,7 @@ export function buildResidentExportRows(rows: ResidentExportInput[]): SafeReside
   }));
 }
 
-export function downloadResidentsExcel(rows: ResidentExportInput[], filename = 'data-warga-kir2.xlsx') {
+export function downloadResidentsExcel(rows: ResidentExportInput[], filename = 'data-warga.xlsx') {
   const safeRows = buildResidentExportRows(rows);
   const worksheet = XLSX.utils.json_to_sheet(safeRows);
   const workbook = XLSX.utils.book_new();

@@ -1,12 +1,21 @@
 import { useQueries } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { ChartColumn, Coins, Megaphone, UserCheck, Wallet, type IconComponent } from '@/components/icons';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { MyMeetingActions } from '@/features/meetings/MyMeetingActions';
 import { hasAnyRole, hasRole } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase';
+
+const QUEUE_ICONS: Record<string, IconComponent> = {
+  households: UserCheck,
+  payments: Wallet,
+  expenses: Coins,
+  announcements: Megaphone,
+};
 
 export function AdminHomePage() {
   const { t } = useTranslation();
@@ -96,6 +105,7 @@ export function AdminHomePage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('adminHome.title')} />
+      <MyMeetingActions />
       <section aria-labelledby="admin-queues" className="space-y-3">
         <h2 id="admin-queues" className="text-lg font-semibold">
           {t('adminHome.queues')}
@@ -103,12 +113,21 @@ export function AdminHomePage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {allowedQueues.map((queue, index) => {
             const result = results[index];
+            const QueueIcon = QUEUE_ICONS[queue.key] ?? ChartColumn;
             return (
-              <Card key={queue.key}>
-                <CardHeader>
-                  <h3 className="font-semibold">{t(`adminHome.${queue.key}.title`)}</h3>
+              <Card key={queue.key} className="gap-0">
+                <CardHeader className="mb-4 items-center">
+                  <h3 className="text-base font-semibold text-text-muted">
+                    {t(`adminHome.${queue.key}.title`)}
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-action-soft text-action"
+                  >
+                    <QueueIcon className="size-6" />
+                  </span>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-4">
                   {result?.isPending ? (
                     <p role="status">{t('common.loading')}</p>
                   ) : result?.isError ? (
@@ -116,10 +135,10 @@ export function AdminHomePage() {
                       {t('common.retry')}
                     </Button>
                   ) : (
-                    <p className="num text-3xl font-bold">{result?.data}</p>
+                    <p className="num text-4xl leading-none font-extrabold tracking-tight">{result?.data}</p>
                   )}
                   {queue.actionable && (
-                    <Button asChild variant="outline">
+                    <Button asChild variant="secondary" size="sm">
                       <Link to={queue.to}>{t(`adminHome.${queue.key}.action`)}</Link>
                     </Button>
                   )}
@@ -130,15 +149,18 @@ export function AdminHomePage() {
         </div>
       </section>
       {hasAnyRole(claims, ['bendahara', 'ketua_rt', 'ketua_rw', 'super_admin']) && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('adminHome.compliance')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link to="/admin/kepatuhan">{t('adminHome.seeCompliance')}</Link>
-            </Button>
-          </CardContent>
+        <Card className="sp-hero flex-row flex-wrap items-center justify-between gap-4 border-0 p-6 shadow-lg">
+          <div className="space-y-1">
+            <CardTitle className="text-xl text-inherit">{t('adminHome.compliance')}</CardTitle>
+            <p className="sp-hero-muted text-sm">{t('adminHome.complianceLead')}</p>
+          </div>
+          <Button
+            asChild
+            size="lg"
+            className="[--button-bg:#ffffff] [--button-bg-hover:#e8f5f1] [--button-bg-pressed:#cceae0] [--button-fg:#064c3e]"
+          >
+            <Link to="/admin/kepatuhan">{t('adminHome.seeCompliance')}</Link>
+          </Button>
         </Card>
       )}
     </div>

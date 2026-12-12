@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Table2 } from 'lucide-react';
+import { BarChart3, Table2 } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -179,18 +179,18 @@ export function PopulationStatsPage() {
               </CardHeader>
               <CardContent>
                 {viewMode === 'table' ? (
-                  <table className="w-full text-left text-sm">
+                  <table className="sp-table">
                     <thead className="border-b border-divider text-text-muted">
                       <tr>
-                        <th className="py-2 font-semibold">Status</th>
-                        <th className="py-2 text-right font-semibold">Jumlah</th>
+                        <th className="font-semibold">Status</th>
+                        <th className="text-right font-semibold">Jumlah</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-divider">
                       {occupancyRows.map((row) => (
                         <tr key={row.key}>
-                          <td className="py-2">{row.label}</td>
-                          <td className="num py-2 text-right font-semibold">{row.count}</td>
+                          <td>{row.label}</td>
+                          <td className="num text-right font-semibold">{row.count}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -224,18 +224,18 @@ export function PopulationStatsPage() {
               </CardHeader>
               <CardContent>
                 {viewMode === 'table' ? (
-                  <table className="w-full text-left text-sm">
+                  <table className="sp-table">
                     <thead className="border-b border-divider text-text-muted">
                       <tr>
-                        <th className="py-2 font-semibold">Kelompok Usia</th>
-                        <th className="py-2 text-right font-semibold">Jumlah</th>
+                        <th className="font-semibold">Kelompok Usia</th>
+                        <th className="text-right font-semibold">Jumlah</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-divider">
                       {ageRows.map((row) => (
                         <tr key={row.key}>
-                          <td className="py-2">{row.label}</td>
-                          <td className="num py-2 text-right font-semibold">{row.count}</td>
+                          <td>{row.label}</td>
+                          <td className="num text-right font-semibold">{row.count}</td>
                         </tr>
                       ))}
                     </tbody>

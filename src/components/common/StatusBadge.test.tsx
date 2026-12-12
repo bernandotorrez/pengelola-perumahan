@@ -7,7 +7,7 @@ describe('StatusBadge', () => {
   it('renders localized label and aria-hidden icon', () => {
     const { container } = render(<StatusBadge domain="bill" value="pending_verification" />);
     expect(screen.getByText('Menunggu verifikasi')).toBeInTheDocument();
-    const svg = container.querySelector('svg');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    const icon = container.querySelector('.sp-icon');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
   });
 });

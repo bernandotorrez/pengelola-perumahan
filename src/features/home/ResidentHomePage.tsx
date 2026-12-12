@@ -11,7 +11,7 @@ import {
   Ticket,
   Vote,
   Wallet,
-} from 'lucide-react';
+} from '@/components/icons';
 import { formatInTimeZone } from 'date-fns-tz';
 import { useTranslation } from 'react-i18next';
 import { Money } from '@/components/common/Money';
@@ -21,6 +21,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { MyMeetingActions } from '@/features/meetings/MyMeetingActions';
 import { formatDate, formatDateTime, formatPeriod } from '@/lib/format';
 import { getCurrentIpl, getHomeIdentity, getOnDutySecurity, getRecentAnnouncements } from './api';
 import { SecurityPostContact } from './SecurityPostContact';
@@ -89,9 +90,12 @@ export function ResidentHomePage() {
             : unit?.label
         }
       />
-      <Card>
+      <MyMeetingActions />
+      <Card className="sp-hero overflow-hidden border-0 p-5 shadow-lg sm:p-6">
         <CardHeader>
-          <CardTitle>{t('home.ipl', { period: formatPeriod(period) })}</CardTitle>
+          <CardTitle className="text-base font-semibold text-inherit">
+            {t('home.ipl', { period: formatPeriod(period) })}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {identity.isLoading || currentIpl.isLoading ? (
@@ -106,28 +110,32 @@ export function ResidentHomePage() {
           ) : bill ? (
             <>
               <div className="flex flex-wrap items-center gap-3">
-                <p className="num text-2xl font-bold">
+                <p className="num text-4xl leading-tight font-extrabold tracking-tight">
                   <Money amount={bill.amount} />
                 </p>
                 <StatusBadge domain="bill" value={bill.status} />
               </div>
-              <p className="text-sm text-text-muted">
+              <p className="sp-hero-muted text-sm">
                 {t('home.due', { date: formatDate(bill.due_date) })}
               </p>
-              <Button asChild size="lg" className="w-full sm:w-auto">
+              <Button
+                asChild
+                size="lg"
+                className="w-full [--button-bg:#ffffff] [--button-bg-hover:#e8f5f1] [--button-bg-pressed:#cceae0] [--button-fg:#064c3e] sm:w-auto"
+              >
                 <Link to={bill.status === 'unpaid' ? '/tagihan/bayar' : '/tagihan'}>
                   {t(bill.status === 'unpaid' ? 'home.pay' : 'home.seeBills')}
                 </Link>
               </Button>
             </>
           ) : (
-            <p className="text-text-muted">{t(unitId ? 'home.noCurrentBill' : 'home.noHome')}</p>
+            <p className="sp-hero-muted">{t(unitId ? 'home.noCurrentBill' : 'home.noHome')}</p>
           )}
         </CardContent>
       </Card>
 
       <section aria-labelledby="home-security" className="space-y-3">
-        <h2 id="home-security" className="flex items-center gap-2 text-lg font-semibold">
+        <h2 id="home-security" className="flex items-center gap-2 text-lg font-bold">
           <ShieldCheck className="size-5 shrink-0 text-action" aria-hidden="true" />
           {t('residentEmergency.onDuty')}
         </h2>
@@ -151,7 +159,7 @@ export function ResidentHomePage() {
       </section>
 
       <section aria-labelledby="home-shortcuts" className="space-y-3">
-        <h2 id="home-shortcuts" className="text-lg font-semibold">
+        <h2 id="home-shortcuts" className="text-lg font-bold">
           {t('home.shortcuts')}
         </h2>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -159,9 +167,11 @@ export function ResidentHomePage() {
             <li key={to} className="min-w-0">
               <Link
                 to={to}
-                className="focus-ring flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[10px] border border-divider bg-surface px-1 py-2 text-center text-xs font-semibold break-words hover:bg-action-soft"
+                className="sp-focus group flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-divider bg-surface px-0.5 py-3 text-center text-xs font-semibold break-words shadow-sm transition-colors hover:border-action/40 hover:bg-action-soft"
               >
-                <Icon className="size-5 text-action" aria-hidden="true" />
+                <span className="flex size-10 items-center justify-center rounded-full bg-action-soft text-action transition-colors group-hover:bg-surface">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
                 {t(`home.shortcut.${label}`)}
               </Link>
             </li>
@@ -171,7 +181,7 @@ export function ResidentHomePage() {
 
       <section aria-labelledby="home-news" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="home-news" className="text-lg font-semibold">
+          <h2 id="home-news" className="text-lg font-bold">
             {t('home.latest')}
           </h2>
           <Button asChild variant="ghost">
@@ -185,13 +195,13 @@ export function ResidentHomePage() {
             {t('home.newsRetry')}
           </Button>
         ) : news.data?.length ? (
-          <ul className="divide-y divide-divider rounded-[14px] border border-divider bg-surface">
+          <ul className="divide-y divide-divider overflow-hidden rounded-2xl border border-divider bg-surface shadow-sm">
             {news.data.map((item) => (
               <li key={item.id}>
                 <Link
                   to="/info/$id"
                   params={{ id: item.id }}
-                  className="focus-ring block rounded-[10px] px-4 py-3 hover:bg-surface-subtle"
+                  className="sp-focus block px-4 py-3.5 hover:bg-surface-subtle"
                 >
                   <span className="flex items-start gap-2 font-semibold">
                     {item.is_pinned && (

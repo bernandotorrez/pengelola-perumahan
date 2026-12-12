@@ -1,4 +1,4 @@
-# Draf Kebijakan Privasi — Warga KIR
+# Draf Kebijakan Privasi — SatuPagar
 
 > **Untuk peninjauan pengurus.** Isi kolom dalam kurung siku setelah datanya tersedia. Periksa identitas pengendali data dan kontak privasi, tanggal berlaku, penyedia layanan yang aktif, serta cara warga menggunakan haknya pada rilis Fase 1. Template mencakup fitur fase berikutnya. Periksa bagian yang berlaku saat pilot.
 >
@@ -6,12 +6,12 @@
 
 ---
 
-# Kebijakan Privasi Aplikasi Warga KIR — [Nama Perumahan]
+# Kebijakan Privasi Aplikasi SatuPagar — [Nama Perumahan]
 
 Versi: [2026-12-v1] · Berlaku sejak: [tanggal]
 
 ## 1. Siapa kami
-Aplikasi Warga KIR dikelola oleh **Pengurus [Nama Paguyuban/RW], [alamat]** ("Pengurus") sebagai pengendali data pribadi. Kontak privasi: **[nama], [nomor WhatsApp], [email]**.
+Aplikasi SatuPagar dikelola oleh **Pengurus [Nama Paguyuban/RW], [alamat]** ("Pengurus") sebagai pengendali data pribadi. Kontak privasi: **[nama], [nomor WhatsApp], [email]**.
 
 ## 2. Data yang kami kumpulkan
 - **Akun.** Nama, email, nomor HP, dan kata sandi. Kami menyimpan kata sandi dalam bentuk hash. Nama dan email wajib.

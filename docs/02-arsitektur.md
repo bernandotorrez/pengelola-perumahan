@@ -67,8 +67,8 @@ flowchart LR
 | Virtualisasi | `@tanstack/react-virtual` | daftar panjang (warga, log tamu) |
 | Backend client | `@supabase/supabase-js` v2 | |
 | Styling | Tailwind CSS v4, `tailwind-merge`, `clsx`, `class-variance-authority` | |
-| Komponen | shadcn/ui (Radix primitives) — di-copy ke `src/components/ui` | |
-| Ikon | `lucide-react` | |
+| Komponen | **HeroUI v3** (`@heroui/react`, `@heroui/styles`; React Aria + Tailwind v4) untuk Card, Alert, Input, TextArea, Skeleton, Chip dan kelas tombol; Radix primitives (Dialog, Select, Tabs, Checkbox, Switch, Tooltip) dengan tampilan HeroUI. Pembungkus di `src/components/ui`, tema di `src/styles/heroui-theme.css` | D36. HeroUI Native tidak dipakai (APK = Capacitor, D11) |
+| Ikon | `@iconify/tailwind4` + `@iconify-json/lucide` (ikon CSS), dibungkus `src/components/icons` | D37. Tanpa emoji. Jalankan `node scripts/generate-icons.mjs` setelah menambah ikon baru |
 | Grafik | `recharts` | selalu sertakan tabel alternatif (a11y) |
 | Tanggal | `date-fns` + `date-fns-tz`, locale `id` | |
 | Markdown | `react-markdown` + `rehype-sanitize` | pengumuman, deskripsi |
@@ -114,8 +114,8 @@ flowchart LR
 │  │  ├─ cctv/  umkm/  panic/  announcements/  security-shifts/  events/
 │  │  ├─ visitors/  maintenance/  vendors/  polls/  documents/  notifications/  settings/
 │  ├─ components/
-│  │  ├─ ui/                      # shadcn (Button, Dialog, ...) – sudah disesuaikan token
-│  │  ├─ layout/                  # AppShell, BottomNav, Sidebar, PageHeader
+│  │  ├─ ui/                      # pembungkus HeroUI/Radix (Button, Dialog, ...) – sudah disesuaikan token
+│  │  ├─ layout/                  # DashboardShell, SidebarNav, navigation, PageHeader
 │  │  └─ common/                  # EmptyState, StatusBadge, Money, DateText, FileUpload, ...
 │  ├─ lib/
 │  │  ├─ supabase.ts              # createClient<Database>
@@ -207,8 +207,8 @@ Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-firs
 | Env | Supabase | Frontend | Catatan |
 |---|---|---|---|
 | local | `supabase start` (Docker) | `vite dev` | seed otomatis |
-| staging | project `warga-kir-staging` (Free/Pro) | `staging.<domain>` | data dummy; APK flavor `staging` |
-| production | project `warga-kir-prod` (**Pro**, region **ap-southeast-1 Singapore**) | `<domain>` | PITR, backup |
+| staging | project `satupagar-staging` (Free/Pro) | `staging.<domain>` | data dummy; APK flavor `staging` |
+| production | project `satupagar-prod` (**Pro**, region **ap-southeast-1 Singapore**) | `<domain>` | PITR, backup |
 
 ### 7.2 Migrations
 - Satu perubahan skema = satu file migration baru. Tidak pernah edit migration yang sudah di-merge.
@@ -242,7 +242,7 @@ Akses selalu via **signed URL** (60–300 detik), dibuat setelah RLS lolos. Gamb
 
 ## 8. Capacitor / APK
 
-- `appId`: `id.wargakir.app` (ganti sesuai domain), `appName`: Warga KIR.
+- `appId`: `id.satupagar.app` (ganti sesuai domain), `appName`: SatuPagar.
 - Build: `vite build && npx cap sync android` → Android Studio/Gradle `assembleRelease`, signing key disimpan aman (bukan di repo).
 - **Kanal notifikasi Android** (dibuat saat start aplikasi via `@capacitor/push-notifications` `createChannel`):
   | id | nama | importance | suara | getar |
@@ -255,7 +255,7 @@ Akses selalu via **signed URL** (60–300 detik), dibuat setelah RLS lolos. Gamb
   - Android 14+: pemberian otomatis `USE_FULL_SCREEN_INTENT` di Google Play terbatas pada kategori panggilan/alarm. Periksa izin pada perangkat dan gunakan pengaturan sistem untuk meminta persetujuan petugas. Selesaikan [uji perangkat T2.01](spikes/T2.01-panic-alarm.md) sebelum mengaktifkan alarm layar penuh di APK. Jalur web menggunakan notifikasi di aplikasi dan nomor telepon Pos Security.
   - Saat onboarding akun security di APK: minta izin notifikasi, abaikan optimasi baterai (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` — tampilkan alasan), full-screen intent, dan (opsional) akses DND.
 - Pesan FCM panic menggunakan **data message** prioritas `high` dengan TTL 120 detik agar service native dapat menanganinya ketika WebView tidak berjalan. Pengiriman bergantung pada kondisi perangkat dan jaringan. Force Stop mengharuskan petugas membuka kembali aplikasi.
-- Deep link: `https://<domain>/g/*` dan `/verifikasi/*` dibuka di browser; skema `wargakir://` untuk rute dalam aplikasi dari notifikasi.
+- Deep link: `https://<domain>/g/*` dan `/verifikasi/*` dibuka di browser; skema `satupagar://` untuk rute dalam aplikasi dari notifikasi.
 
 ## 9. PWA
 - `vite-plugin-pwa` mode `generateSW`, `registerType: 'prompt'` (toast "Versi baru tersedia — Muat ulang").

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Store } from 'lucide-react';
+import { Store } from '@/components/icons';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -152,7 +152,7 @@ export function OwnerBusinessesPage() {
                   setSelectedId(event.target.value);
                   mutation.reset();
                 }}
-                className="focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2"
+                className="sp-field"
               >
                 {businesses.data.map((business) => (
                   <option key={business.id} value={business.id}>

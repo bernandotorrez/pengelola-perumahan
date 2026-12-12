@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -156,7 +156,7 @@ function EventCalendar({
                           aria-label={t('events.calendar_date', { date: label, count })}
                           aria-pressed={day === date}
                           aria-current={today === date ? 'date' : undefined}
-                          className="focus-ring relative mx-auto flex min-h-10 w-full max-w-12 flex-col items-center justify-center rounded-md px-0.5 text-sm tabular-nums aria-current:border aria-current:border-action aria-pressed:bg-action aria-pressed:text-on-action"
+                          className="sp-focus relative mx-auto flex min-h-10 w-full max-w-12 flex-col items-center justify-center rounded-md px-0.5 text-sm tabular-nums aria-current:border aria-current:border-action aria-pressed:bg-action aria-pressed:text-on-action"
                           onClick={() => setDay(day === date ? undefined : date)}
                         >
                           {dateNumber}
@@ -233,7 +233,7 @@ function EventList({ events, timezone }: { events: EventRow[]; timezone: string 
           <Link
             to="/kegiatan/$id"
             params={{ id: event.id }}
-            className="focus-ring block space-y-1 rounded-lg px-4 py-3 hover:bg-surface-subtle"
+            className="sp-focus block space-y-1 rounded-lg px-4 py-3 hover:bg-surface-subtle"
           >
             <time dateTime={event.start_at} className="text-sm text-text-muted">
               {format.format(new Date(event.start_at))}

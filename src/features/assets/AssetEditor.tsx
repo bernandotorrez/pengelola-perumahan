@@ -112,15 +112,15 @@ export function AssetEditor({ asset, contacts, saving, failed, onSave, onClose }
         <fieldset className="space-y-1">
           <legend className="font-semibold">{t('assets.rules')}</legend>
           <label className="flex min-h-[44px] items-center gap-3">
-            <input className="focus-ring h-4 w-4 accent-action" type="checkbox" name="borrowable" defaultChecked={asset?.is_borrowable ?? true} />
+            <input className="sp-focus h-4 w-4 accent-action" type="checkbox" name="borrowable" defaultChecked={asset?.is_borrowable ?? true} />
             {t('assets.borrowable')}
           </label>
           <label className="flex min-h-[44px] items-center gap-3">
-            <input className="focus-ring h-4 w-4 accent-action" type="checkbox" name="approval" defaultChecked={asset?.requires_approval ?? true} />
+            <input className="sp-focus h-4 w-4 accent-action" type="checkbox" name="approval" defaultChecked={asset?.requires_approval ?? true} />
             {t('assets.approval_required')}
           </label>
           <label className="flex min-h-[44px] items-center gap-3">
-            <input className="focus-ring h-4 w-4 accent-action" type="checkbox" name="active" defaultChecked={asset?.is_active ?? true} />
+            <input className="sp-focus h-4 w-4 accent-action" type="checkbox" name="active" defaultChecked={asset?.is_active ?? true} />
             {t('assets.active')}
           </label>
         </fieldset>

@@ -1,14 +1,11 @@
-import type { InputHTMLAttributes } from 'react';
+import { Input as HeroInput } from '@heroui/react';
+import type { InputHTMLAttributes, Ref } from 'react';
 import { cn } from '@/lib/utils';
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'focus-ring flex min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
-        className,
-      )}
-      {...props}
-    />
-  );
+export function Input({
+  className,
+  ref,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
+  return <HeroInput ref={ref} className={cn('sp-field min-h-[44px] w-full', className)} {...props} />;
 }

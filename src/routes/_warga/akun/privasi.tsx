@@ -15,7 +15,7 @@ function AccountPrivacyPage() {
           <ul className="space-y-1">
             <li>
               <Link
-                className="focus-ring inline-flex min-h-[44px] items-center text-action underline"
+                className="sp-focus inline-flex min-h-[44px] items-center text-action underline"
                 to="/kebijakan-privasi"
               >
                 {t('account.privacyPolicy')}
@@ -23,7 +23,7 @@ function AccountPrivacyPage() {
             </li>
             <li>
               <Link
-                className="focus-ring inline-flex min-h-[44px] items-center text-action underline"
+                className="sp-focus inline-flex min-h-[44px] items-center text-action underline"
                 to="/syarat-penggunaan"
               >
                 {t('account.terms')}

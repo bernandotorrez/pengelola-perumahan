@@ -1,4 +1,4 @@
-# 03 — Design System "Asri"
+# 03 — Design System "Asri" untuk SatuPagar
 
 > Target: **WCAG 2.2 level AA**. Semua pasangan warna di dokumen ini **sudah dihitung rasio kontrasnya** (rumus WCAG relative luminance). Jangan membuat pasangan warna baru tanpa mengecek kontras (target: teks ≥ 4.5:1, teks besar ≥ 18.66px bold/24px reguler ≥ 3:1, komponen UI & ikon bermakna ≥ 3:1).
 
@@ -7,7 +7,7 @@
 1. **Tenang & terpercaya** — warna hijau alam untuk rasa "rumah & lingkungan asri", aksen terakota seperti genteng. Uang dan keamanan butuh kesan stabil, bukan ramai.
 2. **Jelas untuk semua umur** — teks dasar 16px, tombol besar, satu aksi utama per layar, label selalu terlihat (tidak hanya ikon).
 3. **Status tidak pernah hanya warna** — selalu ikon + teks.
-4. **Darurat selalu dekat** — tombol panic dapat dijangkau dari layar mana pun di area warga.
+4. **Darurat selalu dekat** — tombol Darurat merah selalu tampil di top bar area warga (desktop dan HP), dan menu Keamanan > Darurat ada di sidebar.
 5. **Mobile-first untuk warga & security, desktop-first untuk pengurus** — satu komponen, dua kepadatan.
 6. **Memaafkan kesalahan** — konfirmasi untuk aksi berisiko, "Urungkan" untuk aksi ringan, draf tersimpan otomatis di form panjang.
 
@@ -141,19 +141,21 @@ Panjang baris konten 45–75 karakter (`max-w-prose`).
 ## 4. Spasi, Radius, Bayangan, Grid
 
 - **Spasi** (basis 4px): `1=4, 2=8, 3=12, 4=16, 5=20, 6=24, 8=32, 10=40, 12=48, 16=64`. Padding halaman mobile 16, desktop 24–32. Jarak antar-kartu 12 (mobile) / 16 (desktop).
-- **Radius:** `sm 6` (badge), `md 10` (tombol, input), `lg 14` (kartu), `xl 20` (bottom sheet, dialog mobile), `full` (avatar, tombol panic).
+- **Radius:** `sm 8` (tombol kecil), `md 12` (tombol, input), `lg 16` (kartu), `xl 24` (bottom sheet, dialog, kartu hero), `full` (chip status, avatar, tombol panic).
 - **Bayangan** (diwarnai hijau-abu, halus): `sm: 0 1px 2px rgb(28 36 33 / .06)`, `md: 0 4px 12px rgb(28 36 33 / .08)`, `lg: 0 12px 32px rgb(28 36 33 / .12)`. Gelap: pakai `surface-raised`, bukan bayangan.
 - **Breakpoint:** `sm 640`, `md 768`, `lg 1024`, `xl 1280`. Warga: satu kolom ≤ 768, dua kolom di atas (maks lebar konten 1120). Admin: sidebar ≥ 1024, drawer di bawahnya.
 - **Target sentuh:** minimal **44×44** px di area warga & admin (melebihi 24px WCAG 2.5.8); **56px** tinggi tombol aksi utama mode security; tombol panic nav 64px, layar darurat 168px.
 
 ## 5. Ikon, Ilustrasi, Gerak
 
-- Ikon: `lucide-react`, stroke 2, ukuran 20 (inline) / 24 (nav) / 32 (kartu aksi). Ikon tanpa teks wajib `aria-label`; ikon dekoratif `aria-hidden`.
+- Ikon: **ikon CSS** (set Lucide via Iconify/Tailwind) lewat `src/components/icons`; ukuran 20 (inline) / 24 (nav) / 32 (kartu aksi). **Dilarang emoji** di UI. Ikon tanpa teks wajib `aria-label`; ikon dekoratif `aria-hidden` (otomatis). Setelah menambah impor ikon baru jalankan `node scripts/generate-icons.mjs`.
 - Ilustrasi empty state: gaya garis sederhana dua warna (primary-300 + accent-300) bertema rumah, taman, gerbang. Selalu ada teks penjelas + aksi.
 - Gerak: durasi 150–250ms `ease-out`; bottom sheet 250ms. `prefers-reduced-motion: reduce` → hilangkan transisi non-esensial, ganti animasi lingkaran tahan-panic dengan indikator angka "3…2…1" statis yang berganti.
 - Tidak ada konten berkedip > 3×/detik (WCAG 2.3.1). Status panic "AKTIF" berdenyut 1×/1,5 s (opasitas), dimatikan di reduced-motion.
 
-## 6. Komponen (shadcn/ui yang disesuaikan)
+## 6. Komponen (HeroUI + Radix yang disesuaikan)
+
+Tema HeroUI dipetakan ke token di §2 oleh `src/styles/heroui-theme.css` (`--accent` = `--wk-action`, dst.), sehingga komponen HeroUI dan utilitas kita memakai palet teruji yang sama di terang & gelap. Komponen HeroUI memakai CSS variable-nya sendiri; komponen aplikasi tetap memakai token semantik §2.3.
 
 Setiap komponen punya state: default, hover, focus-visible, active/pressed, disabled, loading, error (jika relevan). Contoh ditulis di Storybook-lite (`src/components/ui/*.stories.tsx` opsional) atau halaman `/dev/ui` (hanya env dev).
 
@@ -180,8 +182,8 @@ Setiap komponen punya state: default, hover, focus-visible, active/pressed, disa
 | **Skeleton** | Untuk muatan > 300ms; `aria-busy` di kontainer. |
 | **Timeline** | Riwayat status (tagihan, laporan, panic): ikon, label, waktu, pelaku. |
 | **Stepper** | Proses bertahap (bayar: Pilih tagihan → Transfer → Unggah bukti). `aria-current="step"`. |
-| **BottomNav** (warga mobile) | 5 item: Beranda · Tagihan · **[Darurat]** · Info · Akun. Item tengah = PanicNavButton (lingkaran merah 64px, menonjol 12px ke atas, label "Darurat"). Item aktif: ikon terisi + teks tebal + indikator garis (bukan warna saja). Tinggi 64 + safe-area. |
-| **Sidebar** (admin) | Grup: Ringkasan · Warga · Keuangan · Keamanan · Komunitas · Operasional · Pengaturan. Bisa diciutkan (ikon + tooltip). Badge jumlah antrean (mis. Verifikasi 12). |
+| **DashboardShell + Sidebar** (semua peran) | Satu layout dasbor: sidebar kiri **induk → submenu** (`src/components/layout/navigation.ts`, `SidebarNav`), top bar tipis berisi breadcrumb, notifikasi, dan tombol **Darurat** (warga). Desktop ≥1024: sidebar 288px, bisa diciutkan menjadi rail ikon 76px (disimpan di `localStorage`). <1024: drawer dengan fokus terjebak (Radix Dialog) dibuka tombol menu. Grup yang memuat halaman aktif terbuka otomatis; item aktif memakai `aria-current="page"` + latar penuh (bukan warna saja), dan hanya item paling spesifik yang menyala. Tidak ada bottom nav/top nav. |
+| **Menu Admin** | Dasbor · Master Data (Data Warga, RT/Blok/Rumah, Tarif IPL, Tipe Iuran, Kas & Rekening, Aset, Fasilitas, Vendor) · Kependudukan · Keuangan · Keamanan · Komunitas · Operasional · Pengaturan. Warga: Beranda · Keuangan · Keluarga & Tamu · Keamanan · Info & Kegiatan · Layanan · Akun. Security: Beranda Jaga · Tamu · Jadwal. Badge antrean tampil di item dan di induk saat tertutup. |
 | **PageHeader** | Tombol kembali (mobile), judul h1, aksi utama kanan. |
 | **PanicButton** | Lihat §7.4. |
 | **QRCard** | QR ≥ 240px, kontras hitam-putih murni, nama tamu, berlaku s/d, tombol Bagikan/Unduh. Kecerahan layar tidak diubah otomatis. |
@@ -217,7 +219,7 @@ Setiap komponen punya state: default, hover, focus-visible, active/pressed, disa
 │ Kegiatan minggu ini                  │
 │ Min 14 · 06.00  Senam pagi · Lapangan│
 ├──────────────────────────────────────┤
-│ 🏠Beranda 🧾Tagihan (🚨) 📣Info 👤Akun │  ← BottomNav, Darurat di tengah
+│ ☰ menu   Beranda › Tagihan   [Darurat] [lonceng] │  ← sidebar kiri (drawer di HP)
 └──────────────────────────────────────┘
 ```
 
@@ -340,7 +342,7 @@ Rumah menunggak   [Kirim pengingat ke terpilih]
 
 ### 7.7 Kartu QR Tamu (publik `/g/{token}`)
 ```
-Warga KIR 2 — Kartu Tamu
+SatuPagar — Kartu Tamu
 [ QR 260px ]
 Budi Santoso
 Tujuan: Blok C
@@ -378,7 +380,7 @@ Sidebar kiri 264px · konten maks 1280px · halaman daftar = PageHeader + filter
 | 2.2.1 Batas waktu | Sesi habis: peringatan 2 menit sebelumnya + "Perpanjang". Tampilan NIK 60 detik: bisa diperpanjang. Jendela batal panic 10 detik adalah batas waktu keselamatan (pengecualian *real-time*), tetapi pembatalan tetap mungkin setelahnya (dengan alasan). |
 | 2.3.1 Kedipan | Tidak ada kedip > 3×/detik. |
 | 2.4.1 Bypass | Tautan "Langsung ke konten" sebagai elemen fokus pertama. |
-| 2.4.2 Judul halaman | `document.title` = "Halaman — Warga KIR" diatur setiap route. |
+| 2.4.2 Judul halaman | `document.title` = "Halaman — SatuPagar" diatur setiap route. |
 | 2.4.3 / 2.4.7 Fokus | Urutan logis; focus ring §2.1 selalu terlihat (`:focus-visible`). Setelah navigasi route, fokus dipindah ke `h1`. |
 | 2.4.11 Fokus tidak tertutup | Bottom nav & header sticky tidak menutupi elemen berfokus: `scroll-padding-bottom: 88px; scroll-padding-top: 72px`. |
 | 2.5.1 Gestur | Tahan-3-detik panic punya alternatif satu ketuk + konfirmasi. Geser (swipe) selalu punya tombol. |
@@ -406,3 +408,25 @@ Sidebar kiri 264px · konten maks 1280px · halaman daftar = PageHeader + filter
 - [ ] Mode gelap: semua layar terbaca.
 - [ ] `prefers-reduced-motion`.
 - [ ] Uji dengan 3 warga lansia (55+) untuk bayar IPL & panic.
+
+## 10. Identitas Merek SatuPagar
+
+- **Nama & tagline:** SatuPagar — "Satu pagar, satu kebersamaan." (`src/lib/brand.ts`).
+- **Logo:** lima tiang pagar; atap tiang membentuk siluet rumah, tiang tengah berwarna terakota (satu di antara banyak). Latar gradien Hijau Asri (`#14A688` → `#075543`). Komponen: `src/components/brand/Logo.tsx` (`Logo`, `LogoMark`); sumber SVG: `public/favicon.svg`.
+- **Aset turunan** (dibuat ulang dengan `node scripts/generate-brand-assets.mjs`): `favicon.svg`, `favicon.ico`, `icons/favicon-32.png`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/maskable-512.png` (zona aman 80%), `icons/apple-touch-icon.png`, `og-image.png`.
+- **Permukaan hero** (`.sp-hero`): gradien `--wk-hero-from` → `--wk-hero-to`, teks `--wk-on-hero` / `--wk-on-hero-muted` (kontras diuji di `scripts/contrast-pairs.ts`). Dipakai untuk kartu tagihan beranda dan panel merek halaman masuk.
+- **Penamaan:** jangan menulis nama produk langsung; pakai `APP_NAME`/`t('app.name')`. "KIR 2" hanya nama perumahan (`estates.name`).
+
+## 11. Pola Halaman Dasbor
+
+Setiap halaman daftar/ringkasan memakai komponen di `src/components/dashboard/`:
+
+| Komponen | Fungsi |
+|---|---|
+| `StatGrid` + `StatCard` | Baris KPI (2 kolom di HP, 4 di desktop); ikon disembunyikan di HP; angka mengecil otomatis (`clamp`) dan tidak dipatah. |
+| `FilterBar` | Kartu filter: kolom pencarian/filter di kiri, aksi (ekspor, dll.) di kanan; menumpuk di HP. |
+| `DataPanel` | Kartu berjudul (judul + jumlah + aksi) untuk tabel/daftar; `flush` agar tabel mepet tepi. |
+| `.sp-table` | Gaya tabel global (header lengket, hover, pemisah tipis). Tabel padat lain sudah memakainya. |
+| `.sp-table--stack` | Di bawah 768px baris tabel menjadi kartu berlabel (`data-label` wajib di setiap `td`); dipakai Daftar Warga dan Daftar Tagihan. |
+
+Uji responsif: `e2e/responsive-sweep.spec.ts` membuka seluruh rute warga, security, dan admin di 320/768/1366 px dan memastikan tidak ada gulir horizontal.

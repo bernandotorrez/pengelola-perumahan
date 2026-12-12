@@ -57,10 +57,10 @@ export function VotingResultsPanel({
                   </li>
                 ))}
               </ul>
-              <table className="w-full text-left text-sm">
+              <table className="sp-table">
                 <caption className="sr-only">{t('voting.result_table')}</caption>
                 <thead>
-                  <tr className="border-b border-divider">
+                  <tr>
                     <th scope="col" className="py-2">
                       {t('voting.choice')}
                     </th>
@@ -78,8 +78,8 @@ export function VotingResultsPanel({
                       <th scope="row" className="break-words py-2 font-medium">
                         {option.label}
                       </th>
-                      <td className="num px-2 py-2 text-right">{option.votes}</td>
-                      <td className="num py-2 text-right">{decimal.format(option.percent)}%</td>
+                      <td className="num text-right">{option.votes}</td>
+                      <td className="num text-right">{decimal.format(option.percent)}%</td>
                     </tr>
                   ))}
                 </tbody>

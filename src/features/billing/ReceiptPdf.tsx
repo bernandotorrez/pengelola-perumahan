@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
 import QRCode from 'qrcode';
+import { PdfLogoMark } from '@/components/brand/PdfLogo';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import type { ReceiptRow, ReceiptSnapshotData } from './api';
 
@@ -87,9 +88,12 @@ function ReceiptPdfDocument({
     <Document title={`Kuitansi ${receipt.number}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>{snapshot.estate || 'Paguyuban Warga KIR 2'}</Text>
-            <Text style={styles.subtitle}>KUITANSI PEMBAYARAN RESMI</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <PdfLogoMark size={34} />
+            <View style={{ marginLeft: 10 }}>
+              <Text style={styles.title}>{snapshot.estate || 'Paguyuban Warga KIR 2'}</Text>
+              <Text style={styles.subtitle}>KUITANSI PEMBAYARAN RESMI · SatuPagar</Text>
+            </View>
           </View>
           <View>
             <Text style={styles.numberText}>{receipt.number}</Text>

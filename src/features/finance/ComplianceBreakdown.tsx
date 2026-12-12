@@ -15,14 +15,14 @@ export function ComplianceBreakdown({ title, rows }: { title: string; rows: Row[
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent
-        className="focus-ring overflow-x-auto"
+        className="sp-focus overflow-x-auto"
         tabIndex={0}
         role="region"
         aria-label={title}
       >
-        <table className="w-full text-left text-sm">
+        <table className="sp-table">
           <thead>
-            <tr className="border-b border-divider text-text-muted">
+            <tr>
               {['area', 'units', 'paid', 'unpaid', 'pending', 'rate'].map((label) => (
                 <th key={label} scope="col" className="p-2">
                   {t(`compliance.${label}`)}

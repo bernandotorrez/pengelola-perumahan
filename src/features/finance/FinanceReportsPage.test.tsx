@@ -85,7 +85,7 @@ describe('FinanceReportsPage', () => {
     );
 
     expect(await screen.findByText('BCA Perumahan KIR 2')).toBeInTheDocument();
-    expect(screen.getByText(/25\.150\.000/)).toBeInTheDocument();
+    expect(screen.getAllByText(/25\.150\.000/).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole('tab', { name: '3. Rekap IPL' }));
     expect(await screen.findByText(/80%/)).toBeInTheDocument();

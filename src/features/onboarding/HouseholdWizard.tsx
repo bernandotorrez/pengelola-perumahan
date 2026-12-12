@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -422,7 +422,7 @@ export function HouseholdWizard({
             <CardTitle>Langkah 3: Tinjau & Kirim</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <dl className="space-y-2 rounded-[10px] border border-divider bg-surface-subtle p-4 text-sm">
+            <dl className="space-y-2 rounded-xl border border-divider bg-surface-subtle p-4 text-sm">
               <div className="flex justify-between gap-2">
                 <dt className="text-text-muted">Rumah</dt>
                 <dd className="font-semibold text-text">

@@ -6,7 +6,6 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
@@ -18,7 +17,7 @@ export function ReportListPage() {
   const [scope, setScope] = useState<'mine' | 'nearby'>('mine');
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title={t('reports.title')}
         actions={
@@ -63,13 +62,13 @@ export function ReportList({ scope, filters }: { scope: ReportScope; filters?: R
       {query.isPending && <p role="status">{t('common.loading')}</p>}
       {query.error && <Alert variant="danger">{t(toAppError(query.error).messageKey)}</Alert>}
       {query.isSuccess && !reports.length && <p>{t(`reports.empty.${scope}`)}</p>}
-      <ul className="space-y-3">
-        {reports.map((report) => (
-          <li key={report.id}>
-            <Card className="space-y-2">
+      {reports.length > 0 ? (
+        <ul className="divide-y divide-divider overflow-hidden rounded-2xl border border-divider bg-surface shadow-sm">
+          {reports.map((report) => (
+            <li key={report.id} className="space-y-2 px-4 py-4 hover:bg-surface-subtle sm:px-5">
               <h2 className="break-words font-semibold">
                 <Link
-                  className="focus-ring inline-flex min-h-11 items-center text-action underline underline-offset-4"
+                  className="sp-focus inline-flex min-h-11 items-center text-action underline-offset-4 hover:underline"
                   to={scope === 'staff' ? '/admin/laporan/$id' : '/lapor/$id'}
                   params={{ id: report.id }}
                 >
@@ -82,14 +81,16 @@ export function ReportList({ scope, filters }: { scope: ReportScope; filters?: R
                   {t(`reports.categories.${report.category}`)} · {formatDateTime(report.created_at)}
                 </p>
                 {scope === 'staff' && report.rt_name && (
-                  <span className="text-sm">{report.rt_name}</span>
+                  <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-muted">
+                    {report.rt_name}
+                  </span>
                 )}
               </div>
-              <p className="line-clamp-2 break-words text-sm">{report.description}</p>
-            </Card>
-          </li>
-        ))}
-      </ul>
+              <p className="line-clamp-2 break-words text-sm text-text-muted">{report.description}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {query.hasNextPage && (
         <Button
           variant="outline"

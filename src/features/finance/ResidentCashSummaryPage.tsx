@@ -1,7 +1,7 @@
 import { formatInTimeZone } from 'date-fns-tz';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { FileText, Table2, TrendingUp, Wallet } from 'lucide-react';
+import { FileText, Table2, TrendingUp, Wallet } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -113,28 +113,28 @@ export function ResidentCashSummaryPage() {
             <CardContent>
               {showTable ? (
                 <div
-                  className="focus-ring overflow-x-auto"
+                  className="sp-focus overflow-x-auto"
                   role="region"
                   aria-label={t('cashSummary.trendTable')}
                   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
                   tabIndex={0}
                 >
-                  <table className="w-full border-collapse text-left text-sm">
+                  <table className="sp-table">
                     <thead>
-                      <tr className="border-b border-divider text-text-muted">
-                        <th className="py-2 pr-3">Bulan</th>
-                        <th className="py-2 pr-3">Pemasukan</th>
-                        <th className="py-2">Pengeluaran</th>
+                      <tr>
+                        <th>Bulan</th>
+                        <th>Pemasukan</th>
+                        <th>Pengeluaran</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.monthly_trend.map((row) => (
                         <tr key={row.period} className="border-b border-divider last:border-b-0">
-                          <td className="py-2 pr-3">{row.period.slice(0, 7)}</td>
-                          <td className="num py-2 pr-3 text-success-text">
+                          <td>{row.period.slice(0, 7)}</td>
+                          <td className="num text-success-text">
                             <Money amount={row.total_in} />
                           </td>
-                          <td className="num py-2 text-danger-text">
+                          <td className="num text-danger-text">
                             <Money amount={row.total_out} />
                           </td>
                         </tr>
@@ -218,30 +218,30 @@ export function ResidentCashSummaryPage() {
                 </p>
               ) : (
                 <div
-                  className="focus-ring overflow-x-auto"
+                  className="sp-focus overflow-x-auto"
                   role="region"
                   aria-label={t('cashSummary.expenseTable')}
                   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The table scrolls horizontally.
                   tabIndex={0}
                 >
-                  <table className="w-full border-collapse text-left text-sm">
+                  <table className="sp-table">
                     <thead>
-                      <tr className="border-b border-divider text-text-muted">
-                        <th className="py-2 pr-3">Tanggal</th>
-                        <th className="py-2 pr-3">Kategori</th>
-                        <th className="py-2 pr-3">Keterangan</th>
-                        <th className="py-2">Nominal</th>
+                      <tr>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Keterangan</th>
+                        <th>Nominal</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.expenses.map((exp) => (
                         <tr key={exp.id} className="border-b border-divider last:border-b-0">
-                          <td className="py-2 pr-3 whitespace-nowrap">
+                          <td className="whitespace-nowrap">
                             {formatDate(exp.trx_date)}
                           </td>
-                          <td className="py-2 pr-3">{exp.category_name}</td>
-                          <td className="py-2 pr-3">{exp.description}</td>
-                          <td className="num py-2 font-semibold text-danger-text">
+                          <td>{exp.category_name}</td>
+                          <td>{exp.description}</td>
+                          <td className="num font-semibold text-danger-text">
                             <Money amount={exp.amount} />
                           </td>
                         </tr>

@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/useAuth';
+import { VotingRightsSettings } from './VotingRightsSettings';
 import { readEstateContact, saveEstateContact, type EstateContact } from './api';
 
 export function EstateSettingsPage() {
@@ -54,6 +55,7 @@ export function EstateSettingsPage() {
           </Button>
         )}
       </Card>
+      {estateId && <VotingRightsSettings estateId={estateId} />}
     </div>
   );
 }

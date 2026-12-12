@@ -53,6 +53,19 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { name: 'dark info badge', fg: '#8dbdf5', bg: '#13253a', min: 4.5 },
   { name: 'dark action soft badge', fg: '#4fc9a8', bg: '#143028', min: 4.5 },
 
+  // Brand hero surfaces (SatuPagar) and HeroUI bridge foregrounds
+  { name: 'on-hero on hero-from', fg: '#ffffff', bg: '#0b7a64', min: 4.5 },
+  { name: 'on-hero on hero-to', fg: '#ffffff', bg: '#043a30', min: 4.5 },
+  { name: 'on-hero-muted on hero-from', fg: '#e8f5f1', bg: '#0b7a64', min: 4.5 },
+  { name: 'on-hero-muted on hero-to', fg: '#e8f5f1', bg: '#043a30', min: 4.5 },
+  { name: 'hero button text on white', fg: '#064c3e', bg: '#ffffff', min: 4.5 },
+  { name: 'default fg on default fill', fg: '#1c2421', bg: '#e6eae8', min: 4.5 },
+  { name: 'dark on-hero on hero-from', fg: '#ecf2ef', bg: '#0e5a49', min: 4.5 },
+  { name: 'dark on-hero-muted on hero-from', fg: '#cceae0', bg: '#0e5a49', min: 4.5 },
+  { name: 'dark on-success on success', fg: '#062019', bg: '#6fd39a', min: 4.5 },
+  { name: 'dark on-warning on warning', fg: '#1c2421', bg: '#f5c04a', min: 4.5 },
+  { name: 'dark default fg on default fill', fg: '#ecf2ef', bg: '#1f2e29', min: 4.5 },
+
   // Charts & Heatmap (03 §2.5)
   { name: 'chart-1 on white', fg: '#0b7a64', bg: '#ffffff', min: 4.5 },
   { name: 'chart-2 on white', fg: '#b4532a', bg: '#ffffff', min: 4.5 },

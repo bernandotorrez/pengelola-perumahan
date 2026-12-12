@@ -1,4 +1,4 @@
-import { Upload } from 'lucide-react';
+import { Upload } from '@/components/icons';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
@@ -72,7 +72,7 @@ export function UnitCsvImportDialog({
               type="file"
               accept=".csv,text/csv"
               onChange={handleFileChange}
-              className="block w-full rounded-[10px] border border-border-control bg-surface p-2 text-sm text-text"
+              className="block w-full rounded-xl border border-border-control bg-surface p-2 text-sm text-text"
             />
           </label>
 

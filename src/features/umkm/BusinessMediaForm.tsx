@@ -22,7 +22,7 @@ export function SingleBusinessPhoto({
         <BusinessPhotoImage
           path={value}
           alt={alt}
-          className="h-24 w-24 rounded-[10px] border border-divider object-cover"
+          className="h-24 w-24 rounded-xl border border-divider object-cover"
         />
         <Button type="button" variant="outline" onClick={() => onChange(null)}>
           {t('umkm.remove_photo')}
@@ -89,7 +89,7 @@ export function BusinessMediaForm({
                       index: index + 1,
                       total: existing.length,
                     })}
-                    className="aspect-square w-full rounded-[10px] border border-divider object-cover"
+                    className="aspect-square w-full rounded-xl border border-divider object-cover"
                   />
                   <Button
                     type="button"

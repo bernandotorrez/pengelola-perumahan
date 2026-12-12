@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Camera } from 'lucide-react';
+import { Camera } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -79,9 +79,9 @@ function HikConnectGuide() {
       onToggle={(event) => {
         if (!event.currentTarget.open) markGuideRead();
       }}
-      className="rounded-[14px] border border-divider bg-surface"
+      className="rounded-2xl border border-divider bg-surface"
     >
-      <summary className="focus-ring min-h-[44px] cursor-pointer rounded-[14px] px-4 py-3 font-semibold">
+      <summary className="sp-focus min-h-[44px] cursor-pointer rounded-2xl px-4 py-3 font-semibold">
         {t('cctv.guide_title')}
       </summary>
       <div className="space-y-3 px-4 pb-4 text-sm">

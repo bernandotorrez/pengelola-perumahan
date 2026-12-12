@@ -69,10 +69,10 @@ export function buildEventCalendar(
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Warga KIR//Kegiatan//ID',
+    'PRODID:-//SatuPagar//Kegiatan//ID',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    'UID:' + event.id + '@warga-kir',
+    'UID:' + event.id + '@satupagar',
     'DTSTAMP:' + calendarTimestamp(event.updated_at),
     'DTSTART:' + calendarTimestamp(event.start_at),
     'DTEND:' + calendarTimestamp(event.end_at),

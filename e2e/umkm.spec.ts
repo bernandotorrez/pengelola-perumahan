@@ -112,7 +112,7 @@ test('resident submits a catalog, receives a moderation decision, and shares the
   const messageUrl = new URL(whatsapp!);
   expect(messageUrl.origin + messageUrl.pathname).toBe('https://wa.me/6281200000000');
   expect(messageUrl.searchParams.get('text')).toBe(
-    `Halo, saya warga C-12 dari aplikasi Warga KIR, mau tanya tentang ${name}.`,
+    `Halo, saya warga C-12 dari aplikasi SatuPagar, mau tanya tentang ${name}.`,
   );
   await expectNoA11yViolations(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

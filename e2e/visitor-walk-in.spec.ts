@@ -22,7 +22,10 @@ test('a resident approves a walk-in visitor and security can record a courier', 
     await page.getByLabel(/Keperluan/).fill('Kunjungan sintetis');
     await page.getByRole('button', { name: 'Minta izin tuan rumah' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
-    const pending = host.getByRole('listitem').filter({ hasText: name });
+    const pending = host
+      .getByRole('listitem')
+      .filter({ hasText: name })
+      .filter({ has: host.getByRole('button', { name: 'Izinkan', exact: true }) });
     await expect(pending).toBeVisible({ timeout: 15_000 });
     await expectNoA11yViolations(host);
     await pending.getByRole('button', { name: 'Izinkan', exact: true }).click();

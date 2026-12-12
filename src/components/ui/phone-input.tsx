@@ -35,7 +35,7 @@ export function PhoneInput({ value, onValueChange, className, onBlur, ...props }
           onBlur?.(e);
         }}
         className={cn(
-          'num focus-ring flex min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface py-2 pr-3 pl-12 text-base text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
+          'num sp-focus flex min-h-[44px] w-full rounded-xl border border-border-control bg-surface py-2 pr-3 pl-12 text-base text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
           className,
         )}
         {...props}

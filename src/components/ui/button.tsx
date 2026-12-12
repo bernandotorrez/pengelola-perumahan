@@ -1,46 +1,50 @@
 import { Slot } from '@radix-ui/react-slot';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
+import { buttonVariants as heroButtonVariants } from '@heroui/styles';
 import type { ButtonHTMLAttributes } from 'react';
+import { Loader2 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-const buttonVariants = cva(
-  'focus-ring inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none',
-  {
-    variants: {
-      variant: {
-        primary: 'bg-action text-on-action hover:bg-action-hover',
-        secondary: 'bg-action-soft text-action-soft-text hover:opacity-90',
-        outline: 'border border-border-control bg-surface text-text hover:bg-surface-subtle',
-        ghost: 'bg-transparent text-text hover:bg-surface-subtle',
-        destructive: 'bg-danger-solid text-white hover:opacity-90',
-        accent: 'bg-accent-action text-on-accent hover:bg-accent-action-hover',
-      },
-      size: {
-        sm: 'min-h-[36px] px-3 py-1.5 text-sm',
-        md: 'min-h-[44px] px-4 py-2.5 text-base',
-        lg: 'min-h-[52px] px-5 py-3 text-base',
-      },
-    },
-    defaultVariants: {
-      variant: 'primary',
-      size: 'md',
-    },
-  },
-);
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'accent';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+const HERO_VARIANT = {
+  primary: 'primary',
+  secondary: 'secondary',
+  outline: 'outline',
+  ghost: 'ghost',
+  destructive: 'danger',
+  accent: 'primary',
+} as const;
+
+/** HeroUI button classes (docs: @heroui/styles), usable on buttons and on link elements. */
+export function buttonVariants({
+  variant = 'primary',
+  size = 'md',
+}: { variant?: ButtonVariant | null; size?: ButtonSize | null } = {}): string {
+  const resolvedVariant = variant ?? 'primary';
+  return cn(
+    heroButtonVariants({ variant: HERO_VARIANT[resolvedVariant], size: size ?? 'md' }),
+    resolvedVariant === 'accent' && 'button--accent',
+  );
+}
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant | null;
+  size?: ButtonSize | null;
   asChild?: boolean;
   loading?: boolean;
   loadingText?: string;
 }
 
+/**
+ * SatuPagar button. It is a native element styled with HeroUI's button classes, so every
+ * HTML attribute (aria-*, title, form, handlers) behaves exactly as on a plain button, and
+ * `asChild` lets routing links share the same look.
+ */
 export function Button({
   className,
-  variant,
-  size,
+  variant = 'primary',
+  size = 'md',
   asChild = false,
   loading = false,
   loadingText,
@@ -49,9 +53,11 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size }), className);
+
   if (asChild) {
     return (
-      <Slot className={cn(buttonVariants({ variant, size }), className)} {...props}>
+      <Slot className={classes} {...props}>
         {children}
       </Slot>
     );
@@ -62,10 +68,10 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={classes}
       {...props}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
       <span>{loading && loadingText ? loadingText : children}</span>
     </button>
   );

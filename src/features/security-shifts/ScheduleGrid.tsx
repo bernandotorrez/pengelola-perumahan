@@ -43,7 +43,7 @@ export function ScheduleGrid({ month, shifts, templates, timezone, onEdit }: Pro
       role="region"
       aria-label={t('securitySchedule.grid')}
       tabIndex={0}
-      className="focus-ring max-w-full overflow-x-auto rounded-[14px] border border-divider bg-surface"
+      className="sp-focus max-w-full overflow-x-auto rounded-2xl border border-divider bg-surface"
     >
       <table className="w-full min-w-xl border-collapse text-left text-sm">
         <caption className="sr-only">{t('securitySchedule.grid')}</caption>
@@ -76,7 +76,7 @@ export function ScheduleGrid({ month, shifts, templates, timezone, onEdit }: Pro
                     ) : (
                       <ul className="space-y-2">
                         {entries.map((shift) => (
-                          <li key={shift.shift_id} className="rounded-[10px] bg-surface-subtle p-2">
+                          <li key={shift.shift_id} className="rounded-xl bg-surface-subtle p-2">
                             <p className="break-words font-semibold">{shift.full_name}</p>
                             <p className="break-words text-text-muted">
                               {shift.post_name || t('securitySchedule.noPost')}

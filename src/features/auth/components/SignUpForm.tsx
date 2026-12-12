@@ -143,7 +143,7 @@ export function SignUpForm() {
         />
       </FormField>
 
-      <div className="space-y-2 rounded-[10px] border border-divider bg-surface-subtle p-3">
+      <div className="space-y-2 rounded-xl border border-divider bg-surface-subtle p-3">
         <div className="flex items-start gap-3">
           <Checkbox
             id="consent"

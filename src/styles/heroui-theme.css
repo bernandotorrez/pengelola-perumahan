@@ -1,0 +1,222 @@
+/*
+ * SatuPagar theme for HeroUI v3.
+ *
+ * HeroUI reads its look from CSS variables (--accent, --surface, ...). Everything here is
+ * mapped onto the SatuPagar tokens in tokens.css so that HeroUI components and our own
+ * utilities share one verified palette (docs/03-design-system.md §2) in light and dark mode.
+ *
+ * The mapping is declared on every element that can carry data-theme, because the security
+ * shell nests a dark scope inside the light document and custom properties resolve where
+ * they are declared.
+ */
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --background: var(--wk-bg);
+  --foreground: var(--wk-text);
+
+  --surface: var(--wk-surface);
+  --surface-foreground: var(--wk-text);
+  --surface-secondary: var(--wk-surface-subtle);
+  --surface-secondary-foreground: var(--wk-text);
+  --surface-tertiary: var(--wk-surface-tertiary);
+  --surface-tertiary-foreground: var(--wk-text);
+
+  --overlay: var(--wk-surface-raised);
+  --overlay-foreground: var(--wk-text);
+
+  --muted: var(--wk-text-muted);
+  --default: var(--wk-default);
+  --default-foreground: var(--wk-default-foreground);
+
+  --accent: var(--wk-action);
+  --accent-foreground: var(--wk-on-action);
+  /* Hover states must keep white/dark text above 4.5:1, so darken (light) instead of HeroUI's mix toward the foreground. */
+  --accent-hover: var(--wk-action-hover);
+  --danger-hover: color-mix(in oklab, var(--wk-danger-solid) 86%, #000);
+  --success-hover: color-mix(in oklab, var(--wk-success-solid) 86%, #000);
+  --warning-hover: color-mix(in oklab, var(--wk-warning-solid) 86%, #000);
+  --accent-soft: var(--wk-action-soft);
+  --accent-soft-foreground: var(--wk-action-soft-text);
+  --accent-soft-hover: color-mix(in oklab, var(--wk-action-soft) 88%, var(--wk-action-soft-text) 12%);
+
+  --success: var(--wk-success-solid);
+  --success-foreground: var(--wk-on-success);
+  --success-soft: var(--wk-success-soft);
+  --success-soft-foreground: var(--wk-success-text);
+
+  --warning: var(--wk-warning-solid);
+  --warning-foreground: var(--wk-on-warning);
+  --warning-soft: var(--wk-warning-soft);
+  --warning-soft-foreground: var(--wk-warning-text);
+
+  --danger: var(--wk-danger-solid);
+  --danger-foreground: var(--wk-on-danger);
+  --danger-soft: var(--wk-danger-soft);
+  --danger-soft-foreground: var(--wk-danger-text);
+
+  --field-background: var(--wk-surface);
+  --field-foreground: var(--wk-text);
+  --field-placeholder: var(--wk-text-subtle);
+  --field-border: var(--wk-border-control);
+  --field-border-width: 1px;
+
+  --segment: var(--wk-surface);
+  --segment-foreground: var(--wk-text);
+
+  --border: var(--wk-divider);
+  --separator: var(--wk-divider);
+  --focus: var(--wk-focus);
+  --link: var(--wk-action);
+  --backdrop: rgb(10 20 17 / 0.55);
+
+  --radius: 0.875rem;
+  --field-radius: 0.875rem;
+  --ring-offset-width: 2px;
+  --skeleton-animation: pulse;
+  --tooltip-delay: 400ms;
+
+  --surface-shadow: var(--wk-shadow-sm);
+  --overlay-shadow: var(--wk-shadow-lg);
+  --field-shadow: none;
+}
+
+[data-theme='dark'] {
+  --danger-hover: color-mix(in oklab, var(--wk-danger-solid) 88%, #000);
+  --success-hover: var(--wk-success-solid);
+  --warning-hover: var(--wk-warning-solid);
+  --surface-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  --overlay-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+/*
+ * Component refinements. They live in the components layer, after HeroUI's own rules, so
+ * Tailwind utilities (h-12, w-full, ...) used at call sites still win.
+ */
+@layer components {
+  /* Touch targets: 44px default, 52px large, 36px compact (docs/03 §4). */
+  .button {
+    height: auto;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    padding-block: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 650;
+    border-radius: var(--radius-md);
+    /* Long Indonesian labels must wrap at 320px / large-text mode instead of overflowing. */
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .button--sm {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .button--lg {
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .button--icon-only {
+    min-width: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .button--secondary {
+    --button-bg: var(--wk-action-soft);
+    --button-bg-hover: color-mix(in oklab, var(--wk-action-soft) 90%, var(--wk-action-soft-text) 10%);
+    --button-bg-pressed: var(--button-bg-hover);
+    --button-fg: var(--wk-action-soft-text);
+  }
+
+  .button--outline {
+    --button-bg: var(--wk-surface);
+    --button-bg-hover: var(--wk-surface-subtle);
+    --button-bg-pressed: var(--wk-surface-subtle);
+    --button-fg: var(--wk-text);
+    border-color: var(--wk-border-control);
+  }
+
+  .button--ghost {
+    --button-fg: var(--wk-text);
+    --button-bg-hover: var(--wk-surface-subtle);
+    --button-bg-pressed: var(--wk-surface-subtle);
+  }
+
+  .button--accent {
+    --button-bg: var(--wk-accent-action);
+    --button-bg-hover: var(--wk-accent-action-hover);
+    --button-bg-pressed: var(--wk-accent-action-hover);
+    --button-fg: var(--wk-on-accent);
+  }
+
+  /* One field look for HeroUI inputs and the Radix select trigger (docs/03 §6: border 3:1). */
+  .sp-field {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--wk-border-control);
+    border-radius: var(--radius-md);
+    background-color: var(--wk-surface);
+    color: var(--wk-text);
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    box-shadow: none;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+
+  .sp-field::placeholder {
+    color: var(--wk-text-subtle);
+  }
+
+  .sp-field:hover:not(:disabled):not(:focus-visible) {
+    border-color: color-mix(in oklab, var(--wk-border-control) 70%, var(--wk-text) 30%);
+  }
+
+  .sp-field:focus,
+  .sp-field:focus-visible {
+    outline: 2px solid var(--wk-focus);
+    outline-offset: 2px;
+    border-color: var(--wk-focus);
+    box-shadow: none;
+  }
+
+  .sp-field[aria-invalid='true'],
+  .sp-field[data-invalid='true'] {
+    border-color: var(--wk-danger-solid);
+    box-shadow: inset 0 0 0 1px var(--wk-danger-solid);
+  }
+
+  .sp-field:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .card {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--wk-divider);
+    background: var(--wk-surface);
+    box-shadow: var(--wk-shadow-sm);
+  }
+}
+
+/* Auth + hero surfaces shared by the login screens and the home bill card. */
+.sp-hero {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.09) 0%, transparent 55%),
+    linear-gradient(145deg, var(--wk-hero-from), var(--wk-hero-to));
+  color: var(--wk-on-hero);
+}
+
+.sp-hero .sp-hero-muted {
+  color: var(--wk-on-hero-muted);
+}

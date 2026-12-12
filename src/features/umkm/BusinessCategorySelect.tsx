@@ -32,7 +32,7 @@ export function BusinessCategorySelect({
         const category = categories.find((value) => value === event.target.value);
         onCategoryChange(category ?? '');
       }}
-      className="focus-ring min-h-[44px] w-full rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text"
+      className="sp-field"
     >
       <option value="">{emptyLabel}</option>
       {categories.map((category) => (

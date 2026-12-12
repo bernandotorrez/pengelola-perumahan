@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Plus, UserPlus, Users } from 'lucide-react';
+import { Plus, UserPlus, Users } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -34,15 +34,15 @@ import type { Database } from '@/lib/database.types';
 import { toAppError } from '@/lib/errors';
 import {
   getMyFamilyBundle,
-  updateVotingDelegate,
   upsertHouseholdMember,
 } from './api';
+import { VotingDelegateCard } from './VotingDelegateCard';
 
 type Relationship = Database['public']['Enums']['relationship'];
 
 export function FamilyPage() {
   const { t } = useTranslation();
-  const { claims } = useAuth();
+  const { claims, session } = useAuth();
   const queryClient = useQueryClient();
   const householdId = claims?.household_id ?? '';
   const isHead = claims?.is_household_head ?? false;
@@ -96,17 +96,6 @@ export function FamilyPage() {
     }
   }
 
-  async function handleDelegateChange(val: string) {
-    if (!householdId) return;
-    try {
-      await updateVotingDelegate(householdId, val === 'none' ? null : val);
-      toast.success('Penerima delegasi voting diperbarui.');
-      void queryClient.invalidateQueries({ queryKey: ['family', householdId] });
-    } catch (err: unknown) {
-      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
-    }
-  }
-
   if (!householdId) {
     return (
       <div className="space-y-6">
@@ -122,14 +111,9 @@ export function FamilyPage() {
 
   const bundle = familyQuery.data;
   const activeResidents = (bundle?.residents ?? []).filter((r) => r.is_active);
-  const delegateCandidates = activeResidents.filter((r) => {
-    if (r.relationship === 'head') return false;
-    if (!r.birth_date) return true;
-    const birth = new Date(r.birth_date);
-    const cutoff = new Date();
-    cutoff.setFullYear(cutoff.getFullYear() - 17);
-    return birth <= cutoff;
-  });
+  const canDelegate = bundle?.household.status === 'verified' && activeResidents.some((member) =>
+    member.id === bundle.household.head_resident_id && member.user_id === session?.user.id,
+  );
 
   return (
     <div className="space-y-6">
@@ -145,7 +129,7 @@ export function FamilyPage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 to="/keluarga/undang"
-                className="focus-ring inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-border-control bg-surface px-3 py-1.5 text-sm font-semibold text-text no-underline hover:bg-surface-subtle"
+                className="sp-focus inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border-control bg-surface px-3 py-1.5 text-sm font-semibold text-text no-underline hover:bg-surface-subtle"
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 <span>Undang Akun Anggota</span>
@@ -192,35 +176,7 @@ export function FamilyPage() {
             </CardContent>
           </Card>
 
-          {isHead ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Delegasi Suara Voting</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-text-muted">
-                  Anda dapat menunjuk satu anggota keluarga dewasa (≥ 17 tahun) untuk mewakili suara
-                  rumah pada voting warga.
-                </p>
-                <Select
-                  value={bundle.household.voting_delegate_resident_id ?? 'none'}
-                  onValueChange={handleDelegateChange}
-                >
-                  <SelectTrigger aria-label="Pilih delegasi voting">
-                    <SelectValue placeholder="Tidak ada delegasi" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Hanya Kepala Keluarga</SelectItem>
-                    {delegateCandidates.map((m) => (
-                      <SelectItem key={m.id} value={m.id}>
-                        {m.full_name} ({t(`enums.relationship.${m.relationship}`)})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </CardContent>
-            </Card>
-          ) : null}
+          {canDelegate && <VotingDelegateCard family={bundle} />}
 
           <div className="space-y-3">
             <h2 className="text-base font-bold text-text">Daftar Anggota Keluarga</h2>
@@ -242,7 +198,7 @@ export function FamilyPage() {
                   <Link
                     to="/keluarga/anggota/$id"
                     params={{ id: member.id }}
-                    className="focus-ring inline-flex min-h-[40px] items-center rounded-[10px] border border-border-control bg-surface px-3 py-1.5 text-sm font-semibold text-text no-underline hover:bg-surface-subtle"
+                    className="sp-focus inline-flex min-h-[40px] items-center rounded-xl border border-border-control bg-surface px-3 py-1.5 text-sm font-semibold text-text no-underline hover:bg-surface-subtle"
                   >
                     Detail
                   </Link>

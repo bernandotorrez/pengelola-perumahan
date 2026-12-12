@@ -61,7 +61,7 @@ export function ManagedBusinessProducts({
                   <BusinessPhotoImage
                     path={product.photo_path}
                     alt={t('umkm.product_photo_alt', { name: product.name })}
-                    className="h-16 w-16 shrink-0 rounded-[10px] object-cover"
+                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
                   />
                 )}
                 <div className="min-w-0 space-y-1 break-words">

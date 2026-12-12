@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Download, FileSpreadsheet, Lock } from 'lucide-react';
+import { ArrowLeft, Coins, Download, FileSpreadsheet, Lock, Receipt, TrendingUp, Wallet } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
+import { FilterBar } from '@/components/dashboard/FilterBar';
+import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -127,6 +129,16 @@ export function FinanceReportsPage() {
     }
   }
 
+  const cashTotals = (report?.cash_flow ?? []).reduce(
+    (sum, acc) => ({
+      opening: sum.opening + acc.opening_balance,
+      totalIn: sum.totalIn + acc.total_in,
+      totalOut: sum.totalOut + acc.total_out,
+      closing: sum.closing + acc.closing_balance,
+    }),
+    { opening: 0, totalIn: 0, totalOut: 0, closing: 0 },
+  );
+
   const pendingTotal =
     (preview?.pending_payments_count ?? 0) + (preview?.pending_cash_tx_count ?? 0);
 
@@ -175,27 +187,49 @@ export function FinanceReportsPage() {
         }
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <FilterBar
+        label="Periode laporan"
+        actions={
+          preview?.is_closed ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1.5 text-sm font-semibold text-success-text">
+              <Lock className="size-4" aria-hidden="true" />
+              Periode Sudah Ditutup
+            </span>
+          ) : pendingTotal > 0 ? (
+            <span className="rounded-full bg-warning-soft px-3 py-1.5 text-sm font-semibold text-warning-text">
+              {pendingTotal} antrean menunggu persetujuan pada bulan ini
+            </span>
+          ) : null
+        }
+      >
         <FormField label="Periode Laporan">
-          <Input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="w-48"
-          />
+          <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </FormField>
+      </FilterBar>
 
-        {preview?.is_closed ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success-text">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Periode Sudah Ditutup
-          </span>
-        ) : pendingTotal > 0 ? (
-          <span className="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning-text">
-            {pendingTotal} antrean menunggu persetujuan pada bulan ini
-          </span>
-        ) : null}
-      </div>
+      {report ? (
+        <StatGrid>
+          <StatCard label="Saldo awal" value={<Money amount={cashTotals.opening} />} icon={Wallet} />
+          <StatCard
+            label="Pemasukan"
+            value={<Money amount={cashTotals.totalIn} />}
+            icon={TrendingUp}
+            tone="success"
+          />
+          <StatCard
+            label="Pengeluaran"
+            value={<Money amount={cashTotals.totalOut} />}
+            icon={Receipt}
+            tone="danger"
+          />
+          <StatCard
+            label="Saldo akhir"
+            value={<Money amount={cashTotals.closing} />}
+            icon={Coins}
+            tone="info"
+          />
+        </StatGrid>
+      ) : null}
 
       {reportQuery.isLoading ? (
         <Skeleton className="h-72 w-full" />
@@ -217,30 +251,30 @@ export function FinanceReportsPage() {
                 <CardTitle className="text-base">Saldo Awal & Akhir per Akun Kas</CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="sp-table">
                   <thead>
-                    <tr className="border-b border-divider text-text-muted">
-                      <th className="py-2 pr-3">Akun Kas</th>
-                      <th className="py-2 pr-3">Saldo Awal</th>
-                      <th className="py-2 pr-3">Masuk</th>
-                      <th className="py-2 pr-3">Keluar</th>
-                      <th className="py-2">Saldo Akhir</th>
+                    <tr>
+                      <th>Akun Kas</th>
+                      <th>Saldo Awal</th>
+                      <th>Masuk</th>
+                      <th>Keluar</th>
+                      <th>Saldo Akhir</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.cash_flow.map((acc) => (
                       <tr key={acc.cash_account_id} className="border-b border-divider last:border-b-0">
-                        <td className="py-2.5 pr-3 font-medium">{acc.name}</td>
-                        <td className="num py-2.5 pr-3">
+                        <td className="font-medium">{acc.name}</td>
+                        <td className="num">
                           <Money amount={acc.opening_balance} />
                         </td>
-                        <td className="num py-2.5 pr-3 text-success-text">
+                        <td className="num text-success-text">
                           <Money amount={acc.total_in} />
                         </td>
-                        <td className="num py-2.5 pr-3 text-danger-text">
+                        <td className="num text-danger-text">
                           <Money amount={acc.total_out} />
                         </td>
-                        <td className="num py-2.5 font-bold">
+                        <td className="num font-bold">
                           <Money amount={acc.closing_balance} />
                         </td>
                       </tr>
@@ -254,24 +288,24 @@ export function FinanceReportsPage() {
           <TabsContent value="daily_ledger">
             <Card>
               <CardContent className="pt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="sp-table">
                   <thead>
-                    <tr className="border-b border-divider text-text-muted">
-                      <th className="py-2 pr-3">Tanggal</th>
-                      <th className="py-2 pr-3">Akun Kas</th>
-                      <th className="py-2 pr-3">Kategori</th>
-                      <th className="py-2 pr-3">Keterangan</th>
-                      <th className="py-2">Nominal</th>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Akun Kas</th>
+                      <th>Kategori</th>
+                      <th>Keterangan</th>
+                      <th>Nominal</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.daily_ledger.map((tx) => (
                       <tr key={tx.id} className="border-b border-divider last:border-b-0">
-                        <td className="py-2 pr-3">{formatDate(tx.trx_date)}</td>
-                        <td className="py-2 pr-3">{tx.account_name}</td>
-                        <td className="py-2 pr-3">{tx.category_name}</td>
-                        <td className="py-2 pr-3">{tx.description}</td>
-                        <td className="num py-2 font-medium">
+                        <td>{formatDate(tx.trx_date)}</td>
+                        <td>{tx.account_name}</td>
+                        <td>{tx.category_name}</td>
+                        <td>{tx.description}</td>
+                        <td className="num font-medium">
                           {tx.direction === 'in' ? '+' : '−'}
                           <Money amount={tx.amount} />
                         </td>
@@ -286,26 +320,26 @@ export function FinanceReportsPage() {
           <TabsContent value="ipl_recap">
             <Card>
               <CardContent className="pt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="sp-table">
                   <thead>
-                    <tr className="border-b border-divider text-text-muted">
-                      <th className="py-2 pr-3">RT / Blok</th>
-                      <th className="py-2 pr-3">Lunas / Total</th>
-                      <th className="py-2 pr-3">Kepatuhan</th>
-                      <th className="py-2">Terkumpul</th>
+                    <tr>
+                      <th>RT / Blok</th>
+                      <th>Lunas / Total</th>
+                      <th>Kepatuhan</th>
+                      <th>Terkumpul</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.ipl_recap.map((r) => (
                       <tr key={`${r.rt_number}-${r.block_code}`} className="border-b border-divider last:border-b-0">
-                        <td className="py-2 pr-3 font-medium">
+                        <td className="font-medium">
                           RT {String(r.rt_number).padStart(2, '0')} · Blok {r.block_code}
                         </td>
-                        <td className="num py-2 pr-3">
+                        <td className="num">
                           {r.paid_units} / {r.billable_units}
                         </td>
-                        <td className="num py-2 pr-3">{r.compliance_percent}%</td>
-                        <td className="num py-2 font-medium">
+                        <td className="num">{r.compliance_percent}%</td>
+                        <td className="num font-medium">
                           <Money amount={r.collected_amount} />
                         </td>
                       </tr>
@@ -319,22 +353,22 @@ export function FinanceReportsPage() {
           <TabsContent value="arrears">
             <Card>
               <CardContent className="pt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="sp-table">
                   <thead>
-                    <tr className="border-b border-divider text-text-muted">
-                      <th className="py-2 pr-3">Rumah</th>
-                      <th className="py-2 pr-3">RT</th>
-                      <th className="py-2 pr-3">Bulan Tertunggak</th>
-                      <th className="py-2">Total Tunggakan</th>
+                    <tr>
+                      <th>Rumah</th>
+                      <th>RT</th>
+                      <th>Bulan Tertunggak</th>
+                      <th>Total Tunggakan</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.arrears.map((a) => (
                       <tr key={a.unit_label} className="border-b border-divider last:border-b-0">
-                        <td className="py-2 pr-3 font-semibold">{a.unit_label}</td>
-                        <td className="py-2 pr-3">RT {String(a.rt_number).padStart(2, '0')}</td>
-                        <td className="num py-2 pr-3">{a.months_unpaid} bulan</td>
-                        <td className="num py-2 font-bold text-danger-text">
+                        <td className="font-semibold">{a.unit_label}</td>
+                        <td>RT {String(a.rt_number).padStart(2, '0')}</td>
+                        <td className="num">{a.months_unpaid} bulan</td>
+                        <td className="num font-bold text-danger-text">
                           <Money amount={a.total_arrears} />
                         </td>
                       </tr>
@@ -348,24 +382,24 @@ export function FinanceReportsPage() {
           <TabsContent value="levies_recap">
             <Card>
               <CardContent className="pt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="sp-table">
                   <thead>
-                    <tr className="border-b border-divider text-text-muted">
-                      <th className="py-2 pr-3">Nama Iuran</th>
-                      <th className="py-2 pr-3">Jatuh Tempo</th>
-                      <th className="py-2 pr-3">Lunas / Total</th>
-                      <th className="py-2">Terkumpul</th>
+                    <tr>
+                      <th>Nama Iuran</th>
+                      <th>Jatuh Tempo</th>
+                      <th>Lunas / Total</th>
+                      <th>Terkumpul</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.levies_recap.map((l) => (
                       <tr key={l.id} className="border-b border-divider last:border-b-0">
-                        <td className="py-2 pr-3 font-medium">{l.name}</td>
-                        <td className="py-2 pr-3">{formatDate(l.due_date)}</td>
-                        <td className="num py-2 pr-3">
+                        <td className="font-medium">{l.name}</td>
+                        <td>{formatDate(l.due_date)}</td>
+                        <td className="num">
                           {l.paid_bills} / {l.total_bills}
                         </td>
-                        <td className="num py-2 font-medium">
+                        <td className="num font-medium">
                           <Money amount={l.collected_amount} />
                         </td>
                       </tr>

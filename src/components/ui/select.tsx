@@ -1,5 +1,5 @@
 import * as SelectPrimitive from '@radix-ui/react-select';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from '@/components/icons';
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +15,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'focus-ring flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[10px] border border-border-control bg-surface px-3 py-2 text-base text-text placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger-solid',
+        'sp-field flex items-center justify-between gap-2 text-left',
         className,
       )}
       {...props}
@@ -39,7 +39,7 @@ export function SelectContent({
       <SelectPrimitive.Content
         position={position}
         className={cn(
-          'z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[10px] border border-divider bg-surface-raised p-1 text-text shadow-md',
+          'z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-divider bg-surface-raised p-1 text-text shadow-lg',
           className,
         )}
         {...props}
@@ -58,7 +58,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        'focus-ring relative flex min-h-[40px] cursor-pointer items-center rounded-[6px] py-2 pr-3 pl-8 text-sm text-text outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-action-soft data-[highlighted]:text-action-soft-text',
+        'sp-focus relative flex min-h-[44px] cursor-pointer items-center rounded-lg py-2 pr-3 pl-9 text-base text-text outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-action-soft data-[highlighted]:text-action-soft-text',
         className,
       )}
       {...props}

@@ -182,7 +182,7 @@ export function EmergencyPage() {
                   <Link
                     to="/darurat/$id"
                     params={{ id: event.id }}
-                    className="focus-ring flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3"
+                    className="sp-focus flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3"
                   >
                     <span>
                       <span className="block font-semibold">{t(`residentEmergency.types.${event.type}`)}</span>

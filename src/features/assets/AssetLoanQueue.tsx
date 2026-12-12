@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Package } from 'lucide-react';
+import { Package } from '@/components/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DateText } from '@/components/common/DateText';
@@ -114,7 +114,7 @@ function LoanCard({ loan, asset, timezone, borrower, actions, bill }: {
       {bill && (
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/tagihan"
-            className="focus-ring inline-flex min-h-[44px] items-center font-semibold text-action underline">
+            className="sp-focus inline-flex min-h-[44px] items-center font-semibold text-action underline">
             {t('assets.rental_bill_link', { amount: formatRupiah(bill.amount) })}
           </Link>
           <StatusBadge domain="bill" value={bill.status} />

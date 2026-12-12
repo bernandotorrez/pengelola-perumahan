@@ -2,7 +2,14 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-12 — SatuPagar (rebrand & UI)
+- `2026-12-12 · 03-design-system.md · Tambah bagian 11 Pola Halaman Dasbor (StatCard, FilterBar, DataPanel, tabel .sp-table dan mode kartu di HP) dan uji sapuan responsif · Permintaan pengurus · Builder.`
+- `2026-12-12 · README.md, 03-design-system.md · Navigasi hanya sidebar kiri induk→submenu untuk semua peran (D39); BottomNav/top nav dihapus; tombol Darurat di top bar warga; susunan menu admin/warga/security · Permintaan pengurus · Builder.`
+- `2026-12-12 · README.md, 02-arsitektur.md, 03-design-system.md, ../AGENTS.md · Ganti nama produk menjadi SatuPagar, pakai HeroUI v3 untuk lapisan UI, ikon CSS tanpa emoji, logo baru dan aset turunannya, token radius/bayangan baru, bagian 10 Identitas Merek · Permintaan pengurus (D35–D38) · Builder.`
+
 ## 2026-12-12 — Fase 3
+- `2026-12-12 · 04-database-schema.md, 05-security.md, 07-api-backend.md · Catat delegasi hak suara hanya oleh kepala KK dari KK terverifikasi (anggota aktif ≥ 17 th, tanggal lahir wajib), pembatasan ubah pengaturan perumahan, serta tidak ada RPC admin voting baru · Jaga hak suara rumah dan konsistensi dengan poll_representatives · Builder [T3.10].`
+- `2026-12-12 · 04-database-schema.md, 05-security.md, 07-api-backend.md · Tambahkan lampiran rapat (tabel dan bucket), RPC daftar undangan/peserta/notulen/tindak lanjut, dan versi sumber PDF notulen pada publish_minutes · Jaga privasi undangan serta kesesuaian dokumen terbit dengan notulen · Builder [T3.07].`
 - `2026-12-12 · 04-database-schema.md, 05-security.md, 07-api-backend.md · Jelaskan batas gabungan logo dan foto UMKM, akses foto menurut status usaha, serta RPC yang mengatur status usaha · Selaraskan skema dan akses direktori dengan BR06.1–BR06.5 · Builder [T3.05].`
 - `2026-12-12 · 07-api-backend.md, 08-roadmap-tasks.md · Catat kuantitas tersedia, akses terbatas PIC, foto privat, dan penanganan tagihan saat pinjaman dibatalkan. Kaitkan peminjaman dengan jadwal kegiatan · Menjaga privasi peminjam dan status pembayaran · Builder [T3.04].`
 - `2026-12-12 · 04-database-schema.md, 07-api-backend.md · Catat mode hak suara saat voting dibuka, alasan tutup lebih awal, dan perubahan jadwal · Jaga konsistensi snapshot rumah meski pengaturan perumahan berubah · Builder [T3.08].`

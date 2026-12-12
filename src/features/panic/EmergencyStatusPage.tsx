@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Flame, HeartPulse, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { Flame, HeartPulse, ShieldAlert, TriangleAlert } from '@/components/icons';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/common/StatusBadge';

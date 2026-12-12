@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Home } from 'lucide-react';
+import { Home } from '@/components/icons';
 
 export interface EmptyStateProps {
   title: string;
@@ -10,7 +10,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[14px] border border-divider bg-surface px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-divider bg-surface px-6 py-10 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-700">
         {icon ?? <Home className="h-6 w-6" aria-hidden="true" />}
       </div>

@@ -76,7 +76,7 @@ export function BusinessProductForm({
             type="checkbox"
             checked={starting}
             onChange={(event) => setStarting(event.target.checked)}
-            className="focus-ring h-5 w-5 accent-action"
+            className="sp-focus h-5 w-5 accent-action"
           />
           {t('umkm.price_is_starting')}
         </label>
@@ -85,7 +85,7 @@ export function BusinessProductForm({
             type="checkbox"
             checked={available}
             onChange={(event) => setAvailable(event.target.checked)}
-            className="focus-ring h-5 w-5 accent-action"
+            className="sp-focus h-5 w-5 accent-action"
           />
           {t('umkm.available')}
         </label>

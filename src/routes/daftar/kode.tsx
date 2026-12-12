@@ -2,6 +2,7 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -61,7 +62,7 @@ function DaftarKodePage() {
   }
 
   return (
-    <main id="main" className="mx-auto max-w-md px-4 py-8">
+    <AuthLayout>
       <PageHeader
         title="Masukkan Kode Rumah"
         subtitle="Hubungkan akun Anda dengan rumah di Perumahan KIR 2"
@@ -108,6 +109,6 @@ function DaftarKodePage() {
           </Button>
         </CardContent>
       </Card>
-    </main>
+    </AuthLayout>
   );
 }

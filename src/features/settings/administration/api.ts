@@ -17,6 +17,7 @@ export const staffRoles: StaffRole[] = [
   'security',
 ];
 export type RoleScope = { role: StaffRole; rtId: string };
+export type VotingRight = Database['public']['Enums']['voting_right'];
 export type EstateContact = { name: string; address: string; city: string; phone: string };
 
 export async function requireEstateAdmin() {
@@ -51,6 +52,20 @@ export async function saveEstateContact(contact: EstateContact) {
     p_security_post_phone: contact.phone,
   });
   if (error) throw error;
+}
+
+export async function readVotingRight(estateId: string): Promise<VotingRight> {
+  const { data, error } = await supabase.from('estate_settings')
+    .select('voting_right').eq('estate_id', estateId).single();
+  if (error) throw error;
+  return data.voting_right;
+}
+
+export async function saveVotingRight(estateId: string, right: VotingRight): Promise<VotingRight> {
+  const { data, error } = await supabase.from('estate_settings')
+    .update({ voting_right: right }).eq('estate_id', estateId).select('voting_right').single();
+  if (error) throw error;
+  return data.voting_right;
 }
 
 export async function listEstateProfiles(estateId: string, search: string) {
