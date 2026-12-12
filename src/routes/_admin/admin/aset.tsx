@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AdminAssetsPage } from '@/features/assets/AdminAssetsPage';
 
 export const Route = createFileRoute('/_admin/admin/aset')({
-  component: () => <PlaceholderPage title="Kelola Aset" />,
+  component: AdminAssetsPage,
 });

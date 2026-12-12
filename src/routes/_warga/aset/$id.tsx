@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PlaceholderPage } from '@/components/common/PlaceholderPage';
+import { AssetDetailPage } from '@/features/assets/AssetDetailPage';
 
 export const Route = createFileRoute('/_warga/aset/$id')({
-  component: () => <PlaceholderPage title="Detail Aset" backTo="/aset" />,
+  component: AssetDetailRoute,
 });
+
+function AssetDetailRoute() {
+  return <AssetDetailPage assetId={Route.useParams().id} />;
+}

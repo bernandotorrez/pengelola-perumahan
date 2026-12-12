@@ -83,6 +83,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"assets": {
+                  Row: {
+                    "category": string | null,"condition": Database["public"]['Enums']["asset_condition"],"created_at": string,"deposit": number,"description": string | null,"estate_id": string,"id": string,"is_active": boolean,"is_borrowable": boolean,"kind": Database["public"]['Enums']["asset_kind"],"max_days": number,"name": string,"photo_paths": (string)[],"pic_user_id": string | null,"rental_fee": number,"requires_approval": boolean,"storage_location": string | null,"total_quantity": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"condition"?: Database["public"]['Enums']["asset_condition"],"created_at"?: string,"deposit"?: number,"description"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"is_borrowable"?: boolean,"kind": Database["public"]['Enums']["asset_kind"],"max_days"?: number,"name": string,"photo_paths"?: (string)[],"pic_user_id"?: string | null,"rental_fee"?: number,"requires_approval"?: boolean,"storage_location"?: string | null,"total_quantity"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"condition"?: Database["public"]['Enums']["asset_condition"],"created_at"?: string,"deposit"?: number,"description"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"is_borrowable"?: boolean,"kind"?: Database["public"]['Enums']["asset_kind"],"max_days"?: number,"name"?: string,"photo_paths"?: (string)[],"pic_user_id"?: string | null,"rental_fee"?: number,"requires_approval"?: boolean,"storage_location"?: string | null,"total_quantity"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assets_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"created_at": string,"estate_id": string | null,"id": number,"new_data": Json | null,"old_data": Json | null,"record_id": string | null,"table_name": string | null
