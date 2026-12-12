@@ -152,6 +152,8 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `get_poll_results` | `p_poll_id` → `{options:[{id,label,votes,percent}], voted_units, eligible_units, participation_percent, quorum_met}` | audiens; syarat tampil `05` §7 | |
 | `close_poll_early` / `cancel_poll` | `p_poll_id, p_reason` | pembuat, ketua_rw, super_admin | |
 | `extend_poll` | `p_poll_id, p_closes_at` | pembuat, ketua_rw, super_admin | Waktu tutup baru harus lebih lambat dan voting masih terbuka. |
+| `list_poll_comments` | `p_poll_id`, kursor opsional | pembaca voting | Menyertakan nama serta blok penulis jika tersedia. |
+| `add_poll_comment` / `edit_poll_comment` | ID voting/komentar dan isi, ID komentar induk opsional untuk balasan | warga dengan rumah yang tercakup snapshot | Satu tingkat balasan. Penulis dapat mengubah komentar dalam lima menit. |
 | `hide_poll_comment` | `p_comment_id, p_reason` | sekretaris, ketua_rw, super_admin | |
 | `flag_poll_comment` | `p_comment_id` | warga | flag_count ≥ 3 → otomatis is_hidden menunggu moderasi |
 

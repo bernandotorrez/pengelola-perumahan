@@ -967,6 +967,64 @@ isOneToOne: false
       referencedColumns: ["poll_id","id"]
     }
                   ]
+                },"poll_comment_flags": {
+                  Row: {
+                    "comment_id": string,"created_at": string,"estate_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id": string,"created_at"?: string,"estate_id": string,"user_id": string
+                  }
+                  Update: {
+                    "comment_id"?: string,"created_at"?: string,"estate_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_comment_flags_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "poll_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_comment_flags_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"poll_comments": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"estate_id": string,"flag_count": number,"hidden_by": string | null,"hidden_reason": string | null,"id": string,"is_hidden": boolean,"parent_id": string | null,"poll_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body": string,"created_at"?: string,"estate_id": string,"flag_count"?: number,"hidden_by"?: string | null,"hidden_reason"?: string | null,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"poll_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"estate_id"?: string,"flag_count"?: number,"hidden_by"?: string | null,"hidden_reason"?: string | null,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"poll_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_comments_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_comments_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "poll_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_comments_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"poll_eligible_units": {
                   Row: {
                     "estate_id": string,"poll_id": string,"unit_id": string
@@ -1706,6 +1764,9 @@ isOneToOne: false
 "add_document_version":
 { Args: { "p_document_id": string,"p_file_path": string,"p_mime": string,"p_size": number }; Returns: number
                            },
+"add_poll_comment":
+{ Args: { "p_body": string,"p_parent_id"?: string,"p_poll_id": string }; Returns: string
+                           },
 "add_report_comment":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_report_id": string }; Returns: string
                            },
@@ -1823,11 +1884,17 @@ isOneToOne: false
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
+"edit_poll_comment":
+{ Args: { "p_body": string,"p_comment_id": string }; Returns: undefined
+                           },
 "extend_poll":
 { Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
                            },
 "finish_retired_visitor_photos":
 { Args: { "p_paths": (string)[] }; Returns: undefined
+                           },
+"flag_poll_comment":
+{ Args: { "p_comment_id": string }; Returns: undefined
                            },
 "generate_monthly_bills":
 { Args: { "p_estate_id": string,"p_period": string }; Returns: number
@@ -1901,6 +1968,9 @@ isOneToOne: false
 "grant_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
                            },
+"hide_poll_comment":
+{ Args: { "p_comment_id": string,"p_reason": string }; Returns: undefined
+                           },
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -1927,6 +1997,11 @@ isOneToOne: false
 "list_panic_events":
 { Args: { "p_before"?: string,"p_before_id"?: string,"p_limit"?: number,"p_open_only"?: boolean }; Returns: {
               "acknowledged_by_name": string,"block_code": string,"id": string,"rt_number": number,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
+            }[]
+                           },
+"list_poll_comments":
+{ Args: { "p_after"?: string,"p_after_id"?: string,"p_poll_id": string }; Returns: {
+              "author_name": string,"block_code": string,"body": string,"can_edit": boolean,"can_flag": boolean,"can_moderate": boolean,"created_at": string,"flagged": boolean,"hidden": boolean,"id": string,"parent_id": string
             }[]
                            },
 "list_report_assignees":
