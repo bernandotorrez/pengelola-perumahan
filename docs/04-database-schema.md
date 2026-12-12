@@ -1450,12 +1450,14 @@ create table public.polls (
   status public.poll_status not null default 'draft',
   auto_open boolean not null default true,    -- cron membuka otomatis saat opens_at
   eligible_unit_count integer,               -- snapshot saat dibuka
+  voting_right_at_open public.voting_right,  -- mode hak suara saat voting dibuka
+  close_reason text,
   cancel_reason text,
   created_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (closes_at > opens_at),
-  check (type <> 'single_choice' or max_choices = 1)
+  check (type = 'multiple_choice' or max_choices = 1)
 );
 create index polls_estate_status_idx on public.polls (estate_id, status, closes_at);
 create index polls_event_idx on public.polls (event_id);

@@ -941,6 +941,154 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"poll_ballots": {
+                  Row: {
+                    "id": string,"option_id": string,"poll_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"option_id": string,"poll_id": string
+                  }
+                  Update: {
+                    "id"?: string,"option_id"?: string,"poll_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_ballots_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_ballots_poll_id_option_id_fkey"
+      columns: ["poll_id","option_id"]
+isOneToOne: false
+      referencedRelation: "poll_options"
+      referencedColumns: ["poll_id","id"]
+    }
+                  ]
+                },"poll_eligible_units": {
+                  Row: {
+                    "estate_id": string,"poll_id": string,"unit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"poll_id": string,"unit_id": string
+                  }
+                  Update: {
+                    "estate_id"?: string,"poll_id"?: string,"unit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_eligible_units_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_eligible_units_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_eligible_units_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"poll_options": {
+                  Row: {
+                    "estate_id": string,"id": string,"label": string,"poll_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"id"?: string,"label": string,"poll_id": string,"sort_order": number
+                  }
+                  Update: {
+                    "estate_id"?: string,"id"?: string,"label"?: string,"poll_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_options_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_options_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"poll_voters": {
+                  Row: {
+                    "estate_id": string,"poll_id": string,"unit_id": string,"voted_by": string,"voted_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "estate_id": string,"poll_id": string,"unit_id": string,"voted_by": string,"voted_on"?: string
+                  }
+                  Update: {
+                    "estate_id"?: string,"poll_id"?: string,"unit_id"?: string,"voted_by"?: string,"voted_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_voters_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_voters_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_voters_poll_id_unit_id_fkey"
+      columns: ["poll_id","unit_id"]
+isOneToOne: true
+      referencedRelation: "poll_eligible_units"
+      referencedColumns: ["poll_id","unit_id"]
+    },{
+      foreignKeyName: "poll_voters_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"polls": {
+                  Row: {
+                    "audience_rt_ids": (string)[],"auto_open": boolean,"cancel_reason": string | null,"close_reason": string | null,"closes_at": string,"created_at": string,"created_by": string | null,"description_md": string | null,"eligible_unit_count": number | null,"estate_id": string,"event_id": string | null,"id": string,"max_choices": number,"opens_at": string,"quorum_percent": number,"results_visibility": Database["public"]['Enums']["results_visibility"],"status": Database["public"]['Enums']["poll_status"],"title": string,"type": Database["public"]['Enums']["poll_type"],"updated_at": string,"voting_right_at_open": Database["public"]['Enums']["voting_right"] | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience_rt_ids"?: (string)[],"auto_open"?: boolean,"cancel_reason"?: string | null,"close_reason"?: string | null,"closes_at": string,"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"eligible_unit_count"?: number | null,"estate_id": string,"event_id"?: string | null,"id"?: string,"max_choices"?: number,"opens_at": string,"quorum_percent"?: number,"results_visibility"?: Database["public"]['Enums']["results_visibility"],"status"?: Database["public"]['Enums']["poll_status"],"title": string,"type": Database["public"]['Enums']["poll_type"],"updated_at"?: string,"voting_right_at_open"?: Database["public"]['Enums']["voting_right"] | null
+                  }
+                  Update: {
+                    "audience_rt_ids"?: (string)[],"auto_open"?: boolean,"cancel_reason"?: string | null,"close_reason"?: string | null,"closes_at"?: string,"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"eligible_unit_count"?: number | null,"estate_id"?: string,"event_id"?: string | null,"id"?: string,"max_choices"?: number,"opens_at"?: string,"quorum_percent"?: number,"results_visibility"?: Database["public"]['Enums']["results_visibility"],"status"?: Database["public"]['Enums']["poll_status"],"title"?: string,"type"?: Database["public"]['Enums']["poll_type"],"updated_at"?: string,"voting_right_at_open"?: Database["public"]['Enums']["voting_right"] | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "polls_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "polls_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "anonymized_at": string | null,"avatar_path": string | null,"claims_version": number,"created_at": string,"estate_id": string | null,"full_name": string,"id": string,"last_seen_at": string | null,"phone": string | null,"privacy_consent_at": string | null,"privacy_consent_version": string | null,"text_scale": number,"theme": string,"updated_at": string
@@ -1605,14 +1753,23 @@ isOneToOne: false
 "cancel_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
                            },
+"cancel_poll":
+{ Args: { "p_poll_id": string,"p_reason": string }; Returns: undefined
+                           },
 "cancel_security_shift":
 { Args: { "p_shift_id": string }; Returns: undefined
                            },
 "cancel_visitor_pass":
 { Args: { "p_pass_id": string }; Returns: undefined
                            },
+"cast_vote":
+{ Args: { "p_client_request_id"?: string,"p_option_ids": (string)[],"p_poll_id": string }; Returns: boolean
+                           },
 "close_finance_period":
 { Args: { "p_document_id"?: string,"p_period": string }; Returns: string
+                           },
+"close_poll_early":
+{ Args: { "p_poll_id": string,"p_reason": string }; Returns: undefined
                            },
 "copy_security_schedule":
 { Args: { "p_from_end": string,"p_from_start": string,"p_to_start": string }; Returns: {
@@ -1666,6 +1823,9 @@ isOneToOne: false
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
+"extend_poll":
+{ Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
+                           },
 "finish_retired_visitor_photos":
 { Args: { "p_paths": (string)[] }; Returns: undefined
                            },
@@ -1710,6 +1870,9 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: {
               "acknowledged_at": string,"acknowledged_by_name": string,"block_code": string,"can_acknowledge": boolean,"can_cancel": boolean,"can_help": boolean,"can_resolve": boolean,"can_set_type": boolean,"cancel_reason": string,"cancel_window_ends_at": string,"cancelled_at": string,"escalated_at": string,"id": string,"lat": number,"lng": number,"map_image_path": string,"map_x": number,"map_y": number,"neighbors_notified_at": string,"reporter_name": string,"reporter_phone": string,"resolution_note": string,"resolved_at": string,"rt_number": number,"security_phone": string,"status": Database["public"]['Enums']["panic_status"],"triggered_at": string,"type": Database["public"]['Enums']["panic_type"],"unit_label": string
             }[]
+                           },
+"get_poll_results":
+{ Args: { "p_poll_id": string }; Returns: Json
                            },
 "get_population_stats":
 { Args: { "p_block_id"?: string,"p_rt_id"?: string }; Returns: Json
@@ -1801,6 +1964,14 @@ isOneToOne: false
 "mark_panic_seen":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"my_vote_status":
+{ Args: { "p_poll_id": string }; Returns: {
+              "can_vote": boolean,"eligible": boolean,"has_voted": boolean,"unit_label": string,"voted_on": string
+            }[]
+                           },
+"open_poll":
+{ Args: { "p_poll_id": string }; Returns: undefined
+                           },
 "prepare_staff_invite":
 { Args: { "p_email": string,"p_full_name": string,"p_phone": string,"p_roles": Json }; Returns: string
                            },
@@ -1877,6 +2048,9 @@ isOneToOne: false
                            },
 "rsvp_event":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
+                           },
+"save_poll":
+{ Args: { "p_audience_rt_ids"?: (string)[],"p_auto_open"?: boolean,"p_closes_at": string,"p_description"?: string,"p_event_id"?: string,"p_id": string,"p_max_choices"?: number,"p_opens_at": string,"p_options": (string)[],"p_quorum_percent"?: number,"p_results_visibility"?: Database["public"]['Enums']["results_visibility"],"p_title": string,"p_type": Database["public"]['Enums']["poll_type"] }; Returns: string
                            },
 "save_security_shift":
 { Args: { "p_post_id": string,"p_shift_date": string,"p_shift_id"?: string,"p_template_id": string,"p_user_id": string }; Returns: string

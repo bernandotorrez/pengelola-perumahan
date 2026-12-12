@@ -145,11 +145,13 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 ### 2.8 Voting
 | RPC | Parameter | Siapa | Catatan |
 |---|---|---|---|
+| `save_poll` | ID draf, isi voting, opsi, audiens, jadwal, pengaturan hasil | pengurus berwenang | Buat draf atau ubah draf sendiri. Opsi terkunci setelah dibuka. |
 | `open_poll` | `p_poll_id` | pembuat/sekretaris/ketua_rw/super_admin; cron (jika `auto_open`) | snapshot eligible units: mode `occupant` = unit dengan KK verified aktif di audiens; mode `owner` = unit di audiens yang punya pemilik berakun — yaitu `unit_owners.user_id` (pemilik non-penghuni) **atau**, bila tidak ada, kepala KK dari household `occupancy='owner'` (pemilik yang tinggal sendiri). Pemilih yang sah dihitung dengan aturan yang sama di `cast_vote` |
 | `cast_vote` | `p_poll_id, p_option_ids uuid[], p_client_request_id` | lihat `05` §7 | |
 | `my_vote_status` | `p_poll_id` → `{eligible, has_voted, voted_on, can_vote}` | warga | |
 | `get_poll_results` | `p_poll_id` → `{options:[{id,label,votes,percent}], voted_units, eligible_units, participation_percent, quorum_met}` | audiens; syarat tampil `05` §7 | |
 | `close_poll_early` / `cancel_poll` | `p_poll_id, p_reason` | pembuat, ketua_rw, super_admin | |
+| `extend_poll` | `p_poll_id, p_closes_at` | pembuat, ketua_rw, super_admin | Waktu tutup baru harus lebih lambat dan voting masih terbuka. |
 | `hide_poll_comment` | `p_comment_id, p_reason` | sekretaris, ketua_rw, super_admin | |
 | `flag_poll_comment` | `p_comment_id` | warga | flag_count ≥ 3 → otomatis is_hidden menunggu moderasi |
 
