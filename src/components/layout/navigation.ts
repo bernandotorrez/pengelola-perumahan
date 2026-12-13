@@ -343,12 +343,52 @@ const isOwnerOnly = (claims: AppClaims): boolean =>
   claims.owned_unit_ids.length > 0 &&
   !hasAny(claims, ['warga', 'security', ...BOARD]);
 
-/** True when the account may see this menu item. */
-export function canSeeItem(item: NavItem, area: NavArea, claims: AppClaims | null | undefined): boolean {
+/**
+ * A page hidden from one role in one estate (D43). Narrow-only: it can remove a role from
+ * `ADMIN_ACCESS[path]`, never add one. A UI/route restriction, not data protection.
+ */
+export interface PageDeny {
+  role: AppRole;
+  path: string;
+}
+
+/** Pages no deny can ever apply to, mirroring the backend (`rbac.protected_path`). */
+export const PROTECTED_ADMIN_PATHS: readonly string[] = ['/admin', '/admin/pengaturan/peran'];
+
+const isDenied = (denies: readonly PageDeny[] | undefined, role: AppRole, path: string): boolean =>
+  Boolean(denies?.some((deny) => deny.role === role && deny.path === path)) &&
+  !PROTECTED_ADMIN_PATHS.includes(path);
+
+/**
+ * Admin page rule: super_admin always passes; otherwise SOME held role must be in the default
+ * `ADMIN_ACCESS[path]` and that (role, path) pair must not be denied by the estate.
+ */
+export function mayOpenAdminPath(
+  claims: AppClaims | null | undefined,
+  path: string,
+  denies?: readonly PageDeny[],
+): boolean {
+  if (!claims) return false;
+  if (claims.roles.includes('super_admin')) return true;
+  const allowed = ADMIN_ACCESS[path];
+  if (!allowed) return true;
+  return allowed.some((role) => claims.roles.includes(role) && !isDenied(denies, role, path));
+}
+
+/** True when the account may see this menu item. `denies` are the estate's page denies (D43). */
+export function canSeeItem(
+  item: NavItem,
+  area: NavArea,
+  claims: AppClaims | null | undefined,
+  denies?: readonly PageDeny[],
+): boolean {
   // A platform admin has no estate role, so there is nothing to filter on; the route guard checks the account.
   if (area === 'platform') return true;
   if (!claims) return false;
-  if (area === 'admin') return !item.roles || hasAny(claims, item.roles);
+  if (area === 'admin') {
+    if (!item.roles) return true;
+    return mayOpenAdminPath(claims, item.to, denies);
+  }
   if (area === 'warga') {
     if (isOwnerOnly(claims)) return OWNER_PATHS.has(item.to);
     if (item.residentOnly) return hasAny(claims, ['warga']);
@@ -361,15 +401,24 @@ export function filterNav(
   groups: NavGroup[],
   area: NavArea,
   claims: AppClaims | null | undefined,
+  denies?: readonly PageDeny[],
 ): NavGroup[] {
   return groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => canSeeItem(item, area, claims)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canSeeItem(item, area, claims, denies)),
+    }))
     .filter((group) => group.items.length > 0);
 }
 
 /** Route-level check that mirrors the menu; unknown paths are left to the page itself. */
-export function canAccessPath(area: NavArea, claims: AppClaims | null | undefined, pathname: string): boolean {
+export function canAccessPath(
+  area: NavArea,
+  claims: AppClaims | null | undefined,
+  pathname: string,
+  denies?: readonly PageDeny[],
+): boolean {
   const active = findActiveNav(NAV_BY_AREA[area], pathname);
   if (!active) return true;
-  return canSeeItem(active.item, area, claims);
+  return canSeeItem(active.item, area, claims, denies);
 }

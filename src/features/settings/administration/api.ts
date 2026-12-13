@@ -96,7 +96,7 @@ export async function listRoleScopes(estateId: string) {
 export async function listStaffRoles(estateId: string, userId: string) {
   const { data, error } = await supabase
     .from('user_roles')
-    .select('id, role, rt_id, rts(number, name)')
+    .select('id, role, rt_id, source_estate_role_id, rts(number, name)')
     .eq('estate_id', estateId)
     .eq('user_id', userId)
     .is('revoked_at', null)
@@ -111,7 +111,11 @@ export async function updateRole(action: 'grant' | 'revoke', userId: string, sco
     p_role: scope.role,
     p_rt_id: scope.rtId || undefined,
   });
-  if (error?.message === 'roles.last_super_admin' || error?.message === 'roles.invalid_scope') {
+  if (
+    error?.message === 'roles.last_super_admin' ||
+    error?.message === 'roles.invalid_scope' ||
+    error?.message.startsWith('rbac.')
+  ) {
     throw new AppError(error.code, error.message);
   }
   if (error) throw error;

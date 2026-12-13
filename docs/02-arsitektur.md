@@ -190,6 +190,17 @@ Tanpa tenant, aplikasi berperilaku persis seperti sebelumnya (e2e di `127.0.0.1:
 
 `EstateMismatchGate` (di `__root.tsx`) memanggil `get_my_estate_slug()` setelah login. Bila akun milik perumahan lain (atau berada di host platform pada domain sungguhan namun punya perumahan) dan bukan admin platform, halaman diganti pemberitahuan "Akun ini terdaftar di Perumahan <slug>" dengan tombol ke alamat perumahannya (`<protocol>//<slug>.<basis><port><path>`; sesi per origin sehingga harus masuk lagi di sana) dan tombol keluar. Hanya slug milik sendiri yang ditampilkan. Di host `localhost`/IP tanpa tenant tidak melakukan apa-apa.
 
+### 5.2 Akses halaman admin dan penolakan per perumahan (D43)
+Aturan dasar tetap `ADMIN_ACCESS` (`src/components/layout/navigation.ts`): satu sumber untuk sidebar, breadcrumb, guard rute, dan tautan kondisional (`useOperationsAccess().canOpen`). D43 menambahkan **penolakan halaman** per perumahan yang hanya menyempitkan aturan itu. Alurnya:
+
+1. **Sumber data.** RPC `get_page_access_overrides()` (semua peran pengurus, tanpa `aal2`) mengembalikan `[{role, path}]`. Klien membungkusnya di `src/features/rbac/api.ts` dengan kunci cache `['rbac','overrides', estateId]` (kunci memuat `estate_id` agar pergantian akun di tab yang sama tidak memperlihatkan data perumahan lain) dan `staleTime` 60 detik.
+2. **Aturan efektif (satu fungsi).** `mayOpenAdminPath(claims, path, denies?)`: `super_admin` selalu lolos; selain itu **ada** peran yang dipegang yang termasuk dalam `ADMIN_ACCESS[path]` dan pasangan (peran itu, path) tidak ditolak. `canSeeItem`, `filterNav`, dan `canAccessPath` menerima parameter `denies` opsional; tanpa `denies` hasilnya identik dengan perilaku lama. `/admin` dan `/admin/pengaturan/peran` tidak pernah dapat ditolak (dijaga juga di klien, cermin `rbac.protected_path`).
+3. **Guard rute.** `beforeLoad` di `src/routes/_admin.tsx` memuat penolakan lewat `loadPageDenies(queryClient, estateId)` sebelum `resolveGuard(auth, 'admin', pathname, denies)`. Hanya dipanggil untuk pengurus bukan-`super_admin` yang sudah `aal2`. **Gagal-terbuka:** galat jaringan/RPC mengembalikan cache terakhir atau daftar kosong (aturan bawaan), sehingga kegagalan fetch tidak pernah mengunci pengguna dari halaman bawaannya. Hasil fetch disimpan ke cache yang sama sehingga menu langsung konsisten.
+4. **Menu.** `SidebarBody` di `DashboardShell` memakai `usePageAccessDenies` (react-query, aktif hanya di area `admin` dengan `aal2`); selagi memuat atau bila gagal memakai bawaan. Layar yang hanya perlu memilih antara tautan dan teks memakai `useCachedPageAccessDenies` (membaca cache, tidak memicu fetch).
+5. **Penulisan.** Hanya halaman Peran & Akses (super_admin) yang menulis lewat RPC `set_page_access` / `reset_page_access` (pembaruan optimistis dengan rollback saat galat, lalu invalidasi kunci di atas). Efek ke pengguna lain terlihat pada muat ulang berikutnya (maks. ±60 detik atau saat jendela difokuskan kembali).
+
+Ini pembatasan **UI/rute**, bukan perlindungan data (§1 butir 1): RLS dan RPC tidak membaca penolakan. Peran kustom tidak melewati jalur ini: penetapannya menjadi baris `user_roles` biasa sehingga klaim JWT dan `ADMIN_ACCESS` bekerja tanpa perubahan.
+
 ## 6. Konvensi Kode
 
 ### 6.1 Data fetching

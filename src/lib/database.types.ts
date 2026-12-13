@@ -543,6 +543,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"estate_page_denies": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"estate_id": string,"id": string,"path": string,"role": Database["public"]['Enums']["app_role"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"path": string,"role": Database["public"]['Enums']["app_role"]
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"path"?: string,"role"?: Database["public"]['Enums']["app_role"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "estate_page_denies_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"estate_role_assignments": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"estate_id": string,"estate_role_id": string,"id": string,"rt_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"estate_id": string,"estate_role_id": string,"id"?: string,"rt_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"estate_id"?: string,"estate_role_id"?: string,"id"?: string,"rt_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "estate_role_assignments_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estate_role_assignments_estate_role_id_estate_id_fkey"
+      columns: ["estate_role_id","estate_id"]
+isOneToOne: false
+      referencedRelation: "estate_roles"
+      referencedColumns: ["id","estate_id"]
+    },{
+      foreignKeyName: "estate_role_assignments_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"estate_roles": {
+                  Row: {
+                    "base_roles": (Database["public"]['Enums']["app_role"])[],"created_at": string,"created_by": string | null,"description": string | null,"estate_id": string,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_roles": (Database["public"]['Enums']["app_role"])[],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id": string,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "base_roles"?: (Database["public"]['Enums']["app_role"])[],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id"?: string,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "estate_roles_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"estate_settings": {
                   Row: {
                     "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_due_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
@@ -1923,14 +1995,14 @@ isOneToOne: false
                   ]
                 },"user_roles": {
                   Row: {
-                    "estate_id": string,"granted_at": string,"granted_by": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["app_role"],"rt_id": string | null,"user_id": string
+                    "estate_id": string,"granted_at": string,"granted_by": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["app_role"],"rt_id": string | null,"source_estate_role_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "estate_id": string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role": Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"user_id": string
+                    "estate_id": string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role": Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"source_estate_role_id"?: string | null,"user_id": string
                   }
                   Update: {
-                    "estate_id"?: string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"user_id"?: string
+                    "estate_id"?: string,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"rt_id"?: string | null,"source_estate_role_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1945,6 +2017,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "rts"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_source_estate_role_fk"
+      columns: ["source_estate_role_id","estate_id"]
+isOneToOne: false
+      referencedRelation: "estate_roles"
+      referencedColumns: ["id","estate_id"]
     }
                   ]
                 },"vendor_bank_accounts": {
@@ -2272,6 +2350,9 @@ isOneToOne: false
 "archive_document":
 { Args: { "p_document_id": string }; Returns: undefined
                            },
+"assign_estate_role":
+{ Args: { "p_estate_role_id": string,"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
 "assign_report":
 { Args: { "p_report_id": string,"p_user_id"?: string }; Returns: undefined
                            },
@@ -2351,6 +2432,9 @@ isOneToOne: false
 "create_document":
 { Args: { "p_access_level": Database["public"]['Enums']["doc_access_level"],"p_access_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_doc_date": string,"p_document_id": string,"p_file_name": string,"p_file_path": string,"p_folder_id": string,"p_mime": string,"p_size": number,"p_tags": (string)[],"p_title": string }; Returns: string
                            },
+"create_estate_role":
+{ Args: { "p_base_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_name": string }; Returns: string
+                           },
 "create_household_invite":
 { Args: { "p_resident_id": string }; Returns: string
                            },
@@ -2374,6 +2458,9 @@ isOneToOne: false
                            },
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
+                           },
+"delete_estate_role":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "edit_poll_comment":
 { Args: { "p_body": string,"p_comment_id": string }; Returns: undefined
@@ -2442,6 +2529,11 @@ isOneToOne: false
 "get_on_duty_security":
 { Args: Record<PropertyKey, never>; Returns: {
               "end_at": string,"full_name": string,"post_name": string,"start_at": string
+            }[]
+                           },
+"get_page_access_overrides":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "path": string,"role": Database["public"]['Enums']["app_role"]
             }[]
                            },
 "get_panic_event":
@@ -2565,6 +2657,11 @@ isOneToOne: false
                            },
 "list_document_years":
 { Args: Record<PropertyKey, never>; Returns: (number)[]
+                           },
+"list_estate_roles":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "base_roles": (Database["public"]['Enums']["app_role"])[],"created_at": string,"description": string,"holder_count": number,"holders": Json,"id": string,"name": string,"updated_at": string
+            }[]
                            },
 "list_inside_visitors":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2753,6 +2850,9 @@ isOneToOne: false
 "request_shift_swap":
 { Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
                            },
+"reset_page_access":
+{ Args: { "p_role"?: Database["public"]['Enums']["app_role"] }; Returns: number
+                           },
 "resolve_panic":
 { Args: { "p_id": string,"p_note": string,"p_outcome": Database["public"]['Enums']["panic_status"] }; Returns: undefined
                            },
@@ -2773,6 +2873,9 @@ isOneToOne: false
                            },
 "reveal_resident_identity":
 { Args: { "p_reason_code": string,"p_reason_text"?: string,"p_resident_id": string }; Returns: Json
+                           },
+"revoke_estate_role":
+{ Args: { "p_estate_role_id": string,"p_user_id": string }; Returns: undefined
                            },
 "revoke_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
@@ -2817,6 +2920,9 @@ isOneToOne: false
 "set_household_kk_number":
 { Args: { "p_household_id": string,"p_kk": string }; Returns: string
                            },
+"set_page_access":
+{ Args: { "p_allowed": boolean,"p_path": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
 "set_panic_type":
 { Args: { "p_id": string,"p_type": Database["public"]['Enums']["panic_type"] }; Returns: undefined
                            },
@@ -2852,6 +2958,9 @@ isOneToOne: false
                            },
 "update_estate_contact":
 { Args: { "p_address": string,"p_city": string,"p_name": string,"p_security_post_phone": string }; Returns: undefined
+                           },
+"update_estate_role":
+{ Args: { "p_base_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_id": string,"p_name": string }; Returns: undefined
                            },
 "update_finance_settings":
 { Args: { "p_patch": Json }; Returns: undefined

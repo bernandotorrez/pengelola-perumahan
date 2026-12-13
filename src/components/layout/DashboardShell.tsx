@@ -15,6 +15,7 @@ import {
   X,
 } from '@/components/icons';
 import { useAuth } from '@/features/auth/useAuth';
+import { usePageAccessDenies } from '@/features/rbac/usePageAccessDenies';
 import { SecurityPostContact } from '@/features/home/SecurityPostContact';
 import { useTenant } from '@/features/tenant/TenantProvider';
 import { isBoard } from '@/lib/permissions';
@@ -79,7 +80,15 @@ function SidebarBody({
   // The platform console never reads estate tables, not even the account's own profile row.
   const name = useProfileName(session?.user.id ?? '', email.split('@')[0] ?? '', area !== 'platform');
   const tenant = useTenant();
-  const groups = useMemo(() => filterNav(NAV_BY_AREA[area], area, claims), [area, claims]);
+  // Page denies (D43) only narrow the admin menu; until they load (or if they fail) the defaults show.
+  const denies = usePageAccessDenies(
+    claims?.estate_id ?? '',
+    area === 'admin' && claims?.aal === 'aal2',
+  );
+  const groups = useMemo(
+    () => filterNav(NAV_BY_AREA[area], area, claims, denies),
+    [area, claims, denies],
+  );
   const showAdminLink = area === 'warga' && isBoard(claims);
   const showWargaLink = area === 'admin';
 

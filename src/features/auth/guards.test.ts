@@ -79,3 +79,37 @@ describe('resolveGuard admin role pages', () => {
     expect(resolveGuard(admin, 'admin', '/admin/pengaturan/peran')).toBeNull();
   });
 });
+
+describe('resolveGuard with page denies (D43)', () => {
+  const treasurer = makeAuthState({ claims: makeClaims({ roles: ['bendahara'], aal: 'aal2' }) });
+  const denies = [{ role: 'bendahara' as const, path: '/admin/kas' }];
+
+  it('sends a role away from a page the estate hid from it', () => {
+    expect(resolveGuard(treasurer, 'admin', '/admin/kas', denies)).toEqual({ redirect: '/403' });
+    expect(resolveGuard(treasurer, 'admin', '/admin/kas/laporan', denies)).toBeNull();
+  });
+
+  it('keeps the defaults when no denies are given or the list is empty (fail open)', () => {
+    expect(resolveGuard(treasurer, 'admin', '/admin/kas')).toBeNull();
+    expect(resolveGuard(treasurer, 'admin', '/admin/kas', [])).toBeNull();
+  });
+
+  it('never locks super_admin out, even from a denied pair or protected page', () => {
+    const admin = makeAuthState({ claims: makeClaims({ roles: ['super_admin'], aal: 'aal2' }) });
+    expect(
+      resolveGuard(admin, 'admin', '/admin/pengaturan/peran', [
+        { role: 'super_admin', path: '/admin/pengaturan/peran' },
+      ]),
+    ).toBeNull();
+  });
+
+  it('still checks MFA before looking at denies', () => {
+    const aal1 = makeAuthState({
+      claims: makeClaims({ roles: ['bendahara'], aal: 'aal1' }),
+      nextAal: 'aal2',
+    });
+    expect(resolveGuard(aal1, 'admin', '/admin/kas', denies)).toEqual({
+      redirect: '/mfa-verifikasi?redirect=%2Fadmin%2Fkas',
+    });
+  });
+});

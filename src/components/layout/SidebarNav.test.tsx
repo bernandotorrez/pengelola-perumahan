@@ -2,7 +2,17 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderWithRouter } from '@/test/renderWithRouter';
-import { ADMIN_NAV, canAccessPath, filterNav, findActiveNav, RESIDENT_NAV } from './navigation';
+import {
+  ADMIN_ACCESS,
+  ADMIN_NAV,
+  canAccessPath,
+  canSeeItem,
+  filterNav,
+  findActiveNav,
+  mayOpenAdminPath,
+  RESIDENT_NAV,
+  type PageDeny,
+} from './navigation';
 import { SidebarNav } from './SidebarNav';
 
 describe('findActiveNav', () => {
@@ -117,5 +127,85 @@ describe('role-based menu', () => {
     expect(canAccessPath('admin', bendahara, '/admin/audit')).toBe(false);
     expect(canAccessPath('admin', bendahara, '/admin/warga/some-household-id')).toBe(false);
     expect(canAccessPath('admin', bendahara, '/admin/unknown-page')).toBe(true);
+  });
+});
+
+describe('page denies (D43)', () => {
+  const claims = (roles: string[]) =>
+    ({
+      estate_id: 'e',
+      roles,
+      rt_scopes: [],
+      household_id: null,
+      unit_ids: [],
+      occupied_unit_ids: [],
+      owned_unit_ids: [],
+      aal: 'aal2',
+    }) as unknown as Parameters<typeof filterNav>[2];
+  const links = (groups: ReturnType<typeof filterNav>) =>
+    groups.flatMap((g) => g.items.map((i) => i.to));
+  const everyRole = ['ketua_rw', 'ketua_rt', 'bendahara', 'sekretaris', 'koordinator_security'] as const;
+
+  it('with no denies behaves exactly like the defaults for every board role', () => {
+    for (const role of [...everyRole, 'super_admin']) {
+      const holder = claims([role]);
+      expect(links(filterNav(ADMIN_NAV, 'admin', holder, []))).toEqual(
+        links(filterNav(ADMIN_NAV, 'admin', holder)),
+      );
+      for (const path of Object.keys(ADMIN_ACCESS)) {
+        expect(canAccessPath('admin', holder, path, [])).toBe(canAccessPath('admin', holder, path));
+      }
+    }
+  });
+
+  it('hides a denied page from the menu and the route for that role only', () => {
+    const denies: PageDeny[] = [{ role: 'bendahara', path: '/admin/kas' }];
+    expect(links(filterNav(ADMIN_NAV, 'admin', claims(['bendahara']), denies))).not.toContain(
+      '/admin/kas',
+    );
+    expect(canAccessPath('admin', claims(['bendahara']), '/admin/kas', denies)).toBe(false);
+    expect(canAccessPath('admin', claims(['bendahara']), '/admin/kas/laporan', denies)).toBe(true);
+    // Sub-pages that resolve to the denied item are blocked with it.
+    expect(canAccessPath('admin', claims(['bendahara']), '/admin/kas', denies)).toBe(false);
+    expect(links(filterNav(ADMIN_NAV, 'admin', claims(['sekretaris']), denies))).toContain(
+      '/admin/kas',
+    );
+  });
+
+  it('lets a user keep a page while SOME held role is allowed and not denied', () => {
+    const denies: PageDeny[] = [{ role: 'bendahara', path: '/admin/kas' }];
+    expect(canAccessPath('admin', claims(['bendahara', 'sekretaris']), '/admin/kas', denies)).toBe(
+      true,
+    );
+    expect(
+      canAccessPath(
+        'admin',
+        claims(['bendahara', 'sekretaris']),
+        '/admin/kas',
+        [...denies, { role: 'sekretaris', path: '/admin/kas' }],
+      ),
+    ).toBe(false);
+  });
+
+  it('never grants more than the defaults and never blocks super_admin or protected pages', () => {
+    const denies: PageDeny[] = [
+      { role: 'super_admin', path: '/admin/kas' },
+      { role: 'ketua_rw', path: '/admin' },
+      { role: 'ketua_rw', path: '/admin/pengaturan/peran' },
+      { role: 'bendahara', path: '/admin/warga' },
+    ];
+    expect(canAccessPath('admin', claims(['super_admin']), '/admin/kas', denies)).toBe(true);
+    expect(canAccessPath('admin', claims(['ketua_rw']), '/admin', denies)).toBe(true);
+    expect(mayOpenAdminPath(claims(['bendahara']), '/admin/warga', denies)).toBe(false);
+    // A deny entry for a role cannot open a page the role never had.
+    expect(canAccessPath('admin', claims(['bendahara']), '/admin/audit', [])).toBe(false);
+  });
+
+  it('only affects the admin area', () => {
+    const item = RESIDENT_NAV.flatMap((g) => g.items)[0];
+    if (!item) throw new Error('missing nav item');
+    expect(canSeeItem(item, 'warga', claims(['warga']), [{ role: 'warga', path: item.to }])).toBe(
+      true,
+    );
   });
 });

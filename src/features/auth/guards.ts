@@ -1,5 +1,5 @@
 import { hasAnyRole, hasRole, isBoard } from '@/lib/permissions';
-import { canAccessPath } from '@/components/layout/navigation';
+import { canAccessPath, type PageDeny } from '@/components/layout/navigation';
 import type { AuthState } from './types';
 
 export type GuardArea = 'warga' | 'admin' | 'security';
@@ -8,6 +8,8 @@ export function resolveGuard(
   auth: Pick<AuthState, 'session' | 'claims' | 'nextAal'>,
   area: GuardArea,
   pathname: string,
+  /** The estate's page denies (D43); empty or absent means the defaults apply. */
+  denies?: readonly PageDeny[],
 ): { redirect: string } | null {
   if (!auth.session) {
     return { redirect: `/masuk?redirect=${encodeURIComponent(pathname)}` };
@@ -41,7 +43,7 @@ export function resolveGuard(
       }
       return { redirect: `/akun/keamanan/mfa?redirect=${encoded}` };
     }
-    return canAccessPath('admin', auth.claims, pathname) ? null : { redirect: '/403' };
+    return canAccessPath('admin', auth.claims, pathname, denies) ? null : { redirect: '/403' };
   }
 
   if (area === 'security') {

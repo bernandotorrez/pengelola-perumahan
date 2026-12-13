@@ -81,7 +81,8 @@ test('verified resident logs in to home and pending resident redirects to waitin
   await page.getByRole('button', { name: 'Masuk' }).click();
 
   await expect(page).toHaveURL(/\/$/, { timeout: 15_000 });
-  await expect(page.getByRole('heading', { level: 1, name: 'Beranda' })).toBeVisible();
+  // The title reads "Beranda" until the profile loads, then switches to the greeting.
+  await expect(page.getByRole('heading', { level: 1, name: /^(Beranda|Selamat )/ })).toBeVisible();
 
   await page.evaluate(() => localStorage.clear());
 

@@ -20,6 +20,8 @@
 | T12 | Kebocoran `service_role` key | Semua | Hanya di secret Edge Functions; rotasi bila curiga; secret scanning di CI |
 | T13 | Operator platform (atau akunnya yang dibajak) melihat data warga atau keuangan perumahan lain | Semua data semua perumahan | Peran `platform_admin` terpisah dari peran perumahan, tanpa `estate_id` di JWT, hanya RPC agregat, MFA `aal2`, audit; dibuktikan pgTAP 079 (§3.4) |
 | T14 | Admin perumahan mengubah slug/zona waktu perumahannya, atau perumahan lain membajak subdomain | Subdomain, jadwal cron | `UPDATE` pada `estates` hanya untuk kolom `name, address, city, logo_path`; slug dicek DNS-safe dan kata cadangan (`www, app, admin, api, platform, mail, static, assets, auth, supabase`) oleh constraint `estates_slug_not_reserved` |
+| T15 | Admin Sistem (atau akunnya yang dibajak) menaikkan hak lewat peran kustom, mis. membuat paket berisi `super_admin` atau merusak peran pemegang lain | Hak akses seluruh perumahan | Paket tidak boleh berisi `super_admin` (RPC + constraint tabel), semua RPC `super_admin` fresh + `aal2`, hanya perumahan sendiri, audit `rpc:*_estate_role`, perlindungan Admin Sistem terakhir tidak berubah; dibuktikan pgTAP 084–089 (§3.5) |
+| T16 | Menyembunyikan menu dianggap melindungi data (rasa aman palsu) | Data yang masih terbaca lewat API oleh peran yang menunya disembunyikan | Penolakan halaman didokumentasikan sebagai pembatasan UI saja; data hanya dilindungi RLS/RPC; halaman Peran & Akses menampilkan peringatan ini (§3.5) |
 
 ## 2. Autentikasi
 
@@ -132,6 +134,137 @@ $$ select exists (select 1 from public.user_roles
 
 **Subdomain bukan batas keamanan.** Frontend menurunkan perumahan dari host (`<slug>.satupagar.web.id`), tetapi hak akses selalu dari JWT. Pengguna yang membuka subdomain perumahan lain tidak mendapat data apa pun karena `estate_id` di JWT-nya berbeda; UI mengarahkannya ke subdomainnya sendiri.
 
+### 3.5 RBAC per Perumahan: Peran Kustom dan Penolakan Halaman (D43)
+
+**Model.** Penegakan hak tetap hanya memeriksa tujuh nilai enum `app_role` (`super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security, security`) plus `warga` yang diturunkan dari KK terverifikasi. Hak bawaan tiap peran **tidak berubah** (tidak ada peran kustom dan tidak ada penolakan setelah seed; pgTAP 084). Admin Sistem perumahan boleh:
+
+1. **Membuat peran kustom** (`estate_roles`): nama unik per perumahan (tanpa membedakan huruf besar/kecil), 1–6 peran sistem berbeda sebagai paket (`base_roles`), maks. 30 per perumahan. Contoh: "Wakil Bendahara" = `[bendahara]`, "Bendahara & Sekretaris" = `[bendahara, sekretaris]`.
+2. **Menetapkan peran kustom ke seorang warga** (`estate_role_assignments`). Penetapan **menciptakan baris `user_roles` biasa** untuk tiap peran dalam paket, ditandai `source_estate_role_id`. Karena baris itu identik dengan pemberian langsung, seluruh RLS/RPC/hook klaim berlaku tanpa perubahan dan **penegakan tetap di server**; `claims_version` naik dan pemegang diberi notifikasi agar token disegarkan.
+3. **Menyembunyikan halaman admin untuk sebuah peran** (`estate_page_denies`), hanya menyempitkan.
+
+**Aturan sinkronisasi** (`private.sync_estate_role_user`, dijalankan di bawah kunci baris `estates` yang sama dengan `grant_role`):
+- Baris tanpa tag = pemberian langsung: tidak pernah digandakan, tidak pernah dicabut oleh peran kustom (indeks unik `user_roles_active_uidx` tetap berlaku).
+- Mengubah paket menambah atau mencabut **hanya** baris bertag untuk semua pemegang dalam satu transaksi; menghapus peran kustom mencabut baris bertag-nya (riwayat baris tercabut tetap, tag-nya dilepas).
+- Dua peran kustom yang berbagi peran sistem tidak saling mencabut: baris dipindah tag ke penetapan lain yang masih menghasilkannya.
+- `grant_role` di atas baris bertag melepas tag (jadi pemberian langsung); `revoke_role` pada baris bertag ditolak `rbac.managed_by_estate_role`; setelah mencabut baris langsung, peran kustom yang masih menghasilkan peran itu menuliskannya kembali sebagai baris bertag.
+- Paket berisi `ketua_rt` mewajibkan `rt_id` saat penetapan; hanya baris `ketua_rt` yang ber-RT (constraint `user_roles` lama tetap). Menambah `ketua_rt` ke paket yang pemegangnya belum punya RT ditolak (`rbac.rt_required_for_holders`).
+- Akun yang dianonimkan tidak mendapat peran kembali; penetapannya dibersihkan saat sinkronisasi berikutnya.
+
+**Yang tidak bisa dilakukan (sengaja).**
+- Tidak ada `super_admin` dalam paket (RPC `rbac.super_admin_not_allowed` + constraint tabel), sehingga tidak ada kenaikan hak ke tingkat Admin Sistem lewat paket. `warga` bukan nilai enum dan tidak dapat ditetapkan.
+- Peran kustom **tidak** menciptakan hak baru: paket hanya menggabungkan hak bawaan peran sistem. Hak baru untuk satu peran memerlukan migration RLS/RPC.
+- Tidak bisa memberi satu peran akses halaman di luar tabel bawaan `ADMIN_ACCESS` (penolakan hanya mengurangi), tidak bisa menolak `super_admin`, `/admin`, atau `/admin/pengaturan/peran` (Admin Sistem tidak dapat mengunci dirinya sendiri dari pengelolaan peran).
+- Perlindungan Admin Sistem terakhir tidak berubah (`roles.last_super_admin`); paket tidak dapat menghasilkan Admin Sistem lain yang meloloskan pencabutan terakhir.
+- Tidak mengubah hak platform_admin (D41): admin platform tidak memiliki `estate_id` sehingga semua RPC ini menolaknya (pgTAP 084).
+
+**Batas penolakan halaman (jujur).** `estate_page_denies` adalah pembatasan **UI/rute**: menu, breadcrumb, dan guard rute mengikutinya, tetapi **RLS dan RPC tidak membacanya**. Peran yang halamannya disembunyikan masih dapat memanggil API yang sama selama ia memegang peran sistem itu (pgTAP 088 membuktikan bendahara yang halamannya ditolak tetap lulus RPC keuangan). Jadi penolakan adalah kerapian/least-privilege di UI, **bukan** perlindungan data. Untuk benar-benar mencabut kemampuan, cabut peran atau ubah paket. Aturan efektif untuk UI: seorang pengguna boleh membuka halaman bila **ada** peran yang ia pegang yang termasuk dalam `ADMIN_ACCESS[path]` dan pasangan (peran itu, path) tidak ditolak; `super_admin` selalu lolos.
+
+**Catatan ancaman.**
+- Pembajak akun Admin Sistem (lolos MFA) dapat membuat paket dan menetapkannya ke akun lain di perumahannya, tetapi **tidak** dapat melampaui hak yang sudah dimilikinya sebagai Admin Sistem, tidak dapat menyentuh perumahan lain, dan semua tindakan tercatat (`rpc:create_estate_role`, `rpc:update_estate_role`, `rpc:delete_estate_role`, `rpc:assign_estate_role`, `rpc:revoke_estate_role`, `rpc:set_page_access`, `rpc:reset_page_access`; baris `user_roles` yang tercipta juga diaudit oleh trigger `audit`). Pantau `audit_logs` seperti untuk `grant_role`.
+- Memberi peran kustom bertipe keuangan ke akun yang tidak tepat adalah risiko organisasi, bukan teknis: tinjau daftar pemegang di halaman Peran & Akses.
+- Klaim JWT berlaku seperti §3.3: RPC pengubah peran memakai pemeriksaan segar; efek ke pemegang paling lama selama umur JWT kecuali token disegarkan (notifikasi `refresh_claims`).
+- `get_page_access_overrides()` dapat dibaca setiap peran pengurus (daftar (peran, path) bukan rahasia) dan tidak memerlukan `aal2`; penulisannya hanya Admin Sistem fresh + `aal2`.
+
+**Matriks peran bawaan.** Dua tabel berikut adalah acuan bawaan (frontend merendernya sebagai matriks default). Tabel pertama diambil dari `docs/01-prd.md` §2.3 (kemampuan data; K = kelola, S = setujui, L = lihat, Ls = milik sendiri, *(RT)* = dibatasi RT). Tabel kedua diambil dari `ADMIN_ACCESS` di `src/components/layout/navigation.ts` (akses halaman admin; ✓ = boleh membuka). Peran `security` dan `warga` tidak memakai halaman `/admin`.
+
+*Kemampuan data bawaan (PRD §2.3, kolom pengurus):*
+
+| Modul | `super_admin` | `ketua_rw` | `ketua_rt` | `bendahara` | `sekretaris` | `koordinator_security` | `security` |
+|---|---|---|---|---|---|---|---|
+| Struktur RT/Blok/Rumah | K | L | L (RT) | L | L | L | L (nama blok/nomor) |
+| Data warga & KK | K (tanpa NIK) | L | S + K (RT) | L (nama/unit) | L | — | L (nama & unit, utk tamu) |
+| Buka NIK/No. KK | — | — | ✅ (RT, ber-log) | — | — | — | — |
+| Tagihan & pembayaran | L | L | L (RT) | K + S | — | — | — |
+| Kas & laporan | L | L | L ringkas | K | L | — | — |
+| Dasbor kepatuhan | L | L | L (RT) | L | — | — | — |
+| Laporan warga | K | K | K (RT) | — | K | — | L (kategori keamanan) |
+| Aset & peminjaman | K | S | S | — | K | — | — |
+| CCTV | K | L | L | L | L | L | L |
+| UMKM | K | S | — | — | S | — | — |
+| Panic | L + tutup | L + tutup | Terima (RT) | — | — | L + tutup | Terima + tangani |
+| Pengumuman | K | K | K (audiens RT) | — | K | K (kategori keamanan) | L |
+| Jadwal security | L | L | — | — | — | K | Ls + absen + tukar |
+| Rapat pengurus | K | K | L/RSVP | L/RSVP | K | L/RSVP | — |
+| Kegiatan warga | K | K | K (RT) | — | K | — | L |
+| Tamu | L | L | L (RT) | — | — | L | K (check-in/out) |
+| Maintenance & fasilitas | K | S | Buat tiket | L biaya | K | — | Buat tiket |
+| Vendor | K | L | — | L | K | — | — |
+| Voting | K | K | Buat (RT) | — | K | — | — |
+| Dokumen | K | L | L sesuai akses | L sesuai akses | K | — | — |
+| Pengaturan & peran | K | L | — | Tarif IPL | — | — | — |
+
+*Akses halaman admin bawaan (`ADMIN_ACCESS`):*
+
+| Halaman | Path | `super_admin` | `ketua_rw` | `ketua_rt` | `bendahara` | `sekretaris` | `koordinator_security` |
+|---|---|---|---|---|---|---|---|
+| Dasbor | `/admin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Data Warga | `/admin/warga` | ✓ | ✓ | ✓ | — | ✓ | — |
+| RT, Blok & Rumah | `/admin/struktur` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Tarif IPL | `/admin/tagihan/tarif` | ✓ | — | — | ✓ | — | — |
+| Tipe Iuran | `/admin/iuran` | ✓ | — | ✓ | ✓ | — | — |
+| Kas & Rekening | `/admin/kas` | ✓ | ✓ | — | ✓ | ✓ | — |
+| Aset & Peminjaman | `/admin/aset` | ✓ | ✓ | ✓ | — | ✓ | — |
+| Fasilitas | `/admin/fasilitas` | ✓ | ✓ | — | — | ✓ | — |
+| Vendor | `/admin/vendor` | ✓ | ✓ | — | ✓ | ✓ | — |
+| Verifikasi KK | `/admin/warga/verifikasi` | ✓ | ✓ | ✓ | — | ✓ | — |
+| Statistik Warga | `/admin/statistik` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Verifikasi Pembayaran | `/admin/tagihan/verifikasi` | ✓ | ✓ | — | ✓ | — | — |
+| Tagihan IPL | `/admin/tagihan` | ✓ | ✓ | ✓ | ✓ | — | — |
+| Transaksi Kas | `/admin/kas/transaksi` | ✓ | ✓ | — | ✓ | ✓ | — |
+| Laporan Keuangan | `/admin/kas/laporan` | ✓ | ✓ | — | ✓ | ✓ | — |
+| Kepatuhan Bayar | `/admin/kepatuhan` | ✓ | ✓ | ✓ | ✓ | — | — |
+| Jadwal Security | `/admin/security/jadwal` | ✓ | ✓ | — | — | — | ✓ |
+| Tamu | `/admin/tamu` | ✓ | ✓ | ✓ | — | — | ✓ |
+| Riwayat Darurat | `/admin/panic` | ✓ | ✓ | ✓ | — | — | ✓ |
+| CCTV | `/admin/cctv` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pengumuman | `/admin/pengumuman` | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| Kegiatan Warga | `/admin/kegiatan` | ✓ | ✓ | ✓ | — | ✓ | — |
+| Rapat Pengurus | `/admin/rapat` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Voting | `/admin/voting` | ✓ | ✓ | ✓ | — | ✓ | — |
+| Laporan Warga | `/admin/laporan` | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| UMKM | `/admin/umkm` | ✓ | ✓ | — | — | ✓ | — |
+| Dokumen | `/admin/dokumen` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Perawatan | `/admin/maintenance` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Pengaturan Perumahan | `/admin/pengaturan` | ✓ | — | — | — | — | — |
+| Peran & Akses | `/admin/pengaturan/peran` | ✓ | — | — | — | — | — |
+| Log Audit | `/admin/audit` | ✓ | ✓ | — | — | — | — |
+
+*Daftar yang sama dalam bentuk teks (path: peran yang boleh), untuk uji konsistensi:*
+```text
+/admin: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/warga: super_admin, ketua_rw, ketua_rt, sekretaris
+/admin/struktur: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/tagihan/tarif: super_admin, bendahara
+/admin/iuran: super_admin, bendahara, ketua_rt
+/admin/kas: super_admin, bendahara, ketua_rw, sekretaris
+/admin/aset: super_admin, ketua_rw, ketua_rt, sekretaris
+/admin/fasilitas: super_admin, ketua_rw, sekretaris
+/admin/vendor: super_admin, ketua_rw, bendahara, sekretaris
+/admin/warga/verifikasi: super_admin, ketua_rw, ketua_rt, sekretaris
+/admin/statistik: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/tagihan/verifikasi: super_admin, bendahara, ketua_rw
+/admin/tagihan: super_admin, bendahara, ketua_rw, ketua_rt
+/admin/kas/transaksi: super_admin, bendahara, ketua_rw, sekretaris
+/admin/kas/laporan: super_admin, bendahara, ketua_rw, sekretaris
+/admin/kepatuhan: super_admin, bendahara, ketua_rw, ketua_rt
+/admin/security/jadwal: super_admin, ketua_rw, koordinator_security
+/admin/tamu: super_admin, ketua_rw, ketua_rt, koordinator_security
+/admin/panic: super_admin, ketua_rw, ketua_rt, koordinator_security
+/admin/cctv: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/pengumuman: super_admin, ketua_rw, ketua_rt, sekretaris, koordinator_security
+/admin/kegiatan: super_admin, ketua_rw, ketua_rt, sekretaris
+/admin/rapat: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/voting: super_admin, ketua_rw, ketua_rt, sekretaris
+/admin/laporan: super_admin, ketua_rw, ketua_rt, sekretaris, koordinator_security
+/admin/umkm: super_admin, ketua_rw, sekretaris
+/admin/dokumen: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security
+/admin/maintenance: super_admin, ketua_rw, ketua_rt, bendahara, sekretaris
+/admin/pengaturan: super_admin
+/admin/pengaturan/peran: super_admin
+/admin/audit: super_admin, ketua_rw
+```
+Tabel halaman bawaan adalah salinan `ADMIN_ACCESS` pada saat D43; bila `ADMIN_ACCESS` berubah, perbarui tabel ini dalam PR yang sama. Beberapa baris `ADMIN_ACCESS` lebih sempit atau berbeda dari PRD §2.3 karena divalidasi terhadap RLS (D40); yang berlaku untuk menu adalah `ADMIN_ACCESS`.
+
 ## 4. Row Level Security per Tabel
 
 Aturan umum:
@@ -149,7 +282,8 @@ Aturan umum:
 | units | E and (BOARD or ROLE(security) or MY_UNIT(id)) | super_admin | super_admin; ketua_rt (RT_SCOPE(rt_id)) kolom `occupancy_status, notes` via RPC | — |
 | unit_owners | E and (BOARD or user_id = auth.uid()) | super_admin, ketua_rt (RT) | sama | — |
 | profiles | `id = auth.uid()` or (E and BOARD) or (E and ROLE(security)); nama tampilan untuk warga lain via RPC `get_display_names` | via trigger `on auth.users insert` | `id = auth.uid()` (kolom non-klaim saja; `claims_version`, `estate_id`, `anonymized_at` hanya RPC) | — |
-| user_roles | E and (user_id = auth.uid() or BOARD) | RPC `grant_role` (super_admin, aal2) | RPC `revoke_role` | — |
+| user_roles | E and (user_id = auth.uid() or BOARD); `source_estate_role_id` ikut terbaca | RPC `grant_role` (super_admin, aal2); RPC peran kustom (baris bertag) | RPC `revoke_role`; RPC peran kustom | — |
+| estate_roles, estate_role_assignments, estate_page_denies (D43) | E and super_admin fresh and aal2 (pengurus lain membaca penolakan halaman lewat RPC `get_page_access_overrides`) | RPC `create_estate_role`, `assign_estate_role`, `set_page_access` | RPC `update_estate_role`, `assign_estate_role` | RPC `delete_estate_role`, `revoke_estate_role`, `set_page_access`, `reset_page_access` |
 | households | E and (id = private.my_household_id() or ROLE(super_admin) or ROLE(ketua_rw) or RT_SCOPE(rt_id) or ROLE(sekretaris)) | RPC `submit_household` | kepala KK (kolom non-status, non-enc) via RPC `update_household`; delegasi hak suara (`voting_delegate_resident_id`) hanya oleh kepala KK dari KK terverifikasi, bukan oleh pengurus; status via RPC `verify_household` | — |
 | residents | E and (household_id = private.my_household_id() or BOARD-terbatas*) | kepala KK via RPC `upsert_resident` | sama | — (nonaktifkan: `is_active=false`) |
 | household_invites | kepala KK pemilik household | RPC | RPC | — |

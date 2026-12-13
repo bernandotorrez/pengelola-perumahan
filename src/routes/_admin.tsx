@@ -7,11 +7,23 @@ import {
   useUnreadNotificationsCount,
 } from '@/features/notifications/useNotifications';
 import { ensureAuthLoaded } from '@/features/auth/session';
+import { loadPageDenies } from '@/features/rbac/api';
+import { hasRole, isBoard } from '@/lib/permissions';
 
 export const Route = createFileRoute('/_admin')({
-  beforeLoad: async ({ location }) => {
+  beforeLoad: async ({ location, context }) => {
     const auth = await ensureAuthLoaded();
-    const res = resolveGuard(auth, 'admin', location.pathname);
+    // Estate page denies (D43) narrow the defaults. super_admin always passes, and a failed
+    // fetch falls back to the defaults, so this never blocks anyone from their normal pages.
+    const denies =
+      auth.session &&
+      auth.claims?.estate_id &&
+      auth.claims.aal === 'aal2' &&
+      isBoard(auth.claims) &&
+      !hasRole(auth.claims, 'super_admin')
+        ? await loadPageDenies(context.queryClient, auth.claims.estate_id)
+        : [];
+    const res = resolveGuard(auth, 'admin', location.pathname, denies);
     if (res) {
       throw redirect({ href: res.redirect });
     }

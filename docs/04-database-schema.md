@@ -278,8 +278,10 @@ create table public.user_roles (
   granted_at timestamptz not null default now(),
   revoked_at timestamptz,
   revoked_by uuid references auth.users(id),
+  source_estate_role_id uuid,                            -- D43: terisi bila baris ini dihasilkan peran kustom; null = pemberian langsung
   check (role <> 'ketua_rt' or rt_id is not null),
-  check (rt_id is null or role = 'ketua_rt')
+  check (rt_id is null or role = 'ketua_rt'),
+  foreign key (source_estate_role_id, estate_id) references public.estate_roles (id, estate_id) on delete restrict
 );
 create unique index user_roles_active_uidx on public.user_roles
   (estate_id, user_id, role, coalesce(rt_id, '00000000-0000-0000-0000-000000000000'::uuid))
@@ -287,6 +289,49 @@ create unique index user_roles_active_uidx on public.user_roles
 create index user_roles_user_idx on public.user_roles (user_id) where revoked_at is null;
 create index user_roles_estate_role_idx on public.user_roles (estate_id, role) where revoked_at is null;
 create index user_roles_rt_idx on public.user_roles (rt_id) where rt_id is not null;
+create index user_roles_source_idx on public.user_roles (source_estate_role_id) where source_estate_role_id is not null;
+
+-- D43: peran kustom per perumahan. Tulis hanya lewat RPC (07 §2.1b); RLS aktif, SELECT hanya super_admin fresh + aal2 perumahan itu.
+create table public.estate_roles (
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  name text not null check (char_length(name) between 2 and 60 and name = btrim(name)),
+  description text check (description is null or char_length(description) between 1 and 300),
+  base_roles public.app_role[] not null check (private.estate_role_bundle_valid(base_roles)), -- 1..6 peran berbeda, bukan super_admin
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (id, estate_id)
+);
+create unique index estate_roles_name_uidx on public.estate_roles (estate_id, lower(name));
+
+-- Sumber kebenaran siapa memegang peran kustom apa; baris user_roles bertag diturunkan darinya.
+create table public.estate_role_assignments (
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  estate_role_id uuid not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rt_id uuid references public.rts(id),                  -- hanya bermakna bila paket berisi ketua_rt
+  assigned_by uuid references auth.users(id) on delete set null,
+  assigned_at timestamptz not null default now(),
+  unique (estate_role_id, user_id),
+  foreign key (estate_role_id, estate_id) references public.estate_roles (id, estate_id) on delete cascade
+);
+create index estate_role_assignments_estate_idx on public.estate_role_assignments (estate_id);
+create index estate_role_assignments_user_idx on public.estate_role_assignments (user_id);
+create index estate_role_assignments_rt_idx on public.estate_role_assignments (rt_id) where rt_id is not null;
+
+-- D43: penolakan halaman (UI/rute saja; bukan perlindungan data). Hanya menyempitkan tabel bawaan ADMIN_ACCESS.
+create table public.estate_page_denies (
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  role public.app_role not null check (role <> 'super_admin'),
+  path text not null check (path ~ '^/admin(/[a-z0-9-]+)*$' and char_length(path) <= 120
+    and path not in ('/admin', '/admin/pengaturan/peran')),
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (estate_id, role, path)
+);
 
 create table public.households (
   id uuid primary key default gen_random_uuid(),
