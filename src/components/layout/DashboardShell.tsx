@@ -22,6 +22,7 @@ import { isBoard } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { filterNav, findActiveNav, NAV_BY_AREA, type NavArea } from './navigation';
+import { BOARD_MENU_SEARCH } from './sharedMenuSearch';
 import { SidebarNav } from './SidebarNav';
 
 const COLLAPSE_KEY = 'sp.sidebar.collapsed';
@@ -116,6 +117,7 @@ function SidebarBody({
           <div className="space-y-2 text-sm">
             <Link
               to="/akun"
+              search={area === 'admin' ? BOARD_MENU_SEARCH : undefined}
               onClick={onNavigate}
               className="sp-focus inline-flex min-h-[40px] items-center font-medium text-text-muted underline-offset-2 hover:text-text hover:underline"
             >
@@ -208,7 +210,9 @@ export function DashboardShell({
     }
   }, [collapsed]);
 
-  const active = findActiveNav(NAV_BY_AREA[area], pathname);
+  const active =
+    findActiveNav(NAV_BY_AREA[area], pathname) ??
+    (area === 'admin' ? findActiveNav(NAV_BY_AREA.warga, pathname) : null);
   const areaLabel = t(`nav.shell.area_${area}`);
   const crumbs: string[] = [areaLabel];
   if (active) {
@@ -368,6 +372,7 @@ export function DashboardShell({
             {area !== 'platform' ? (
               <Link
                 to="/notifikasi"
+                search={area === 'admin' ? BOARD_MENU_SEARCH : undefined}
                 aria-label={
                   unreadNotifications > 0
                     ? `${t('nav.notifications')} (${unreadNotifications} belum dibaca)`

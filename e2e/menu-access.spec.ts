@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectNoA11yViolations } from './helpers/axe';
 import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
 
 const ADMIN_ROUTES = [
@@ -63,5 +64,53 @@ test.describe('admin menu matches what each role may open', () => {
         await unenrollCurrentUserFactors(page);
       }
     });
+  }
+});
+
+test('shared pages keep the board menu until the user switches to the resident area', async ({
+  page,
+  isMobile,
+}) => {
+  await loginWithMfa(page, 'bendahara@kir2.test');
+  const openMenu = async () => {
+    if (isMobile) await page.getByRole('button', { name: 'Buka menu', exact: true }).click();
+    return page.getByRole('navigation', { name: 'Menu utama', exact: true });
+  };
+  const breadcrumb = page.getByRole('navigation', { name: 'Jejak halaman' });
+  const notifications = page.getByRole('banner').getByRole('link', { name: /^Notifikasi/ });
+
+  try {
+    await expect(breadcrumb).toContainText('Panel Pengurus');
+    await notifications.click();
+    await expect(page).toHaveURL(/\/notifikasi\?menu=pengurus$/);
+    await expect(page.getByRole('heading', { name: 'Notifikasi', exact: true })).toBeVisible();
+    await expect(breadcrumb).toContainText('Panel Pengurus');
+    await page.reload();
+    await expect(breadcrumb).toContainText('Panel Pengurus');
+    await expectNoA11yViolations(page);
+
+    const menu = await openMenu();
+    await expect(menu.getByRole('link', { name: 'Dasbor', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Bantuan', exact: true }).click();
+    const main = page.getByRole('main');
+    await main.getByRole('link', { name: 'Tampilan', exact: true }).click();
+    await expect(main.getByRole('heading', { name: 'Tampilan & Ukuran Teks' })).toBeVisible();
+    await expect(breadcrumb).toContainText('Panel Pengurus');
+    await main.getByRole('link', { name: 'Kembali', exact: true }).click();
+    await expect(main.getByRole('heading', { name: 'Akun', exact: true })).toBeVisible();
+    await expect(breadcrumb).toContainText('Panel Pengurus');
+
+    await openMenu();
+    await page.getByRole('link', { name: 'Buka area warga', exact: true }).click();
+    await expect(page).toHaveURL('/');
+    await expect(breadcrumb).toContainText('Warga');
+    await notifications.click();
+    await expect(page).toHaveURL('/notifikasi');
+    await expect(page.getByRole('heading', { name: 'Notifikasi', exact: true })).toBeVisible();
+    await expect(breadcrumb).toContainText('Warga');
+    await openMenu();
+    await expect(menu.getByRole('link', { name: 'Beranda', exact: true })).toBeVisible();
+  } finally {
+    await unenrollCurrentUserFactors(page);
   }
 });

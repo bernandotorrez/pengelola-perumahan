@@ -22,6 +22,7 @@ import { Route as MfaVerifikasiRouteImport } from './routes/mfa-verifikasi'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as SyaratPenggunaanRouteImport } from './routes/syarat-penggunaan'
 import { Route as WargaIndexRouteImport } from './routes/_warga/index'
+import { Route as WargaAkunRouteImport } from './routes/_warga/akun'
 import { Route as WargaCctvRouteImport } from './routes/_warga/cctv'
 import { Route as WargaDokumenRouteImport } from './routes/_warga/dokumen'
 import { Route as WargaKasRouteImport } from './routes/_warga/kas'
@@ -170,6 +171,11 @@ const SyaratPenggunaanRoute = SyaratPenggunaanRouteImport.update({
 const WargaIndexRoute = WargaIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => WargaRoute,
+} as any)
+const WargaAkunRoute = WargaAkunRouteImport.update({
+  id: '/akun',
+  path: '/akun',
   getParentRoute: () => WargaRoute,
 } as any)
 const WargaCctvRoute = WargaCctvRouteImport.update({
@@ -339,19 +345,19 @@ const SecuritySecurityScanRoute = SecuritySecurityScanRouteImport.update({
   getParentRoute: () => SecurityRoute,
 } as any)
 const WargaAkunIndexRoute = WargaAkunIndexRouteImport.update({
-  id: '/akun/',
-  path: '/akun/',
-  getParentRoute: () => WargaRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => WargaAkunRoute,
 } as any)
 const WargaAkunPrivasiRoute = WargaAkunPrivasiRouteImport.update({
-  id: '/akun/privasi',
-  path: '/akun/privasi',
-  getParentRoute: () => WargaRoute,
+  id: '/privasi',
+  path: '/privasi',
+  getParentRoute: () => WargaAkunRoute,
 } as any)
 const WargaAkunTampilanRoute = WargaAkunTampilanRouteImport.update({
-  id: '/akun/tampilan',
-  path: '/akun/tampilan',
-  getParentRoute: () => WargaRoute,
+  id: '/tampilan',
+  path: '/tampilan',
+  getParentRoute: () => WargaAkunRoute,
 } as any)
 const WargaAsetIndexRoute = WargaAsetIndexRouteImport.update({
   id: '/aset/',
@@ -603,14 +609,14 @@ const SecuritySecurityTamuBaruRoute =
     getParentRoute: () => SecurityRoute,
   } as any)
 const WargaAkunKeamananIndexRoute = WargaAkunKeamananIndexRouteImport.update({
-  id: '/akun/keamanan/',
-  path: '/akun/keamanan/',
-  getParentRoute: () => WargaRoute,
+  id: '/keamanan/',
+  path: '/keamanan/',
+  getParentRoute: () => WargaAkunRoute,
 } as any)
 const WargaAkunKeamananMfaRoute = WargaAkunKeamananMfaRouteImport.update({
-  id: '/akun/keamanan/mfa',
-  path: '/akun/keamanan/mfa',
-  getParentRoute: () => WargaRoute,
+  id: '/keamanan/mfa',
+  path: '/keamanan/mfa',
+  getParentRoute: () => WargaAkunRoute,
 } as any)
 const WargaKeluargaAnggotaIdRoute = WargaKeluargaAnggotaIdRouteImport.update({
   id: '/keluarga/anggota/$id',
@@ -629,6 +635,7 @@ export interface FileRoutesByFullPath {
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
   '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
+  '/akun': typeof WargaAkunRouteWithChildren
   '/cctv': typeof WargaCctvRoute
   '/dokumen': typeof WargaDokumenRoute
   '/kas': typeof WargaKasRoute
@@ -829,6 +836,7 @@ export interface FileRoutesById {
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
   '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
+  '/_warga/akun': typeof WargaAkunRouteWithChildren
   '/_warga/cctv': typeof WargaCctvRoute
   '/_warga/dokumen': typeof WargaDokumenRoute
   '/_warga/kas': typeof WargaKasRoute
@@ -931,6 +939,7 @@ export interface FileRouteTypes {
     | '/mfa-verifikasi'
     | '/platform'
     | '/syarat-penggunaan'
+    | '/akun'
     | '/cctv'
     | '/dokumen'
     | '/kas'
@@ -1130,6 +1139,7 @@ export interface FileRouteTypes {
     | '/mfa-verifikasi'
     | '/platform'
     | '/syarat-penggunaan'
+    | '/_warga/akun'
     | '/_warga/cctv'
     | '/_warga/dokumen'
     | '/_warga/kas'
@@ -1334,6 +1344,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof WargaIndexRouteImport
+      parentRoute: typeof WargaRoute
+    }
+    '/_warga/akun': {
+      id: '/_warga/akun'
+      path: '/akun'
+      fullPath: '/akun'
+      preLoaderRoute: typeof WargaAkunRouteImport
       parentRoute: typeof WargaRoute
     }
     '/_warga/cctv': {
@@ -1569,24 +1586,24 @@ declare module '@tanstack/react-router' {
     }
     '/_warga/akun/': {
       id: '/_warga/akun/'
-      path: '/akun'
+      path: '/'
       fullPath: '/akun/'
       preLoaderRoute: typeof WargaAkunIndexRouteImport
-      parentRoute: typeof WargaRoute
+      parentRoute: typeof WargaAkunRoute
     }
     '/_warga/akun/privasi': {
       id: '/_warga/akun/privasi'
-      path: '/akun/privasi'
+      path: '/privasi'
       fullPath: '/akun/privasi'
       preLoaderRoute: typeof WargaAkunPrivasiRouteImport
-      parentRoute: typeof WargaRoute
+      parentRoute: typeof WargaAkunRoute
     }
     '/_warga/akun/tampilan': {
       id: '/_warga/akun/tampilan'
-      path: '/akun/tampilan'
+      path: '/tampilan'
       fullPath: '/akun/tampilan'
       preLoaderRoute: typeof WargaAkunTampilanRouteImport
-      parentRoute: typeof WargaRoute
+      parentRoute: typeof WargaAkunRoute
     }
     '/_warga/aset/': {
       id: '/_warga/aset/'
@@ -1926,17 +1943,17 @@ declare module '@tanstack/react-router' {
     }
     '/_warga/akun/keamanan/': {
       id: '/_warga/akun/keamanan/'
-      path: '/akun/keamanan'
+      path: '/keamanan'
       fullPath: '/akun/keamanan/'
       preLoaderRoute: typeof WargaAkunKeamananIndexRouteImport
-      parentRoute: typeof WargaRoute
+      parentRoute: typeof WargaAkunRoute
     }
     '/_warga/akun/keamanan/mfa': {
       id: '/_warga/akun/keamanan/mfa'
-      path: '/akun/keamanan/mfa'
+      path: '/keamanan/mfa'
       fullPath: '/akun/keamanan/mfa'
       preLoaderRoute: typeof WargaAkunKeamananMfaRouteImport
-      parentRoute: typeof WargaRoute
+      parentRoute: typeof WargaAkunRoute
     }
     '/_warga/keluarga/anggota/$id': {
       id: '/_warga/keluarga/anggota/$id'
@@ -2050,14 +2067,33 @@ const SecurityRouteWithChildren = SecurityRoute._addFileChildren(
   SecurityRouteChildren,
 )
 
+interface WargaAkunRouteChildren {
+  WargaAkunPrivasiRoute: typeof WargaAkunPrivasiRoute
+  WargaAkunTampilanRoute: typeof WargaAkunTampilanRoute
+  WargaAkunIndexRoute: typeof WargaAkunIndexRoute
+  WargaAkunKeamananMfaRoute: typeof WargaAkunKeamananMfaRoute
+  WargaAkunKeamananIndexRoute: typeof WargaAkunKeamananIndexRoute
+}
+
+const WargaAkunRouteChildren: WargaAkunRouteChildren = {
+  WargaAkunPrivasiRoute: WargaAkunPrivasiRoute,
+  WargaAkunTampilanRoute: WargaAkunTampilanRoute,
+  WargaAkunIndexRoute: WargaAkunIndexRoute,
+  WargaAkunKeamananMfaRoute: WargaAkunKeamananMfaRoute,
+  WargaAkunKeamananIndexRoute: WargaAkunKeamananIndexRoute,
+}
+
+const WargaAkunRouteWithChildren = WargaAkunRoute._addFileChildren(
+  WargaAkunRouteChildren,
+)
+
 interface WargaRouteChildren {
+  WargaAkunRoute: typeof WargaAkunRouteWithChildren
   WargaCctvRoute: typeof WargaCctvRoute
   WargaDokumenRoute: typeof WargaDokumenRoute
   WargaKasRoute: typeof WargaKasRoute
   WargaNotifikasiRoute: typeof WargaNotifikasiRoute
   WargaIndexRoute: typeof WargaIndexRoute
-  WargaAkunPrivasiRoute: typeof WargaAkunPrivasiRoute
-  WargaAkunTampilanRoute: typeof WargaAkunTampilanRoute
   WargaAsetIdRoute: typeof WargaAsetIdRoute
   WargaAsetPinjamanRoute: typeof WargaAsetPinjamanRoute
   WargaDaruratIdRoute: typeof WargaDaruratIdRoute
@@ -2074,7 +2110,6 @@ interface WargaRouteChildren {
   WargaUmkmIdRoute: typeof WargaUmkmIdRoute
   WargaUmkmUsahaSayaRoute: typeof WargaUmkmUsahaSayaRoute
   WargaVotingIdRoute: typeof WargaVotingIdRoute
-  WargaAkunIndexRoute: typeof WargaAkunIndexRoute
   WargaAsetIndexRoute: typeof WargaAsetIndexRoute
   WargaDaruratIndexRoute: typeof WargaDaruratIndexRoute
   WargaInfoIndexRoute: typeof WargaInfoIndexRoute
@@ -2085,19 +2120,16 @@ interface WargaRouteChildren {
   WargaTamuIndexRoute: typeof WargaTamuIndexRoute
   WargaUmkmIndexRoute: typeof WargaUmkmIndexRoute
   WargaVotingIndexRoute: typeof WargaVotingIndexRoute
-  WargaAkunKeamananMfaRoute: typeof WargaAkunKeamananMfaRoute
   WargaKeluargaAnggotaIdRoute: typeof WargaKeluargaAnggotaIdRoute
-  WargaAkunKeamananIndexRoute: typeof WargaAkunKeamananIndexRoute
 }
 
 const WargaRouteChildren: WargaRouteChildren = {
+  WargaAkunRoute: WargaAkunRouteWithChildren,
   WargaCctvRoute: WargaCctvRoute,
   WargaDokumenRoute: WargaDokumenRoute,
   WargaKasRoute: WargaKasRoute,
   WargaNotifikasiRoute: WargaNotifikasiRoute,
   WargaIndexRoute: WargaIndexRoute,
-  WargaAkunPrivasiRoute: WargaAkunPrivasiRoute,
-  WargaAkunTampilanRoute: WargaAkunTampilanRoute,
   WargaAsetIdRoute: WargaAsetIdRoute,
   WargaAsetPinjamanRoute: WargaAsetPinjamanRoute,
   WargaDaruratIdRoute: WargaDaruratIdRoute,
@@ -2114,7 +2146,6 @@ const WargaRouteChildren: WargaRouteChildren = {
   WargaUmkmIdRoute: WargaUmkmIdRoute,
   WargaUmkmUsahaSayaRoute: WargaUmkmUsahaSayaRoute,
   WargaVotingIdRoute: WargaVotingIdRoute,
-  WargaAkunIndexRoute: WargaAkunIndexRoute,
   WargaAsetIndexRoute: WargaAsetIndexRoute,
   WargaDaruratIndexRoute: WargaDaruratIndexRoute,
   WargaInfoIndexRoute: WargaInfoIndexRoute,
@@ -2125,9 +2156,7 @@ const WargaRouteChildren: WargaRouteChildren = {
   WargaTamuIndexRoute: WargaTamuIndexRoute,
   WargaUmkmIndexRoute: WargaUmkmIndexRoute,
   WargaVotingIndexRoute: WargaVotingIndexRoute,
-  WargaAkunKeamananMfaRoute: WargaAkunKeamananMfaRoute,
   WargaKeluargaAnggotaIdRoute: WargaKeluargaAnggotaIdRoute,
-  WargaAkunKeamananIndexRoute: WargaAkunKeamananIndexRoute,
 }
 
 const WargaRouteWithChildren = WargaRoute._addFileChildren(WargaRouteChildren)
