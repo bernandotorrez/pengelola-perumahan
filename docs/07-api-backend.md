@@ -12,6 +12,14 @@
 
 Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`, bukan JWT). **aal2** = wajib MFA.
 
+### 2.0 Struktur RT
+| RPC | Parameter | Hasil | Siapa | Error utama |
+|---|---|---|---|---|
+| `update_rt` | `p_rt_id, p_name` | void | super_admin fresh, aal2 | `common.not_found`, `common.invalid_input`, `auth.mfa_required` |
+| `set_rt_active` | `p_rt_id, p_active` | void | super_admin fresh, aal2; menonaktifkan ditolak bila RT masih punya KK yang belum pindah atau Ketua RT aktif | `rt.has_households`, `rt.has_head`, `common.not_found` |
+
+Nomor RT tidak dapat diubah (dipakai peran, kode undangan, dan label). `UPDATE` langsung pada `rts` hanya diizinkan untuk kolom `name`. Trigger menolak blok atau rumah baru di RT nonaktif (`rt.inactive`), termasuk lewat impor CSV. Aksi dicatat di `audit_logs` (`rpc:update_rt`, `rpc:set_rt_active`).
+
 ### 2.1 Onboarding & Warga
 | RPC | Parameter | Hasil | Siapa | Error utama |
 |---|---|---|---|---|

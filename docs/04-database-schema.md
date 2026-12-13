@@ -184,6 +184,8 @@ create table public.rts (
   estate_id uuid not null references public.estates(id),
   number smallint not null check (number between 1 and 99),
   name text,                               -- opsional, mis. 'RT 03'
+  is_active boolean not null default true, -- RT nonaktif: tidak bisa diberi blok/rumah baru, riwayat utuh
+  deactivated_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (estate_id, number)

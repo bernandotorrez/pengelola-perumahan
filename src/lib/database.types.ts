@@ -1651,14 +1651,14 @@ isOneToOne: false
                   ]
                 },"rts": {
                   Row: {
-                    "created_at": string,"estate_id": string,"id": string,"name": string | null,"number": number,"updated_at": string
+                    "created_at": string,"deactivated_at": string | null,"estate_id": string,"id": string,"is_active": boolean,"name": string | null,"number": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"estate_id": string,"id"?: string,"name"?: string | null,"number": number,"updated_at"?: string
+                    "created_at"?: string,"deactivated_at"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"name"?: string | null,"number": number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"estate_id"?: string,"id"?: string,"name"?: string | null,"number"?: number,"updated_at"?: string
+                    "created_at"?: string,"deactivated_at"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string | null,"number"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2823,6 +2823,9 @@ isOneToOne: false
 "set_resident_identity":
 { Args: { "p_nik": string,"p_resident_id": string }; Returns: string
                            },
+"set_rt_active":
+{ Args: { "p_active": boolean,"p_rt_id": string }; Returns: undefined
+                           },
 "set_vendor_bank_account":
 { Args: { "p_account_holder": string,"p_account_number": string,"p_bank_name": string,"p_vendor_id": string }; Returns: undefined
                            },
@@ -2861,6 +2864,9 @@ isOneToOne: false
                            },
 "update_report_status":
 { Args: { "p_note": string,"p_report_id": string,"p_status": Database["public"]['Enums']["report_status"] }; Returns: undefined
+                           },
+"update_rt":
+{ Args: { "p_name": string,"p_rt_id": string }; Returns: undefined
                            },
 "update_ticket_status":
 { Args: { "p_actual_cost"?: number,"p_after_photo_paths"?: (string)[],"p_note": string,"p_scheduled_at"?: string,"p_status": Database["public"]['Enums']["ticket_status"],"p_ticket_id": string }; Returns: undefined

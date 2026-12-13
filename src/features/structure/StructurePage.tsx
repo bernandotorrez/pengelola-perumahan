@@ -22,12 +22,8 @@ import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import {
@@ -45,6 +41,8 @@ import { toAppError } from '@/lib/errors';
 import {
   createBlock,
   createRt,
+  renameRt,
+  setRtActive,
   createUnit,
   generateUnitInviteCode,
   listBlocks,
@@ -53,6 +51,7 @@ import {
   updateUnit,
   type UnitRow,
 } from './api';
+import type { RtRow } from './api';
 import { UnitCsvImportDialog } from './UnitCsvImportDialog';
 
 export function StructurePage() {
@@ -78,6 +77,10 @@ export function StructurePage() {
   const [inviteBusyUnitId, setInviteBusyUnitId] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
 
+  const [renameTarget, setRenameTarget] = useState<RtRow | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [toggleTarget, setToggleTarget] = useState<RtRow | null>(null);
+  const [rtBusy, setRtBusy] = useState(false);
   const [rtDialog, setRtDialog] = useState(false);
   const [rtNum, setRtNum] = useState('');
   const [rtName, setRtName] = useState('');
@@ -102,6 +105,7 @@ export function StructurePage() {
   }
 
   const rts = rtsQuery.data ?? [];
+  const activeRtIds = new Set(rts.filter((r) => r.is_active).map((r) => r.id));
   const blocks = blocksQuery.data ?? [];
   const units = unitsQuery.data ?? [];
 
@@ -113,6 +117,39 @@ export function StructurePage() {
     if (search.trim() && !u.label.toLowerCase().includes(search.trim().toLowerCase())) return false;
     return true;
   });
+
+  async function handleRenameRt(e: React.FormEvent) {
+    e.preventDefault();
+    if (!renameTarget) return;
+    setRtBusy(true);
+    try {
+      await renameRt(renameTarget.id, renameValue.trim() || null);
+      toast.success('Nama RT disimpan.');
+      setRenameTarget(null);
+      invalidateAll();
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setRtBusy(false);
+    }
+  }
+
+  async function handleToggleRt() {
+    if (!toggleTarget) return;
+    const activate = !toggleTarget.is_active;
+    setRtBusy(true);
+    try {
+      await setRtActive(toggleTarget.id, activate);
+      toast.success(activate ? 'RT diaktifkan kembali.' : 'RT dinonaktifkan.');
+      setToggleTarget(null);
+      invalidateAll();
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+      setToggleTarget(null);
+    } finally {
+      setRtBusy(false);
+    }
+  }
 
   async function handleAddRt(e: React.FormEvent) {
     e.preventDefault();
@@ -252,7 +289,7 @@ export function StructurePage() {
             tone="success"
           />
           <StatCard label="Blok" value={blocks.length} icon={Building2} tone="info" />
-          <StatCard label="RT" value={rts.length} icon={MapPin} tone="warning" />
+          <StatCard label="RT aktif" value={activeRtIds.size} icon={MapPin} tone="warning" />
         </StatGrid>
       ) : null}
 
@@ -433,6 +470,8 @@ export function StructurePage() {
                     <th scope="col">RT</th>
                     <th scope="col">Nomor RT</th>
                     <th scope="col">Jumlah blok</th>
+                    <th scope="col">Status</th>
+                    {canEdit ? <th scope="col">Aksi</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -447,6 +486,44 @@ export function StructurePage() {
                       <td data-label="Jumlah blok" className="num">
                         {blocks.filter((blk) => blk.rt_id === rt.id).length}
                       </td>
+                      <td data-label="Status">
+                        <span
+                          className={
+                            rt.is_active
+                              ? 'inline-flex rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-text'
+                              : 'inline-flex rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-muted'
+                          }
+                        >
+                          {rt.is_active ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </td>
+                      {canEdit ? (
+                        <td data-label="Aksi">
+                          <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              aria-label={`Ubah nama ${rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}`}
+                              onClick={() => {
+                                setRenameTarget(rt);
+                                setRenameValue(rt.name ?? '');
+                              }}
+                            >
+                              Ubah nama
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`${rt.is_active ? 'Nonaktifkan' : 'Aktifkan'} ${rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}`}
+                              onClick={() => setToggleTarget(rt)}
+                            >
+                              {rt.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                            </Button>
+                          </div>
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>
@@ -455,6 +532,49 @@ export function StructurePage() {
           </DataPanel>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={Boolean(renameTarget)} onOpenChange={(open) => !open && setRenameTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Ubah nama RT {renameTarget ? String(renameTarget.number).padStart(2, '0') : ''}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleRenameRt} className="space-y-4">
+            <FormField
+              label="Nama tampilan"
+              hint="Kosongkan untuk memakai nama bawaan (RT dan nomornya). Nomor RT tidak dapat diubah."
+            >
+              <Input
+                value={renameValue}
+                maxLength={60}
+                onChange={(e) => setRenameValue(e.target.value)}
+                placeholder={
+                  renameTarget ? `RT ${String(renameTarget.number).padStart(2, '0')}` : ''
+                }
+              />
+            </FormField>
+            <Button type="submit" className="w-full" loading={rtBusy}>
+              {t('common.save')}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(toggleTarget)}
+        onOpenChange={(open) => !open && setToggleTarget(null)}
+        title={`${toggleTarget?.is_active ? 'Nonaktifkan' : 'Aktifkan kembali'} ${toggleTarget?.name ?? (toggleTarget ? `RT ${String(toggleTarget.number).padStart(2, '0')}` : 'RT')}?`}
+        description={
+          toggleTarget?.is_active
+            ? 'RT yang nonaktif tidak bisa diberi blok atau rumah baru dan tidak muncul di pilihan baru. Semua riwayat tetap tersimpan, dan RT dapat diaktifkan lagi kapan saja. RT tidak bisa dinonaktifkan selama masih ada keluarga atau Ketua RT yang aktif.'
+            : 'RT akan muncul kembali di pilihan dan bisa diberi blok serta rumah baru.'
+        }
+        confirmLabel={toggleTarget?.is_active ? 'Nonaktifkan RT' : 'Aktifkan RT'}
+        variant={toggleTarget?.is_active ? 'destructive' : 'primary'}
+        loading={rtBusy}
+        onConfirm={() => void handleToggleRt()}
+      />
 
       <UnitCsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImported={invalidateAll} />
 
@@ -553,11 +673,13 @@ export function StructurePage() {
                   <SelectValue placeholder="Pilih RT" />
                 </SelectTrigger>
                 <SelectContent>
-                  {rts.map((rt) => (
-                    <SelectItem key={rt.id} value={rt.id}>
-                      {rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}
-                    </SelectItem>
-                  ))}
+                  {rts
+                    .filter((rt) => rt.is_active)
+                    .map((rt) => (
+                      <SelectItem key={rt.id} value={rt.id}>
+                        {rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </FormField>
@@ -590,11 +712,13 @@ export function StructurePage() {
                   <SelectValue placeholder="Pilih Blok" />
                 </SelectTrigger>
                 <SelectContent>
-                  {blocks.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name ?? `Blok ${b.code}`}
-                    </SelectItem>
-                  ))}
+                  {blocks
+                    .filter((b) => activeRtIds.has(b.rt_id))
+                    .map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.name ?? `Blok ${b.code}`}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </FormField>

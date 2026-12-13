@@ -17,6 +17,16 @@ export async function createRt(estateId: string, number: number, name: string | 
   if (error) throw error;
 }
 
+export async function renameRt(rtId: string, name: string | null) {
+  const { error } = await supabase.rpc('update_rt', { p_rt_id: rtId, p_name: name ?? '' });
+  if (error) throw error;
+}
+
+export async function setRtActive(rtId: string, active: boolean) {
+  const { error } = await supabase.rpc('set_rt_active', { p_rt_id: rtId, p_active: active });
+  if (error) throw error;
+}
+
 export async function listBlocks(): Promise<BlockRow[]> {
   const { data, error } = await supabase
     .from('blocks')
@@ -83,7 +93,8 @@ export async function updateUnit(
 
 export async function bulkImportUnits(rows: UnitImportRow[]) {
   const { data, error } = await supabase.rpc('bulk_import_units', {
-    p_rows: rows as unknown as Database['public']['Functions']['bulk_import_units']['Args']['p_rows'],
+    p_rows:
+      rows as unknown as Database['public']['Functions']['bulk_import_units']['Args']['p_rows'],
   });
   if (error) throw error;
   return data as { rts_created: number; blocks_created: number; units_upserted: number };

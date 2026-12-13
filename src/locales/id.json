@@ -2555,5 +2555,10 @@
       "network": "Koneksi internet terganggu. Periksa jaringan Anda lalu coba lagi.",
       "unknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi."
     }
+  },
+  "rt": {
+    "has_households": "RT ini masih memiliki keluarga aktif. Pindahkan atau tutup data keluarganya dulu.",
+    "has_head": "RT ini masih memiliki Ketua RT aktif. Cabut perannya dulu di Manajemen Peran.",
+    "inactive": "RT ini nonaktif, jadi tidak bisa diberi blok atau rumah baru. Aktifkan kembali RT-nya terlebih dahulu."
   }
 }
