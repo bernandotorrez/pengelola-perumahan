@@ -10,6 +10,7 @@ export function DataPanel({
   children,
   flush = false,
   headingLevel = 2,
+  headingId,
   className,
 }: {
   title: string;
@@ -19,14 +20,19 @@ export function DataPanel({
   children: ReactNode;
   flush?: boolean;
   headingLevel?: 2 | 3;
+  /** Gives the heading an id and names the section by it, so the panel is a labelled landmark. */
+  headingId?: string;
   className?: string;
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <section className={cn('overflow-hidden rounded-2xl border border-divider bg-surface shadow-sm', className)}>
+    <section
+      aria-labelledby={headingId}
+      className={cn('overflow-hidden rounded-2xl border border-divider bg-surface shadow-sm', className)}
+    >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
-          <Heading className="flex items-center gap-2 text-base font-bold text-text">
+          <Heading id={headingId} className="flex items-center gap-2 text-base font-bold text-text">
             {title}
             {count !== undefined ? (
               <span className="num rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-muted">

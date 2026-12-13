@@ -2489,6 +2489,9 @@ isOneToOne: false
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
                            },
+"get_admin_dashboard_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_announcement_read_stats":
 { Args: { "p_id": string }; Returns: Json
                            },

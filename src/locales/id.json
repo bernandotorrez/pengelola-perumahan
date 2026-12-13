@@ -1007,9 +1007,80 @@
     "noPhone": "Nomor Pos Security belum diatur.",
     "phoneRetry": "Muat ulang nomor Pos Security"
   },
+  "residentHome": {
+    "chipsLabel": "Status tagihan rumah Anda",
+    "chipUnpaid": "{{count}} tagihan belum dibayar",
+    "chipUnpaidNone": "Tidak ada tagihan tertunggak",
+    "chipVerifying": "{{count}} sedang diverifikasi",
+    "chipDeposit": "Deposit {{amount}}",
+    "summary": {
+      "title": "Ringkasan",
+      "unpaid": "Tagihan belum dibayar",
+      "unpaidHint": "{{count}} tagihan",
+      "unpaidNone": "Semua tagihan sudah beres",
+      "verifying": "Pembayaran sedang diverifikasi",
+      "verifyingHint": "{{amount}} sedang dicek bendahara",
+      "verifyingNone": "Tidak ada yang menunggu",
+      "deposit": "Saldo deposit",
+      "reports": "Laporan saya diproses",
+      "reportsHint": "Menunggu tindak lanjut pengurus",
+      "reportsNone": "Tidak ada laporan yang berjalan",
+      "error": "Ringkasan belum bisa dimuat.",
+      "retry": "Muat ulang ringkasan"
+    },
+    "shortcut": {
+      "bills": "Tagihan",
+      "history": "Riwayat bayar",
+      "notifications": "Notifikasi"
+    },
+    "news": {
+      "date": "{{relative}} · {{date}}"
+    },
+    "charts": {
+      "title": "Grafik",
+      "loading": "Memuat grafik",
+      "error": "Grafik belum bisa dimuat.",
+      "retry": "Muat ulang grafik",
+      "bills": {
+        "title": "Riwayat iuran 12 bulan",
+        "summary": "Dalam 12 bulan terakhir: {{paid}} tagihan lunas, {{pending}} sedang diverifikasi, {{unpaid}} belum dibayar.",
+        "empty": "Belum ada tagihan dalam 12 bulan terakhir.",
+        "table": "Tabel riwayat iuran 12 bulan",
+        "month": "Bulan",
+        "paid": "Lunas",
+        "pending": "Diverifikasi",
+        "unpaid": "Belum dibayar",
+        "action": "Lihat semua tagihan"
+      },
+      "cash": {
+        "title": "Kas lingkungan",
+        "summary": "Saldo kas lingkungan {{balance}}. Dalam 6 bulan terakhir pemasukan {{income}} dan pengeluaran {{expense}}.",
+        "empty": "Belum ada pemasukan atau pengeluaran kas dalam 6 bulan terakhir.",
+        "table": "Tabel pemasukan dan pengeluaran kas 6 bulan",
+        "month": "Bulan",
+        "income": "Pemasukan",
+        "expense": "Pengeluaran",
+        "action": "Lihat rincian kas"
+      }
+    },
+    "agenda": {
+      "title": "Agenda dan suara warga",
+      "eventsTitle": "Kegiatan minggu ini",
+      "noEvents": "Belum ada kegiatan dalam 7 hari ke depan.",
+      "allEvents": "Lihat semua kegiatan",
+      "rsvp": "Konfirmasi hadir",
+      "rsvpFor": "Konfirmasi hadir: {{title}}",
+      "detail": "Lihat detail",
+      "detailFor": "Lihat detail: {{title}}",
+      "eventsRetry": "Muat ulang kegiatan",
+      "pollTitle": "Ada voting yang menunggu suara Anda",
+      "pollCloses": "Ditutup {{time}}",
+      "pollAction": "Beri suara"
+    }
+  },
   "adminHome": {
     "title": "Dasbor Pengurus",
-    "queues": "Antrean pengurus",
+    "queues": "Perlu tindakan",
     "households": {
       "title": "Keluarga menunggu verifikasi",
       "action": "Verifikasi keluarga"
@@ -1028,7 +1099,188 @@
     },
     "compliance": "Kepatuhan pembayaran IPL",
     "seeCompliance": "Lihat dasbor kepatuhan",
-    "complianceLead": "Pantau persentase rumah yang sudah lunas dan kelola penagihan tunggakan."
+    "complianceLead": "Pantau persentase rumah yang sudah lunas dan kelola penagihan tunggakan.",
+    "greeting": {
+      "morning": "Selamat pagi, {{name}}",
+      "afternoon": "Selamat siang, {{name}}",
+      "lateAfternoon": "Selamat sore, {{name}}",
+      "evening": "Selamat malam, {{name}}"
+    },
+    "scopeRt": "Angka keuangan dan kepatuhan di halaman ini dibatasi pada RT yang Anda pimpin.",
+    "kpiHeading": "Ringkasan angka penting",
+    "chartsHeading": "Grafik analitik",
+    "queueNone": "Tidak ada antrean yang perlu Anda tindak lanjuti.",
+    "quick": "Akses cepat",
+    "kpi": {
+      "unavailable": "Tidak dapat dimuat",
+      "compliance": {
+        "label": "Kepatuhan IPL bulan ini",
+        "hint": "{{paid}} dari {{total}} rumah lunas",
+        "up": "naik {{points}} poin dari bulan lalu",
+        "down": "turun {{points}} poin dari bulan lalu",
+        "flat": "sama dengan bulan lalu"
+      },
+      "collected": {
+        "label": "Terkumpul bulan ini",
+        "hint": "dari target {{target}}"
+      },
+      "arrears": {
+        "label": "Total tunggakan",
+        "hint": "{{count}} rumah menunggak 3 bulan atau lebih"
+      },
+      "cash": {
+        "label": "Saldo kas",
+        "hint": "Gabungan {{count}} rekening aktif"
+      },
+      "pendingPayments": {
+        "label": "Pembayaran menunggu verifikasi",
+        "hint": "Perlu dicek bendahara"
+      },
+      "pendingHouseholds": {
+        "label": "Keluarga menunggu verifikasi",
+        "hint": "Pendaftaran keluarga baru"
+      },
+      "tickets": {
+        "label": "Tiket perawatan terbuka",
+        "hint": "{{count}} sedang dikerjakan"
+      },
+      "reports": {
+        "label": "Laporan warga baru",
+        "hint": "{{count}} laporan lain sedang diproses"
+      },
+      "panic": {
+        "label": "Alarm darurat aktif",
+        "hintActive": "Segera tangani",
+        "hintNone": "Tidak ada alarm aktif, {{count}} sedang ditangani"
+      },
+      "visitors": {
+        "label": "Tamu di dalam",
+        "hint": "{{count}} sudah lebih dari 24 jam"
+      },
+      "guards": {
+        "label": "Security bertugas",
+        "hint": "Petugas yang sedang jaga"
+      },
+      "drafts": {
+        "label": "Draf pengumuman",
+        "hint": "Draf milik Anda"
+      },
+      "events": {
+        "label": "Kegiatan mendatang",
+        "hint": "Kegiatan warga terjadwal"
+      },
+      "meetings": {
+        "label": "Rapat mendatang",
+        "hint": "Rapat pengurus terjadwal"
+      }
+    },
+    "news": {
+      "title": "Pengumuman terbaru",
+      "create": "Buat pengumuman",
+      "all": "Lihat semua",
+      "pinned": "Disematkan",
+      "empty": "Belum ada pengumuman yang terbit.",
+      "error": "Pengumuman tidak dapat dimuat."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "meetings": "Semua rapat",
+      "events": "Semua kegiatan",
+      "empty": "Belum ada rapat atau kegiatan yang dijadwalkan.",
+      "error": "Agenda tidak dapat dimuat.",
+      "kind": {
+        "meeting": "Rapat",
+        "event": "Kegiatan"
+      }
+    },
+    "charts": {
+      "error": "Grafik tidak dapat dimuat.",
+      "empty": "Belum ada data.",
+      "colStatus": "Status",
+      "trend": {
+        "title": "Tren kepatuhan IPL 12 bulan",
+        "summary": "Kepatuhan IPL {{from}}% pada {{fromLabel}} dan {{to}}% pada {{toLabel}}. Terkumpul {{amount}} di bulan terakhir.",
+        "table": "Tabel tren kepatuhan 12 bulan",
+        "axisRate": "Kepatuhan (%)",
+        "collected": "Terkumpul (Rp)",
+        "rate": "Kepatuhan (%)",
+        "colMonth": "Bulan",
+        "colUnits": "Rumah lunas / total",
+        "colRate": "Kepatuhan",
+        "colCollected": "Terkumpul"
+      },
+      "bills": {
+        "title": "Status tagihan IPL bulan ini",
+        "summary": "{{paid}} dari {{total}} rumah sudah lunas bulan ini, {{pending}} menunggu verifikasi, {{unpaid}} belum membayar.",
+        "table": "Tabel status tagihan bulan ini",
+        "axis": "Rumah",
+        "paid": "Lunas",
+        "pending": "Menunggu verifikasi",
+        "unpaid": "Belum bayar",
+        "colStatus": "Status",
+        "colUnits": "Jumlah rumah",
+        "colShare": "Porsi"
+      },
+      "arrears": {
+        "title": "Tunggakan terbanyak per blok",
+        "summary": "Blok {{block}} paling banyak dengan {{count}} rumah belum lunas bulan ini. Menampilkan {{blocks}} blok teratas.",
+        "summaryNone": "Semua rumah sudah lunas bulan ini.",
+        "empty": "Semua rumah sudah lunas bulan ini.",
+        "table": "Tabel tunggakan per blok",
+        "label": "Blok {{block}} · RT {{rt}}",
+        "value": "Rumah belum lunas",
+        "colBlock": "Blok",
+        "colOpen": "Rumah belum lunas",
+        "colBillable": "Rumah ditagih"
+      },
+      "cash": {
+        "title": "Kas masuk dan keluar 6 bulan",
+        "summary": "Dalam {{months}} bulan terakhir pemasukan {{incoming}} dan pengeluaran {{outgoing}}. Saldo kas saat ini {{balance}}.",
+        "table": "Tabel kas masuk dan keluar",
+        "in": "Pemasukan",
+        "out": "Pengeluaran",
+        "colMonth": "Bulan",
+        "colIn": "Pemasukan",
+        "colOut": "Pengeluaran"
+      },
+      "populationRt": {
+        "title": "Penduduk per RT",
+        "summary": "{{total}} jiwa aktif di {{units}} rumah. {{rt}} paling banyak dengan {{count}} jiwa.",
+        "table": "Tabel penduduk per RT",
+        "rt": "RT {{rt}}",
+        "residents": "Jiwa aktif",
+        "units": "Rumah",
+        "colRt": "RT",
+        "colResidents": "Jiwa aktif",
+        "colUnits": "Rumah"
+      },
+      "populationAge": {
+        "title": "Penduduk menurut kelompok usia",
+        "summary": "Total {{total}} jiwa aktif; kelompok terbesar {{group}} dengan {{count}} jiwa.",
+        "table": "Tabel kelompok usia",
+        "colGroup": "Kelompok usia",
+        "colCount": "Jiwa aktif",
+        "groups": {
+          "0-5": "0-5 tahun",
+          "6-17": "6-17 tahun",
+          "18-59": "18-59 tahun",
+          "60+": "60+ tahun",
+          "unknown": "Belum diisi"
+        }
+      },
+      "reports": {
+        "title": "Laporan warga menurut status",
+        "summary": "{{open}} laporan masih terbuka, {{fresh}} di antaranya baru. {{resolved}} laporan sudah selesai.",
+        "table": "Tabel laporan warga menurut status",
+        "value": "Jumlah laporan"
+      },
+      "tickets": {
+        "title": "Tiket perawatan menurut status",
+        "summary": "{{open}} tiket masih berjalan, {{open_now}} belum dikerjakan. {{done}} tiket sudah selesai.",
+        "table": "Tabel tiket perawatan menurut status",
+        "value": "Jumlah tiket"
+      }
+    }
   },
   "compliance": {
     "filterRt": "Filter RT",

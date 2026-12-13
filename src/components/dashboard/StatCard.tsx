@@ -32,7 +32,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'neutral', cla
     >
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-medium text-text-muted">{label}</p>
-        <p className="num text-[clamp(1.0625rem,5.2vw,1.75rem)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-text">
+        <p className="num text-[clamp(1rem,4.4vw,1.5rem)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-text">
           {value}
         </p>
         {hint ? <p className="text-xs text-text-muted">{hint}</p> : null}
@@ -40,9 +40,9 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'neutral', cla
       {Icon ? (
         <span
           aria-hidden="true"
-          className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl max-sm:hidden', TONE[tone])}
+          className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl max-sm:hidden', TONE[tone])}
         >
-          <Icon className="size-6" />
+          <Icon className="size-5" />
         </span>
       ) : null}
     </div>

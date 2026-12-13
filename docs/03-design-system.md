@@ -450,3 +450,34 @@ Halaman `/admin/pengaturan/peran` (hanya `super_admin`) berisi empat tab (`Tabs`
 | **Matriks bawaan** | Hanya baca: tabel peran (nama, ringkasan, yang dikelola; teks di i18n `rbac.role_info`) dan akses halaman bawaan dari `ADMIN_ACCESS` (ikon centang/strip + teks tersembunyi "Boleh"/"Tidak"). |
 
 Hasil simpan dikabarkan lewat live region `role="status"` (`StatusMessage`), galat lewat `Alert` `role="alert"` dengan pesan di `rbac.*` (setiap kunci galat backend punya padanan Indonesia). Tabel/daftar memakai pola §11; ikon hanya dari `@/components/icons`.
+
+### 11.3 Beranda Warga: dasbor analitik ramah lansia (`src/features/home/ResidentHomePage.tsx`)
+
+Beranda warga memakai pola dasbor yang sama dengan admin, tetapi tetap sederhana: satu aksi utama (kartu IPL hijau), angka besar, teks selalu terlihat, grafik selalu punya ringkasan kalimat dan tabel pengganti.
+
+| Bagian (urutan di HP) | Isi | Catatan |
+|---|---|---|
+| Hero | Kartu IPL bulan ini (tombol "Bayar tagihan"/"Lihat tagihan") + baris chip: tagihan belum dibayar, sedang diverifikasi, saldo deposit | Chip berlatar putih, teks `#064C3E`, ikon + teks (bukan warna saja). Chip "diverifikasi" hanya tampil bila ada. |
+| Ringkasan (`StatGrid`, h2) | Tagihan belum dibayar (Rp), pembayaran sedang diverifikasi, saldo deposit, laporan saya yang diproses | 2 kolom di HP, 4 di `xl`. Sumber: RPC `get_unit_balance`; laporan dari `list_reports('mine')`. Kartu laporan hanya untuk peran `warga`. |
+| Akses cepat (h2) | Ubin 2 kolom (HP) × 4 kolom (≥768px), tinggi ≥ 72px, ikon dalam chip 48px + label 16px selalu terlihat | Disaring dengan `canSeeItem` (aturan yang sama dengan sidebar) sehingga tidak ada tautan mati. Akun pemilik-saja melihat Tagihan, Riwayat bayar, Notifikasi. |
+| Pengumuman terbaru (h2) | 5 terbaru: kategori (teks), penanda "Disematkan" (ikon + teks), tanggal relatif + absolut, tautan ke detail, tombol "Lihat semua pengumuman" | Komponen `ResidentAnnouncementsWidget`. |
+| Grafik (h2, kartu h3) | "Riwayat iuran 12 bulan" (batang bertumpuk: Lunas polos, Diverifikasi bergaris, Belum dibayar bertitik) dan "Kas lingkungan" (pemasukan polos vs pengeluaran bergaris, 6 bulan) | Selalu `ChartCard` + `CHART_COLORS`: kalimat ringkasan ("Saldo kas lingkungan Rp …"), tombol "Lihat sebagai tabel", pola isian selain warna, label sumbu 14px. Dimuat malas (`React.lazy`) agar recharts tidak masuk bundel awal. Kas lingkungan tidak memuat nama pembayar. Grafik kas hanya untuk peran `warga` (RPC `get_cash_summary`). |
+| Agenda dan suara warga (h2) | 3 kegiatan terdekat dalam 7 hari (tautan RSVP bila `rsvp_enabled`), banner voting terbuka bila rumah ini masih bisa memilih, blok security bertugas + nomor pos + banner Android | Banner voting hanya untuk warga berumah (RPC `my_vote_status`). |
+
+Tata letak: satu kolom di HP; dari `lg`, hero/ringkasan/akses cepat selebar penuh lalu dua kolom (grafik kiri, pengumuman + agenda kanan). Urutan DOM mengikuti urutan HP (pengumuman, grafik, agenda). Setiap widget hanya meminta data bila halaman tujuannya boleh dibuka akun itu (`filterNav(RESIDENT_NAV, 'warga', claims)`), jadi akun pemilik-saja atau warga tanpa rumah tidak memicu galat RLS. Gerak transisi dimatikan saat `prefers-reduced-motion`; grafik tidak beranimasi.
+
+### 11.4 Dasbor Pengurus (`src/features/home/AdminHomePage.tsx`)
+
+Dasbor `/admin` mengikuti peran: tiap widget hanya muncul bila peran itu boleh membaca sumber datanya (`getDashboardAccess` di `adminDashboardModel.ts`, mengikuti aturan RPC/RLS), jadi tidak ada panggilan yang berakhir "forbidden". `h1` tetap "Dasbor Pengurus".
+
+| Bagian | Isi | Catatan |
+|---|---|---|
+| Header | `h1` + sapaan nama, tanggal (Asia/Jakarta), nama perumahan | Sapaan/nama perumahan muncul setelah profil termuat. `ketua_rt` tanpa peran seluruh-perumahan melihat catatan "dibatasi pada RT yang Anda pimpin". |
+| Ringkasan (`StatGrid`, h2 tersembunyi) | Maks. 8 angka per peran (`selectKpis`): kepatuhan IPL + selisih bulan lalu, terkumpul vs target, total tunggakan, saldo kas, pembayaran/keluarga menunggu verifikasi, tiket terbuka, laporan baru, alarm panic aktif, tamu di dalam, security bertugas, draf pengumuman, kegiatan/rapat mendatang | Bendahara: keuangan. Sekretaris: komunitas. Koordinator security: keamanan. Gagal muat tampil "–" + teks, bukan nol. |
+| Grafik (h2 tersembunyi, kartu h3) | Tren kepatuhan 12 bulan + terkumpul, kas masuk/keluar 6 bulan, status tagihan bulan ini, blok dengan rumah belum lunas terbanyak (5), penduduk per RT, kelompok usia (donat), laporan per status, tiket per status | Selalu `ChartCard` + `CHART_COLORS`: kalimat ringkasan, "Lihat sebagai tabel", pola isian selain warna, label sumbu 14px, label nilai langsung pada batang. Kartu grafik yang datanya tidak boleh dibaca peran itu tidak dirender. Skeleton saat memuat, tombol "Coba lagi" saat gagal, "Belum ada data." bila kosong. Dimuat malas (`React.lazy`, chunk `AdminDashboardCharts`) sehingga recharts di luar bundel awal. |
+| Perlu tindakan (h2, kartu h3) | Antrean keluarga, pembayaran, pengeluaran, draf pengumuman dengan hitungan besar dan tombol aksi | Judul dan label tombol sama dengan sebelumnya (dipakai e2e). |
+| Akses cepat (h2) | Hingga 8 ubin 2 kolom, tinggi ≥ 56px, ikon + label | Daftar prioritas tetap per peran (`QUICK_ACCESS_BY_ROLE`), disaring `filterNav` + penolakan halaman perumahan. |
+| Pengumuman terbaru (`DataPanel`, h2) | 5 terbit terbaru: judul, kategori, tanggal relatif + absolut, penanda "Disematkan"; tombol "Buat pengumuman" untuk peran yang boleh membuat | |
+| Agenda (`DataPanel`, h2) | 5 rapat/kegiatan terdekat (gabungan, urut waktu), + `MyMeetingActions` di bawah header | Kegiatan hanya untuk peran yang boleh membuka `/admin/kegiatan`. |
+
+Tata letak: satu kolom di bawah `xl`; urutan HP: ringkasan, perlu tindakan, akses cepat, grafik, pengumuman, agenda. Di `xl`: grid 12 kolom, grafik 8 kolom di kiri (2 kartu per baris, tren selebar 2 kartu), kolom samping 4 kolom (antrean, akses cepat, kepatuhan, pengumuman, agenda). `DataPanel` menerima `headingId` agar panel menjadi landmark bernama. Data diambil paralel lewat TanStack Query (`staleTime` 60 dtk); satu RPC `get_admin_dashboard_summary` mengganti banyak hitungan per tabel.

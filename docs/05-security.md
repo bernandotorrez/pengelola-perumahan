@@ -184,6 +184,8 @@ $$ select exists (select 1 from public.user_roles
 | Panic | L + tutup | L + tutup | Terima (RT) | — | — | L + tutup | Terima + tangani |
 | Pengumuman | K | K | K (audiens RT) | — | K | K (kategori keamanan) | L |
 | Jadwal security | L | L | — | — | — | K | Ls + absen + tukar |
+
+*Dasbor `/admin`:* angka dan grafiknya hanya memanggil sumber yang boleh dibaca peran itu (`get_compliance_dashboard`, `get_cash_summary`, `get_population_stats`, `get_admin_dashboard_summary`, tabel antrean lewat RLS). `get_admin_dashboard_summary` (security definer, hanya hitungan, tanpa PII) mengembalikan `null` untuk bagian yang tidak boleh dibaca pemanggil; laporan dan panic memerlukan `aal2`. Menyembunyikan widget di klien hanya merapikan tampilan, bukan perlindungan data.
 | Rapat pengurus | K | K | L/RSVP | L/RSVP | K | L/RSVP | — |
 | Kegiatan warga | K | K | K (RT) | — | K | — | L |
 | Tamu | L | L | L (RT) | — | — | L | K (check-in/out) |
