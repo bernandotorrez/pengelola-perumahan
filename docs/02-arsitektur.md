@@ -136,7 +136,7 @@ flowchart LR
 
 ## 5. Peta Rute
 
-Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-first, responsif), `/security` = mode security (mobile, tombol besar), rute publik tanpa login.
+Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-first, responsif), `/security` = mode security (mobile, tombol besar), `/platform` = konsol platform (D41, hanya di host tanpa perumahan), rute publik tanpa login.
 
 | Rute | Layar | Peran |
 |---|---|---|
@@ -166,10 +166,29 @@ Prefiks: `/` = area warga (mobile-first), `/admin` = area pengurus (desktop-firs
 | `/admin/kas`, `/admin/kas/transaksi`, `/admin/kas/laporan`, `/admin/kepatuhan` | F02/F13 | |
 | `/admin/pengumuman`, `/admin/kegiatan`, `/admin/rapat`, `/admin/laporan`, `/admin/aset`, `/admin/umkm`, `/admin/voting`, `/admin/cctv`, `/admin/security/jadwal`, `/admin/tamu`, `/admin/panic`, `/admin/maintenance` (+ `/:id`), `/admin/fasilitas`, `/admin/vendor` (+ `/:id`), `/admin/dokumen` | | sesuai matriks |
 | `/admin/pengaturan`, `/admin/pengaturan/peran`, `/admin/audit` | | super_admin |
+| `/platform` | Konsol platform: daftar perumahan, buat, (non)aktifkan, undang Admin Sistem pertama, salin tautan | admin platform (aal2) |
+| `/platform/mfa` | Pendaftaran MFA admin platform (tingkat atas, tanpa estate) | admin platform |
 | `/g/$token` | Kartu QR tamu publik | publik |
 | `/verifikasi/kuitansi/$code` | Verifikasi kuitansi publik | publik |
 
 **Route guard:** `beforeLoad` di layout `_warga`, `_admin`, `_security` memeriksa sesi + klaim peran + `aal` (untuk `_admin`). Gagal → redirect ke `/masuk` atau layar 403 yang ramah.
+
+**Konsol platform (T5.04):** `/platform` adalah rute tingkat atas, **bukan** di bawah `_warga`/`_admin`, karena akun admin platform tidak punya `estate_id` (guard perumahan akan melempar ke `/daftar/kode`). `beforeLoad` di `src/routes/platform.tsx` memakai `resolvePlatformGuard` (`src/features/platform/guard.ts`): sesi → RPC `is_platform_admin()` → `aal2`. Belum ada faktor MFA → `/platform/mfa` (rute `platform_.mfa`, di luar layout `/platform`, memakai `MfaEnroll`; `/akun/keamanan/mfa` butuh perumahan sehingga tidak dipakai); faktor ada tetapi sesi `aal1` → `/mfa-verifikasi?redirect=`; bukan admin platform → `/403`. Cangkangnya `DashboardShell area="platform"` (satu grup "Perumahan", tanpa tombol panic, notifikasi, atau tautan perumahan, dan tidak membaca tabel `profiles`). Halamannya hanya memanggil RPC `platform_*` dan Edge Function `platform-invite-admin`; tidak pernah membaca tabel domain.
+
+### 5.1 Resolver tenant (D41)
+`src/lib/tenant.ts` (fungsi murni, diuji di `tenant.test.ts`) menentukan slug perumahan dari host:
+
+| Host | Hasil |
+|---|---|
+| `satupagar.web.id`, `www.`, `app.` (basis dari `VITE_BASE_DOMAIN`) | tanpa tenant (host platform) |
+| `<slug>.satupagar.web.id` | `<slug>` (satu tingkat saja, bentuk label DNS) |
+| `<slug>.localhost` | `<slug>` (dev/e2e) |
+| `localhost`, `127.0.0.1`, IP lain | `?estate=<slug>` (diingat per tab di `sessionStorage`), lalu `VITE_DEFAULT_ESTATE_SLUG`, selain itu **tanpa tenant** |
+| host lain (pratinjau, bertingkat) | tanpa tenant |
+
+Tanpa tenant, aplikasi berperilaku persis seperti sebelumnya (e2e di `127.0.0.1:4173` tidak berubah). `TenantProvider` (`src/features/tenant/`) memanggil RPC publik `get_estate_public(slug)` (react-query, `staleTime` 10 menit) dan menghasilkan status `none | loading | found | not_found | inactive | error`; `TenantGate` di `providers.tsx` mengganti seluruh aplikasi dengan layar "Perumahan tidak ditemukan" / "Perumahan sedang dinonaktifkan" / gagal-muat (tetap `main#main`, `h1`, skip link). `AuthLayout` dan halaman masuk/daftar/lupa sandi/undangan menampilkan nama perumahan (`SatuPagar · <nama>`) bila ada tenant. Subdomain hanya alamat, **bukan** batas keamanan: isolasi tetap `estate_id` + RLS.
+
+`EstateMismatchGate` (di `__root.tsx`) memanggil `get_my_estate_slug()` setelah login. Bila akun milik perumahan lain (atau berada di host platform pada domain sungguhan namun punya perumahan) dan bukan admin platform, halaman diganti pemberitahuan "Akun ini terdaftar di Perumahan <slug>" dengan tombol ke alamat perumahannya (`<protocol>//<slug>.<basis><port><path>`; sesi per origin sehingga harus masuk lagi di sana) dan tombol keluar. Hanya slug milik sendiri yang ditampilkan. Di host `localhost`/IP tanpa tenant tidak melakukan apa-apa.
 
 ## 6. Konvensi Kode
 
@@ -288,9 +307,12 @@ Factories data uji di `src/test/factories.ts` dan `supabase/tests/_helpers.sql` 
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | frontend | tidak (anon key publik) |
 | `VITE_FIREBASE_*` (config web + `VAPID_KEY`) | frontend | tidak |
 | `VITE_SENTRY_DSN`, `VITE_APP_ENV` | frontend | tidak |
+| `VITE_BASE_DOMAIN` (default `satupagar.web.id`) | frontend | tidak |
+| `VITE_DEFAULT_ESTATE_SLUG` (opsional; hanya untuk host `localhost`/IP) | frontend | tidak |
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions (otomatis) | **ya** |
 | `FCM_SERVICE_ACCOUNT_JSON` | Edge Functions secret | **ya** |
-| `PUBLIC_SITE_URL` | Edge Functions | tidak |
+| `PUBLIC_BASE_DOMAIN` (mis. `satupagar.web.id`) | Edge Functions | tidak |
+| `PUBLIC_SITE_URL` (cadangan satu-origin: staging/lokal) | Edge Functions | tidak |
 | `MIDTRANS_SERVER_KEY` / `XENDIT_*` (Fase 5) | Edge Functions secret | **ya** |
 | Kunci enkripsi NIK `identity_encryption_key`, `identity_hmac_key` | **Supabase Vault** (bukan env) | **ya** |
 | Secret internal cron→function `INTERNAL_FUNCTION_SECRET` | Vault + Edge Function secret | **ya** |

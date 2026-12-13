@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { useTenantName } from '@/features/tenant/TenantProvider';
 import { acceptHouseholdMemberInvite } from '@/features/family/api';
 import { toAppError } from '@/lib/errors';
 
@@ -18,6 +19,7 @@ function AcceptHouseholdInvitePage() {
   const { token } = Route.useParams();
   const { t } = useTranslation();
   const { session, refresh } = useAuth();
+  const estateName = useTenantName();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -41,7 +43,7 @@ function AcceptHouseholdInvitePage() {
     <main id="main" className="mx-auto max-w-md px-4 py-8">
       <PageHeader
         title="Undangan Anggota Keluarga"
-        subtitle="Gabungkan akun Anda ke data keluarga Perumahan KIR 2."
+        subtitle={`Gabungkan akun Anda ke data keluarga ${estateName ?? 'Perumahan KIR 2'}.`}
       />
       <Card>
         <CardContent className="space-y-4 pt-6">

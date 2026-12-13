@@ -18,12 +18,14 @@
 | T10 | Unggahan berbahaya (file berisi skrip, ukuran raksasa) | Storage, pengguna lain | Allowlist MIME + ekstensi, batas ukuran bucket, kompres ulang gambar di klien, unduh via `Content-Disposition: attachment` untuk non-gambar |
 | T11 | Bendahara curang (setujui tanpa uang masuk / hapus transaksi) | Kas | Tidak ada DELETE, void wajib alasan, tutup buku, persetujuan ketua_rw untuk pengeluaran besar & pembebasan tagihan, audit log, laporan terbuka untuk warga |
 | T12 | Kebocoran `service_role` key | Semua | Hanya di secret Edge Functions; rotasi bila curiga; secret scanning di CI |
+| T13 | Operator platform (atau akunnya yang dibajak) melihat data warga atau keuangan perumahan lain | Semua data semua perumahan | Peran `platform_admin` terpisah dari peran perumahan, tanpa `estate_id` di JWT, hanya RPC agregat, MFA `aal2`, audit; dibuktikan pgTAP 079 (§3.4) |
+| T14 | Admin perumahan mengubah slug/zona waktu perumahannya, atau perumahan lain membajak subdomain | Subdomain, jadwal cron | `UPDATE` pada `estates` hanya untuk kolom `name, address, city, logo_path`; slug dicek DNS-safe dan kata cadangan (`www, app, admin, api, platform, mail, static, assets, auth, supabase`) oleh constraint `estates_slug_not_reserved` |
 
 ## 2. Autentikasi
 
 - Supabase Auth email + password; konfirmasi email wajib.
 - Kebijakan password: min 8 karakter, leaked-password protection ON, tanpa aturan komposisi aneh (sesuai NIST 800-63B). Boleh tempel & password manager.
-- **MFA TOTP**: wajib untuk akun yang punya peran apa pun selain warga/security (`super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security`). Security dianjurkan (opsional) karena berganti perangkat di pos — perangkat security dikunci PIN/biometrik Android.
+- **MFA TOTP**: wajib untuk akun yang punya peran apa pun selain warga/security (`super_admin, ketua_rw, ketua_rt, bendahara, sekretaris, koordinator_security`) **dan untuk admin platform** (setiap RPC `platform_*` menolak sesi `aal1`). Security dianjurkan (opsional) karena berganti perangkat di pos — perangkat security dikunci PIN/biometrik Android.
 - Sesi: JWT 1 jam (default), refresh token rotation ON, reuse interval 10 s. Area admin: logout otomatis setelah 30 menit tanpa aktivitas (peringatan 2 menit sebelumnya).
 - Rate limit auth Supabase: default + CAPTCHA **tidak** dipakai (aksesibilitas); gantinya rate limit IP pada Edge Function `invite-redeem`.
 - **Akun staf non-warga** (security outsourcing, pengurus yang tidak tinggal di perumahan): tidak memakai kode rumah. super_admin (aal2) membuat **undangan staf** lewat Edge Function `invite-staff` (`auth.admin.inviteUserByEmail` → set `profiles.estate_id` + `user_roles`). Staf tidak mendapat peran `warga`.
@@ -107,6 +109,29 @@ $$ select exists (select 1 from public.user_roles
 ### 3.3 Kebaruan Klaim
 - Klaim JWT bisa usang ≤ 1 jam setelah peran dicabut. Mitigasi: (a) trigger `bump_claims_version` + Realtime/notifikasi memaksa klien `refreshSession()`; (b) **semua RPC yang memindahkan uang, membuka NIK, mengubah peran, menyetujui pembayaran, memverifikasi KK** memakai pemeriksaan *fresh* (`private.has_role_fresh`, `private.is_rt_head_of_fresh`) — bukan klaim JWT; (c) pencabutan peran oleh super_admin juga memanggil `auth.admin.signOut(user_id, 'others')` lewat Edge Function bila darurat.
 
+### 3.4 Peran Platform (D41) dan Perumahan Nonaktif (D42)
+
+`platform_admin` bukan `app_role` dan bukan baris `user_roles`. Ia adalah anggota tabel `public.platform_admins (user_id, created_at, created_by)`:
+
+- **Tabel tertutup untuk API.** RLS aktif + `force`, **tanpa policy**, tanpa grant ke `anon`/`authenticated`. Keanggotaan dikelola pemilik platform lewat `scripts/bootstrap-platform-admin.ts` (psql sebagai pemilik database) dan dibaca lewat `public.is_platform_admin()` (security definer, hanya `authenticated`). Trigger `platform_admins_guard` menolak akun yang sudah punya `profiles.estate_id` atau peran perumahan aktif (`platform.admin_has_estate`).
+- **Tanpa `estate_id` di JWT.** Custom access token hook mengosongkan `estate_id` dan `roles` bagi anggota `platform_admins` (juga bila profilnya masih menyebut perumahan). Karena setiap policy domain memfilter `estate_id = private.estate_id()`, tidak ada policy yang cocok: admin platform membaca **nol baris** dari `residents`, `households`, `bills`, `payments`, `cash_transactions`, `documents`, `user_roles`, `units`, `profiles` orang lain, `audit_logs` — termasuk bila profilnya sengaja diarahkan ke sebuah perumahan (pgTAP 079).
+- **Satu-satunya jalur data adalah RPC**, semuanya `security definer`, memakai `private.require_platform_admin()` (anggota *segar* di tabel + `aal2`; error `42501` `common.forbidden` atau `auth.mfa_required`) dan menulis `audit_logs` (`rpc:platform_*`, `actor_id` = admin platform; tanpa email di `new_data`):
+
+| RPC | Fungsi | Yang dikembalikan |
+|---|---|---|
+| `platform_list_estates()` | daftar perumahan | `id, slug, name, city, timezone, is_active, created_at, units_count, active_households_count` — hanya jumlah |
+| `platform_create_estate(p_slug, p_name, p_city, p_timezone)` | buat perumahan + isi awal (`private.seed_estate_defaults`) | ringkasan perumahan; menolak slug tidak valid/kata cadangan/ganda |
+| `platform_set_estate_active(p_estate_id, p_active)` | (non)aktifkan | status baru; menaikkan `claims_version` profil perumahan itu |
+| `platform_grant_first_admin(p_estate_id, p_user_id)` | mengangkat `super_admin` **pertama** | `granted` true/false; menolak bila perumahan sudah punya Admin Sistem aktif, akun milik perumahan lain, akun anonim/terhapus/dibanned, atau akun admin platform |
+
+- Admin platform **tidak** dapat memberi dirinya peran perumahan (`platform.admin_cannot_be_estate_admin`), dan Admin Sistem berikutnya ditambah oleh Admin Sistem perumahan itu sendiri lewat `grant_role`.
+- Edge Function `platform-invite-admin` (JWT admin platform, `aal2` diperiksa dua kali: klaim sebelum membuat akun, RPC di dalam transaksi) memakai service role **hanya** untuk mengirim undangan; pengangkatan dijalankan sebagai pemanggil.
+- **Batas yang jujur:** pemegang `service_role`/superuser database tetap dapat membaca semuanya; admin platform yang dibajak dan lolos MFA dapat membuat perumahan kosong, menonaktifkan perumahan (gangguan layanan, bukan kebocoran data), dan mengangkat Admin Sistem pertama pada perumahan **yang belum punya** Admin Sistem dari akun yang belum terikat perumahan mana pun. Pemantauan: baris `rpc:platform_*` di `audit_logs`.
+
+**Perumahan nonaktif (D42).** Hook tidak memberi `estate_id`/`roles` bagi pengguna perumahan dengan `is_active = false` dan menambahkan klaim `estate_inactive: true`. `get_estate_public(slug)` (anon + authenticated) hanya mengembalikan `{slug, name, city, is_active}` atau `null` (slug divalidasi ketat; tabel `estates` tetap tertutup untuk `anon`). `get_my_estate_slug()` memberi slug perumahan pemanggil (jatuh ke `profiles.estate_id` bila klaim kosong) agar UI dapat mengarahkan pengguna ke subdomain yang benar.
+
+**Subdomain bukan batas keamanan.** Frontend menurunkan perumahan dari host (`<slug>.satupagar.web.id`), tetapi hak akses selalu dari JWT. Pengguna yang membuka subdomain perumahan lain tidak mendapat data apa pun karena `estate_id` di JWT-nya berbeda; UI mengarahkannya ke subdomainnya sendiri.
+
 ## 4. Row Level Security per Tabel
 
 Aturan umum:
@@ -117,7 +142,8 @@ Aturan umum:
 
 | Tabel | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| estates | `id = private.estate_id()` | — | super_admin & `id = E` | — |
+| estates | `id = private.estate_id()` | — (RPC `platform_create_estate`) | super_admin & `id = E`, **hanya kolom `name, address, city, logo_path`** (slug, short_code, timezone, `is_active` hanya platform); biasanya lewat RPC `update_estate_contact` | — |
+| platform_admins | — (tanpa policy; hanya `is_platform_admin()`) | skrip bootstrap (pemilik database) | — | — |
 | estate_settings | E | — | super_admin (semua kolom), bendahara (kolom keuangan via RPC `update_finance_settings`) | — |
 | rts, blocks | E | super_admin | super_admin | — |
 | units | E and (BOARD or ROLE(security) or MY_UNIT(id)) | super_admin | super_admin; ketua_rt (RT_SCOPE(rt_id)) kolom `occupancy_status, notes` via RPC | — |
@@ -134,7 +160,7 @@ Aturan umum:
 | audit_logs | E and (super_admin or ketua_rw) | trigger | — | — |
 | sensitive_access_logs | E and (super_admin or ketua_rw or actor_id = auth.uid()) | RPC | — | — |
 | data_export_logs | E and super_admin and aal2 (peran fresh) | RPC `log_data_export` (peran pengurus) | — | — (trigger menolak) |
-| job_runs | super_admin | sistem | sistem | — |
+| job_runs | E and super_admin (hanya baris `estate_id` perumahan sendiri; baris job global tidak terlihat oleh admin perumahan) | sistem | sistem | — (retensi 90 hari lewat job `job_runs_retention`) |
 | app_config | semua authenticated | — | — (service role) | — |
 | cash_accounts | E and (BOARD or account `is_payment_destination`) | bendahara (aal2) | bendahara (aal2) | — |
 | cash_categories | E | bendahara | bendahara (non-system) | — |

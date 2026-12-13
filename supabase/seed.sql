@@ -1,5 +1,5 @@
 -- Local development seed ONLY (never used in staging/production).
--- Credentials: *@kir2.test / Password123!
+-- Credentials: *@kir2.test / Password123!, platform@satupagar.test / Password123! (platform admin, estate-less)
 
 do $$
 declare
@@ -248,4 +248,50 @@ begin
     (v_estate_id, 'Kontrak Vendor', 'contracts', 'board', 7),
     (v_estate_id, 'Lainnya', 'other', 'board', 8)
   on conflict (estate_id, system_code) where system_code is not null do nothing;
+end $$;
+
+-- Multi-estate dev fixtures (T5.04). DEV ONLY, like everything in this file.
+--   * 'demo' estate: slug demo (http://demo.localhost:5173), no units and no residents, only the defaults every new
+--     estate gets (settings, cash categories, document folders). It exists so cross-estate behaviour (subdomain
+--     routing, "estate inactive", platform console) can be exercised without touching the 60-unit KIR 2 data.
+--   * platform@satupagar.test: platform administrator. Estate-less on purpose (no profile estate, no roles); it
+--     can use the platform console only. Its MFA factor must be enrolled before platform actions (aal2).
+do $$
+declare
+  v_demo uuid := '00000000-0000-0000-0000-000000000002';
+  v_platform uuid := '22222222-2222-2222-2222-222222222201';
+begin
+  insert into public.estates (id, name, slug, short_code, address, city, timezone)
+  values (v_demo, 'Perumahan Demo', 'demo', 'DEMO', 'Jl. Contoh No. 1', 'Jakarta', 'Asia/Jakarta')
+  on conflict (id) do nothing;
+  perform private.seed_estate_defaults(v_demo);
+
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
+    email_change_token_current, phone_change, phone_change_token, reauthentication_token,
+    created_at, updated_at
+  ) values (
+    '00000000-0000-0000-0000-000000000000', v_platform, 'authenticated', 'authenticated',
+    'platform@satupagar.test', extensions.crypt('Password123!', extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    jsonb_build_object('full_name', 'Admin Platform'),
+    '', '', '', '', '', '', '', '',
+    now(), now()
+  ) on conflict (id) do nothing;
+
+  insert into auth.identities (
+    id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at
+  ) values (
+    gen_random_uuid(), v_platform,
+    jsonb_build_object('sub', v_platform::text, 'email', 'platform@satupagar.test'),
+    'email', v_platform::text, now(), now(), now()
+  ) on conflict do nothing;
+
+  update public.profiles
+  set privacy_consent_version = '2026-12-v1', privacy_consent_at = now()
+  where id = v_platform;
+
+  insert into public.platform_admins (user_id) values (v_platform) on conflict do nothing;
 end $$;

@@ -187,11 +187,17 @@
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
     "site_url": "http://127.0.0.1:4173",
+    // Every estate runs on its own subdomain (T5.04). The "*.localhost" entries allow local subdomain testing
+    // (http://kir2.localhost:5173, http://demo.localhost:4173; browsers resolve *.localhost to loopback).
+    // Hosted projects set "https://*.satupagar.web.id/**" (plus the apex) in the dashboard under Authentication >
+    // URL Configuration; see docs/runbooks/setup-lingkungan.md.
     "additional_redirect_urls": [
       "http://127.0.0.1:4173/**",
       "http://127.0.0.1:5173/**",
       "http://localhost:4173/**",
-      "http://localhost:5173/**"
+      "http://localhost:5173/**",
+      "http://*.localhost:4173/**",
+      "http://*.localhost:5173/**"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -474,6 +480,11 @@
 
   "functions": {
     "invite-staff": {
+      "verify_jwt": true
+    },
+    // Platform console (T5.04): the gateway verifies the JWT; the function and the RPC it calls require a
+    // platform admin with an aal2 session.
+    "platform-invite-admin": {
       "verify_jwt": true
     },
     "receipt-verify-public": {

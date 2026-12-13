@@ -7,11 +7,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { useTenantName } from '@/features/tenant/TenantProvider';
 import { supabase } from '@/lib/supabase';
 import { PRIVACY_POLICY_VERSION, signUpSchema } from '../schemas';
 
 export function SignUpForm() {
   const { t } = useTranslation();
+  const estateName = useTenantName();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -154,7 +156,7 @@ export function SignUpForm() {
             aria-describedby={fieldErrors.consent ? 'consent-error' : undefined}
           />
           <label htmlFor="consent" className="text-sm leading-relaxed text-text">
-            Saya menyetujui Pengurus Perumahan KIR 2 memproses data saya dan keluarga saya sesuai{' '}
+            Saya menyetujui Pengurus {estateName ?? 'Perumahan KIR 2'} memproses data saya dan keluarga saya sesuai{' '}
             <Link to="/kebijakan-privasi" className="font-semibold text-action underline">
               Kebijakan Privasi
             </Link>{' '}

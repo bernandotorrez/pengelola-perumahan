@@ -142,8 +142,23 @@ create table public.estates (
   city text,
   timezone text not null default 'Asia/Jakarta',
   logo_path text,
+  is_active boolean not null default true,            -- D42: false = pengguna tanpa estate_id di JWT
+  deactivated_at timestamptz,                         -- diisi/dikosongkan trigger private.estates_active_sync
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint estates_slug_not_reserved check (slug <> all (private.reserved_estate_slugs()))
+  -- reserved: www, app, admin, api, platform, mail, static, assets, auth, supabase (label DNS apex, D41)
+);
+-- slug = subdomain (`<slug>.satupagar.web.id`). grant update hanya (name, address, city, logo_path) ke authenticated;
+-- slug/short_code/timezone/is_active diubah lewat RPC platform atau pemilik database.
+
+-- Admin platform (D41): satu-satunya tabel tanpa estate_id (pengecualian aturan 4). RLS aktif + force, TANPA policy,
+-- tanpa grant API. Dibaca lewat public.is_platform_admin(); diisi skrip bootstrap. Trigger platform_admins_guard menolak
+-- akun yang punya estate/peran perumahan.
+create table public.platform_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  created_by uuid references auth.users(id)
 );
 
 create table public.estate_settings (
@@ -495,6 +510,10 @@ create table public.job_runs (
   error text
 );
 create index job_runs_name_time_idx on public.job_runs (job_name, started_at desc);
+create index job_runs_estate_time_idx on public.job_runs (estate_id, started_at desc) where estate_id is not null;
+-- Kegagalan satu perumahan/baris dalam job lintas-perumahan dicatat sebagai baris `failed` dengan estate_id
+-- (private.log_estate_job_failure, maks 1 baris per job+perumahan+pesan per 30 menit). RLS: super_admin membaca baris
+-- perumahannya sendiri saja. Retensi 90 hari (job_runs_retention).
 
 create table public.app_config (            -- konfigurasi global (bukan per estate)
   key text primary key,                     -- 'min_android_version_code', 'latest_android_version'
@@ -1703,13 +1722,13 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 
 ## 21. Data Seed Wajib (production)
 
-1. `estates` KIR 2 + `estate_settings`.
+1. `estates` KIR 2 + `estate_settings`. Perumahan baru: RPC `platform_create_estate` atau `scripts/seed-estate.sql`; keduanya memanggil `private.seed_estate_defaults(estate_id)` (settings, 17 kategori kas sistem, 8 folder dokumen; trigger `estates` menambah Pos Utama dan shift Pagi/Siang/Malam) sehingga hasilnya identik. Tarif IPL, rekening kas, dan struktur RT/blok/rumah diisi pengurus perumahan itu sendiri.
 2. `rts`, `blocks`, `units` (impor dari CSV pengurus: `rt,block,number,occupancy_status`) melalui menu Struktur & Rumah oleh super_admin dengan MFA.
 3. `cash_categories` default (lihat PRD BR02.2) dengan `code` sistem: in: `ipl`, `levy`, `asset_rental`, `unit_deposit_in` (titipan/kelebihan bayar warga), `transfer_in`, `donation`, `other_in`; out: `unit_deposit_out` (pemakaian titipan, reklasifikasi), `transfer_out`, `security_salary`, `cleaning`, `utilities`, `maintenance`, `events`, `admin`, `social`, `other_out`. Kategori ber-`code` sistem tidak bisa dihapus/diubah warga.
 4. `shift_templates` Pagi/Siang/Malam; `security_posts` Pos Utama.
 5. `document_folders` default dengan `system_code`.
 6. `billing_rates` awal (nominal dari bendahara).
-7. Akun super_admin pertama dibuat lewat script `scripts/bootstrap-admin.ts`.
+7. Akun super_admin pertama dibuat lewat script `scripts/bootstrap-admin.ts` (perumahan pertama) atau, untuk perumahan lain, lewat Edge Function `platform-invite-admin`. Admin platform pertama: `scripts/bootstrap-platform-admin.ts`.
 
 ## 22. Retensi Data
 

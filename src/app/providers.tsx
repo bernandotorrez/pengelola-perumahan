@@ -7,6 +7,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import type { AuthState } from '@/features/auth/types';
 import { AuthProvider } from '@/features/auth/useAuth';
 import { AppearanceProvider } from '@/features/settings/appearance/useAppearance';
+import { TenantGate } from '@/features/tenant/TenantGate';
+import { TenantProvider } from '@/features/tenant/TenantProvider';
 import { queryClient } from './queryClient';
 import { router } from './router';
 
@@ -23,15 +25,19 @@ export function Providers() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider onAuthChange={handleAuthChange}>
-        <AppearanceProvider>
-          <TooltipProvider>
-            <RouterProvider router={router} />
-            <Toaster />
-            <PwaUpdatePrompt />
-          </TooltipProvider>
-        </AppearanceProvider>
-      </AuthProvider>
+      <TenantProvider>
+        <TenantGate>
+          <AuthProvider onAuthChange={handleAuthChange}>
+            <AppearanceProvider>
+              <TooltipProvider>
+                <RouterProvider router={router} />
+                <Toaster />
+                <PwaUpdatePrompt />
+              </TooltipProvider>
+            </AppearanceProvider>
+          </AuthProvider>
+        </TenantGate>
+      </TenantProvider>
     </QueryClientProvider>
   );
 }

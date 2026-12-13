@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { estateLink, isLocalGateway, siteConfig } from '../_shared/site.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,13 +19,7 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: 'roles.invite_failed' }, 500);
   }
 
-  const gateway = new URL(supabaseUrl);
-  const local =
-    gateway.hostname === 'kong' ||
-    gateway.hostname === '127.0.0.1' ||
-    gateway.hostname.startsWith('supabase_kong_');
-  const siteUrl = Deno.env.get('PUBLIC_SITE_URL') ?? (local ? 'http://127.0.0.1:4173' : '');
-  if (!siteUrl) return jsonResponse({ error: 'roles.invite_failed' }, 500);
+  const config = siteConfig((name) => Deno.env.get(name), { local: isLocalGateway(supabaseUrl) });
 
   const body: unknown = await request.json().catch(() => null);
   if (
@@ -43,6 +38,10 @@ Deno.serve(async (request: Request) => {
     auth,
     global: { headers: { Authorization: authorization } },
   });
+  // The invitee joins the inviter's estate, so the link opens on that estate's own subdomain.
+  const { data: slug } = await caller.rpc('get_my_estate_slug');
+  const redirectTo = typeof slug === 'string' ? estateLink(slug, '/atur-sandi', config) : null;
+
   const { data: nonce, error } = await caller.rpc('prepare_staff_invite', {
     p_email: email,
     p_full_name: body.full_name,
@@ -60,9 +59,11 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: 'roles.invite_failed' }, 500);
   }
 
+  if (!redirectTo) return jsonResponse({ error: 'roles.invite_failed' }, 500);
+
   const admin = createClient(supabaseUrl, serviceKey, { auth });
   const { data, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: new URL('/atur-sandi', siteUrl).href,
+    redirectTo,
     data: { staff_invite_nonce: nonce, full_name: body.full_name.trim() },
   });
   if (inviteError?.code === 'email_exists')

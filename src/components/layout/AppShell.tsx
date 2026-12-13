@@ -40,3 +40,11 @@ export function AdminAppShell({
 export function SecurityAppShell({ children }: { children: ReactNode }) {
   return <DashboardShell area="security">{children}</DashboardShell>;
 }
+
+export function PlatformAppShell({ children }: { children: ReactNode }) {
+  return (
+    <DashboardShell area="platform" extras={<AdminIdleWatcher />}>
+      {children}
+    </DashboardShell>
+  );
+}

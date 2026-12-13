@@ -7,6 +7,8 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { supabase } from '@/lib/supabase';
+import { platformRedirectTarget } from '@/features/platform/guard';
+import { getIsPlatformAdmin } from '@/features/tenant/api';
 import { signInSchema } from '../schemas';
 import { refreshAuthSession } from '../session';
 
@@ -15,6 +17,14 @@ export function safeRedirectTarget(raw?: string): string {
     return '/';
   }
   return raw;
+}
+
+async function isPlatformAdminSafe(): Promise<boolean> {
+  try {
+    return await getIsPlatformAdmin();
+  } catch {
+    return false;
+  }
 }
 
 export function SignInForm({ redirectTo }: { redirectTo?: string }) {
@@ -63,6 +73,11 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       const target = safeRedirectTarget(redirectTo);
 
       if (!nextState.claims?.estate_id) {
+        // A platform admin has no estate by design (D41): send it to the console, not to the invite-code page.
+        if (await isPlatformAdminSafe()) {
+          await navigate({ to: platformRedirectTarget(redirectTo) });
+          return;
+        }
         await navigate({ to: '/daftar/kode' });
         return;
       }

@@ -154,7 +154,7 @@
 | T5.01 | Payment gateway (Midtrans/Xendit): pilih provider, `create-gateway-invoice`, `payment-webhook`, rekonsiliasi, biaya admin | Butuh badan hukum/rekening paguyuban untuk merchant |
 | T5.02 | CCTV live: server go2rtc/MediaMTX di pos (mini PC), `stream_url`, pemutar HLS/WebRTC, kontrol akses token | Butuh upload internet ≥ 2 Mbps/kamera |
 | T5.03 | Notifikasi WhatsApp (WhatsApp Business API via provider) untuk tagihan & tamu; OTP WhatsApp login | Biaya per pesan |
-| T5.04 | Console multi-perumahan (super-admin platform, onboarding estate baru) | Skema sudah siap |
+| T5.04 | Console multi-perumahan (super-admin platform, onboarding estate baru) | Backend selesai (D41/D42): `platform_admins`, RPC `platform_*`, Edge Function `platform-invite-admin`, subdomain per perumahan, isolasi cron; UI konsol `/platform` dan routing subdomain menyusul. Runbook: `runbooks/setup-lingkungan.md` bagian E |
 | T5.05 | Integrasi gerbang otomatis / ANPR | Studi kelayakan |
 
 ## 9. Matriks Ketergantungan Kritis

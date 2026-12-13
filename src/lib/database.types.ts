@@ -577,14 +577,14 @@ isOneToOne: true
                   ]
                 },"estates": {
                   Row: {
-                    "address": string | null,"city": string | null,"created_at": string,"id": string,"logo_path": string | null,"name": string,"short_code": string,"slug": string,"timezone": string,"updated_at": string
+                    "address": string | null,"city": string | null,"created_at": string,"deactivated_at": string | null,"id": string,"is_active": boolean,"logo_path": string | null,"name": string,"short_code": string,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name": string,"short_code": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name": string,"short_code": string,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"short_code"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name"?: string,"short_code"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1248,6 +1248,20 @@ isOneToOne: false
       referencedRelation: "units"
       referencedColumns: ["id"]
     }
+                  ]
+                },"platform_admins": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"poll_ballots": {
                   Row: {
@@ -2413,11 +2427,17 @@ isOneToOne: false
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
                            },
+"get_estate_public":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "get_event_rsvp_count":
 { Args: { "p_event_id": string }; Returns: number
                            },
 "get_finance_report_data":
 { Args: { "p_from"?: string,"p_period": string,"p_to"?: string }; Returns: Json
+                           },
+"get_my_estate_slug":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "get_on_duty_security":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2482,6 +2502,9 @@ isOneToOne: false
                            },
 "invite_to_meeting":
 { Args: { "p_event_id": string,"p_user_ids": (string)[] }; Returns: number
+                           },
+"is_platform_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
@@ -2641,6 +2664,23 @@ isOneToOne: false
                            },
 "open_poll":
 { Args: { "p_poll_id": string }; Returns: undefined
+                           },
+"platform_create_estate":
+{ Args: { "p_city"?: string,"p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: Json
+                           },
+"platform_find_user_by_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"platform_grant_first_admin":
+{ Args: { "p_estate_id": string,"p_user_id": string }; Returns: Json
+                           },
+"platform_list_estates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_households_count": number,"city": string,"created_at": string,"id": string,"is_active": boolean,"name": string,"slug": string,"timezone": string,"units_count": number
+            }[]
+                           },
+"platform_set_estate_active":
+{ Args: { "p_active": boolean,"p_estate_id": string }; Returns: Json
                            },
 "prepare_staff_invite":
 { Args: { "p_email": string,"p_full_name": string,"p_phone": string,"p_roles": Json }; Returns: string

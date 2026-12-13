@@ -56,7 +56,7 @@ export interface NavGroup {
   direct?: boolean;
 }
 
-export type NavArea = 'warga' | 'admin' | 'security';
+export type NavArea = 'warga' | 'admin' | 'security' | 'platform';
 
 const direct = (id: string, item: NavItem): NavGroup => ({
   id,
@@ -227,10 +227,16 @@ export const SECURITY_NAV: NavGroup[] = [
   direct('maintenance', { to: '/security/perawatan', labelKey: 'report_problem', icon: Wrench }),
 ];
 
+/** Platform console (D41): one group, no estate pages. Access is decided by the /platform route guard. */
+export const PLATFORM_NAV: NavGroup[] = [
+  direct('estates', { to: '/platform', labelKey: 'platform_estates', icon: Building2, exact: true }),
+];
+
 export const NAV_BY_AREA: Record<NavArea, NavGroup[]> = {
   admin: ADMIN_NAV,
   warga: RESIDENT_NAV,
   security: SECURITY_NAV,
+  platform: PLATFORM_NAV,
 };
 
 export interface ActiveNav {
@@ -339,6 +345,8 @@ const isOwnerOnly = (claims: AppClaims): boolean =>
 
 /** True when the account may see this menu item. */
 export function canSeeItem(item: NavItem, area: NavArea, claims: AppClaims | null | undefined): boolean {
+  // A platform admin has no estate role, so there is nothing to filter on; the route guard checks the account.
+  if (area === 'platform') return true;
   if (!claims) return false;
   if (area === 'admin') return !item.roles || hasAny(claims, item.roles);
   if (area === 'warga') {

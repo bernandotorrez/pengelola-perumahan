@@ -19,6 +19,7 @@ import { Route as LupaSandiRouteImport } from './routes/lupa-sandi'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as MenungguVerifikasiRouteImport } from './routes/menunggu-verifikasi'
 import { Route as MfaVerifikasiRouteImport } from './routes/mfa-verifikasi'
+import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as SyaratPenggunaanRouteImport } from './routes/syarat-penggunaan'
 import { Route as WargaIndexRouteImport } from './routes/_warga/index'
 import { Route as WargaCctvRouteImport } from './routes/_warga/cctv'
@@ -30,6 +31,8 @@ import { Route as DaftarKeluargaRouteImport } from './routes/daftar/keluarga'
 import { Route as DaftarKodeRouteImport } from './routes/daftar/kode'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
 import { Route as GTokenRouteImport } from './routes/g/$token'
+import { Route as PlatformIndexRouteImport } from './routes/platform/index'
+import { Route as PlatformMfaRouteImport } from './routes/platform_.mfa'
 import { Route as UndanganTokenRouteImport } from './routes/undangan/$token'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
 import { Route as AdminAdminAsetRouteImport } from './routes/_admin/admin/aset'
@@ -154,6 +157,11 @@ const MfaVerifikasiRoute = MfaVerifikasiRouteImport.update({
   path: '/mfa-verifikasi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SyaratPenggunaanRoute = SyaratPenggunaanRouteImport.update({
   id: '/syarat-penggunaan',
   path: '/syarat-penggunaan',
@@ -207,6 +215,16 @@ const DevUiRoute = DevUiRouteImport.update({
 const GTokenRoute = GTokenRouteImport.update({
   id: '/g/$token',
   path: '/g/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformIndexRoute = PlatformIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformMfaRoute = PlatformMfaRouteImport.update({
+  id: '/platform_/mfa',
+  path: '/platform/mfa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UndanganTokenRoute = UndanganTokenRouteImport.update({
@@ -609,6 +627,7 @@ export interface FileRoutesByFullPath {
   '/masuk': typeof MasukRoute
   '/menunggu-verifikasi': typeof MenungguVerifikasiRoute
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
+  '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
   '/cctv': typeof WargaCctvRoute
   '/dokumen': typeof WargaDokumenRoute
@@ -618,8 +637,10 @@ export interface FileRoutesByFullPath {
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
+  '/platform/mfa': typeof PlatformMfaRoute
   '/undangan/$token': typeof UndanganTokenRoute
   '/daftar/': typeof DaftarIndexRoute
+  '/platform/': typeof PlatformIndexRoute
   '/admin/aset': typeof AdminAdminAsetRoute
   '/admin/audit': typeof AdminAdminAuditRoute
   '/admin/cctv': typeof AdminAdminCctvRoute
@@ -714,8 +735,10 @@ export interface FileRoutesByTo {
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
+  '/platform/mfa': typeof PlatformMfaRoute
   '/undangan/$token': typeof UndanganTokenRoute
   '/daftar': typeof DaftarIndexRoute
+  '/platform': typeof PlatformIndexRoute
   '/admin/aset': typeof AdminAdminAsetRoute
   '/admin/audit': typeof AdminAdminAuditRoute
   '/admin/cctv': typeof AdminAdminCctvRoute
@@ -804,6 +827,7 @@ export interface FileRoutesById {
   '/masuk': typeof MasukRoute
   '/menunggu-verifikasi': typeof MenungguVerifikasiRoute
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
+  '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
   '/_warga/cctv': typeof WargaCctvRoute
   '/_warga/dokumen': typeof WargaDokumenRoute
@@ -813,9 +837,11 @@ export interface FileRoutesById {
   '/daftar/kode': typeof DaftarKodeRoute
   '/dev/ui': typeof DevUiRoute
   '/g/$token': typeof GTokenRoute
+  '/platform_/mfa': typeof PlatformMfaRoute
   '/undangan/$token': typeof UndanganTokenRoute
   '/_warga/': typeof WargaIndexRoute
   '/daftar/': typeof DaftarIndexRoute
+  '/platform/': typeof PlatformIndexRoute
   '/_admin/admin/aset': typeof AdminAdminAsetRoute
   '/_admin/admin/audit': typeof AdminAdminAuditRoute
   '/_admin/admin/cctv': typeof AdminAdminCctvRoute
@@ -903,6 +929,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/menunggu-verifikasi'
     | '/mfa-verifikasi'
+    | '/platform'
     | '/syarat-penggunaan'
     | '/cctv'
     | '/dokumen'
@@ -912,8 +939,10 @@ export interface FileRouteTypes {
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
+    | '/platform/mfa'
     | '/undangan/$token'
     | '/daftar/'
+    | '/platform/'
     | '/admin/aset'
     | '/admin/audit'
     | '/admin/cctv'
@@ -1008,8 +1037,10 @@ export interface FileRouteTypes {
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
+    | '/platform/mfa'
     | '/undangan/$token'
     | '/daftar'
+    | '/platform'
     | '/admin/aset'
     | '/admin/audit'
     | '/admin/cctv'
@@ -1097,6 +1128,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/menunggu-verifikasi'
     | '/mfa-verifikasi'
+    | '/platform'
     | '/syarat-penggunaan'
     | '/_warga/cctv'
     | '/_warga/dokumen'
@@ -1106,9 +1138,11 @@ export interface FileRouteTypes {
     | '/daftar/kode'
     | '/dev/ui'
     | '/g/$token'
+    | '/platform_/mfa'
     | '/undangan/$token'
     | '/_warga/'
     | '/daftar/'
+    | '/platform/'
     | '/_admin/admin/aset'
     | '/_admin/admin/audit'
     | '/_admin/admin/cctv'
@@ -1197,11 +1231,13 @@ export interface RootRouteChildren {
   MasukRoute: typeof MasukRoute
   MenungguVerifikasiRoute: typeof MenungguVerifikasiRoute
   MfaVerifikasiRoute: typeof MfaVerifikasiRoute
+  PlatformRoute: typeof PlatformRouteWithChildren
   SyaratPenggunaanRoute: typeof SyaratPenggunaanRoute
   DaftarKeluargaRoute: typeof DaftarKeluargaRoute
   DaftarKodeRoute: typeof DaftarKodeRoute
   DevUiRoute: typeof DevUiRoute
   GTokenRoute: typeof GTokenRoute
+  PlatformMfaRoute: typeof PlatformMfaRoute
   UndanganTokenRoute: typeof UndanganTokenRoute
   DaftarIndexRoute: typeof DaftarIndexRoute
   VerifikasiKuitansiCodeRoute: typeof VerifikasiKuitansiCodeRoute
@@ -1279,6 +1315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MfaVerifikasiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/platform': {
+      id: '/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/syarat-penggunaan': {
       id: '/syarat-penggunaan'
       path: '/syarat-penggunaan'
@@ -1354,6 +1397,20 @@ declare module '@tanstack/react-router' {
       path: '/g/$token'
       fullPath: '/g/$token'
       preLoaderRoute: typeof GTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/': {
+      id: '/platform/'
+      path: '/'
+      fullPath: '/platform/'
+      preLoaderRoute: typeof PlatformIndexRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform_/mfa': {
+      id: '/platform_/mfa'
+      path: '/platform/mfa'
+      fullPath: '/platform/mfa'
+      preLoaderRoute: typeof PlatformMfaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/undangan/$token': {
@@ -2075,6 +2132,18 @@ const WargaRouteChildren: WargaRouteChildren = {
 
 const WargaRouteWithChildren = WargaRoute._addFileChildren(WargaRouteChildren)
 
+interface PlatformRouteChildren {
+  PlatformIndexRoute: typeof PlatformIndexRoute
+}
+
+const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformIndexRoute: PlatformIndexRoute,
+}
+
+const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
+  PlatformRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   R403Route: R403Route,
   AdminRoute: AdminRouteWithChildren,
@@ -2086,11 +2155,13 @@ const rootRouteChildren: RootRouteChildren = {
   MasukRoute: MasukRoute,
   MenungguVerifikasiRoute: MenungguVerifikasiRoute,
   MfaVerifikasiRoute: MfaVerifikasiRoute,
+  PlatformRoute: PlatformRouteWithChildren,
   SyaratPenggunaanRoute: SyaratPenggunaanRoute,
   DaftarKeluargaRoute: DaftarKeluargaRoute,
   DaftarKodeRoute: DaftarKodeRoute,
   DevUiRoute: DevUiRoute,
   GTokenRoute: GTokenRoute,
+  PlatformMfaRoute: PlatformMfaRoute,
   UndanganTokenRoute: UndanganTokenRoute,
   DaftarIndexRoute: DaftarIndexRoute,
   VerifikasiKuitansiCodeRoute: VerifikasiKuitansiCodeRoute,

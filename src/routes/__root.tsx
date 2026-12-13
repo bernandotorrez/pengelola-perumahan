@@ -3,6 +3,7 @@ import { RouteErrorBoundary } from '@/components/common/RouteErrorBoundary';
 import { RouteFocus } from '@/components/layout/RouteFocus';
 import { SkipLink } from '@/components/layout/SkipLink';
 import type { AuthState } from '@/features/auth/types';
+import { EstateMismatchGate } from '@/features/tenant/EstateMismatchGate';
 import type { QueryClient } from '@tanstack/react-query';
 
 export interface RouterContext {
@@ -20,7 +21,9 @@ function RootLayout() {
     <>
       <SkipLink />
       <RouteFocus />
-      <Outlet />
+      <EstateMismatchGate>
+        <Outlet />
+      </EstateMismatchGate>
     </>
   );
 }

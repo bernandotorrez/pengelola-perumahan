@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/brand/Logo';
 import { CircleCheck } from '@/components/icons';
+import { useTenantName } from '@/features/tenant/TenantProvider';
 import { APP_TAGLINE } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +14,7 @@ const HIGHLIGHT_KEYS = ['billing', 'security', 'community'] as const;
  */
 export function AuthLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const { t } = useTranslation();
+  const estateName = useTenantName();
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -30,13 +32,16 @@ export function AuthLayout({ children, wide = false }: { children: ReactNode; wi
             ))}
           </ul>
         </div>
-        <p className="sp-hero-muted text-sm">{t('app.subtitle')}</p>
+        <p className="sp-hero-muted text-sm">
+          {estateName ? t('tenant.brand_line', { app: t('app.name'), name: estateName }) : t('app.subtitle')}
+        </p>
       </div>
 
       <main id="main" className="flex flex-col justify-center px-4 py-8 sm:px-8">
         <div className={cn('mx-auto w-full', wide ? 'max-w-xl' : 'max-w-md')}>
           <div className="mb-6 lg:hidden">
             <Logo />
+            {estateName ? <p className="mt-2 text-sm font-medium text-text-muted">{estateName}</p> : null}
           </div>
           {children}
         </div>

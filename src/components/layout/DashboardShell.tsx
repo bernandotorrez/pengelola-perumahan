@@ -16,6 +16,7 @@ import {
 } from '@/components/icons';
 import { useAuth } from '@/features/auth/useAuth';
 import { SecurityPostContact } from '@/features/home/SecurityPostContact';
+import { useTenant } from '@/features/tenant/TenantProvider';
 import { isBoard } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -39,10 +40,10 @@ function initials(name: string): string {
   return letters.join('') || '?';
 }
 
-function useProfileName(userId: string, fallback: string): string {
+function useProfileName(userId: string, fallback: string, enabled = true): string {
   const query = useQuery({
     queryKey: ['shell', 'profile-name', userId],
-    enabled: Boolean(userId),
+    enabled: enabled && Boolean(userId),
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data } = await supabase
@@ -75,7 +76,9 @@ function SidebarBody({
   const navigate = useNavigate();
   const { session, claims, signOut } = useAuth();
   const email = session?.user.email ?? '';
-  const name = useProfileName(session?.user.id ?? '', email.split('@')[0] ?? '');
+  // The platform console never reads estate tables, not even the account's own profile row.
+  const name = useProfileName(session?.user.id ?? '', email.split('@')[0] ?? '', area !== 'platform');
+  const tenant = useTenant();
   const groups = useMemo(() => filterNav(NAV_BY_AREA[area], area, claims), [area, claims]);
   const showAdminLink = area === 'warga' && isBoard(claims);
   const showWargaLink = area === 'admin';
@@ -94,7 +97,13 @@ function SidebarBody({
       </div>
 
       <div className="space-y-3 border-t border-divider p-3">
-        {!collapsed && area !== 'security' ? (
+        {!collapsed && tenant.status === 'found' && area !== 'platform' ? (
+          <p className="truncate text-xs font-medium text-text-muted">
+            {t('tenant.brand_line', { app: t('app.name'), name: tenant.name })}
+          </p>
+        ) : null}
+
+        {!collapsed && area !== 'security' && area !== 'platform' ? (
           <div className="space-y-2 text-sm">
             <Link
               to="/akun"
@@ -218,7 +227,15 @@ export function DashboardShell({
           )}
         >
           <Link
-            to={area === 'admin' ? '/admin' : area === 'security' ? '/security' : '/'}
+            to={
+              area === 'admin'
+                ? '/admin'
+                : area === 'security'
+                  ? '/security'
+                  : area === 'platform'
+                    ? '/platform'
+                    : '/'
+            }
             aria-label={t('app.name')}
             className="sp-focus rounded-xl no-underline"
           >
@@ -339,22 +356,24 @@ export function DashboardShell({
                 <span>{t('nav.panic')}</span>
               </Link>
             ) : null}
-            <Link
-              to="/notifikasi"
-              aria-label={
-                unreadNotifications > 0
-                  ? `${t('nav.notifications')} (${unreadNotifications} belum dibaca)`
-                  : t('nav.notifications')
-              }
-              className="sp-focus relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-divider bg-surface text-text hover:bg-surface-subtle"
-            >
-              <Bell className="size-5" aria-hidden="true" />
-              {unreadNotifications > 0 ? (
-                <span className="num absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-danger-solid px-1 text-[11px] font-bold text-white">
-                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
-                </span>
-              ) : null}
-            </Link>
+            {area !== 'platform' ? (
+              <Link
+                to="/notifikasi"
+                aria-label={
+                  unreadNotifications > 0
+                    ? `${t('nav.notifications')} (${unreadNotifications} belum dibaca)`
+                    : t('nav.notifications')
+                }
+                className="sp-focus relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-divider bg-surface text-text hover:bg-surface-subtle"
+              >
+                <Bell className="size-5" aria-hidden="true" />
+                {unreadNotifications > 0 ? (
+                  <span className="num absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-danger-solid px-1 text-[11px] font-bold text-white">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
           </div>
         </header>
 

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
+import { loginPlatformAdmin } from './helpers/platform';
 
 const RESIDENT_ROUTES = [
   '/', '/akun', '/akun/keamanan', '/akun/privasi', '/akun/tampilan', '/aset', '/aset/pinjaman',
@@ -84,6 +85,15 @@ test.describe('axe sweep over every route', () => {
     await loginWithMfa(page, 'super_admin@kir2.test', '/admin');
     try {
       await audit(page, ADMIN_ROUTES, 'admin');
+    } finally {
+      await unenrollCurrentUserFactors(page);
+    }
+  });
+
+  test('platform console', async ({ page }) => {
+    await loginPlatformAdmin(page);
+    try {
+      await audit(page, ['/platform'], 'platform');
     } finally {
       await unenrollCurrentUserFactors(page);
     }

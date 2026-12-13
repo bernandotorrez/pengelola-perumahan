@@ -30,7 +30,8 @@ export type StatusDomain =
   | 'ticket'
   | 'priority'
   | 'vendor'
-  | 'contract';
+  | 'contract'
+  | 'estate';
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
@@ -130,6 +131,9 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'contract.active': { tone: 'success', icon: CircleCheck },
   'contract.expired': { tone: 'danger', icon: CircleAlert },
   'contract.terminated': { tone: 'neutral', icon: CircleSlash },
+
+  'estate.active': { tone: 'success', icon: CircleCheck },
+  'estate.inactive': { tone: 'neutral', icon: CircleSlash },
 
   'publish.draft': { tone: 'neutral', icon: CircleSlash },
   'publish.scheduled': { tone: 'info', icon: Clock },

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
+import { loginPlatformAdmin } from './helpers/platform';
 
 const VIEWPORTS = [
   { name: '320', width: 320, height: 700 },
@@ -91,6 +92,15 @@ test.describe('responsive sweep (320 / 768 / 1366)', () => {
     await loginWithMfa(page, 'super_admin@kir2.test', '/admin');
     try {
       await sweep(page, ADMIN_ROUTES, 'admin');
+    } finally {
+      await unenrollCurrentUserFactors(page);
+    }
+  });
+
+  test('platform console never scrolls sideways', async ({ page }) => {
+    await loginPlatformAdmin(page);
+    try {
+      await sweep(page, ['/platform'], 'platform');
     } finally {
       await unenrollCurrentUserFactors(page);
     }
