@@ -26,6 +26,7 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 - `2026-12-13 · runbooks/setup-lingkungan.md · Bagian D 👤: langkah Firebase, VAPID, secret FCM, dan variabel `VITE_FIREBASE_*`; web push mati otomatis tanpa variabel itu · Builder [T2.03].`
 
 ## 2026-12-12 — SatuPagar (rebrand & UI)
+- `2026-12-15 · 05-security.md · Tambah kind ekspor attendance_excel dan cron log_retention yang menghapus audit_logs dan data_export_logs > 5 tahun · Menutup celah retensi T4.06/T4.07 · Builder.`
 - `2026-12-13 · runbooks/setup-lingkungan.md, 07-api-backend.md · send-push kini mengirim lewat FCM HTTP v1 (service account), menonaktifkan token mati, dan dipanggil cron push_dispatch tiap menit; send-push tidak lagi memverifikasi JWT karena memakai header x-internal-secret · Menutup T2.03 sisi server tanpa SDK tambahan · Builder [T2.03].`
 - `2026-12-12 · README.md, 03-design-system.md · Menu sidebar difilter menurut peran (ADMIN_ACCESS) dan guard rute admin mengikuti tabel yang sama; menu warga menyembunyikan halaman rumah tangga untuk akun tanpa rumah · Permintaan pengurus (D40) · Builder.`
 - `2026-12-12 · 03-design-system.md · Tambah bagian 11 Pola Halaman Dasbor (StatCard, FilterBar, DataPanel, tabel .sp-table dan mode kartu di HP) dan uji sapuan responsif · Permintaan pengurus · Builder.`

@@ -1,3 +1,4 @@
+import { logDataExport } from '@/lib/dataExportLog';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -33,6 +34,7 @@ export function AdminAttendancePanel({ month }: { month: string }) {
     }));
     utils.book_append_sheet(workbook, utils.json_to_sheet(rows), t('security_attendance.summary'));
     writeFile(workbook, `absensi-security-${month}.xlsx`);
+    void logDataExport('attendance_excel', rows.length);
   }
 
   if (!canReview) return null;

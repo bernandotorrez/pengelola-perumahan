@@ -37,6 +37,7 @@ test('full resident onboarding: unit invite -> redeem -> submit household -> ket
   page,
   request,
 }) => {
+  test.setTimeout(120_000);
   const uniqueSuffix = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
   const uniqueEmail = `e2e.onb.${uniqueSuffix}@kir2.test`;
   const uniqueName = `Warga Uji ${uniqueSuffix}`;
@@ -125,4 +126,26 @@ test('full resident onboarding: unit invite -> redeem -> submit household -> ket
   } finally {
     await unenrollCurrentUserFactors(page);
   }
+
+  // 4. The new resident exercises the right to erasure: delete the account with the password.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/masuk');
+  await page.getByLabel(/Email/).fill(uniqueEmail);
+  await page.getByLabel(/Kata sandi/).fill('Password123!');
+  await page.getByRole('button', { name: 'Masuk' }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/masuk'), { timeout: 15_000 });
+
+  await page.goto('/akun/privasi');
+  await page.getByRole('button', { name: 'Hapus akun saya' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Hapus akun secara permanen?' });
+  await dialog.getByLabel(/Kata sandi Anda/).fill('Password123!');
+  await dialog.getByRole('button', { name: 'Ya, hapus akun saya' }).click();
+  await page.waitForURL(/\/masuk/, { timeout: 20_000 });
+
+  // The account is gone: the same credentials no longer sign in.
+  await page.getByLabel(/Email/).fill(uniqueEmail);
+  await page.getByLabel(/Kata sandi/).fill('Password123!');
+  await page.getByRole('button', { name: 'Masuk' }).click();
+  await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/masuk/);
 });

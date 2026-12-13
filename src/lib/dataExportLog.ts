@@ -6,7 +6,8 @@ export type DataExportKind =
   | 'finance_excel'
   | 'finance_pdf'
   | 'compliance_excel'
-  | 'compliance_pdf';
+  | 'compliance_pdf'
+  | 'attendance_excel';
 
 const MAX_LOGGED_ROWS = 1_000_000;
 
