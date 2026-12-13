@@ -3,10 +3,10 @@
 -- Run it once in the Supabase SQL Editor of the STAGING project, after the migrations have been pushed.
 -- Never run it against production. All people, units and amounts are invented; no real resident data.
 --
--- Before running, replace the value of v_password below (that one line only) with a demo password of your own
--- (12+ characters, and it must not start with GANTI).
--- Every demo account shares it. The script refuses to run while the placeholder is unchanged, so no
--- default credential can ever reach a hosted project.
+-- Password: leave v_password as it is and the script generates a random password and shows it in the result
+-- grid at the end (the only place it is shown; copy it then). Or replace the text on the v_password line with
+-- a password of your own (12+ characters, not starting with GANTI). Every demo account shares it. Running the
+-- script again resets all demo accounts to the password of that run.
 --
 -- Idempotent: ids are derived from md5('demo-kir2:<key>'), so a second run only fills in what is missing.
 -- Accounts (all <name>@demo-kir2.test): admin, ketua.rw, ketua.rt1, ketua.rt2, ketua.rt3, bendahara,
@@ -17,9 +17,12 @@
 create or replace function pg_temp.demo_kir2_id(p_key text) returns uuid
 language sql immutable as $$ select md5('demo-kir2:' || p_key)::uuid $$;
 
+create temp table if not exists pg_temp.demo_kir2_credentials (password text);
+truncate pg_temp.demo_kir2_credentials;
+
 do $demo$
 declare
-  v_password constant text := 'GANTI_SANDI_DEMO';
+  v_password text := 'GANTI_SANDI_DEMO';
 
   v_estate uuid := pg_temp.demo_kir2_id('estate');
   v_cash uuid := pg_temp.demo_kir2_id('cash-bank');
@@ -52,11 +55,11 @@ declare
                          'Permata', 'Siregar', 'Anggraini'];
 begin
   if left(v_password, 5) = 'GANTI' then
-    raise exception 'v_password is still the placeholder. Replace the text between the quotes on the v_password line only.';
-  end if;
-  if length(v_password) < 12 then
+    v_password := translate(encode(extensions.gen_random_bytes(15), 'base64'), '+/=', 'xyz');
+  elsif length(v_password) < 12 then
     raise exception 'v_password is % characters; use at least 12.', length(v_password);
   end if;
+  insert into pg_temp.demo_kir2_credentials values (v_password);
 
   -- Identity keys (Vault). Only created when missing; staging may already have them.
   if not exists (select 1 from vault.secrets where name = 'identity_encryption_key') then
@@ -127,6 +130,8 @@ begin
       jsonb_build_object('full_name', v_acc.full_name),
       '', '', '', '', '', '', '', '', now(), now()
     ) on conflict (id) do nothing;
+
+    update auth.users set encrypted_password = v_hash where id = pg_temp.demo_kir2_id('user-' || v_acc.handle);
 
     insert into auth.identities (id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at)
     values (
@@ -295,3 +300,6 @@ begin
   raise notice 'Demo estate demo-kir2 ready. Sign in as admin@demo-kir2.test or warga@demo-kir2.test.';
 end
 $demo$;
+
+select password as demo_password, 'admin@demo-kir2.test / warga@demo-kir2.test' as sign_in_as
+from pg_temp.demo_kir2_credentials;
