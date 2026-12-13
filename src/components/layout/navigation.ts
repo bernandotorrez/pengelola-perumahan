@@ -422,3 +422,28 @@ export function canAccessPath(
   if (!active) return true;
   return canSeeItem(active.item, area, claims, denies);
 }
+
+const BOARD_ROLES: readonly string[] = [
+  'super_admin',
+  'ketua_rw',
+  'ketua_rt',
+  'bendahara',
+  'sekretaris',
+  'koordinator_security',
+];
+
+/**
+ * Where an account lands when no destination was requested. Residents start at the resident home;
+ * board members and security start in their own workspace instead of an empty household view.
+ */
+export function landingPathFor(roles: readonly string[]): string {
+  if (roles.includes('warga')) return '/';
+  if (roles.some((role) => BOARD_ROLES.includes(role))) return '/admin';
+  if (roles.includes('security')) return '/security';
+  return '/';
+}
+
+/** True for accounts that have a board workspace (used to explain an empty resident home). */
+export function hasBoardWorkspace(roles: readonly string[]): boolean {
+  return roles.some((role) => BOARD_ROLES.includes(role));
+}

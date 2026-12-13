@@ -19,7 +19,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { filterNav, RESIDENT_NAV } from '@/components/layout/navigation';
+import { filterNav, hasBoardWorkspace, RESIDENT_NAV } from '@/components/layout/navigation';
 import { useAuth } from '@/features/auth/useAuth';
 import { MyMeetingActions } from '@/features/meetings/MyMeetingActions';
 import { formatDate, formatPeriod, formatRupiah } from '@/lib/format';
@@ -46,7 +46,10 @@ const CashFlowChart = lazy(() =>
 function ChartPlaceholder() {
   const { t } = useTranslation();
   return (
-    <div role="status" className="space-y-3 rounded-2xl border border-divider bg-surface p-4 shadow-sm">
+    <div
+      role="status"
+      className="space-y-3 rounded-2xl border border-divider bg-surface p-4 shadow-sm"
+    >
       <span className="sr-only">{t('residentHome.charts.loading')}</span>
       <Skeleton className="h-6 w-1/2" />
       <Skeleton className="h-60 w-full rounded-xl" />
@@ -150,6 +153,9 @@ export function ResidentHomePage() {
   const verifyingCount = snapshot.data?.verifyingCount ?? 0;
   const showSummary = showBills;
   const showCharts = showBills || showCash;
+  // Board members usually do not live in a household of this estate: explain it instead of an empty bill card.
+  const staffWithoutHome =
+    !identity.isLoading && !identity.isError && !unitId && hasBoardWorkspace(claims?.roles ?? []);
 
   return (
     <div className="space-y-6">
@@ -166,83 +172,105 @@ export function ResidentHomePage() {
         }
       />
       <MyMeetingActions />
-      <Card className="sp-hero overflow-hidden border-0 p-5 shadow-lg sm:p-6">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold text-inherit">
-            {t('home.ipl', { period: formatPeriod(period) })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {identity.isLoading || currentIpl.isLoading ? (
-            <p role="status">{t('common.loading')}</p>
-          ) : identity.isError || currentIpl.isError ? (
+      {staffWithoutHome ? (
+        <Card className="sp-hero overflow-hidden border-0 p-5 shadow-lg sm:p-6">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold text-inherit">
+              {t('residentHome.staff.title')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="sp-hero-muted">{t('residentHome.staff.body')}</p>
             <Button
-              variant="outline"
-              onClick={() => void (identity.isError ? identity.refetch() : currentIpl.refetch())}
+              asChild
+              size="lg"
+              className="w-full [--button-bg:#ffffff] [--button-bg-hover:#e8f5f1] [--button-bg-pressed:#cceae0] [--button-fg:#064c3e] sm:w-auto"
             >
-              {t('home.billingRetry')}
+              <Link to="/admin">{t('residentHome.staff.open')}</Link>
             </Button>
-          ) : bill ? (
-            <>
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="num text-4xl leading-tight font-extrabold tracking-tight">
-                  <Money amount={bill.amount} />
-                </p>
-                <StatusBadge domain="bill" value={bill.status} />
-              </div>
-              <p className="sp-hero-muted text-sm">
-                {t('home.due', { date: formatDate(bill.due_date) })}
-              </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="sp-hero overflow-hidden border-0 p-5 shadow-lg sm:p-6">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold text-inherit">
+              {t('home.ipl', { period: formatPeriod(period) })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {identity.isLoading || currentIpl.isLoading ? (
+              <p role="status">{t('common.loading')}</p>
+            ) : identity.isError || currentIpl.isError ? (
               <Button
-                asChild
-                size="lg"
-                className="w-full [--button-bg:#ffffff] [--button-bg-hover:#e8f5f1] [--button-bg-pressed:#cceae0] [--button-fg:#064c3e] sm:w-auto"
+                variant="outline"
+                onClick={() => void (identity.isError ? identity.refetch() : currentIpl.refetch())}
               >
-                <Link to={bill.status === 'unpaid' ? '/tagihan/bayar' : '/tagihan'}>
-                  {t(bill.status === 'unpaid' ? 'home.pay' : 'home.seeBills')}
-                </Link>
+                {t('home.billingRetry')}
               </Button>
-            </>
-          ) : (
-            <p className="sp-hero-muted">{t(unitId ? 'home.noCurrentBill' : 'home.noHome')}</p>
-          )}
-          {balance ? (
-            <ul aria-label={t('residentHome.chipsLabel')} className="flex flex-wrap gap-2 pt-1">
-              {[
-                {
-                  key: 'unpaid',
-                  Icon: CircleAlert,
-                  text: balance.unpaid_count
-                    ? t('residentHome.chipUnpaid', { count: balance.unpaid_count })
-                    : t('residentHome.chipUnpaidNone'),
-                },
-                ...(verifyingCount
-                  ? [
-                      {
-                        key: 'verifying',
-                        Icon: Clock,
-                        text: t('residentHome.chipVerifying', { count: verifyingCount }),
-                      },
-                    ]
-                  : []),
-                {
-                  key: 'deposit',
-                  Icon: Wallet,
-                  text: t('residentHome.chipDeposit', { amount: formatRupiah(balance.credit_balance) }),
-                },
-              ].map(({ key, Icon, text }) => (
-                <li
-                  key={key}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#064c3e]"
+            ) : bill ? (
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="num text-4xl leading-tight font-extrabold tracking-tight">
+                    <Money amount={bill.amount} />
+                  </p>
+                  <StatusBadge domain="bill" value={bill.status} />
+                </div>
+                <p className="sp-hero-muted text-sm">
+                  {t('home.due', { date: formatDate(bill.due_date) })}
+                </p>
+                <Button
+                  asChild
+                  size="lg"
+                  className="w-full [--button-bg:#ffffff] [--button-bg-hover:#e8f5f1] [--button-bg-pressed:#cceae0] [--button-fg:#064c3e] sm:w-auto"
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="num">{text}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </CardContent>
-      </Card>
+                  <Link to={bill.status === 'unpaid' ? '/tagihan/bayar' : '/tagihan'}>
+                    {t(bill.status === 'unpaid' ? 'home.pay' : 'home.seeBills')}
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <p className="sp-hero-muted">{t(unitId ? 'home.noCurrentBill' : 'home.noHome')}</p>
+            )}
+            {balance ? (
+              <ul aria-label={t('residentHome.chipsLabel')} className="flex flex-wrap gap-2 pt-1">
+                {[
+                  {
+                    key: 'unpaid',
+                    Icon: CircleAlert,
+                    text: balance.unpaid_count
+                      ? t('residentHome.chipUnpaid', { count: balance.unpaid_count })
+                      : t('residentHome.chipUnpaidNone'),
+                  },
+                  ...(verifyingCount
+                    ? [
+                        {
+                          key: 'verifying',
+                          Icon: Clock,
+                          text: t('residentHome.chipVerifying', { count: verifyingCount }),
+                        },
+                      ]
+                    : []),
+                  {
+                    key: 'deposit',
+                    Icon: Wallet,
+                    text: t('residentHome.chipDeposit', {
+                      amount: formatRupiah(balance.credit_balance),
+                    }),
+                  },
+                ].map(({ key, Icon, text }) => (
+                  <li
+                    key={key}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#064c3e]"
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="num">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
 
       {showSummary ? (
         <section aria-labelledby="home-summary" className="space-y-3">
@@ -263,7 +291,11 @@ export function ResidentHomePage() {
               variant="danger"
               title={t('residentHome.summary.error')}
               action={
-                <Button variant="outline" className="min-h-11" onClick={() => void snapshot.refetch()}>
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => void snapshot.refetch()}
+                >
                   {t('residentHome.summary.retry')}
                 </Button>
               }
@@ -286,7 +318,9 @@ export function ResidentHomePage() {
                 value={verifyingCount}
                 hint={
                   balance.pending_total
-                    ? t('residentHome.summary.verifyingHint', { amount: formatRupiah(balance.pending_total) })
+                    ? t('residentHome.summary.verifyingHint', {
+                        amount: formatRupiah(balance.pending_total),
+                      })
                     : t('residentHome.summary.verifyingNone')
                 }
                 icon={Clock}
@@ -357,7 +391,11 @@ export function ResidentHomePage() {
           </section>
         ) : null}
 
-        <div className={showCharts ? 'min-w-0 space-y-6 lg:col-start-2 lg:row-start-2' : 'min-w-0 space-y-6'}>
+        <div
+          className={
+            showCharts ? 'min-w-0 space-y-6 lg:col-start-2 lg:row-start-2' : 'min-w-0 space-y-6'
+          }
+        >
           <ResidentAgenda
             estateId={estateId}
             userId={userId}
@@ -377,7 +415,10 @@ export function ResidentHomePage() {
             ) : onDuty.data?.length ? (
               <ul className="space-y-1">
                 {onDuty.data.map((officer, index) => (
-                  <li className="break-words" key={`${officer.full_name}:${officer.start_at}:${index}`}>
+                  <li
+                    className="break-words"
+                    key={`${officer.full_name}:${officer.start_at}:${index}`}
+                  >
                     {officer.post_name
                       ? t('residentEmergency.officerAtPost', {
                           name: officer.full_name,

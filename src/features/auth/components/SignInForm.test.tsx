@@ -25,6 +25,8 @@ async function signIn(redirectTo?: string) {
     path: '/masuk',
     extraRoutes: {
       '/daftar/kode': () => <p>halaman kode</p>,
+      '/admin': () => <p>dasbor pengurus</p>,
+      '/security': () => <p>mode security</p>,
       '/platform': () => <p>konsol platform</p>,
       '/platform/mfa': () => <p>mfa platform</p>,
     },
@@ -66,5 +68,21 @@ describe('SignInForm after sign-in', () => {
     const router = await signIn('/tagihan');
     await waitFor(() => expect(router.state.location.pathname).toBe('/tagihan'));
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('lands staff without a household in their own workspace, residents on the home page', async () => {
+    refreshAuthSession.mockResolvedValue(
+      makeAuthState({ claims: makeClaims({ roles: ['super_admin'] }) }),
+    );
+    expect((await signIn()).state.location.pathname).not.toBe('/masuk');
+    await waitFor(() => expect(screen.getByText('dasbor pengurus')).toBeInTheDocument());
+  });
+
+  it('keeps an explicit redirect even for staff', async () => {
+    refreshAuthSession.mockResolvedValue(
+      makeAuthState({ claims: makeClaims({ roles: ['bendahara'] }) }),
+    );
+    const router = await signIn('/tagihan');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tagihan'));
   });
 });

@@ -7,6 +7,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { supabase } from '@/lib/supabase';
+import { landingPathFor } from '@/components/layout/navigation';
 import { platformRedirectTarget } from '@/features/platform/guard';
 import { getIsPlatformAdmin } from '@/features/tenant/api';
 import { signInSchema } from '../schemas';
@@ -82,7 +83,8 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
         return;
       }
 
-      await navigate({ to: target });
+      const explicit = Boolean(redirectTo && safeRedirectTarget(redirectTo) !== '/');
+      await navigate({ to: explicit ? target : landingPathFor(nextState.claims.roles) });
     } finally {
       setSubmitting(false);
     }

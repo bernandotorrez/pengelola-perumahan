@@ -315,7 +315,7 @@ export function QueuePanel({ items }: { items: QueueItem[] }) {
                 >
                   <Icon className="size-6" />
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_9rem]">
                   <h3 className="text-sm font-semibold text-text-muted">{t(`adminHome.${item.key}.title`)}</h3>
                   {count.isPending ? (
                     <p role="status" className="text-sm text-text-muted">
@@ -353,7 +353,7 @@ export function QuickAccess({ items }: { items: NavItem[] }) {
       <h2 id="admin-quick" className="text-lg font-bold text-text">
         {t('adminHome.quick')}
       </h2>
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-1 2xl:grid-cols-2">
         {items.map((item) => {
           const Icon = item.icon;
           return (

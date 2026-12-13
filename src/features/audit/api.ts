@@ -87,6 +87,7 @@ export function startOfLocalDay(date: string, addDays = 0): string {
 export async function listAuditLogs(
   filters: AuditFilters,
   cursor: AuditCursor | null,
+  pageSize: number = AUDIT_PAGE_SIZE,
 ): Promise<AuditPage> {
   const { data, error } = await supabase.rpc('list_audit_logs', {
     p_actor_id: filters.actorId || undefined,
@@ -94,17 +95,17 @@ export async function listAuditLogs(
     p_action: filters.action || undefined,
     p_from: filters.fromDate ? startOfLocalDay(filters.fromDate) : undefined,
     p_to: filters.toDate ? startOfLocalDay(filters.toDate, 1) : undefined,
-    p_limit: AUDIT_PAGE_SIZE + 1,
+    p_limit: pageSize + 1,
     p_before_created_at: cursor?.createdAt,
     p_before_id: cursor?.id,
   });
   if (error) throw toAppError(error);
   const all = z.array(auditEntrySchema).parse(data ?? []);
-  const rows = all.slice(0, AUDIT_PAGE_SIZE);
+  const rows = all.slice(0, pageSize);
   const last = rows.at(-1);
   return {
     rows,
-    nextCursor: all.length > AUDIT_PAGE_SIZE && last ? { createdAt: last.created_at, id: last.id } : null,
+    nextCursor: all.length > pageSize && last ? { createdAt: last.created_at, id: last.id } : null,
   };
 }
 

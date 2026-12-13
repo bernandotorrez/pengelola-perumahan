@@ -29,6 +29,16 @@ const kpisFor = (...roles: AppRole[]) =>
   selectKpis(roles, availableKpis(getDashboardAccess(claimsFor(...roles))));
 const chartsFor = (...roles: AppRole[]) => selectCharts(getDashboardAccess(claimsFor(...roles)));
 
+describe('getDashboardAccess admin panels', () => {
+  it('gives system administration to the system admin only, activity to the chairman as well', () => {
+    expect(getDashboardAccess(claimsFor('super_admin'))).toMatchObject({ system: true, activity: true });
+    expect(getDashboardAccess(claimsFor('ketua_rw'))).toMatchObject({ system: false, activity: true });
+    for (const role of ['ketua_rt', 'bendahara', 'sekretaris', 'koordinator_security'] as const) {
+      expect(getDashboardAccess(claimsFor(role))).toMatchObject({ system: false, activity: false });
+    }
+  });
+});
+
 describe('getDashboardAccess', () => {
   it('limits finance data to finance roles and RT heads', () => {
     expect(getDashboardAccess(claimsFor('bendahara')).compliance).toBe(true);

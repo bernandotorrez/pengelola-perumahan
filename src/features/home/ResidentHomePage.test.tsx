@@ -227,6 +227,16 @@ describe('ResidentHomePage', () => {
     expect(mocks.getCurrentIpl).not.toHaveBeenCalled();
   });
 
+  it('explains a board account without a home and points to the board dashboard', async () => {
+    mocks.getHomeIdentity.mockResolvedValue({ name: 'Admin KIR 2', unit: undefined });
+    mocks.claims = makeClaims({ roles: ['super_admin'], household_id: null, occupied_unit_ids: [] });
+    renderPage();
+
+    expect(await screen.findByText(/tidak terhubung ke rumah mana pun/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Buka dasbor pengurus' })).toHaveAttribute('href', '/admin');
+    expect(screen.queryByText('Belum ada rumah terhubung.')).not.toBeInTheDocument();
+  });
+
   it('shows an owner-only account just bills, announcements and safe shortcuts', async () => {
     mocks.claims = makeClaims({
       roles: [],

@@ -41,6 +41,7 @@ import {
   QuickAccess,
   type QueueItem,
 } from './AdminDashboardPanels';
+import { AdminSystemSection } from './AdminSystemSection';
 
 // recharts is large: the chart cards live in their own chunk so the first paint does not wait for it.
 const AdminDashboardCharts = lazy(() => import('./AdminDashboardCharts'));
@@ -312,6 +313,10 @@ export function AdminHomePage() {
           />
         </div>
       </div>
+
+      {access.activity || access.system ? (
+        <AdminSystemSection estateId={estateId} access={access} denies={denies} />
+      ) : null}
     </div>
   );
 }

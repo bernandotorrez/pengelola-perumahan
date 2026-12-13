@@ -1076,6 +1076,11 @@
       "pollTitle": "Ada voting yang menunggu suara Anda",
       "pollCloses": "Ditutup {{time}}",
       "pollAction": "Beri suara"
+    },
+    "staff": {
+      "title": "Area warga",
+      "body": "Akun ini adalah akun pengurus dan tidak terhubung ke rumah mana pun, jadi tagihan pribadi tidak ditampilkan di sini. Tugas pengelolaan ada di dasbor pengurus.",
+      "open": "Buka dasbor pengurus"
     }
   },
   "adminHome": {
@@ -1279,6 +1284,57 @@
         "summary": "{{open}} tiket masih berjalan, {{open_now}} belum dikerjakan. {{done}} tiket sudah selesai.",
         "table": "Tabel tiket perawatan menurut status",
         "value": "Jumlah tiket"
+      }
+    },
+    "system": {
+      "title": "Administrasi perumahan",
+      "staff": "Akun pengurus aktif",
+      "staffHint": "Orang dengan peran pengurus atau security",
+      "customRoles": "Peran kustom",
+      "customRolesHint": "Paket peran buatan perumahan ini",
+      "manageRoles": "Kelola peran",
+      "alerts": "Peringatan keamanan ({{count}} hari)",
+      "alertsNone": "Tidak ada peringatan",
+      "alertsHint": "Lihat rinciannya di bawah",
+      "jobsFailed": "Tugas terjadwal bermasalah",
+      "jobsOk": "Semua tugas berjalan baik",
+      "jobsHint": "Lihat daftar tugas di bawah",
+      "activity": "Aktivitas terbaru",
+      "activityAll": "Lihat semua",
+      "activityEmpty": "Belum ada aktivitas yang tercatat.",
+      "activityError": "Aktivitas terbaru gagal dimuat.",
+      "jobs": "Kesehatan tugas terjadwal",
+      "jobsLead": "Hasil terakhir tiap tugas otomatis. Yang gagal ditampilkan paling atas.",
+      "jobsEmpty": "Belum ada tugas terjadwal yang berjalan.",
+      "jobsError": "Status tugas gagal dimuat.",
+      "alertsTitle": "Peringatan keamanan",
+      "alertsLead": "Pola tidak biasa dalam {{count}} hari terakhir.",
+      "alertsError": "Peringatan keamanan gagal dimuat.",
+      "jobStatus": {
+        "success": "Berhasil",
+        "failed": "Gagal",
+        "running": "Berjalan"
+      },
+      "jobNames": {
+        "generate_monthly_bills": "Penerbitan tagihan bulanan",
+        "billing_reminders": "Pengingat tagihan",
+        "publish_due_announcements": "Terbit pengumuman terjadwal",
+        "open_close_polls": "Buka dan tutup voting",
+        "event_reminders": "Pengingat kegiatan",
+        "generate_series_events": "Kegiatan berulang",
+        "asset_loans_overdue": "Peminjaman terlambat",
+        "maintenance_schedule_tickets": "Perawatan rutin",
+        "vendor_contract_reminders": "Pengingat kontrak vendor",
+        "security_alerts": "Pemindai peringatan keamanan",
+        "login_device_scan": "Pemindai login perangkat baru",
+        "security_absent_check": "Pemeriksaan absensi security",
+        "panic_browser_watchdog": "Pemantau alarm darurat",
+        "visitor_housekeeping": "Perapian data tamu",
+        "visitor_data_retention": "Retensi data tamu",
+        "attendance_photo_retention": "Retensi foto absensi",
+        "log_retention": "Retensi log",
+        "data_retention": "Retensi data",
+        "cleanup_notifications": "Pembersihan notifikasi"
       }
     }
   },

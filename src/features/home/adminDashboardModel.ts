@@ -39,6 +39,10 @@ export interface DashboardAccess {
   meetings: boolean;
   /** Same role set as the announcements page: may create announcements. */
   canManageNews: boolean;
+  /** Recent audit activity (`list_audit_logs`): super_admin and ketua_rw. */
+  activity: boolean;
+  /** Estate administration panels (job health, security alerts, accounts): super_admin only. */
+  system: boolean;
   /** Queue cards (unchanged rules from the previous dashboard). */
   queueHouseholds: boolean;
   queuePayments: boolean;
@@ -88,6 +92,8 @@ export function getDashboardAccess(claims: AppClaims | null | undefined): Dashbo
     canVerifyPayments: hasAnyRole(claims, ['super_admin', 'bendahara']),
     canApproveExpenses: hasAnyRole(claims, ['super_admin', 'ketua_rw']),
     estateHouseholds,
+    activity: hasAnyRole(claims, ['super_admin', 'ketua_rw']),
+    system: hasRole(claims, 'super_admin'),
     rtScoped: isRt && !hasAnyRole(claims, [...FINANCE_ROLES, 'sekretaris']),
   };
 }
