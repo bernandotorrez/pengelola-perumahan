@@ -118,6 +118,13 @@ Hanya pemilik platform yang melakukannya, bukan agen.
 4. Admin membuka tautan, mengatur kata sandi, mendaftarkan MFA, lalu mengisi struktur (impor CSV RT/blok/rumah), tarif IPL, rekening kas, dan kode undangan rumah (lihat bagian C.7-C.9).
 5. Menonaktifkan: konsol → *Nonaktifkan*. Pengguna perumahan itu kehilangan akses paling lama dalam 1 jam (umur JWT) dan melihat "perumahan nonaktif"; data tetap utuh dan job retensi tetap berjalan; aktifkan kembali kapan saja.
 
+### E.6 Perumahan demo di staging (`demo-kir2`) 👤
+Alamat demo: `https://demo-kir2.satupagar.web.id`, dilayani proyek Pages `satupagar-staging` dan database staging. Domain dasar staging sama dengan produksi (`satupagar.web.id`), jadi workflow staging tidak menyetel `VITE_BASE_DOMAIN`; slug perumahan = `demo-kir2`. Subdomain satu tingkat dicakup Universal SSL (E.1 langkah 4).
+1. Cloudflare → Workers & Pages → `satupagar-staging` → Custom domains → *Set up a custom domain* → `demo-kir2.satupagar.web.id` (CNAME dibuat otomatis).
+2. Supabase staging → Authentication → URL Configuration: Redirect URLs berisi `https://*.satupagar.web.id/**`. Secret Edge Function `PUBLIC_BASE_DOMAIN=satupagar.web.id`.
+3. Supabase staging → SQL Editor: buka `scripts/seed-demo-kir2.sql`, ganti `v_password` dengan sandi demo Anda sendiri (12+ karakter; skrip menolak nilai bawaan), jalankan sekali. Hanya untuk staging, bukan produksi. Idempotent; data semuanya fiktif.
+4. Akun demo `<nama>@demo-kir2.test` (admin, ketua.rw, ketua.rt1-3, bendahara, sekretaris, koordinator, security1-2, warga, calon.warga), semuanya memakai sandi dari langkah 3. Tidak ada kotak surat sungguhan; sandi diatur lewat SQL, bukan lewat email.
+
 ### E.5 Pemantauan job per perumahan
 Kegagalan satu perumahan di cron tidak menghentikan perumahan lain; hasilnya ada di `job_runs`:
 ```sql
