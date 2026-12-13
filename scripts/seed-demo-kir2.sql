@@ -3,7 +3,8 @@
 -- Run it once in the Supabase SQL Editor of the STAGING project, after the migrations have been pushed.
 -- Never run it against production. All people, units and amounts are invented; no real resident data.
 --
--- Before running, replace the value of v_password below with a demo password of your own (12+ characters).
+-- Before running, replace the value of v_password below (that one line only) with a demo password of your own
+-- (12+ characters, and it must not start with GANTI).
 -- Every demo account shares it. The script refuses to run while the placeholder is unchanged, so no
 -- default credential can ever reach a hosted project.
 --
@@ -50,8 +51,11 @@ declare
                          'Susanti', 'Setiawan', 'Purnama', 'Hidayat', 'Wulandari', 'Firmansyah', 'Maharani', 'Gunawan',
                          'Permata', 'Siregar', 'Anggraini'];
 begin
-  if v_password = 'GANTI_SANDI_DEMO' or length(v_password) < 12 then
-    raise exception 'Set v_password to a demo password of at least 12 characters first.';
+  if left(v_password, 5) = 'GANTI' then
+    raise exception 'v_password is still the placeholder. Replace the text between the quotes on the v_password line only.';
+  end if;
+  if length(v_password) < 12 then
+    raise exception 'v_password is % characters; use at least 12.', length(v_password);
   end if;
 
   -- Identity keys (Vault). Only created when missing; staging may already have them.
