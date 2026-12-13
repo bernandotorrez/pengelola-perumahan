@@ -22,7 +22,7 @@
 5. 👤 Sentry: project `satupagar-web` (React); salin DSN.
 6. 👤 GitHub → Settings → Secrets: `SUPABASE_ACCESS_TOKEN`, `STAGING_REF`, `STAGING_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL_STAGING`, `VITE_SUPABASE_ANON_KEY_STAGING`, `VITE_SENTRY_DSN`.
 7. 👤 Secret Edge Functions staging: isi `PUBLIC_SITE_URL` dengan URL staging yang diizinkan di Auth redirect, termasuk jalur `/atur-sandi`. Bila staging memakai subdomain per perumahan, isi `PUBLIC_BASE_DOMAIN` (bagian E); `PUBLIC_SITE_URL` menjadi cadangan.
-8. Agent/developer: workflow `deploy-staging` berjalan pada push ke `main` (migration → functions → build → Pages).
+8. Agent/developer: workflow `deploy-staging` berjalan pada push ke `main` (migration → functions). Frontend staging dibangun dan di-deploy oleh Cloudflare Pages lewat integrasi Git (bukan GitHub Actions); lihat E.6.
 9. 👤 Buat akun uji staging (email pribadi pengurus atau alias) — **bukan** data warga asli.
 
 ## C. Produksi (T1.31)
@@ -119,8 +119,9 @@ Hanya pemilik platform yang melakukannya, bukan agen.
 5. Menonaktifkan: konsol → *Nonaktifkan*. Pengguna perumahan itu kehilangan akses paling lama dalam 1 jam (umur JWT) dan melihat "perumahan nonaktif"; data tetap utuh dan job retensi tetap berjalan; aktifkan kembali kapan saja.
 
 ### E.6 Perumahan demo di staging (`demo-kir2`) 👤
-Alamat demo: `https://demo-kir2.satupagar.web.id`, dilayani proyek Pages `satupagar-staging` dan database staging. Domain dasar staging sama dengan produksi (`satupagar.web.id`), jadi workflow staging tidak menyetel `VITE_BASE_DOMAIN`; slug perumahan = `demo-kir2`. Subdomain satu tingkat dicakup Universal SSL (E.1 langkah 4).
-1. Cloudflare → Workers & Pages → `satupagar-staging` → Custom domains → *Set up a custom domain* → `demo-kir2.satupagar.web.id` (CNAME dibuat otomatis).
+Alamat demo: `https://demo-kir2.satupagar.web.id`, dilayani proyek Pages staging dan database staging. Domain dasar staging sama dengan produksi (`satupagar.web.id`), jadi workflow staging tidak menyetel `VITE_BASE_DOMAIN`; slug perumahan = `demo-kir2`. Subdomain satu tingkat dicakup Universal SSL (E.1 langkah 4).
+0. Frontend: proyek Cloudflare Pages tersambung ke repo GitHub (Connect to Git, production branch `main`, build `pnpm build`, output `dist`). Variabel build di Pages: `NODE_VERSION=24`, `PNPM_VERSION=11`, `VITE_APP_ENV=staging`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FIREBASE_*`, `VITE_SENTRY_DSN` (opsional). Proyek Direct Upload tidak bisa dialihkan ke Git; buat ulang.
+1. Cloudflare → Workers & Pages → proyek staging → Custom domains → *Set up a custom domain* → `demo-kir2.satupagar.web.id` (CNAME dibuat otomatis).
 2. Supabase staging → Authentication → URL Configuration: Redirect URLs berisi `https://*.satupagar.web.id/**`. Secret Edge Function `PUBLIC_BASE_DOMAIN=satupagar.web.id`.
 3. Supabase staging → SQL Editor: buka `scripts/seed-demo-kir2.sql`, ganti `v_password` dengan sandi demo Anda sendiri (12+ karakter; skrip menolak nilai bawaan), jalankan sekali. Hanya untuk staging, bukan produksi. Idempotent; data semuanya fiktif.
 4. Akun demo `<nama>@demo-kir2.test` (admin, ketua.rw, ketua.rt1-3, bendahara, sekretaris, koordinator, security1-2, warga, calon.warga), semuanya memakai sandi dari langkah 3. Tidak ada kotak surat sungguhan; sandi diatur lewat SQL, bukan lewat email.
