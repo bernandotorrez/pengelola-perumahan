@@ -126,6 +126,8 @@ Alamat demo: `https://demo-kir2.satupagar.web.id`, dilayani proyek Pages staging
 3. Supabase staging → SQL Editor: tempel seluruh `scripts/seed-demo-kir2.sql` dan jalankan. Tanpa mengubah apa pun, skrip membuat sandi acak dan menampilkannya di grid hasil (hanya sekali; salin saat itu). Atau ganti teks di baris `v_password` dengan sandi sendiri (12+ karakter, tidak diawali `GANTI`). Hanya untuk staging, bukan produksi. Boleh dijalankan ulang; ulangan mereset sandi semua akun demo ke sandi run itu. Data semuanya fiktif.
 4. Akun demo `<nama>@demo-kir2.test` (admin, ketua.rw, ketua.rt1-3, bendahara, sekretaris, koordinator, security1-2, warga, calon.warga), semuanya memakai sandi dari langkah 3. Tidak ada kotak surat sungguhan; sandi diatur lewat SQL, bukan lewat email.
 
+Templat email Auth (`supabase/templates/*.html`, berbahasa Indonesia) hanya terpasang di proyek hosted setelah didorong: `scripts/push-email-templates.sh <project-ref>`. Skrip itu hanya mengirim keempat templat, tidak pengaturan Auth lain. Di paket gratis Supabase menolaknya kecuali SMTP kustom sudah dipasang (Authentication > SMTP Settings); SMTP kustom juga yang membuat email konfirmasi sampai ke warga.
+
 ### E.5 Pemantauan job per perumahan
 Kegagalan satu perumahan di cron tidak menghentikan perumahan lain; hasilnya ada di `job_runs`:
 ```sql

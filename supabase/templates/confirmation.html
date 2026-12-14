@@ -1,17 +1,67 @@
 <!doctype html>
 <html lang="id">
-  <body style="font-family: sans-serif; color: #1c2421; line-height: 1.5;">
-    <h2>Konfirmasi Email — SatuPagar</h2>
-    <p>Terima kasih telah mendaftar di aplikasi SatuPagar.</p>
-    <p>Klik tombol di bawah ini untuk mengonfirmasi alamat email Anda:</p>
-    <p>
-      <a
-        href="{{ .ConfirmationURL }}"
-        style="display: inline-block; background: #0b7a64; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;"
-      >
-        Konfirmasi Email
-      </a>
-    </p>
-    <p>Jika Anda tidak merasa mendaftar, abaikan email ini.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Konfirmasi email SatuPagar</title>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #faf8f5; color: #1c2421;">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; font-size: 1px; line-height: 1px;">Satu langkah lagi: konfirmasi alamat email Anda agar akun SatuPagar bisa dipakai.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #faf8f5;">
+      <tr>
+        <td align="center" style="padding: 24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #ffffff; border: 1px solid #d3d9d6; border-radius: 16px; overflow: hidden;">
+            <tr>
+              <td bgcolor="#0b7a64" style="background-color: #0b7a64; background-image: linear-gradient(135deg, #0b7a64, #043a30); padding: 24px 32px; font-family: Arial, Helvetica, sans-serif;">
+                <span style="font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: 0.2px; color: #ffffff;">Satu<span style="font-weight: 400; color: #e8f5f1;">Pagar</span></span>
+                <div style="margin-top: 4px; font-size: 14px; line-height: 20px; color: #e8f5f1;">Satu pagar, satu kebersamaan.</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 32px 8px 32px; font-family: Arial, Helvetica, sans-serif; color: #1c2421;">
+                <h1 style="margin: 0 0 16px 0; font-size: 22px; line-height: 30px; font-weight: 700; color: #1c2421;">Konfirmasi alamat email Anda</h1>
+                <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 25px; color: #1c2421;">Terima kasih telah mendaftar di SatuPagar. Satu langkah lagi: konfirmasi alamat email ini agar akun Anda bisa dipakai.</p>
+                <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 25px; color: #1c2421;">Setelah dikonfirmasi dan masuk, Anda akan diminta memasukkan <strong>kode undangan rumah</strong> dari Ketua RT atau pengurus untuk terhubung ke perumahan Anda.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="left" style="padding: 8px 32px 8px 32px; font-family: Arial, Helvetica, sans-serif;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" bgcolor="#0b7a64" style="background-color: #0b7a64; border-radius: 10px;">
+                      <a href="{{ .ConfirmationURL }}" style="display: inline-block; padding: 14px 28px; font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 24px; font-weight: 700; color: #ffffff; text-decoration: none; border-radius: 10px;">Konfirmasi Email</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px 32px 8px 32px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 21px; color: #4f5b56;">
+                Tombol tidak berfungsi? Salin tautan berikut ke peramban Anda:<br />
+                <a href="{{ .ConfirmationURL }}" style="color: #0b7a64; word-break: break-all;">{{ .ConfirmationURL }}</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 16px 32px 28px 32px; font-family: Arial, Helvetica, sans-serif;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f6f5; border-radius: 10px;">
+                  <tr>
+                    <td style="padding: 14px 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 21px; color: #3a4541;"><strong>Bukan Anda yang mendaftar?</strong> Abaikan saja email ini. Tidak ada perubahan yang terjadi pada akun mana pun.</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px;">
+            <tr>
+              <td align="center" style="padding: 16px 16px 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 19px; color: #66726d;">
+                Email ini dikirim otomatis oleh SatuPagar, aplikasi pengelolaan perumahan. Mohon tidak membalas email ini.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
