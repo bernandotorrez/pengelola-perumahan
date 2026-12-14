@@ -73,7 +73,7 @@ export function Button({
       {...props}
     >
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-      <span>{loading && loadingText ? loadingText : children}</span>
+      {loading && loadingText ? loadingText : children}
     </button>
   );
 }
