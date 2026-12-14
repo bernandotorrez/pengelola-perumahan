@@ -1,13 +1,17 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { TurnstileField, useTurnstile } from '@/components/security/TurnstileField';
 import { supabase } from '@/lib/supabase';
 import { forgotPasswordSchema } from '../schemas';
 
 export function ForgotPasswordForm() {
+  const { t } = useTranslation();
+  const turnstile = useTurnstile();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -23,13 +27,22 @@ export function ForgotPasswordForm() {
       return;
     }
 
+    if (!turnstile.ready) {
+      setError(t('auth.captcha_required'));
+      return;
+    }
+
     setSubmitting(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
         redirectTo: `${window.location.origin}/atur-sandi`,
+        ...turnstile.options,
       });
       if (resetError) {
-        setError(resetError.message);
+        setError(
+          resetError.code === 'captcha_failed' ? t('auth.captcha_failed') : resetError.message,
+        );
+        turnstile.reset();
         return;
       }
       setSent(true);
@@ -66,7 +79,15 @@ export function ForgotPasswordForm() {
         />
       </FormField>
 
-      <Button type="submit" size="lg" className="w-full" loading={submitting} loadingText="Mengirim…">
+      <TurnstileField turnstile={turnstile} />
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={submitting}
+        loadingText="Mengirim…"
+      >
         Kirim tautan atur ulang
       </Button>
     </form>

@@ -100,3 +100,4 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
   - Perbaikan kecil: `polls.auto_open`, kategori `transfer_in/out` & `unit_deposit_in/out`, `submit_payment(p_payment_id)`, `trigger_panic(p_unit_id)`, `update_finance_settings`, rekening vendor ke `vendor_bank_accounts`.
 - Keputusan pengurus: keuangan **terpusat**, tanpa kas RT — D24 (diubah dari usulan awal Claude).
 - Rotasi kunci identitas: `app_config.identity_key_version` + flag `identity_maintenance` + `private.reencrypt_identities` (dari `runbooks/rotasi-kunci.md`).
+- Cloudflare Turnstile pada masuk/daftar/lupa sandi: CSP `05` §4 diperluas ke `challenges.cloudflare.com`; langkah pengaktifan di `runbooks/setup-lingkungan.md` E.7 (kunci rahasia hanya di Supabase).

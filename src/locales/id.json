@@ -1929,7 +1929,11 @@
     "full_name": "Nama lengkap",
     "consent_required": "Anda harus menyetujui Kebijakan Privasi dan Syarat Penggunaan untuk mendaftar.",
     "mfa_required": "Perlu verifikasi dua langkah (MFA) untuk mengakses menu pengurus.",
-    "mfa_code_invalid": "Masukkan kode 6 digit angka dari aplikasi autentikator."
+    "mfa_code_invalid": "Masukkan kode 6 digit angka dari aplikasi autentikator.",
+    "captcha_label": "Pemeriksaan keamanan",
+    "captcha_required": "Selesaikan pemeriksaan keamanan terlebih dahulu.",
+    "captcha_failed": "Pemeriksaan keamanan tidak lolos. Coba lagi.",
+    "captcha_load_failed": "Pemeriksaan keamanan gagal dimuat. Periksa koneksi, lalu muat ulang halaman."
   },
   "errors": {
     "forbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { TurnstileField, useTurnstile } from '@/components/security/TurnstileField';
 import { supabase } from '@/lib/supabase';
 import { landingPathFor } from '@/components/layout/navigation';
 import { platformRedirectTarget } from '@/features/platform/guard';
@@ -37,6 +38,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstile = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,16 +59,28 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       return;
     }
 
+    if (!turnstile.ready) {
+      setFieldErrors({});
+      setFormError(t('auth.captcha_required'));
+      return;
+    }
+
     setFieldErrors({});
     setSubmitting(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: parsed.data.email,
         password: parsed.data.password,
+        options: turnstile.options,
       });
 
       if (error) {
-        setFormError('Email atau kata sandi salah, atau email belum dikonfirmasi.');
+        setFormError(
+          error.code === 'captcha_failed'
+            ? t('auth.captcha_failed')
+            : 'Email atau kata sandi salah, atau email belum dikonfirmasi.',
+        );
+        turnstile.reset();
         return;
       }
 
@@ -116,6 +130,8 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
           onChange={(e) => setPassword(e.target.value)}
         />
       </FormField>
+
+      <TurnstileField turnstile={turnstile} />
 
       <div className="flex justify-end">
         <Link to="/lupa-sandi" className="sp-focus text-sm font-semibold text-action underline">

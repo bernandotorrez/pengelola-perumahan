@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { TurnstileField, useTurnstile } from '@/components/security/TurnstileField';
 import { useTenantName } from '@/features/tenant/TenantProvider';
 import { supabase } from '@/lib/supabase';
 import { PRIVACY_POLICY_VERSION, signUpSchema } from '../schemas';
@@ -23,6 +24,7 @@ export function SignUpForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstile = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +55,11 @@ export function SignUpForm() {
     }
 
     setFieldErrors({});
+    if (!turnstile.ready) {
+      setFormError(t('auth.captcha_required'));
+      return;
+    }
+
     setSubmitting(true);
     try {
       const consentAt = new Date().toISOString();
@@ -61,6 +68,7 @@ export function SignUpForm() {
         password: parsed.data.password,
         options: {
           emailRedirectTo: `${window.location.origin}/masuk`,
+          ...turnstile.options,
           data: {
             full_name: parsed.data.full_name,
             privacy_consent_version: PRIVACY_POLICY_VERSION,
@@ -69,7 +77,8 @@ export function SignUpForm() {
         },
       });
       if (error) {
-        setFormError(error.message);
+        setFormError(error.code === 'captcha_failed' ? t('auth.captcha_failed') : error.message);
+        turnstile.reset();
         return;
       }
       setSubmittedEmail(parsed.data.email);
@@ -82,8 +91,8 @@ export function SignUpForm() {
     return (
       <Alert variant="success" title="Cek email Anda">
         <p>
-          Kami mengirim tautan konfirmasi ke <strong>{submittedEmail}</strong>. Buka tautan di
-          email tersebut lalu masuk menggunakan akun Anda.
+          Kami mengirim tautan konfirmasi ke <strong>{submittedEmail}</strong>. Buka tautan di email
+          tersebut lalu masuk menggunakan akun Anda.
         </p>
         <p className="mt-3">
           <Link to="/masuk" className="font-semibold underline">
@@ -156,7 +165,8 @@ export function SignUpForm() {
             aria-describedby={fieldErrors.consent ? 'consent-error' : undefined}
           />
           <label htmlFor="consent" className="text-sm leading-relaxed text-text">
-            Saya menyetujui Pengurus {estateName ?? 'Perumahan KIR 2'} memproses data saya dan keluarga saya sesuai{' '}
+            Saya menyetujui Pengurus {estateName ?? 'Perumahan KIR 2'} memproses data saya dan
+            keluarga saya sesuai{' '}
             <Link to="/kebijakan-privasi" className="font-semibold text-action underline">
               Kebijakan Privasi
             </Link>{' '}
@@ -174,7 +184,15 @@ export function SignUpForm() {
         ) : null}
       </div>
 
-      <Button type="submit" size="lg" className="w-full" loading={submitting} loadingText="Mendaftar…">
+      <TurnstileField turnstile={turnstile} />
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={submitting}
+        loadingText="Mendaftar…"
+      >
         {t('auth.sign_up')}
       </Button>
     </form>

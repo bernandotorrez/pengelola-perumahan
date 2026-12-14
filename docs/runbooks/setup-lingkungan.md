@@ -128,6 +128,15 @@ Alamat demo: `https://demo-kir2.satupagar.web.id`, dilayani proyek Pages staging
 
 Templat email Auth (`supabase/templates/*.html`, berbahasa Indonesia) hanya terpasang di proyek hosted setelah didorong: `scripts/push-email-templates.sh <project-ref>`. Skrip itu hanya mengirim keempat templat, tidak pengaturan Auth lain. Di paket gratis Supabase menolaknya kecuali SMTP kustom sudah dipasang (Authentication > SMTP Settings); SMTP kustom juga yang membuat email konfirmasi sampai ke warga.
 
+### E.7 Cloudflare Turnstile pada masuk, daftar, dan lupa sandi 👤
+Pemeriksaan bot untuk tiga formulir publik. Supabase yang memverifikasi token; frontend hanya menampilkan widget dan mengirim token.
+1. Cloudflare → Turnstile → Add widget. Hostname: `satupagar.web.id` (mencakup semua subdomain perumahan) dan `localhost` bila perlu uji lokal. Mode Managed. Salin **Site key** dan **Secret key**.
+2. **Urutan penting.** Pertama, isi `VITE_TURNSTILE_SITE_KEY` (site key, publik) di lingkungan build frontend dan deploy. Baru setelah situs menampilkan widget, aktifkan di Supabase: Authentication → Attack Protection → *Enable CAPTCHA protection* → Provider Turnstile → tempel **Secret key**. Bila diaktifkan lebih dulu, masuk, daftar, dan lupa sandi gagal untuk semua pengguna karena frontend belum mengirim token.
+3. Secret key hanya ada di Supabase. Jangan menaruhnya di `.env`, repo, atau Pages.
+4. Tanpa `VITE_TURNSTILE_SITE_KEY` widget tidak dirender dan tidak ada token yang dikirim (lokal dan lingkungan tanpa CAPTCHA tetap normal).
+5. `public/_headers` mengizinkan `https://challenges.cloudflare.com` di `script-src`, `frame-src`, dan `connect-src`.
+6. Uji: buka `/masuk`, widget muncul, masuk berhasil. Kunci uji Cloudflare (`1x00000000000000000000AA` selalu lolos) bisa dipakai di staging sebelum kunci asli.
+
 ### E.5 Pemantauan job per perumahan
 Kegagalan satu perumahan di cron tidak menghentikan perumahan lain; hasilnya ada di `job_runs`:
 ```sql
