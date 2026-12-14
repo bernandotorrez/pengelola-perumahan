@@ -877,6 +877,29 @@
       "denied": "Ditolak"
     }
   },
+  "securityTv": {
+    "subtitle": "Pos Satpam",
+    "enable_sound": "Aktifkan suara alarm",
+    "sound_on": "Suara alarm aktif",
+    "sound_blocked": "Browser menolak memutar suara. Klik tombol sekali lagi.",
+    "sound_needed": "Suara belum aktif. Klik tombol agar alarm berbunyi.",
+    "fullscreen": "Layar penuh",
+    "exit_fullscreen": "Keluar layar penuh",
+    "connection_lost": "Koneksi terputus. Data di layar ini mungkin tidak terbaru.",
+    "incidents": "Insiden darurat",
+    "no_incident": "Tidak ada insiden darurat aktif",
+    "emergency": "Darurat",
+    "unattended": "BELUM DITANGGAPI",
+    "handled_by": "Ditangani oleh {{name}}",
+    "since": "Sejak {{time}} ({{minutes}} menit lalu)",
+    "visitors_inside": "Tamu di dalam perumahan",
+    "count_inside": "{{count}} di dalam",
+    "count_overdue": "{{count}} melewati batas waktu",
+    "visitors_empty": "Tidak ada tamu di dalam saat ini.",
+    "destination": "Tujuan: {{unit}}",
+    "checked_in": "Masuk {{time}}",
+    "overdue": "Lewat batas waktu"
+  },
   "visitor_gate": {
     "scan": "Scan QR Tamu",
     "start_camera": "Buka kamera",

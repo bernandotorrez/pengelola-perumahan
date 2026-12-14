@@ -1,0 +1,129 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/app/i18n';
+import { makeClaims } from '@/test/factories';
+import { SecurityTvPage } from './SecurityTvPage';
+
+const mocks = vi.hoisted(() => ({
+  incidents: { data: [] as unknown[], isError: false },
+  listInsideVisitors: vi.fn(),
+  play: vi.fn(),
+  pause: vi.fn(),
+}));
+
+vi.mock('@/features/auth/useAuth', () => ({
+  useAuth: () => ({
+    session: { user: { id: 'guard-1' } },
+    claims: makeClaims({ roles: ['security'] }),
+  }),
+}));
+vi.mock('@/features/tenant/TenantProvider', () => ({ useTenantName: () => 'Perumahan KIR 2' }));
+vi.mock('@/features/panic-response/usePanicResponse', () => ({
+  useOpenPanicIncidents: () => mocks.incidents,
+  usePanicRealtime: () => undefined,
+}));
+vi.mock('@/features/visitors/useVisitorLogsRealtime', () => ({
+  useVisitorLogsRealtime: () => undefined,
+}));
+vi.mock('@/features/visitors/visitorGateApi', () => ({
+  listInsideVisitors: mocks.listInsideVisitors,
+}));
+
+const incident = {
+  id: 'panic-1',
+  status: 'active',
+  type: 'fire',
+  unit_label: 'C-12',
+  rt_number: 1,
+  block_code: 'C',
+  triggered_at: new Date().toISOString(),
+  acknowledged_by_name: null,
+};
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <SecurityTvPage />
+    </QueryClientProvider>,
+  );
+}
+
+describe('security post TV page', () => {
+  beforeEach(() => {
+    mocks.incidents = { data: [], isError: false };
+    mocks.listInsideVisitors.mockResolvedValue([]);
+    mocks.play.mockReset().mockResolvedValue(undefined);
+    mocks.pause.mockReset();
+    vi.stubGlobal(
+      'Audio',
+      class {
+        loop = false;
+        currentTime = 0;
+        play = mocks.play;
+        pause = mocks.pause;
+      },
+    );
+  });
+
+  it('shows a calm screen with the visitors inside when nothing is wrong', async () => {
+    mocks.listInsideVisitors.mockResolvedValue([
+      {
+        id: 'v1',
+        visitor_name: 'Pak Budi',
+        unit_label: 'A-1',
+        check_in_at: new Date().toISOString(),
+        overdue: true,
+      },
+    ]);
+    renderPage();
+    expect(await screen.findByText('Pak Budi')).toBeVisible();
+    expect(screen.getByText('Tidak ada insiden darurat aktif')).toBeVisible();
+    expect(screen.getByText('1 di dalam')).toBeVisible();
+    expect(screen.getByText('1 melewati batas waktu')).toBeVisible();
+    expect(mocks.play).not.toHaveBeenCalled();
+  });
+
+  it('shows the emergency with its unit and rings once sound is enabled', async () => {
+    mocks.incidents = { data: [incident], isError: false };
+    renderPage();
+    expect(screen.getByText('C-12 · RT 01')).toBeVisible();
+    expect(screen.getByText('BELUM DITANGGAPI')).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('Suara belum aktif');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aktifkan suara alarm' }));
+    expect(await screen.findByText('Suara alarm aktif')).toBeVisible();
+    // one play inside the click to unlock audio, one more because an emergency is waiting
+    expect(mocks.play.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('stops the sound once security has taken the emergency', async () => {
+    mocks.incidents = { data: [incident], isError: false };
+    const view = renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Aktifkan suara alarm' }));
+    await screen.findByText('Suara alarm aktif');
+
+    mocks.pause.mockClear();
+    mocks.incidents = {
+      data: [{ ...incident, status: 'acknowledged', acknowledged_by_name: 'Pak Joko' }],
+      isError: false,
+    };
+    await act(async () => {
+      view.rerender(
+        <QueryClientProvider client={new QueryClient()}>
+          <SecurityTvPage />
+        </QueryClientProvider>,
+      );
+    });
+    expect(screen.getByText('Ditangani oleh Pak Joko')).toBeVisible();
+    expect(mocks.pause).toHaveBeenCalled();
+  });
+
+  it('warns when the data feed is down', () => {
+    mocks.incidents = { data: [], isError: true };
+    renderPage();
+    expect(screen.getByRole('alert')).toHaveTextContent('Koneksi terputus');
+  });
+});

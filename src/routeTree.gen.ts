@@ -21,6 +21,7 @@ import { Route as MenungguVerifikasiRouteImport } from './routes/menunggu-verifi
 import { Route as MfaVerifikasiRouteImport } from './routes/mfa-verifikasi'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as SyaratPenggunaanRouteImport } from './routes/syarat-penggunaan'
+import { Route as TvSatpamRouteImport } from './routes/tv-satpam'
 import { Route as WargaIndexRouteImport } from './routes/_warga/index'
 import { Route as WargaAkunRouteImport } from './routes/_warga/akun'
 import { Route as WargaCctvRouteImport } from './routes/_warga/cctv'
@@ -166,6 +167,11 @@ const PlatformRoute = PlatformRouteImport.update({
 const SyaratPenggunaanRoute = SyaratPenggunaanRouteImport.update({
   id: '/syarat-penggunaan',
   path: '/syarat-penggunaan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TvSatpamRoute = TvSatpamRouteImport.update({
+  id: '/tv-satpam',
+  path: '/tv-satpam',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WargaIndexRoute = WargaIndexRouteImport.update({
@@ -635,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
   '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
+  '/tv-satpam': typeof TvSatpamRoute
   '/akun': typeof WargaAkunRouteWithChildren
   '/cctv': typeof WargaCctvRoute
   '/dokumen': typeof WargaDokumenRoute
@@ -734,6 +741,7 @@ export interface FileRoutesByTo {
   '/menunggu-verifikasi': typeof MenungguVerifikasiRoute
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
+  '/tv-satpam': typeof TvSatpamRoute
   '/cctv': typeof WargaCctvRoute
   '/dokumen': typeof WargaDokumenRoute
   '/kas': typeof WargaKasRoute
@@ -836,6 +844,7 @@ export interface FileRoutesById {
   '/mfa-verifikasi': typeof MfaVerifikasiRoute
   '/platform': typeof PlatformRouteWithChildren
   '/syarat-penggunaan': typeof SyaratPenggunaanRoute
+  '/tv-satpam': typeof TvSatpamRoute
   '/_warga/akun': typeof WargaAkunRouteWithChildren
   '/_warga/cctv': typeof WargaCctvRoute
   '/_warga/dokumen': typeof WargaDokumenRoute
@@ -939,6 +948,7 @@ export interface FileRouteTypes {
     | '/mfa-verifikasi'
     | '/platform'
     | '/syarat-penggunaan'
+    | '/tv-satpam'
     | '/akun'
     | '/cctv'
     | '/dokumen'
@@ -1038,6 +1048,7 @@ export interface FileRouteTypes {
     | '/menunggu-verifikasi'
     | '/mfa-verifikasi'
     | '/syarat-penggunaan'
+    | '/tv-satpam'
     | '/cctv'
     | '/dokumen'
     | '/kas'
@@ -1139,6 +1150,7 @@ export interface FileRouteTypes {
     | '/mfa-verifikasi'
     | '/platform'
     | '/syarat-penggunaan'
+    | '/tv-satpam'
     | '/_warga/akun'
     | '/_warga/cctv'
     | '/_warga/dokumen'
@@ -1243,6 +1255,7 @@ export interface RootRouteChildren {
   MfaVerifikasiRoute: typeof MfaVerifikasiRoute
   PlatformRoute: typeof PlatformRouteWithChildren
   SyaratPenggunaanRoute: typeof SyaratPenggunaanRoute
+  TvSatpamRoute: typeof TvSatpamRoute
   DaftarKeluargaRoute: typeof DaftarKeluargaRoute
   DaftarKodeRoute: typeof DaftarKodeRoute
   DevUiRoute: typeof DevUiRoute
@@ -1337,6 +1350,13 @@ declare module '@tanstack/react-router' {
       path: '/syarat-penggunaan'
       fullPath: '/syarat-penggunaan'
       preLoaderRoute: typeof SyaratPenggunaanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tv-satpam': {
+      id: '/tv-satpam'
+      path: '/tv-satpam'
+      fullPath: '/tv-satpam'
+      preLoaderRoute: typeof TvSatpamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_warga/': {
@@ -2186,6 +2206,7 @@ const rootRouteChildren: RootRouteChildren = {
   MfaVerifikasiRoute: MfaVerifikasiRoute,
   PlatformRoute: PlatformRouteWithChildren,
   SyaratPenggunaanRoute: SyaratPenggunaanRoute,
+  TvSatpamRoute: TvSatpamRoute,
   DaftarKeluargaRoute: DaftarKeluargaRoute,
   DaftarKodeRoute: DaftarKodeRoute,
   DevUiRoute: DevUiRoute,

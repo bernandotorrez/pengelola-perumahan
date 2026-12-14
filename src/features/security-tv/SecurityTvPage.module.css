@@ -1,0 +1,25 @@
+.calm {
+  background: #0b1220;
+}
+
+/* A slow red pulse (about one per second and a half) so the screen is unmistakable
+   without strobing: it stays well below three flashes per second. */
+.alarm {
+  background: #b91c1c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alarm {
+    animation: alarm-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes alarm-pulse {
+  0%,
+  100% {
+    background: #7f1d1d;
+  }
+  50% {
+    background: #ef4444;
+  }
+}
