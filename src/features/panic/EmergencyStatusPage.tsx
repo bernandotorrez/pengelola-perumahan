@@ -8,7 +8,13 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/useAuth';
@@ -57,11 +63,22 @@ export function EmergencyStatusPage({ id }: { id: string }) {
     if (!estateId || !userId) return;
     const channel = supabase
       .channel(`resident-panic:${estateId}:${id}:${channelId}`)
-      .on('postgres_changes', {
-        event: 'UPDATE', schema: 'public', table: 'panic_events', filter: `estate_id=eq.${estateId}`,
-      }, (change) => { if (change.new.id === id) void refetch(); })
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'panic_events',
+          filter: `estate_id=eq.${estateId}`,
+        },
+        (change) => {
+          if (change.new.id === id) void refetch();
+        },
+      )
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, [channelId, estateId, id, refetch, userId]);
 
   const event = detail.data;
@@ -98,12 +115,13 @@ export function EmergencyStatusPage({ id }: { id: string }) {
   const cancelDeadline = event ? Date.parse(event.cancel_window_ends_at) : 0;
   const categorySeconds = Math.max(0, Math.ceil((triggered + 5_000 - now) / 1_000));
   const cancelSeconds = Math.max(0, Math.ceil((cancelDeadline - now) / 1_000));
-  const chooseInitially = active && event?.can_set_type && event.type === 'general' && categorySeconds > 0;
-  const statusMessage = event && (
-    event.status === 'acknowledged' && event.acknowledged_by_name
+  const chooseInitially =
+    active && event?.can_set_type && event.type === 'general' && categorySeconds > 0;
+  const statusMessage =
+    event &&
+    (event.status === 'acknowledged' && event.acknowledged_by_name
       ? t('residentEmergency.onTheWay', { name: event.acknowledged_by_name })
-      : t(`residentEmergency.status.${event.status}`)
-  );
+      : t(`residentEmergency.status.${event.status}`));
 
   function beginCancellation() {
     if (Date.now() <= cancelDeadline) change.mutate({ type: 'cancel' });
@@ -121,79 +139,121 @@ export function EmergencyStatusPage({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <PageHeader title={t('residentEmergency.statusTitle')} backTo="/darurat" />
-      <p aria-live="assertive" aria-atomic="true" className="sr-only">{statusMessage}</p>
+      <p aria-live="assertive" aria-atomic="true" className="sr-only">
+        {statusMessage}
+      </p>
       {!online && <Alert variant="warning">{t('residentEmergency.offlineStatus')}</Alert>}
       {detail.isLoading && <p role="status">{t('common.loading')}</p>}
-      {detail.isError && !event && <Alert variant="danger">{t('residentEmergency.loadError')}</Alert>}
+      {detail.isError && !event && (
+        <Alert variant="danger">{t('residentEmergency.loadError')}</Alert>
+      )}
 
       {event && (
         <Card>
           <CardHeader>
-            <CardTitle>{event.unit_label} · RT {String(event.rt_number).padStart(2, '0')}</CardTitle>
+            <CardTitle>
+              {event.unit_label} · RT {String(event.rt_number).padStart(2, '0')}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge domain="panic" value={event.status} />
-              <span className="font-semibold">{t(`residentEmergency.types.${event.type}`)}</span>
+            <div
+              className={`space-y-2 rounded-xl p-4 ${active ? 'bg-danger-soft' : 'bg-surface-subtle'}`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge domain="panic" value={event.status} />
+                <span className="font-semibold">{t(`residentEmergency.types.${event.type}`)}</span>
+              </div>
+              <p aria-hidden="true" className="text-lg font-semibold leading-snug">
+                {statusMessage}
+              </p>
+              <p className="text-sm text-text-muted">{formatDateTime(event.triggered_at)}</p>
             </div>
-            <p aria-hidden="true" className="font-semibold">{statusMessage}</p>
-            <p className="text-sm text-text-muted">{formatDateTime(event.triggered_at)}</p>
-            {event.cancel_reason && <p>{t('residentEmergency.cancelReasonValue', { reason: event.cancel_reason })}</p>}
-            {event.resolution_note && <p>{t('residentEmergency.resolutionNote', { note: event.resolution_note })}</p>}
-            {active && event.escalated_at && <Alert variant="warning">{t('residentEmergency.escalated')}</Alert>}
+            {event.cancel_reason && (
+              <p>{t('residentEmergency.cancelReasonValue', { reason: event.cancel_reason })}</p>
+            )}
+            {event.resolution_note && (
+              <p>{t('residentEmergency.resolutionNote', { note: event.resolution_note })}</p>
+            )}
+            {active && event.escalated_at && (
+              <Alert variant="warning">{t('residentEmergency.escalated')}</Alert>
+            )}
 
-            {event.can_set_type && (
-              chooseInitially || showTypes ? (
-                <fieldset className="space-y-2">
-                  <legend className="font-semibold">{t('residentEmergency.pickType')}</legend>
-                  {chooseInitially && <p className="text-sm text-text-muted">
-                    {t('residentEmergency.typeSeconds', { count: categorySeconds })}
-                  </p>}
-                  <div className="grid grid-cols-2 gap-2">
+            {event.can_set_type &&
+              (chooseInitially || showTypes ? (
+                <fieldset className="space-y-3">
+                  <legend className="text-base font-semibold">
+                    {t('residentEmergency.pickType')}
+                  </legend>
+                  {chooseInitially && (
+                    <p className="text-sm text-text-muted">
+                      {t('residentEmergency.typeSeconds', { count: categorySeconds })}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-2 gap-3">
                     {categories.map(({ value, Icon }) => (
                       <Button
                         key={value}
                         variant={event.type === value ? 'secondary' : 'outline'}
-                        className="min-h-24 flex-col whitespace-normal break-words"
+                        className="h-auto min-h-24 w-full flex-col gap-2 px-3 py-4 text-center whitespace-normal break-words"
                         disabled={disabled}
                         onClick={() => change.mutate({ type: 'category', category: value })}
                       >
-                        <Icon className="size-5 shrink-0" aria-hidden="true" />
+                        <Icon className="size-6 shrink-0" aria-hidden="true" />
                         {t(`residentEmergency.types.${value}`)}
                       </Button>
                     ))}
                   </div>
                 </fieldset>
               ) : (
-                <Button variant="outline" disabled={disabled} onClick={() => setShowTypes(true)}>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={disabled}
+                  onClick={() => setShowTypes(true)}
+                >
                   {t('residentEmergency.changeType')}
                 </Button>
-              )
-            )}
+              ))}
             {event.can_cancel && (
-              <div className="space-y-2">
+              <div className="space-y-2 border-t border-divider pt-4">
                 {!event.neighbors_notified_at && cancelSeconds > 0 && (
-                  <p className="text-sm text-text-muted">{t('residentEmergency.neighborSeconds', { count: cancelSeconds })}</p>
+                  <p className="text-sm text-text-muted">
+                    {t('residentEmergency.neighborSeconds', { count: cancelSeconds })}
+                  </p>
                 )}
                 <Button
                   variant="outline"
+                  className="w-full"
                   disabled={disabled}
                   onClick={(event) => {
                     cancelButton.current = event.currentTarget;
                     beginCancellation();
                   }}
                 >
-                  {t(cancelSeconds > 0 ? 'residentEmergency.cancelQuick' : 'residentEmergency.cancelSignal')}
+                  {t(
+                    cancelSeconds > 0
+                      ? 'residentEmergency.cancelQuick'
+                      : 'residentEmergency.cancelSignal',
+                  )}
                 </Button>
               </div>
             )}
             {event.can_help && !helping && (
-              <Button variant="outline" disabled={disabled} onClick={() => change.mutate({ type: 'help' })}>
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled={disabled}
+                onClick={() => change.mutate({ type: 'help' })}
+              >
                 {t('residentEmergency.help')}
               </Button>
             )}
             {helping && <p role="status">{t('residentEmergency.helpRecorded')}</p>}
-            {error && !cancelling && <Alert variant="danger">{t(error.messageKey, { defaultValue: t('errors.unknown') })}</Alert>}
+            {error && !cancelling && (
+              <Alert variant="danger">
+                {t(error.messageKey, { defaultValue: t('errors.unknown') })}
+              </Alert>
+            )}
           </CardContent>
         </Card>
       )}
@@ -205,14 +265,26 @@ export function EmergencyStatusPage({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <Dialog open={cancelling} onOpenChange={(open) => { if (!change.isPending) setCancelling(open); }}>
-        <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); cancelButton.current?.focus(); }}>
+      <Dialog
+        open={cancelling}
+        onOpenChange={(open) => {
+          if (!change.isPending) setCancelling(open);
+        }}
+      >
+        <DialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            cancelButton.current?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('residentEmergency.cancelSignal')}</DialogTitle>
             <DialogDescription>{t('residentEmergency.cancelDescription')}</DialogDescription>
           </DialogHeader>
           <form onSubmit={submitCancellation} className="space-y-2">
-            <label htmlFor="emergency-cancel-reason" className="block font-semibold">{t('residentEmergency.cancelReason')}</label>
+            <label htmlFor="emergency-cancel-reason" className="block font-semibold">
+              {t('residentEmergency.cancelReason')}
+            </label>
             <Textarea
               id="emergency-cancel-reason"
               value={reason}
@@ -220,11 +292,24 @@ export function EmergencyStatusPage({ id }: { id: string }) {
               maxLength={300}
               required
             />
-            {error && <Alert variant="danger">{t(error.messageKey, { defaultValue: t('errors.unknown') })}</Alert>}
+            {error && (
+              <Alert variant="danger">
+                {t(error.messageKey, { defaultValue: t('errors.unknown') })}
+              </Alert>
+            )}
             {!online && <Alert variant="warning">{t('residentEmergency.offlineStatus')}</Alert>}
             <DialogFooter>
-              <DialogClose asChild><Button variant="outline" disabled={change.isPending}>{t('common.back')}</Button></DialogClose>
-              <Button type="submit" variant="destructive" loading={change.isPending} disabled={disabled || !reason.trim()}>
+              <DialogClose asChild>
+                <Button variant="outline" disabled={change.isPending}>
+                  {t('common.back')}
+                </Button>
+              </DialogClose>
+              <Button
+                type="submit"
+                variant="destructive"
+                loading={change.isPending}
+                disabled={disabled || !reason.trim()}
+              >
                 {t('residentEmergency.cancelSignal')}
               </Button>
             </DialogFooter>
