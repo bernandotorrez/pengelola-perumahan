@@ -100,6 +100,7 @@ export const Trash2 = createIcon('icon-[lucide--trash-2]', 'Trash2');
 export const TrendingDown = createIcon('icon-[lucide--trending-down]', 'TrendingDown');
 export const TrendingUp = createIcon('icon-[lucide--trending-up]', 'TrendingUp');
 export const TriangleAlert = createIcon('icon-[lucide--triangle-alert]', 'TriangleAlert');
+export const Tv = createIcon('icon-[lucide--tv]', 'Tv');
 export const Upload = createIcon('icon-[lucide--upload]', 'Upload');
 export const User = createIcon('icon-[lucide--user]', 'User');
 export const UserCheck = createIcon('icon-[lucide--user-check]', 'UserCheck');

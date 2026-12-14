@@ -23,6 +23,7 @@ import {
   Siren,
   Store,
   Ticket,
+  Tv,
   User,
   UserCheck,
   Users,
@@ -224,6 +225,8 @@ export const SECURITY_NAV: NavGroup[] = [
     ],
   },
   direct('schedule', { to: '/security/jadwal', labelKey: 'my_schedule', icon: CalendarDays }),
+  // Opens the full-screen monitor meant for the TV in the guard post (outside this shell).
+  direct('tv', { to: '/tv-satpam', labelKey: 'tv_screen', icon: Tv }),
   direct('maintenance', { to: '/security/perawatan', labelKey: 'report_problem', icon: Wrench }),
 ];
 
