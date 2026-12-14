@@ -1,7 +1,3 @@
-.calm {
-  background: #0b1220;
-}
-
 /* A slow red pulse (about one per second and a half) so the screen is unmistakable
    without strobing: it stays well below three flashes per second. */
 .alarm {

@@ -80,12 +80,17 @@ export function SecurityTvPage() {
   const visitors = inside.data ?? [];
   const overdue = visitors.filter((guest) => guest.overdue);
   const connectionLost = incidents.isError || inside.isError;
+  // Light by default; while an emergency is open the whole screen turns red with white text.
+  const chip = alarming
+    ? 'bg-white/15 text-white hover:bg-white/25'
+    : 'border border-border-control bg-surface text-text hover:bg-surface-subtle';
+  const panel = alarming ? 'bg-white/10' : 'border border-divider bg-surface shadow-sm';
 
   return (
     <div
       className={cn(
-        'fixed inset-0 overflow-auto p-6 text-white md:p-10',
-        alarming ? styles.alarm : styles.calm,
+        'fixed inset-0 overflow-auto p-6 md:p-10',
+        alarming ? `${styles.alarm} text-white` : 'bg-surface-subtle text-text',
       )}
     >
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -103,7 +108,7 @@ export function SecurityTvPage() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {alarm.enabled ? (
-          <p className="rounded-full bg-white/15 px-4 py-2 text-base font-semibold">
+          <p className={cn('rounded-full px-4 py-2 text-base font-semibold', chip)}>
             {t('securityTv.sound_on')}
           </p>
         ) : (
@@ -112,7 +117,7 @@ export function SecurityTvPage() {
             onClick={() => void alarm.enable()}
             className={cn(
               'sp-focus inline-flex min-h-14 items-center gap-2 rounded-xl px-6 py-3 text-lg font-bold',
-              alarming ? 'bg-white text-red-800' : 'bg-white/15 text-white hover:bg-white/25',
+              alarming ? 'bg-white text-red-800' : 'bg-action text-on-action hover:bg-action-hover',
             )}
           >
             <BellRing className="size-6" aria-hidden="true" />
@@ -122,7 +127,7 @@ export function SecurityTvPage() {
         <button
           type="button"
           onClick={fullscreen.toggle}
-          className="sp-focus min-h-14 rounded-xl bg-white/15 px-6 py-3 text-lg font-semibold hover:bg-white/25"
+          className={cn('sp-focus min-h-14 rounded-xl px-6 py-3 text-lg font-semibold', chip)}
         >
           {fullscreen.active ? t('securityTv.exit_fullscreen') : t('securityTv.fullscreen')}
         </button>
@@ -153,8 +158,13 @@ export function SecurityTvPage() {
             {t('securityTv.incidents')}
           </h2>
           {open.length === 0 ? (
-            <p className="flex items-center gap-3 rounded-2xl bg-white/10 px-6 py-5 text-2xl font-semibold">
-              <CircleCheck className="size-8 text-emerald-400" aria-hidden="true" />
+            <p
+              className={cn(
+                'flex items-center gap-3 rounded-2xl px-6 py-5 text-2xl font-semibold',
+                panel,
+              )}
+            >
+              <CircleCheck className="size-8 text-emerald-600" aria-hidden="true" />
               {t('securityTv.no_incident')}
             </p>
           ) : (
@@ -205,13 +215,13 @@ export function SecurityTvPage() {
               {t('securityTv.visitors_inside')}
             </h2>
             <div className="flex gap-4 text-xl font-semibold">
-              <p className="rounded-xl bg-white/15 px-5 py-3">
+              <p className={cn('rounded-xl px-5 py-3', panel)}>
                 {t('securityTv.count_inside', { count: visitors.length })}
               </p>
               <p
                 className={cn(
                   'rounded-xl px-5 py-3',
-                  overdue.length > 0 ? 'bg-amber-400 text-black' : 'bg-white/15',
+                  overdue.length > 0 ? 'bg-amber-400 text-black' : panel,
                 )}
               >
                 {t('securityTv.count_overdue', { count: overdue.length })}
@@ -224,7 +234,7 @@ export function SecurityTvPage() {
               {t('common.loading')}
             </p>
           ) : visitors.length === 0 ? (
-            <p className="rounded-2xl bg-white/10 px-6 py-5 text-xl">
+            <p className={cn('rounded-2xl px-6 py-5 text-xl', panel)}>
               {t('securityTv.visitors_empty')}
             </p>
           ) : (
@@ -234,7 +244,7 @@ export function SecurityTvPage() {
                   key={guest.id}
                   className={cn(
                     'rounded-2xl px-5 py-4',
-                    guest.overdue ? 'bg-amber-400 text-black' : 'bg-white/10',
+                    guest.overdue ? 'bg-amber-400 text-black' : panel,
                   )}
                 >
                   <p className="break-words text-2xl font-bold">
