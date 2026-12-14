@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import type { Database } from '@/lib/database.types';
 import { AppError, toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';

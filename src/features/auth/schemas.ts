@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 export const PRIVACY_POLICY_VERSION = '2026-12-v1';
 

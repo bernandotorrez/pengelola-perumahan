@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PanicHistoryList } from '@/features/panic-response/PanicIncidentList';
 import { PanicIncidentPage } from '@/features/panic-response/PanicIncidentPage';

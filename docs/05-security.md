@@ -472,7 +472,9 @@ create policy proofs_read on storage.objects for select to authenticated using (
 ## 8. Keamanan Aplikasi (Frontend & Edge)
 
 - **CSP** (header Cloudflare Pages `_headers`):
-  `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://*.sentry.io https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+  `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' data: https://*.supabase.co wss://*.supabase.co https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://*.sentry.io https://challenges.cloudflare.com; frame-src blob: https://challenges.cloudflare.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+  Generator PDF klien (`@react-pdf/renderer`) memakai mesin tata letak Yoga. `connect-src data:` mengizinkan pembacaan modul WASM yang tertanam di bundel, dan `script-src 'wasm-unsafe-eval'` mengizinkan kompilasi WebAssembly di peramban.
+  Validasi Zod di frontend memakai parser tanpa kompilasi JavaScript (`jitless`).
 - Header lain: `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(self), microphone=()`.
 - Markdown: `react-markdown` + `rehype-sanitize` (schema default, tautan `rel="noopener noreferrer"` `target="_blank"`), tanpa HTML mentah.
 - Tidak menyimpan token selain yang dikelola supabase-js (localStorage di web, `@capacitor/preferences` + Android Keystore-backed storage adapter di APK).

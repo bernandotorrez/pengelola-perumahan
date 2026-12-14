@@ -1,6 +1,57 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations } from './helpers/axe';
 import { loginWithMfa, unenrollCurrentUserFactors } from './helpers/mfa';
+
+test('the invitation card downloads with its QR code under the production CSP', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await loginWithMfa(page, 'super_admin@kir2.test', '/admin/struktur');
+  try {
+    const house = page.getByRole('row').filter({
+      has: page.getByText('A-1', { exact: true }),
+    });
+    await house.getByRole('button', { name: 'Buat Kode' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Kode Undangan Rumah A-1' });
+    await expect(dialog.getByTestId('unit-invite-code')).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    const headers = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
+    const policy = headers.match(/^\s*Content-Security-Policy: (.+)$/m)?.[1];
+    if (!policy) throw new Error('Missing production CSP in public/_headers');
+
+    // Apply the deployment policy before the lazy PDF import, after the Vite app has loaded.
+    // Meta CSP does not support frame-ancestors. Keep the local Supabase test connection available.
+    const violations = await page.evaluateHandle((productionPolicy) => {
+      const blockedPdfResources: string[] = [];
+      document.addEventListener('securitypolicyviolation', (event) => {
+        if (event.blockedURI === 'data' || event.blockedURI === 'wasm-eval') {
+          blockedPdfResources.push(event.effectiveDirective);
+        }
+      });
+      const meta = document.createElement('meta');
+      meta.httpEquiv = 'Content-Security-Policy';
+      meta.content = productionPolicy
+        .replace("; frame-ancestors 'none'", '')
+        .replace('connect-src ', 'connect-src http://127.0.0.1:54321 ');
+      document.head.append(meta);
+      return blockedPdfResources;
+    }, policy);
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 15_000 }),
+      dialog.getByRole('button', { name: 'Unduh Kartu Undangan (PDF + QR)' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('undangan-A-1.pdf');
+    const contents = await readFile(await download.path(), 'latin1');
+    expect(contents.startsWith('%PDF-')).toBe(true);
+    expect(contents).toContain('/Subtype /Image');
+    expect(await violations.jsonValue()).toEqual([]);
+  } finally {
+    await unenrollCurrentUserFactors(page);
+  }
+});
 
 test('super admin can add a house by number or by its full label', async ({ page }) => {
   test.setTimeout(90_000);
