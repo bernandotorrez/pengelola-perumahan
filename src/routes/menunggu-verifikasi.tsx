@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ensureAuthLoaded } from '@/features/auth/session';
+import { ensureAuthLoaded, refreshAuthSession } from '@/features/auth/session';
 import { useAuth } from '@/features/auth/useAuth';
 import { getMySubmittedHousehold } from '@/features/onboarding/api';
+import { hasRole, isBoard } from '@/lib/permissions';
 
 export const Route = createFileRoute('/menunggu-verifikasi')({
   beforeLoad: async () => {
@@ -20,7 +23,8 @@ export const Route = createFileRoute('/menunggu-verifikasi')({
 });
 
 function MenungguVerifikasiPage() {
-  const { session, signOut, refresh } = useAuth();
+  const { session, signOut } = useAuth();
+  const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
   const userId = session?.user.id ?? '';
 
@@ -33,6 +37,29 @@ function MenungguVerifikasiPage() {
   });
 
   const hh = hhQuery.data;
+
+  async function checkStatus() {
+    setChecking(true);
+    try {
+      const [auth, household] = await Promise.all([refreshAuthSession(), hhQuery.refetch()]);
+      const verified =
+        auth.claims !== null &&
+        (hasRole(auth.claims, 'warga') ||
+          isBoard(auth.claims) ||
+          auth.claims.owned_unit_ids.length > 0);
+      if (verified) {
+        await navigate({ to: '/' });
+      } else if (household.data?.status === 'rejected') {
+        toast.error('Pengajuan perlu diperbaiki. Lihat catatan Ketua RT di halaman ini.');
+      } else {
+        toast.info('Belum ada perubahan. Data keluarga Anda masih diperiksa Ketua RT.');
+      }
+    } catch {
+      toast.error('Gagal memeriksa status. Periksa koneksi internet lalu coba lagi.');
+    } finally {
+      setChecking(false);
+    }
+  }
 
   return (
     <AuthLayout>
@@ -64,10 +91,9 @@ function MenungguVerifikasiPage() {
             ) : (
               <Button
                 variant="primary"
-                onClick={async () => {
-                  await refresh();
-                  await navigate({ to: '/' });
-                }}
+                loading={checking}
+                loadingText="Memeriksa…"
+                onClick={checkStatus}
               >
                 Periksa status sekarang
               </Button>
