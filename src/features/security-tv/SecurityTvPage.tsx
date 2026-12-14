@@ -13,6 +13,7 @@ import {
   Users,
 } from '@/components/icons';
 import { useAuth } from '@/features/auth/useAuth';
+import { useAppearance } from '@/features/settings/appearance/useAppearance';
 import type { PanicListItem } from '@/features/panic-response/api';
 import {
   useOpenPanicIncidents,
@@ -62,6 +63,12 @@ export function SecurityTvPage() {
   const now = useClock();
   const fullscreen = useFullscreen();
   useWakeLock();
+  // The screen is designed light, with red only for emergencies. A dark choice saved earlier in this
+  // browser (or a dark system setting) must not turn it dark, so keep the theme on light.
+  const { theme, setTheme } = useAppearance();
+  useEffect(() => {
+    if (theme !== 'light') setTheme('light');
+  }, [theme, setTheme]);
   useSessionKeepAlive();
   usePanicRealtime();
   useVisitorLogsRealtime(estateId, session?.user.id);

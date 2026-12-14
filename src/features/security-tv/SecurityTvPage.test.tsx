@@ -7,6 +7,8 @@ import { makeClaims } from '@/test/factories';
 import { SecurityTvPage } from './SecurityTvPage';
 
 const mocks = vi.hoisted(() => ({
+  theme: 'light' as 'light' | 'dark' | 'system',
+  setTheme: vi.fn(),
   incidents: { data: [] as unknown[], isError: false },
   listInsideVisitors: vi.fn(),
   play: vi.fn(),
@@ -18,6 +20,9 @@ vi.mock('@/features/auth/useAuth', () => ({
     session: { user: { id: 'guard-1' } },
     claims: makeClaims({ roles: ['security'] }),
   }),
+}));
+vi.mock('@/features/settings/appearance/useAppearance', () => ({
+  useAppearance: () => ({ theme: mocks.theme, setTheme: mocks.setTheme }),
 }));
 vi.mock('@/features/tenant/TenantProvider', () => ({ useTenantName: () => 'Perumahan KIR 2' }));
 vi.mock('@/features/panic-response/usePanicResponse', () => ({
@@ -53,6 +58,8 @@ function renderPage() {
 
 describe('security post TV page', () => {
   beforeEach(() => {
+    mocks.theme = 'light';
+    mocks.setTheme.mockReset();
     mocks.incidents = { data: [], isError: false };
     mocks.listInsideVisitors.mockResolvedValue([]);
     mocks.play.mockReset().mockResolvedValue(undefined);
@@ -158,5 +165,16 @@ describe('security post TV page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Tes suara' }));
     expect(mocks.play).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Memutar tes suara…' })).toBeDisabled();
+  });
+
+  it('keeps the screen on the light theme even if a dark one was saved in this browser', () => {
+    mocks.theme = 'dark';
+    renderPage();
+    expect(mocks.setTheme).toHaveBeenCalledWith('light');
+  });
+
+  it('leaves the theme alone when it is already light', () => {
+    renderPage();
+    expect(mocks.setTheme).not.toHaveBeenCalled();
   });
 });
