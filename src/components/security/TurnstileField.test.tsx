@@ -74,7 +74,7 @@ describe('Turnstile on the sign-in form', () => {
     expect(render).not.toHaveBeenCalled();
   });
 
-  it('renders the widget with the site key and blocks submit until a token arrives', async () => {
+  it('renders the widget with the site key and keeps submit disabled until a token arrives', async () => {
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-123');
     installTurnstile();
     await openSignIn();
@@ -82,10 +82,7 @@ describe('Turnstile on the sign-in form', () => {
     expect(widgetOptions?.sitekey).toBe('site-key-123');
     expect(widgetOptions?.language).toBe('id');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
-    expect(
-      await screen.findByText('Selesaikan pemeriksaan keamanan terlebih dahulu.'),
-    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Masuk' })).toBeDisabled();
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
@@ -117,9 +114,10 @@ describe('Turnstile on the sign-in form', () => {
     expect(await screen.findByText('Pemeriksaan keamanan tidak lolos. Coba lagi.')).toBeVisible();
     expect(reset).toHaveBeenCalledWith('widget-1');
 
-    // The old token is cleared, so another submit is blocked until the widget issues a new one.
+    // The old token is cleared, so the button stays disabled until the widget issues a new one.
     signInWithPassword.mockClear();
-    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
-    expect(signInWithPassword).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Masuk' })).toBeDisabled();
+    act(() => widgetOptions?.callback('token-def'));
+    expect(screen.getByRole('button', { name: 'Masuk' })).toBeEnabled();
   });
 });

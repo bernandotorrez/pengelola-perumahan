@@ -191,6 +191,7 @@ export function SignUpForm() {
         size="lg"
         className="w-full"
         loading={submitting}
+        disabled={!turnstile.ready}
         loadingText="Mendaftar…"
       >
         {t('auth.sign_up')}

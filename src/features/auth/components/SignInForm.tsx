@@ -139,7 +139,14 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
         </Link>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" loading={submitting} loadingText="Masuk…">
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={submitting}
+        loadingText="Masuk…"
+        disabled={!turnstile.ready}
+      >
         {t('auth.sign_in')}
       </Button>
     </form>

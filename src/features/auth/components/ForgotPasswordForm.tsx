@@ -86,6 +86,7 @@ export function ForgotPasswordForm() {
         size="lg"
         className="w-full"
         loading={submitting}
+        disabled={!turnstile.ready}
         loadingText="Mengirim…"
       >
         Kirim tautan atur ulang
