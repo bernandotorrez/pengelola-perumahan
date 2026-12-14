@@ -25,7 +25,7 @@ import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import styles from './SecurityTvPage.module.css';
 import { useAlarm } from './useAlarm';
-import { useClock, useFullscreen, useWakeLock } from './useKioskScreen';
+import { useClock, useFullscreen, useSessionKeepAlive, useWakeLock } from './useKioskScreen';
 
 const typeIcons = {
   fire: Flame,
@@ -62,6 +62,7 @@ export function SecurityTvPage() {
   const now = useClock();
   const fullscreen = useFullscreen();
   useWakeLock();
+  useSessionKeepAlive();
   usePanicRealtime();
   useVisitorLogsRealtime(estateId, session?.user.id);
 
