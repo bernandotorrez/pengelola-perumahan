@@ -19,6 +19,7 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'og-image.png'],
       manifest: {
+        id: '/',
         name: 'SatuPagar',
         short_name: 'SatuPagar',
         description: 'Satu pagar, satu kebersamaan. Aplikasi pengelolaan perumahan.',
@@ -26,20 +27,29 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
+        display_override: ['standalone', 'minimal-ui'],
         theme_color: '#08614F',
         background_color: '#FAF8F5',
         categories: ['lifestyle', 'utilities'],
+        shortcuts: [
+          { name: 'Tagihan', url: '/tagihan', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Darurat', url: '/darurat', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Tamu', url: '/tamu', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Notifikasi', url: '/notifikasi', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        ],
         icons: [
           {
             src: '/icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/icons/maskable-512.png',

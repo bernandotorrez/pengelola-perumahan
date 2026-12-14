@@ -2,12 +2,19 @@ import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
+const UPDATE_CHECK_MS = 60 * 60 * 1000;
+
 export function PwaUpdatePrompt() {
   const shownRef = useRef(false);
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    // A screen that stays open all day (the guard post TV) would otherwise never look for a new version.
+    onRegisteredSW(_url, registration) {
+      if (registration) window.setInterval(() => void registration.update(), UPDATE_CHECK_MS);
+    },
+  });
 
   useEffect(() => {
     if (!needRefresh || shownRef.current) {

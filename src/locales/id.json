@@ -877,6 +877,14 @@
       "denied": "Ditolak"
     }
   },
+  "pwa": {
+    "install_title": "Pasang SatuPagar di perangkat Anda",
+    "install_body": "Buka lebih cepat dari layar utama atau desktop, tampil layar penuh seperti aplikasi.",
+    "install_ios": "Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.",
+    "install": "Pasang",
+    "later": "Nanti",
+    "understood": "Mengerti"
+  },
   "securityTv": {
     "subtitle": "Pos Satpam",
     "enable_sound": "Aktifkan suara alarm",
