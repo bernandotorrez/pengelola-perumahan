@@ -126,4 +126,41 @@ describe('security post TV page', () => {
     renderPage();
     expect(screen.getByRole('alert')).toHaveTextContent('Koneksi terputus');
   });
+
+  it('asks for sound permission on load and unlocks audio from that click', async () => {
+    renderPage();
+    const dialog = screen.getByRole('dialog', { name: 'Izinkan suara alarm?' });
+    expect(dialog).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Izinkan suara dan layar penuh' }));
+    expect(await screen.findByText('Suara alarm aktif')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the guard postpone the prompt while calm, but not during an emergency', async () => {
+    const view = renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Nanti saja' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    mocks.incidents = { data: [incident], isError: false };
+    await act(async () => {
+      view.rerender(
+        <QueryClientProvider client={new QueryClient()}>
+          <SecurityTvPage />
+        </QueryClientProvider>,
+      );
+    });
+    expect(screen.getByRole('dialog', { name: 'Izinkan suara alarm?' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Nanti saja' })).not.toBeInTheDocument();
+  });
+
+  it('plays a short test sound on request', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Izinkan suara dan layar penuh' }));
+    mocks.play.mockClear();
+    await userEvent.click(await screen.findByRole('button', { name: 'Tes suara' }));
+    expect(mocks.play).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Memutar tes suara…' })).toBeDisabled();
+  });
 });

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BellRing,
@@ -77,6 +78,19 @@ export function SecurityTvPage() {
   const unattended = open.filter((incident) => incident.status === 'active');
   const alarming = open.length > 0;
   const alarm = useAlarm(unattended.length > 0);
+  const [promptSkipped, setPromptSkipped] = useState(false);
+  const promptButton = useRef<HTMLButtonElement>(null);
+  // Ask for the click that unlocks sound as soon as the page opens, and again if an emergency
+  // starts while sound is still off or the browser stopped the audio.
+  const showPrompt = !alarm.enabled && (!promptSkipped || alarming || alarm.blocked);
+  useEffect(() => {
+    if (showPrompt) promptButton.current?.focus();
+  }, [showPrompt]);
+
+  async function enableSound() {
+    await alarm.enable();
+    if (!fullscreen.active) fullscreen.toggle();
+  }
   const visitors = inside.data ?? [];
   const overdue = visitors.filter((guest) => guest.overdue);
   const connectionLost = incidents.isError || inside.isError;
@@ -108,9 +122,22 @@ export function SecurityTvPage() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {alarm.enabled ? (
-          <p className={cn('rounded-full px-4 py-2 text-base font-semibold', chip)}>
-            {t('securityTv.sound_on')}
-          </p>
+          <>
+            <p className={cn('rounded-full px-4 py-2 text-base font-semibold', chip)}>
+              {t('securityTv.sound_on')}
+            </p>
+            <button
+              type="button"
+              onClick={alarm.test}
+              disabled={alarm.testing || unattended.length > 0}
+              className={cn(
+                'sp-focus min-h-14 rounded-xl px-6 py-3 text-lg font-semibold disabled:opacity-60',
+                chip,
+              )}
+            >
+              {alarm.testing ? t('securityTv.testing_sound') : t('securityTv.test_sound')}
+            </button>
+          </>
         ) : (
           <button
             type="button"
@@ -266,6 +293,50 @@ export function SecurityTvPage() {
           )}
         </section>
       </main>
+
+      {showPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tv-sound-title"
+            aria-describedby="tv-sound-desc"
+            className="w-full max-w-2xl space-y-6 rounded-3xl bg-surface p-8 text-center text-text shadow-2xl md:p-12"
+          >
+            <BellRing className="mx-auto size-20 text-action" aria-hidden="true" />
+            <h2 id="tv-sound-title" className="text-4xl font-bold">
+              {t('securityTv.prompt_title')}
+            </h2>
+            <p id="tv-sound-desc" className="text-2xl text-text-muted">
+              {t('securityTv.prompt_body')}
+            </p>
+            {alarm.blocked && (
+              <p role="alert" className="text-xl font-semibold text-danger-text">
+                {t('securityTv.sound_blocked')}
+              </p>
+            )}
+            <div className="flex flex-col gap-3">
+              <button
+                ref={promptButton}
+                type="button"
+                onClick={() => void enableSound()}
+                className="sp-focus min-h-16 rounded-2xl bg-action px-8 py-4 text-2xl font-bold text-on-action hover:bg-action-hover"
+              >
+                {t('securityTv.prompt_allow')}
+              </button>
+              {!alarming && (
+                <button
+                  type="button"
+                  onClick={() => setPromptSkipped(true)}
+                  className="sp-focus min-h-14 rounded-2xl px-8 py-3 text-xl font-semibold text-text-muted hover:bg-surface-subtle"
+                >
+                  {t('securityTv.prompt_later')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
