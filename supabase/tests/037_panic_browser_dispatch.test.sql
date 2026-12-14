@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(12);
+select plan(13);
 
 select set_config('test.panic_dispatch_reporter', tests.create_user(
   'panic-dispatch-reporter@kir2.test', '00000000-0000-0000-0000-000000000001'
@@ -70,5 +70,8 @@ select is((select count(*)::integer from public.notifications
   where data ->> 'event_id' = current_setting('test.panic_open') and data ->> 'stage' = 'escalation'
     and user_id = '11111111-1111-1111-1111-111111111102'),
   1, 'RW receives exactly one escalation notification');
+select ok((select bool_and(push_requested) and count(*) > 0 from public.notifications
+  where category = 'panic' and data ->> 'event_id' = current_setting('test.panic_open')),
+  'Panic notifications request a push so closed apps are woken');
 select * from finish();
 rollback;
