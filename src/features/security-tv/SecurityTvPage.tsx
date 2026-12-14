@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BellRing,
@@ -78,11 +78,10 @@ export function SecurityTvPage() {
   const unattended = open.filter((incident) => incident.status === 'active');
   const alarming = open.length > 0;
   const alarm = useAlarm(unattended.length > 0);
-  const [promptSkipped, setPromptSkipped] = useState(false);
   const promptButton = useRef<HTMLButtonElement>(null);
-  // Ask for the click that unlocks sound as soon as the page opens, and again if an emergency
-  // starts while sound is still off or the browser stopped the audio.
-  const showPrompt = !alarm.enabled && (!promptSkipped || alarming || alarm.blocked);
+  // Every time the page opens or is refreshed, ask for the click that unlocks sound. It also returns
+  // if the browser stops the audio later.
+  const showPrompt = !alarm.enabled;
   useEffect(() => {
     if (showPrompt) promptButton.current?.focus();
   }, [showPrompt]);
@@ -324,15 +323,6 @@ export function SecurityTvPage() {
               >
                 {t('securityTv.prompt_allow')}
               </button>
-              {!alarming && (
-                <button
-                  type="button"
-                  onClick={() => setPromptSkipped(true)}
-                  className="sp-focus min-h-14 rounded-2xl px-8 py-3 text-xl font-semibold text-text-muted hover:bg-surface-subtle"
-                >
-                  {t('securityTv.prompt_later')}
-                </button>
-              )}
             </div>
           </div>
         </div>

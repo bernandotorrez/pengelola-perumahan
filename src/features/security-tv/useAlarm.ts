@@ -3,23 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export const ALARM_URL = '/sounds/alarm.mp3';
 const TEST_MS = 2_500;
 
-function browserAllowsAutoplay() {
-  const Context = typeof window === 'undefined' ? undefined : window.AudioContext;
-  if (!Context) return false;
-  try {
-    const probe = new Context();
-    const running = probe.state === 'running';
-    void probe.close().catch(() => {});
-    return running;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Loops the alarm while `ringing` is true. Browsers only allow audio after a user gesture, so the page
- * asks for one click (`enable`); after that the alarm can start by itself. When the browser already
- * allows autoplay for this site, sound is enabled silently and no click is needed.
+ * asks for one click (`enable`) every time it opens; after that the alarm can start by itself.
  */
 export function useAlarm(ringing: boolean) {
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -45,13 +31,6 @@ export function useAlarm(ringing: boolean) {
       setBlocked(true);
     }
   }, []);
-
-  // A context created without a gesture only runs when the browser already allows autoplay here.
-  useEffect(() => {
-    if (!browserAllowsAutoplay()) return;
-    const timer = window.setTimeout(() => void enable(), 0);
-    return () => window.clearTimeout(timer);
-  }, [enable]);
 
   useEffect(() => {
     const element = audio.current;

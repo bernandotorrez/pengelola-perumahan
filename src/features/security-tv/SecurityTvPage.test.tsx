@@ -138,20 +138,16 @@ describe('security post TV page', () => {
     expect(mocks.play).toHaveBeenCalledTimes(1);
   });
 
-  it('lets the guard postpone the prompt while calm, but not during an emergency', async () => {
-    const view = renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Nanti saja' }));
+  it('asks again on every fresh load and cannot be skipped', async () => {
+    const first = renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Izinkan suara dan layar penuh' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    first.unmount();
 
-    mocks.incidents = { data: [incident], isError: false };
-    await act(async () => {
-      view.rerender(
-        <QueryClientProvider client={new QueryClient()}>
-          <SecurityTvPage />
-        </QueryClientProvider>,
-      );
-    });
+    // a refresh mounts the page again: the prompt is back, with no way around it
+    renderPage();
     expect(screen.getByRole('dialog', { name: 'Izinkan suara alarm?' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Izinkan suara dan layar penuh' })).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Nanti saja' })).not.toBeInTheDocument();
   });
 
