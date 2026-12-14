@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import { AppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type { UnitImportRow } from './csvImport';
 
@@ -65,13 +66,21 @@ export async function createUnit(input: {
   billingParty: Database['public']['Enums']['billing_party'];
   isBillable: boolean;
 }) {
-  const normalizedNum = input.number.trim().toUpperCase();
+  const normalized = input.number.trim().toUpperCase();
+  const blockPrefix = `${input.blockCode}-`;
+  const number = normalized.startsWith(blockPrefix)
+    ? normalized.slice(blockPrefix.length)
+    : normalized;
+  if (!/^[0-9]{1,4}[A-Z]?$/.test(number)) {
+    throw new AppError('INVALID_UNIT_NUMBER', 'structure.invalid_unit_number');
+  }
+
   const { error } = await supabase.from('units').insert({
     estate_id: input.estateId,
     block_id: input.blockId,
     rt_id: input.rtId,
-    number: normalizedNum,
-    label: `${input.blockCode}-${normalizedNum}`,
+    number,
+    label: `${blockPrefix}${number}`,
     occupancy_status: input.occupancyStatus,
     billing_party: input.billingParty,
     is_billable: input.isBillable,

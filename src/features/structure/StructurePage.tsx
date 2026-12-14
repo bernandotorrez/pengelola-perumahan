@@ -11,7 +11,7 @@ import {
   Plus,
   Upload,
 } from '@/components/icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -93,6 +93,8 @@ export function StructurePage() {
   const [unitDialog, setUnitDialog] = useState(false);
   const [unitBlockId, setUnitBlockId] = useState('');
   const [unitNumber, setUnitNumber] = useState('');
+  const [unitNumberError, setUnitNumberError] = useState(false);
+  const unitNumberInput = useRef<HTMLInputElement>(null);
   const [unitOcc, setUnitOcc] =
     useState<Database['public']['Enums']['occupancy_status']>('owner_occupied');
 
@@ -194,12 +196,18 @@ export function StructurePage() {
         billingParty: unitOcc === 'rented' ? 'tenant' : 'owner',
         isBillable: unitOcc !== 'not_handed_over',
       });
-      toast.success('Rumah berhasil ditambahkan.');
+      toast.success(t('structure.unit_added'));
       setUnitNumber('');
       setUnitDialog(false);
       invalidateAll();
     } catch (err: unknown) {
-      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+      const error = toAppError(err);
+      if (error.code === 'INVALID_UNIT_NUMBER') {
+        setUnitNumberError(true);
+        unitNumberInput.current?.focus();
+      } else {
+        toast.error(t(error.messageKey, t('errors.unknown')));
+      }
     }
   }
 
@@ -700,32 +708,57 @@ export function StructurePage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={unitDialog} onOpenChange={setUnitDialog}>
-        <DialogContent>
+      <Dialog
+        open={unitDialog}
+        onOpenChange={(open) => {
+          setUnitDialog(open);
+          if (!open) setUnitNumberError(false);
+        }}
+      >
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle>Tambah Rumah Baru</DialogTitle>
+            <DialogTitle>{t('structure.add_unit_title')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleAddUnit} className="space-y-4">
-            <FormField label="Blok" required>
-              <Select value={unitBlockId} onValueChange={setUnitBlockId}>
+            <FormField label={t('structure.block')} required>
+              <Select
+                value={unitBlockId}
+                onValueChange={(value) => {
+                  setUnitBlockId(value);
+                  setUnitNumberError(false);
+                }}
+              >
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Blok" />
+                  <SelectValue placeholder={t('structure.select_block')} />
                 </SelectTrigger>
                 <SelectContent>
                   {blocks
                     .filter((b) => activeRtIds.has(b.rt_id))
                     .map((b) => (
                       <SelectItem key={b.id} value={b.id}>
-                        {b.name ?? `Blok ${b.code}`}
+                        {b.name ?? t('structure.block_label', { code: b.code })}
                       </SelectItem>
                     ))}
                 </SelectContent>
               </Select>
             </FormField>
-            <FormField label="Nomor Rumah (mis. 15 atau 15A)" required>
-              <Input value={unitNumber} onChange={(e) => setUnitNumber(e.target.value)} required />
+            <FormField
+              label={t('structure.unit_number')}
+              hint={t('structure.unit_number_hint')}
+              error={unitNumberError ? t('structure.invalid_unit_number') : undefined}
+              required
+            >
+              <Input
+                ref={unitNumberInput}
+                value={unitNumber}
+                onChange={(e) => {
+                  setUnitNumber(e.target.value);
+                  setUnitNumberError(false);
+                }}
+                required
+              />
             </FormField>
-            <FormField label="Status Hunian" required>
+            <FormField label={t('structure.occupancy')} required>
               <Select
                 value={unitOcc}
                 onValueChange={(v) =>
@@ -736,11 +769,15 @@ export function StructurePage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="owner_occupied">Dihuni pemilik</SelectItem>
-                  <SelectItem value="rented">Dikontrakkan</SelectItem>
-                  <SelectItem value="vacant">Kosong</SelectItem>
-                  <SelectItem value="renovation">Renovasi</SelectItem>
-                  <SelectItem value="not_handed_over">Belum serah terima</SelectItem>
+                  <SelectItem value="owner_occupied">
+                    {t('enums.occupancy_status.owner_occupied')}
+                  </SelectItem>
+                  <SelectItem value="rented">{t('enums.occupancy_status.rented')}</SelectItem>
+                  <SelectItem value="vacant">{t('enums.occupancy_status.vacant')}</SelectItem>
+                  <SelectItem value="renovation">{t('enums.occupancy_status.renovation')}</SelectItem>
+                  <SelectItem value="not_handed_over">
+                    {t('enums.occupancy_status.not_handed_over')}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </FormField>

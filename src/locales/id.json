@@ -3051,6 +3051,17 @@
       "unknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi."
     }
   },
+  "structure": {
+    "add_unit_title": "Tambah Rumah Baru",
+    "block": "Blok",
+    "select_block": "Pilih Blok",
+    "block_label": "Blok {{code}}",
+    "unit_number": "Nomor Rumah",
+    "unit_number_hint": "Misalnya 11, 11A, atau A-11 untuk Blok A.",
+    "invalid_unit_number": "Gunakan 1–4 angka, boleh diikuti satu huruf. Jika menyertakan kode blok, gunakan kode blok yang dipilih.",
+    "occupancy": "Status Hunian",
+    "unit_added": "Rumah berhasil ditambahkan."
+  },
   "rt": {
     "has_households": "RT ini masih memiliki keluarga aktif. Pindahkan atau tutup data keluarganya dulu.",
     "has_head": "RT ini masih memiliki Ketua RT aktif. Cabut perannya dulu di Manajemen Peran.",
