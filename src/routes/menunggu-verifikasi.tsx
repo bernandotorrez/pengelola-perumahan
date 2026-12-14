@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
@@ -25,6 +24,7 @@ export const Route = createFileRoute('/menunggu-verifikasi')({
 function MenungguVerifikasiPage() {
   const { session, signOut } = useAuth();
   const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<'pending' | 'rejected' | 'error' | null>(null);
   const navigate = useNavigate();
   const userId = session?.user.id ?? '';
 
@@ -40,6 +40,7 @@ function MenungguVerifikasiPage() {
 
   async function checkStatus() {
     setChecking(true);
+    setCheckResult(null);
     try {
       const [auth, household] = await Promise.all([refreshAuthSession(), hhQuery.refetch()]);
       const verified =
@@ -50,12 +51,12 @@ function MenungguVerifikasiPage() {
       if (verified) {
         await navigate({ to: '/' });
       } else if (household.data?.status === 'rejected') {
-        toast.error('Pengajuan perlu diperbaiki. Lihat catatan Ketua RT di halaman ini.');
+        setCheckResult('rejected');
       } else {
-        toast.info('Belum ada perubahan. Data keluarga Anda masih diperiksa Ketua RT.');
+        setCheckResult('pending');
       }
     } catch {
-      toast.error('Gagal memeriksa status. Periksa koneksi internet lalu coba lagi.');
+      setCheckResult('error');
     } finally {
       setChecking(false);
     }
@@ -79,6 +80,24 @@ function MenungguVerifikasiPage() {
               Anda akan menerima notifikasi setelah Ketua RT menyetujui data keluarga Anda.
             </Alert>
           )}
+
+          {checkResult === 'pending' ? (
+            <Alert variant="info" title="Masih dalam proses verifikasi">
+              Ketua RT belum menyetujui data keluarga Anda. Anda akan diarahkan ke dasbor begitu
+              disetujui.
+            </Alert>
+          ) : null}
+          {checkResult === 'rejected' ? (
+            <Alert variant="danger" title="Pengajuan perlu diperbaiki">
+              Ketua RT meminta perbaikan. Lihat catatannya di atas, lalu perbaiki data keluarga
+              Anda.
+            </Alert>
+          ) : null}
+          {checkResult === 'error' ? (
+            <Alert variant="danger" title="Gagal memeriksa status">
+              Periksa koneksi internet Anda lalu coba lagi.
+            </Alert>
+          ) : null}
 
           <div className="flex flex-col gap-2">
             {hh?.status === 'rejected' || (!hhQuery.isLoading && !hh) ? (
