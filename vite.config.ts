@@ -1,9 +1,42 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+import { buildLandingSeo, injectLandingHead } from './src/features/landing/seo';
+
+
+/**
+ * Puts the landing page's title, description, canonical, Open Graph tags and JSON-LD into the built index.html.
+ * The platform host (satupagar.web.id) serves the landing page at "/" from this same shell, so a link preview or a
+ * crawler that does not run JavaScript reads them without waiting for the app. On an estate subdomain the app
+ * removes them again as soon as it starts (neutralizeLandingHead).
+ */
+function landingHead(): Plugin {
+  return {
+    name: 'satupagar:landing-head',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const copy = JSON.parse(readFileSync(resolve(import.meta.dirname, 'src/locales/id.json'), 'utf8')).landing;
+        const faq = Object.values(copy.faq.items as Record<string, { q: string; a: string }>).map((item) => ({
+          question: item.q,
+          answer: item.a,
+        }));
+        const domain = (process.env.VITE_BASE_DOMAIN ?? '').trim() || 'satupagar.web.id';
+        const seo = buildLandingSeo(
+          { appName: 'SatuPagar', title: copy.seo.title, description: copy.seo.description, imageAlt: copy.seo.imageAlt, faq },
+          { origin: `https://${domain}`, indexable: process.env.VITE_APP_ENV !== 'staging' },
+        );
+        return injectLandingHead(html, seo);
+      },
+    },
+  };
+}
 
 export default defineConfig({
   optimizeDeps: { include: ['@zxing/browser'] },
@@ -14,6 +47,7 @@ export default defineConfig({
     }),
     tailwindcss(),
     react(),
+    landingHead(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: 'auto',

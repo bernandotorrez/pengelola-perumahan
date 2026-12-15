@@ -1791,6 +1791,326 @@
       "cancelled": "Dibatalkan"
     }
   },
+  "landing": {
+    "seo": {
+      "title": "SatuPagar: Aplikasi Pengelola Perumahan untuk RW & RT",
+      "description": "Kelola iuran IPL, tamu dengan kode QR, laporan warga, dan tombol darurat dalam satu aplikasi. Rp500.000 per bulan, semua fitur untuk satu perumahan.",
+      "imageAlt": "SatuPagar, satu pagar satu kebersamaan"
+    },
+    "nav": {
+      "label": "Navigasi utama",
+      "devices": "Tampilan",
+      "how": "Cara kerja",
+      "features": "Fitur",
+      "price": "Harga",
+      "faq": "Tanya jawab",
+      "demo": "Minta demo"
+    },
+    "hero": {
+      "eyebrow": "Untuk pengurus RW & RT",
+      "title": "Administrasi perumahan yang akhirnya rapi.",
+      "body": "Tagih iuran, catat tamu, terima laporan warga, dan siaga saat darurat. Semuanya dari satu aplikasi di ponsel.",
+      "ctaPrice": "Lihat harga",
+      "ctaHow": "Lihat cara kerjanya",
+      "verified": "Pembayaran terverifikasi",
+      "verifiedBody": "Kuitansi terkirim ke warga",
+      "points": {
+        "platforms": "Web dan aplikasi Android",
+        "encrypted": "Data warga terenkripsi",
+        "price": "Rp500.000/bulan, semua fitur"
+      }
+    },
+    "sample": "Contoh tampilan",
+    "pains": {
+      "title": "Tiga kebiasaan lama yang bisa pensiun",
+      "body": "Pengurus tidak perlu belajar sistem rumit. Alat yang dipakai sehari-hari diganti versi yang rapi dan bisa ditelusuri.",
+      "whatsapp": {
+        "from": "Grup WhatsApp",
+        "to": "Pengumuman yang tidak tenggelam",
+        "text": "Info resmi tersimpan rapi, warga mendapat notifikasi langsung di ponsel."
+      },
+      "excel": {
+        "from": "Excel bendahara",
+        "to": "Kas dan kuitansi otomatis",
+        "text": "Pembayaran diverifikasi sekali, laporan bulanan siap tanpa rekap manual."
+      },
+      "guestbook": {
+        "from": "Buku tamu kertas",
+        "to": "Tamu cukup tunjukkan kode QR",
+        "text": "Security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+      }
+    },
+    "devices": {
+      "title": "Satu aplikasi, nyaman di semua layar",
+      "body": "Pengurus bekerja di komputer, security di tablet pos jaga, warga di ponsel. Datanya sama, tampilannya menyesuaikan. Semua gambar di bawah adalah contoh tampilan.",
+      "desktop": {
+        "name": "Komputer",
+        "desc": "Untuk pengurus: verifikasi, kas, laporan"
+      },
+      "tablet": {
+        "name": "Tablet",
+        "desc": "Untuk pos jaga: alarm dan tamu"
+      },
+      "phone": {
+        "name": "Ponsel",
+        "desc": "Untuk warga, kapan saja"
+      },
+      "mock": {
+        "url": "namaperumahan.satupagar.web.id",
+        "menu": {
+          "summary": "Ringkasan",
+          "payments": "Pembayaran",
+          "cash": "Kas",
+          "residents": "Warga",
+          "announcements": "Pengumuman",
+          "reports": "Laporan"
+        },
+        "summaryTitle": "Ringkasan Desember 2026",
+        "paid": "Lunas",
+        "waiting": "Menunggu",
+        "overdue": "Menunggak",
+        "complianceByRt": "Kepatuhan per RT",
+        "awaitingVerification": "Menunggu verifikasi",
+        "verify": "Verifikasi",
+        "securityPost": "Pos Security",
+        "morningShift": "Shift pagi",
+        "panicAlarm": "ALARM DARURAT",
+        "respond": "Tanggapi",
+        "guestsToday": "Tamu hari ini",
+        "courier": "Kurir paket",
+        "guestWaiting": "Menunggu",
+        "guestInside": "Masuk",
+        "scanGuest": "Pindai QR tamu",
+        "hello": "Halo, {{unit}}",
+        "ipl": "Tagihan IPL",
+        "panic": "DARURAT",
+        "quickGuest": "Tamu",
+        "quickReport": "Lapor",
+        "quickVote": "Voting",
+        "quickInfo": "Info"
+      }
+    },
+    "how": {
+      "title": "Mulai dalam tiga langkah",
+      "body": "Kami membantu dari awal, jadi pengurus tidak perlu menyiapkan apa pun sendirian.",
+      "step1": {
+        "title": "Siapkan perumahan",
+        "text": "Kami mendaftarkan perumahan Anda, lengkap dengan RT, blok, rumah, dan akun pengurus."
+      },
+      "step2": {
+        "title": "Undang warga",
+        "text": "Warga mendaftar dan mengisi data keluarga. Pengurus memverifikasi satu per satu."
+      },
+      "step3": {
+        "title": "Jalankan bersama",
+        "text": "Iuran, tamu, laporan, dan pengumuman berjalan di aplikasi sejak bulan pertama."
+      }
+    },
+    "features": {
+      "title": "Dari iuran bulanan sampai tombol darurat",
+      "body": "Pilih fitur di bawah untuk melihat tampilannya di ponsel warga.",
+      "pickLabel": "Pilih fitur",
+      "phoneCaption": "Contoh tampilan di ponsel",
+      "more": "Dan masih banyak lagi",
+      "panic": {
+        "title": "Tombol darurat",
+        "text": "Satu tekan dari warga, dan petugas security menerima alarm layar penuh yang langsung menyebut rumah pengirim."
+      },
+      "billing": {
+        "title": "Iuran IPL digital",
+        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi dan kuitansi terbit otomatis, tanpa kejar-kejaran lewat chat."
+      },
+      "guest": {
+        "title": "Tamu dengan kode QR",
+        "text": "Warga mendaftarkan tamu dan membagikan kode. Security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+      },
+      "report": {
+        "title": "Lapor masalah",
+        "text": "Jalan rusak atau lampu mati dilaporkan lewat ponsel, lalu statusnya bisa dipantau sampai selesai."
+      },
+      "vote": {
+        "title": "Voting dan musyawarah",
+        "text": "Keputusan bersama diambil lewat aplikasi, tercatat rapi, dan hasilnya terbuka bagi warga."
+      },
+      "cash": {
+        "title": "Kas dan laporan bendahara",
+        "text": "Pemasukan, pengeluaran, dan laporan bulanan tersusun otomatis dari data pembayaran."
+      },
+      "compliance": {
+        "title": "Dasbor kepatuhan",
+        "text": "Lihat rumah mana yang sudah lunas, menunggu, atau menunggak, per RT dan per blok."
+      },
+      "announcements": {
+        "title": "Pengumuman dan kegiatan",
+        "text": "Kabar resmi, jadwal rapat, dan acara warga dalam satu kalender."
+      },
+      "shifts": {
+        "title": "Jadwal dan absensi security",
+        "text": "Shift jaga tersusun jelas dan kehadiran petugas tercatat."
+      },
+      "documents": {
+        "title": "Dokumen dan vendor",
+        "text": "Surat, notulen, dan catatan vendor perumahan tersimpan di satu tempat."
+      },
+      "assets": {
+        "title": "Aset dan UMKM warga",
+        "text": "Peminjaman aset bersama dan direktori usaha warga sekitar."
+      },
+      "screen": {
+        "panicTitle": "Bantuan darurat",
+        "panicHint": "Tekan hanya saat butuh bantuan segera.",
+        "panicSentTitle": "Alarm terkirim ke security",
+        "panicSentBody": "Petugas menerima alarm layar penuh dengan nama rumah Anda.",
+        "billingTitle": "Tagihan IPL",
+        "billingPeriod": "Desember 2026",
+        "billingStatus": "Menunggu pembayaran",
+        "billingFile": "bukti-transfer.jpg",
+        "billingSend": "Kirim bukti pembayaran",
+        "billingNote": "Bendahara memverifikasi, kuitansi dikirim ke Anda.",
+        "guestTitle": "Daftarkan tamu",
+        "guestName": "Tamu: Kurir paket",
+        "guestQrLabel": "Contoh kode QR tamu",
+        "guestValid": "Berlaku hari ini",
+        "guestShare": "Bagikan kode",
+        "guestNote": "Security memindai kode ini di gerbang.",
+        "reportTitle": "Laporan saya",
+        "reportLamp": "Lampu jalan mati",
+        "reportDrain": "Selokan tersumbat",
+        "reportFence": "Pagar taman rusak",
+        "reportInProgress": "Diproses",
+        "reportDone": "Selesai",
+        "reportNew": "Baru",
+        "reportCreate": "Buat laporan baru",
+        "voteTitle": "Voting warga",
+        "voteQuestion": "Perbaikan jalan Blok C",
+        "voteAgree": "Setuju",
+        "voteDisagree": "Tidak setuju",
+        "voteCast": "Berikan suara",
+        "voteNote": "Hasil dapat dilihat seluruh warga."
+      }
+    },
+    "safety": {
+      "title": "Data warga dijaga seperti data sendiri",
+      "body": "Pengurus berganti, tetapi riwayat dan privasi tetap terlindungi.",
+      "identity": {
+        "title": "NIK dan KK terenkripsi",
+        "text": "Tidak ada unggahan foto KTP atau KK. Data identitas hanya dibuka oleh yang berwenang."
+      },
+      "access": {
+        "title": "Akses sesuai peran",
+        "text": "Warga, pengurus, dan security hanya melihat menu dan data yang menjadi tugasnya."
+      },
+      "finance": {
+        "title": "Keuangan tidak bisa dihapus",
+        "text": "Pembayaran yang keliru dibatalkan dengan alasan tercatat, sehingga riwayat tetap utuh."
+      },
+      "audit": {
+        "title": "Jejak audit",
+        "text": "Tindakan penting pengurus tercatat, jadi serah terima antar pengurus lebih tenang."
+      }
+    },
+    "roles": {
+      "title": "Setiap orang melihat yang ia perlukan",
+      "body": "Tiga peran, tiga tampilan. Pilih untuk melihat bedanya.",
+      "pickLabel": "Pilih peran",
+      "warga": {
+        "label": "Warga",
+        "title": "Mudah bagi seluruh keluarga",
+        "text": "Semua urusan rumah tangga di satu aplikasi, tanpa perlu bertanya ke pengurus lewat chat pribadi.",
+        "points": [
+          "Lihat tagihan dan bayar IPL dengan unggah bukti transfer",
+          "Daftarkan tamu dan bagikan kode QR",
+          "Tekan tombol darurat saat butuh bantuan",
+          "Lapor masalah, ikut voting, dan baca pengumuman"
+        ]
+      },
+      "pengurus": {
+        "label": "Pengurus",
+        "title": "Administrasi yang tertata",
+        "text": "Ketua RW, ketua RT, bendahara, dan sekretaris bekerja dari data yang sama.",
+        "points": [
+          "Verifikasi warga baru dan pembayaran masuk",
+          "Kas, laporan bulanan, dan dasbor kepatuhan",
+          "Kirim pengumuman, atur rapat, kelola dokumen dan vendor",
+          "Hak akses per peran, tercatat dalam jejak audit"
+        ]
+      },
+      "security": {
+        "label": "Security",
+        "title": "Sigap di gerbang",
+        "text": "Alat kerja petugas keamanan yang cepat dan jelas, bahkan di layar kecil.",
+        "points": [
+          "Terima alarm darurat layar penuh dari warga",
+          "Pindai kode QR tamu dalam hitungan detik",
+          "Catat tamu manual bila tidak membawa kode",
+          "Absensi dan jadwal shift jaga"
+        ]
+      }
+    },
+    "pricing": {
+      "eyebrow": "Harga",
+      "title": "Satu harga, semua fitur.",
+      "body": "Tanpa paket bertingkat. Seluruh fitur aktif untuk semua warga, pengurus, dan security di perumahan Anda.",
+      "badge": "Langganan bulanan",
+      "perMonth": "/ bulan",
+      "note": "Per perumahan, ditagih setiap bulan. Untuk perumahan {{homes}} rumah, itu sekitar {{perHome}} per rumah per bulan.",
+      "cta": "Mulai berlangganan",
+      "includedTitle": "Yang Anda dapatkan",
+      "included": [
+        "Iuran IPL, kas, dan kuitansi",
+        "Dasbor kepatuhan pembayaran",
+        "Tombol darurat dan alarm security",
+        "Tamu dengan kode QR",
+        "Lapor masalah dan peminjaman aset",
+        "Voting dan musyawarah",
+        "Pengumuman, rapat, dan kegiatan",
+        "Dokumen, vendor, dan UMKM warga",
+        "Akun warga, pengurus, dan security",
+        "Web dan aplikasi Android"
+      ]
+    },
+    "faq": {
+      "title": "Pertanyaan yang sering muncul",
+      "items": {
+        "price": {
+          "q": "Apakah harga Rp500.000 per bulan sudah termasuk semua fitur?",
+          "a": "Ya. Satu harga mencakup seluruh fitur untuk satu perumahan, termasuk akun warga, pengurus, dan security."
+        },
+        "who": {
+          "q": "Siapa saja yang bisa memakai aplikasi ini?",
+          "a": "Warga, pengurus (ketua RW, ketua RT, bendahara, sekretaris), dan petugas security. Masing-masing melihat menu sesuai perannya."
+        },
+        "accounts": {
+          "q": "Apakah semua anggota keluarga harus punya akun?",
+          "a": "Tidak. Satu keluarga tercatat sebagai satu KK, dan anggota yang belum punya akun, seperti anak kecil, tetap bisa tercatat."
+        },
+        "privacy": {
+          "q": "Apakah data KTP dan KK warga aman?",
+          "a": "NIK dan No. KK disimpan terenkripsi dan hanya dapat dibuka pengurus yang berwenang. Tidak ada unggahan foto KTP atau KK."
+        },
+        "finance": {
+          "q": "Apakah data keuangan bisa dihapus?",
+          "a": "Tidak. Pembayaran yang keliru dibatalkan dengan alasan yang tercatat, bukan dihapus, sehingga riwayat tetap utuh dan bisa diperiksa."
+        },
+        "devices": {
+          "q": "Bisa dipakai di ponsel apa saja?",
+          "a": "Bisa lewat peramban web di ponsel atau komputer, dan tersedia sebagai aplikasi Android (APK). Alarm darurat bekerja penuh di aplikasi Android."
+        }
+      }
+    },
+    "cta": {
+      "title": "Siap merapikan administrasi perumahan Anda?",
+      "body": "Kami bantu siapkan data perumahan, akun pengurus, dan pelatihan singkat. Hubungi kami untuk jadwal demo.",
+      "demo": "Minta demo lewat WhatsApp",
+      "priceAgain": "Lihat harga lagi",
+      "demoMessage": "Halo, saya ingin melihat demo SatuPagar untuk perumahan kami."
+    },
+    "footer": {
+      "privacy": "Kebijakan Privasi",
+      "terms": "Syarat Penggunaan",
+      "copyright": "© 2026 SatuPagar"
+    }
+  },
   "common": {
     "save": "Simpan",
     "saving": "Menyimpan…",
