@@ -72,7 +72,7 @@ Kode web push mati sendiri selama variabel `VITE_FIREBASE_*` kosong. Halaman Not
    Nilai ini aman berada di bundel klien (bukan rahasia); `FCM_SERVICE_ACCOUNT_JSON` tidak pernah boleh berada di sana.
 6. 👤 Pastikan `_headers` mengizinkan `connect-src` ke `https://fcmregistrations.googleapis.com` dan `https://firebaseinstallations.googleapis.com` (sudah ada di CSP `docs/05-security.md` §8).
 7. 👤 Bangun ulang dan terapkan frontend. Di browser yang mendukung push, buka Notifikasi → Preferensi → **Aktifkan push di perangkat ini**. Baris baru muncul di tabel `device_tokens` lewat RPC `register_device_token`. iOS hanya mendukung push untuk PWA yang sudah ditambahkan ke Layar Utama (iOS 16.4+).
-8. Developer: pengiriman nyata memerlukan `send-push` memanggil FCM HTTP v1 memakai `FCM_SERVICE_ACCOUNT_JSON`; saat ini fungsi hanya menandai notifikasi tanpa mengirim.
+8. Developer: di project Supabase hosted, `service_role` tidak otomatis punya hak baca/tulis tabel `public`. Migration `20261219040100` memberi `send-push` hak per kolom pada `notifications` dan `device_tokens`; tanpa itu fungsi membalas 500 "permission denied for table notifications" dan `push_sent_at` tidak pernah terisi (cek `net._http_response`). Pengiriman nyata memerlukan `send-push` memanggil FCM HTTP v1 memakai `FCM_SERVICE_ACCOUNT_JSON`; saat ini fungsi hanya menandai notifikasi tanpa mengirim.
 
 8. 👤 Agar pengiriman berjalan di server (staging/produksi):
    - Secret Edge Function: `supabase secrets set FCM_SERVICE_ACCOUNT_JSON="$(cat berkas.json)" INTERNAL_FUNCTION_SECRET=<acak 32 byte>`.

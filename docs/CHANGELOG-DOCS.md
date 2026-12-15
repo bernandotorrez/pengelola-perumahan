@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-19 — Push: hak tabel `service_role` untuk `send-push`
+- `2026-12-19 · runbooks/setup-lingkungan.md (bagian push), 05-security.md (T12 catatan) · Migration 20261219040100: pada project Supabase hosted `service_role` tidak punya SELECT/INSERT/UPDATE pada tabel baru di `public` (default privilege hanya `Dxtm`), sehingga `send-push` selalu membalas 500 "permission denied for table notifications" dan tidak satu pun push terkirim; lokal tidak terlihat karena `service_role` di sana punya hak penuh. Hak yang diberikan hanya per kolom yang disentuh `send-push` (`notifications`: select kolom antrean + update `push_sent_at`,`push_error`; `device_tokens`: select + update `disabled_at`). Edge Function lain yang memakai `.from()` sebagai `service_role` (mis. `platform-invite-admin`) perlu hak serupa atau diganti RPC · Ditemukan saat uji push di staging · Pengurus`
+
 ## 2026-12-19 — Panic: alarm ke seluruh perumahan (D44)
 - `2026-12-19 · README.md (D16, D17 → D44), 01-prd.md (F07 BR07.4, AC07.2), 06-alur-sistem.md (§4) · Migration 20261219030100: tahap `neighbors` pada `private.get_panic_dispatch_targets` kini mencakup semua warga terverifikasi di semua blok dan semua staf perumahan (kecuali pengirim) menggantikan warga satu blok; akun anonim dan rumah yang belum terverifikasi tidak ikut; antar-perumahan tetap terisolasi lewat `estate_id`. Jendela batal 10 detik dan tahap awal tetap. Eskalasi T+60 kini praktis tidak menambah penerima (staf sudah dapat di T+10) tetapi tetap menandai `escalated_at` · Permintaan pengurus: semua penghuni harus tahu saat darurat · Pengurus`
 
