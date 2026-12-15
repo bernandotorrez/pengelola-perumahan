@@ -1811,7 +1811,8 @@
       "title": "Administrasi perumahan yang akhirnya rapi.",
       "body": "Tagih iuran, catat tamu, terima laporan warga, dan siaga saat darurat. Semuanya dari satu aplikasi di ponsel.",
       "ctaPrice": "Lihat harga",
-      "ctaHow": "Lihat cara kerjanya",
+      "ctaHow": "Lihat SatuPagar beraksi",
+      "or": "atau",
       "verified": "Pembayaran terverifikasi",
       "verifiedBody": "Kuitansi terkirim ke warga",
       "points": {
@@ -1821,6 +1822,44 @@
       }
     },
     "sample": "Contoh tampilan",
+    "cards": {
+      "title": "Kelola seluruh urusan perumahan, dari iuran sampai keamanan",
+      "body": "Empat hal yang paling sering menyita waktu pengurus, kini rapi dalam satu aplikasi.",
+      "more": "Lihat selengkapnya",
+      "billing": {
+        "eyebrow": "Iuran dan kas",
+        "title": "Tagih iuran tanpa kejar-kejaran",
+        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi sekali, kuitansi terbit otomatis."
+      },
+      "security": {
+        "eyebrow": "Keamanan",
+        "title": "Siaga saat darurat",
+        "text": "Satu tekan dari warga memunculkan alarm layar penuh di ponsel petugas security."
+      },
+      "guest": {
+        "eyebrow": "Tamu",
+        "title": "Tamu masuk dengan kode QR",
+        "text": "Warga mendaftarkan tamu, security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+      },
+      "community": {
+        "eyebrow": "Warga dan komunitas",
+        "title": "Suara warga terdengar",
+        "text": "Laporan masalah, voting musyawarah, dan pengumuman berjalan di satu tempat."
+      }
+    },
+    "stats": {
+      "title": "Dibangun untuk perumahan nyata",
+      "body": "SatuPagar dirancang bersama pengurus Perumahan KIR 2, lalu disiapkan untuk perumahan lain.",
+      "features": { "value": "20", "label": "fitur dalam satu aplikasi" },
+      "roles": { "value": "3", "label": "peran dengan tampilan sendiri" },
+      "platforms": { "value": "2", "label": "platform: web dan Android" },
+      "price": { "value": "Rp500.000", "label": "per bulan, semua fitur" },
+      "client": {
+        "eyebrow": "Klien pertama",
+        "title": "Perumahan KIR 2",
+        "text": "Sekitar 500 rumah, dibagi per RT lalu blok. Struktur dan kebutuhan pengurusnya menjadi acuan rancangan SatuPagar."
+      }
+    },
     "pains": {
       "title": "Tiga kebiasaan lama yang bisa pensiun",
       "body": "Pengurus tidak perlu belajar sistem rumit. Alat yang dipakai sehari-hari diganti versi yang rapi dan bisa ditelusuri.",
@@ -1990,8 +2029,16 @@
       }
     },
     "safety": {
-      "title": "Data warga dijaga seperti data sendiri",
-      "body": "Pengurus berganti, tetapi riwayat dan privasi tetap terlindungi.",
+      "title": "Lebih banyak alasan memilih SatuPagar",
+      "body": "Aman, jelas, dan dibantu dari awal. Pengurus berganti, tetapi riwayat dan privasi tetap terlindungi.",
+      "platforms": {
+        "title": "Web dan aplikasi Android",
+        "text": "Dipakai lewat peramban atau aplikasi Android. Alarm darurat bekerja penuh di aplikasi Android."
+      },
+      "support": {
+        "title": "Dibantu dari awal",
+        "text": "Kami menyiapkan data perumahan, akun pengurus, dan pelatihan singkat."
+      },
       "identity": {
         "title": "NIK dan KK terenkripsi",
         "text": "Tidak ada unggahan foto KTP atau KK. Data identitas hanya dibuka oleh yang berwenang."
@@ -2106,6 +2153,8 @@
       "demoMessage": "Halo, saya ingin melihat demo SatuPagar untuk perumahan kami."
     },
     "footer": {
+      "product": "Produk",
+      "legal": "Hukum",
       "privacy": "Kebijakan Privasi",
       "terms": "Syarat Penggunaan",
       "copyright": "© 2026 SatuPagar"

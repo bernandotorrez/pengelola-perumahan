@@ -1,16 +1,17 @@
 import {
   BellRing,
-  Building2,
   ChartColumn,
   CheckCheck,
   ClipboardList,
   Clock,
   FileText,
   FolderOpen,
+  HandHeart,
   Lock,
   Megaphone,
   QrCode,
   Receipt,
+  Smartphone,
   ShieldCheck,
   Store,
   Users,
@@ -47,6 +48,8 @@ export const SAFETY = [
   { key: 'access', icon: Users },
   { key: 'finance', icon: FileText },
   { key: 'audit', icon: ShieldCheck },
+  { key: 'platforms', icon: Smartphone },
+  { key: 'support', icon: HandHeart },
 ] as const satisfies readonly { key: string; icon: IconComponent }[];
 
 export const ROLES = ['warga', 'pengurus', 'security'] as const;
@@ -54,7 +57,7 @@ export type RoleKey = (typeof ROLES)[number];
 
 export const FAQ_KEYS = ['price', 'who', 'accounts', 'privacy', 'finance', 'devices'] as const;
 
-export const BRAND_ICON = Building2;
+export const STATS = ['features', 'roles', 'platforms', 'price'] as const;
 
 /** WhatsApp number for demo requests, digits only with country code (e.g. 6281234567890). Optional. */
 export function salesWhatsappUrl(message: string): string | null {

@@ -8,11 +8,11 @@ const MODULES =
   'M9 0h2v2H9z M12 1h1v2h-1z M8 4h3v1H8z M9 7h1v3H9z M11 8h3v1h-3z M15 8h2v2h-2z M18 9h3v1h-3z M8 11h2v2H8z M12 11h1v3h-1z M14 12h3v1h-3z M18 12h2v3h-2z M8 15h3v1H8z M12 16h2v2h-2z M15 15h1v3h-1z M17 17h4v1h-4z M9 18h2v3H9z M14 19h3v2h-3z M19 19h2v2h-2z';
 
 /** A decorative stand-in for a QR code (not scannable). */
-function SampleQr({ label }: { label: string }) {
+export function SampleQr({ label, size = 168 }: { label: string; size?: number }) {
   return (
     <svg
-      width="168"
-      height="168"
+      width={size}
+      height={size}
       viewBox="0 0 21 21"
       role="img"
       aria-label={label}

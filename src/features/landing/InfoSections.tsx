@@ -59,20 +59,23 @@ export function HowSection() {
   );
 }
 
-export function SafetySection() {
+export function ReasonsSection() {
   const { t } = useTranslation();
   return (
-    <section className="bg-primary-50">
-      <div className={`${container} flex flex-col gap-10 py-20`}>
-        <Heading title={t('landing.safety.title')} body={t('landing.safety.body')} />
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6 p-0">
+    <section className="bg-[#faf8f5]">
+      <div className={`${container} flex flex-col gap-14 pt-44 pb-20`}>
+        <div className="mx-auto flex max-w-[780px] flex-col items-center gap-3 text-center">
+          <h2 className={h2}>{t('landing.safety.title')}</h2>
+          <p className={lead}>{t('landing.safety.body')}</p>
+        </div>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-x-12 gap-y-12 p-0">
           {SAFETY.map(({ key, icon: Icon }) => (
-            <li key={key} className="flex flex-col gap-3">
-              <span className="flex size-[52px] items-center justify-center rounded-2xl bg-primary-900 text-[26px] text-primary-200">
+            <li key={key} className="flex flex-col items-center gap-3 text-center">
+              <span className="flex size-[60px] items-center justify-center rounded-full bg-primary-50 text-[30px] text-primary-700">
                 <Icon />
               </span>
-              <h3 className="m-0 text-[19px] font-bold text-primary-900">{t(`landing.safety.${key}.title`)}</h3>
-              <p className="m-0 text-[15.5px] text-neutral-700">{t(`landing.safety.${key}.text`)}</p>
+              <h3 className="m-0 text-xl font-extrabold text-neutral-900">{t(`landing.safety.${key}.title`)}</h3>
+              <p className="m-0 max-w-[340px] text-base text-neutral-600">{t(`landing.safety.${key}.text`)}</p>
             </li>
           ))}
         </ul>

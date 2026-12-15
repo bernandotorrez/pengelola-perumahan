@@ -3,7 +3,9 @@ import { DevicesSection } from './DevicesSection';
 import { CtaSection, FaqSection, LandingFooter } from './FaqCtaFooter';
 import { FeaturesSection } from './FeaturesSection';
 import { HeroSection } from './HeroSection';
-import { HowSection, PainsSection, RolesSection, SafetySection } from './InfoSections';
+import { HowSection, PainsSection, ReasonsSection, RolesSection } from './InfoSections';
+import { FeatureCards } from './FeatureCards';
+import { StatsSection } from './StatsSection';
 import { PricingSection } from './PricingSection';
 import { useLandingSeo, useLandingSeoData } from './useLandingSeo';
 import { salesWhatsappUrl } from './content';
@@ -20,11 +22,13 @@ export function LandingPage() {
     <div className={`${page} font-sans leading-relaxed`}>
       <HeroSection demoHref={demoHref} />
       <main id="main" tabIndex={-1} className="outline-none">
-        <DevicesSection />
+        <FeatureCards />
         <PainsSection />
-        <HowSection />
+        <DevicesSection />
         <FeaturesSection />
-        <SafetySection />
+        <HowSection />
+        <StatsSection />
+        <ReasonsSection />
         <RolesSection />
         <PricingSection demoHref={demoHref} />
         <FaqSection />

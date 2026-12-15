@@ -1,6 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from '@/components/icons';
+import { LogoMark } from '@/components/brand/Logo';
+import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
+import { Confetti, Wave } from './decor';
+import { HeroIllustration } from './HeroIllustration';
 import { FAQ_KEYS } from './content';
 import { btnAccentOnDark, btnGhostOnDark, container, focusDark, focusLight, h2 } from './styles';
 
@@ -33,12 +37,14 @@ export function FaqSection() {
 export function CtaSection({ demoHref }: { demoHref: string | null }) {
   const { t } = useTranslation();
   return (
-    <section id="kontak" className="bg-primary-900">
-      <div className={`${container} flex flex-col items-center gap-[22px] py-[88px] text-center`}>
+    <section id="kontak" className="relative bg-primary-700">
+      <Wave fill="#ffffff" flip />
+      <Confetti />
+      <div className={`${container} relative flex flex-col items-center gap-[22px] pt-28 pb-16 text-center sm:pt-32`}>
         <h2 className="m-0 max-w-[760px] text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-white">
           {t('landing.cta.title')}
         </h2>
-        <p className="m-0 max-w-[600px] text-lg text-primary-100">{t('landing.cta.body')}</p>
+        <p className="m-0 max-w-[600px] text-lg text-primary-50">{t('landing.cta.body')}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
           {demoHref ? (
             <a href={demoHref} className={btnAccentOnDark}>
@@ -49,6 +55,9 @@ export function CtaSection({ demoHref }: { demoHref: string | null }) {
             {t('landing.cta.priceAgain')}
           </a>
         </div>
+        <div className="mt-6 w-full max-w-[420px]">
+          <HeroIllustration compact />
+        </div>
       </div>
     </section>
   );
@@ -56,22 +65,56 @@ export function CtaSection({ demoHref }: { demoHref: string | null }) {
 
 export function LandingFooter() {
   const { t } = useTranslation();
-  const link = `rounded-sm text-primary-100 underline ${focusDark}`;
+  const link = `rounded-sm text-primary-100 no-underline hover:text-white hover:underline ${focusDark}`;
+  const heading = 'm-0 mb-3 text-sm font-extrabold tracking-[0.08em] text-white uppercase';
   return (
-    <footer className="border-t border-primary-800 bg-primary-900 text-neutral-300">
-      <div className={`${container} flex flex-wrap justify-between gap-4 pt-7 pb-9 text-[15px]`}>
-        <span>
-          <b className="text-white">SatuPagar</b> · Satu pagar, satu kebersamaan.
-        </span>
-        <span className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link to="/kebijakan-privasi" className={link}>
-            {t('landing.footer.privacy')}
-          </Link>
-          <Link to="/syarat-penggunaan" className={link}>
-            {t('landing.footer.terms')}
-          </Link>
-          <span>{t('landing.footer.copyright')}</span>
-        </span>
+    <footer className="bg-primary-900 text-primary-100">
+      <div className={`${container} flex flex-col gap-10 pt-14 pb-9`}>
+        <div className="flex flex-wrap gap-x-16 gap-y-10">
+          <div className="flex min-w-0 flex-[2_1_280px] flex-col gap-3">
+            <span className="inline-flex items-center gap-2.5 text-[22px] font-extrabold tracking-tight text-white">
+              <LogoMark className="size-[34px]" />
+              {APP_NAME}
+            </span>
+            <p className="m-0 max-w-[320px] text-[15px] text-primary-100">{APP_TAGLINE}</p>
+          </div>
+          <nav aria-label={t('landing.footer.product')} className="min-w-0 flex-[1_1_160px]">
+            <h2 className={heading}>{t('landing.footer.product')}</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px]">
+              {(
+                [
+                  ['#tampilan', 'devices'],
+                  ['#cara', 'how'],
+                  ['#fitur', 'features'],
+                  ['#harga', 'price'],
+                  ['#tanya', 'faq'],
+                ] as const
+              ).map(([href, key]) => (
+                <li key={href}>
+                  <a href={href} className={link}>
+                    {t(`landing.nav.${key}`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label={t('landing.footer.legal')} className="min-w-0 flex-[1_1_160px]">
+            <h2 className={heading}>{t('landing.footer.legal')}</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px]">
+              <li>
+                <Link to="/kebijakan-privasi" className={link}>
+                  {t('landing.footer.privacy')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/syarat-penggunaan" className={link}>
+                  {t('landing.footer.terms')}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <p className="m-0 border-t border-primary-800 pt-6 text-sm text-primary-200">{t('landing.footer.copyright')}</p>
       </div>
     </footer>
   );
