@@ -1799,6 +1799,8 @@
     },
     "nav": {
       "label": "Navigasi utama",
+      "openMenu": "Buka menu",
+      "closeMenu": "Tutup menu",
       "devices": "Tampilan",
       "how": "Cara kerja",
       "features": "Fitur",

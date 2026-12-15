@@ -76,6 +76,24 @@ describe('LandingPage', () => {
     expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
+  it('keeps the header in a sticky bar and folds the links into a menu on small screens', async () => {
+    await renderLanding();
+    const user = userEvent.setup();
+    const header = screen.getByRole('banner');
+    expect(header.className).toContain('sticky');
+
+    const toggle = screen.getByRole('button', { name: 'Buka menu' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById('landing-menu')).toBeNull();
+
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Tutup menu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('landing-menu')).not.toBeNull();
+
+    await user.keyboard('{Escape}');
+    expect(document.getElementById('landing-menu')).toBeNull();
+  });
+
   it('lists the legal pages in the footer', async () => {
     await renderLanding();
     expect(screen.getByRole('link', { name: 'Kebijakan Privasi' })).toHaveAttribute('href', '/kebijakan-privasi');

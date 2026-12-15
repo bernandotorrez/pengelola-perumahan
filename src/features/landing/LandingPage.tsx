@@ -3,6 +3,7 @@ import { DevicesSection } from './DevicesSection';
 import { CtaSection, FaqSection, LandingFooter } from './FaqCtaFooter';
 import { FeaturesSection } from './FeaturesSection';
 import { HeroSection } from './HeroSection';
+import { LandingHeader } from './LandingHeader';
 import { HowSection, PainsSection, ReasonsSection, RolesSection } from './InfoSections';
 import { FeatureCards } from './FeatureCards';
 import { StatsSection } from './StatsSection';
@@ -20,7 +21,8 @@ export function LandingPage() {
 
   return (
     <div className={`${page} font-sans leading-relaxed`}>
-      <HeroSection demoHref={demoHref} />
+      <LandingHeader demoHref={demoHref} />
+      <HeroSection />
       <main id="main" tabIndex={-1} className="outline-none">
         <FeatureCards />
         <PainsSection />
