@@ -2,7 +2,13 @@ import { Document, Image, Page, StyleSheet, Text, View, pdf } from '@react-pdf/r
 import QRCode from 'qrcode';
 import { PdfLogoMark } from '@/components/brand/PdfLogo';
 import { formatDateTime, formatRupiah } from '@/lib/format';
+import { fitFontSize } from '@/lib/pdfText';
 import type { ReceiptRow, ReceiptSnapshotData } from './api';
+
+// A4 content width is 531pt. The number sits at the right of the header, the verification link
+// beside the QR code; each is sized to stay on a single line.
+const NUMBER_MAX_WIDTH = 190;
+const VERIFY_URL_MAX_WIDTH = 425;
 
 const styles = StyleSheet.create({
   page: {
@@ -95,8 +101,15 @@ function ReceiptPdfDocument({
               <Text style={styles.subtitle}>KUITANSI PEMBAYARAN RESMI · SatuPagar</Text>
             </View>
           </View>
-          <View>
-            <Text style={styles.numberText}>{receipt.number}</Text>
+          <View style={{ flexShrink: 0, alignItems: 'flex-end' }}>
+            <Text
+              style={[
+                styles.numberText,
+                { fontSize: fitFontSize(receipt.number, NUMBER_MAX_WIDTH, { base: 11, min: 6, bold: true }) },
+              ]}
+            >
+              {receipt.number}
+            </Text>
             <Text style={styles.subtitle}>{formatDateTime(receipt.issued_at)}</Text>
           </View>
         </View>
@@ -130,12 +143,19 @@ function ReceiptPdfDocument({
         </View>
 
         <View style={styles.footer}>
-          <View>
+          <View style={{ flex: 1, paddingRight: 12 }}>
             <Text style={styles.note}>
               Kuitansi ini sah dan diterbitkan secara digital. Pindai kode QR atau buka tautan
               verifikasi untuk memeriksa keasliannya:
             </Text>
-            <Text style={[styles.note, { marginTop: 4 }]}>{verifyUrl}</Text>
+            <Text
+              style={[
+                styles.note,
+                { marginTop: 4, maxWidth: VERIFY_URL_MAX_WIDTH, fontSize: fitFontSize(verifyUrl, VERIFY_URL_MAX_WIDTH, { base: 9, min: 5.5 }) },
+              ]}
+            >
+              {verifyUrl}
+            </Text>
           </View>
           <Image src={qrDataUrl} style={styles.qr} />
         </View>

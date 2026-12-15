@@ -1,6 +1,10 @@
 import { Document, Image, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
 import { PdfLogoMark } from '@/components/brand/PdfLogo';
+import { fitFontSize } from '@/lib/pdfText';
 import QRCode from 'qrcode';
+
+// Width left for the code inside its box on the card (A4 content width minus card padding, QR and box padding).
+const CODE_MAX_WIDTH = 360;
 
 export interface InviteCardItem {
   unitLabel: string;
@@ -101,7 +105,21 @@ function InviteSheetDocument({ items }: { items: InviteCardItem[] }) {
                 Daftar akun di {item.redeemUrl}, lalu masukkan kode rumah di bawah ini:
               </Text>
               <View style={styles.codeBox}>
-                <Text style={styles.codeText}>{item.code}</Text>
+                <Text
+                  style={[
+                    styles.codeText,
+                    {
+                      fontSize: fitFontSize(item.code, CODE_MAX_WIDTH, {
+                        base: 14,
+                        min: 7,
+                        bold: true,
+                        letterSpacing: 1.2,
+                      }),
+                    },
+                  ]}
+                >
+                  {item.code}
+                </Text>
               </View>
               <Text style={styles.hint}>
                 Atau pindai kode QR di samping menggunakan kamera ponsel Anda.
