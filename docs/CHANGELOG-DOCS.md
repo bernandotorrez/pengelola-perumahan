@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-19 — Push: lewati alarm basi, catat Vault kosong
+- `2026-12-19 · runbooks/setup-lingkungan.md (bagian push), 06-alur-sistem.md (§4 keandalan) · Migration 20261219050100: `private.request_push_dispatch` kini (1) menandai `skipped_stale` notifikasi alarm panic (kategori `panic` yang punya `stage`) yang kejadiannya sudah tidak `active`/`acknowledged` atau yang lebih tua dari 10 menit, agar HP tidak berbunyi untuk darurat yang sudah dibatalkan atau lewat setelah antrean pulih; pesan batal/tutup (tanpa `stage`) dan kategori lain tidak disentuh; (2) mencatat job gagal `push_dispatch` (`vault_not_configured`, dideduplikasi 30 menit lewat `log_estate_job_failure`) bila Vault belum berisi `supabase_project_url`/`internal_function_secret`, menggantikan kegagalan diam-diam · Ditemukan saat uji push di staging · Pengurus`
+
 ## 2026-12-19 — Push: hak tabel `service_role` untuk `send-push`
 - `2026-12-19 · runbooks/setup-lingkungan.md (bagian push), 05-security.md (T12 catatan) · Migration 20261219040100: pada project Supabase hosted `service_role` tidak punya SELECT/INSERT/UPDATE pada tabel baru di `public` (default privilege hanya `Dxtm`), sehingga `send-push` selalu membalas 500 "permission denied for table notifications" dan tidak satu pun push terkirim; lokal tidak terlihat karena `service_role` di sana punya hak penuh. Hak yang diberikan hanya per kolom yang disentuh `send-push` (`notifications`: select kolom antrean + update `push_sent_at`,`push_error`; `device_tokens`: select + update `disabled_at`). Edge Function lain yang memakai `.from()` sebagai `service_role` (mis. `platform-invite-admin`) perlu hak serupa atau diganti RPC · Ditemukan saat uji push di staging · Pengurus`
 

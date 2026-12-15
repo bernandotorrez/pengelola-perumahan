@@ -204,6 +204,7 @@ stateDiagram-v2
 **Keandalan:**
 - Watchdog pg_cron `panic_watchdog` setiap 5 detik memastikan tahap `neighbors` & `escalation` tetap terkirim walau pemanggilan awal Edge Function gagal; juga mengirim ulang tahap `initial` jika `panic_recipients` kosong 15 detik setelah trigger.
 - Push dikirim ulang (maks 3×, jeda 20 s) ke penerima security yang belum `seen_at` selama status `active`.
+- Notifikasi alarm yang belum terkirim dilewati (`skipped_stale`) bila darurat sudah dibatalkan/selesai atau umurnya > 10 menit, supaya antrean yang pulih tidak membunyikan HP untuk darurat yang sudah lewat; Vault kosong dicatat sebagai job `push_dispatch` gagal.
 - Klien yang membuka aplikasi juga berlangganan Realtime `panic_events` (cadangan selain push).
 
 ## 5. Tamu dengan QR (F14)
