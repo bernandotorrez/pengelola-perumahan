@@ -109,8 +109,12 @@ export async function fetchAccessToken(
   return json.access_token;
 }
 
-/** Error codes after which a device token will never work again. */
-const DEAD_TOKEN_STATUSES = new Set(['UNREGISTERED', 'INVALID_ARGUMENT', 'NOT_FOUND']);
+/**
+ * Error codes after which a device token will never work again. INVALID_ARGUMENT is deliberately not
+ * here: it also means "the payload was rejected", and disabling tokens on it would silence every
+ * device because of one bad field in the message.
+ */
+const DEAD_TOKEN_STATUSES = new Set(['UNREGISTERED', 'NOT_FOUND']);
 
 export function buildFcmBody(message: PushMessage) {
   const urgent = message.priority === 'high' || message.priority === 'critical';
@@ -118,13 +122,16 @@ export function buildFcmBody(message: PushMessage) {
     message: {
       token: message.token,
       notification: { title: message.title, body: message.body },
+      // The click target and priority travel in `data`; the service worker (public/push-handler.js)
+      // opens the link and keeps a critical notification on screen. `webpush.fcm_options.link` is not
+      // used: FCM only accepts an absolute https URL there, and ours are in-app paths.
       data: {
         notification_id: message.notificationId,
         ...(message.link ? { link: message.link } : {}),
+        ...(message.priority === 'critical' ? { priority: 'critical' } : {}),
       },
       webpush: {
         headers: { Urgency: urgent ? 'high' : 'normal', TTL: urgent ? '120' : '86400' },
-        ...(message.link ? { fcm_options: { link: message.link } } : {}),
       },
       android: { priority: urgent ? 'HIGH' : 'NORMAL' },
     },

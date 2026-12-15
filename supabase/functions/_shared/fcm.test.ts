@@ -93,8 +93,10 @@ describe('FCM helpers', () => {
       link: '/tagihan',
     });
     expect(normal.message.webpush.headers.Urgency).toBe('normal');
+    // The click target travels in `data` and the service worker opens it. FCM rejects a webpush
+    // `fcm_options.link` that is not an absolute https URL, so a relative path must never go there.
     expect(normal.message.data).toEqual({ notification_id: 'n1', link: '/tagihan' });
-    expect(normal.message.webpush.fcm_options?.link).toBe('/tagihan');
+    expect(normal.message.webpush).not.toHaveProperty('fcm_options');
     const urgent = buildFcmBody({
       token: 't',
       title: 'x',
@@ -104,6 +106,9 @@ describe('FCM helpers', () => {
     });
     expect(urgent.message.webpush.headers.Urgency).toBe('high');
     expect(urgent.message.android.priority).toBe('HIGH');
+    // The service worker keeps a critical notification on screen until it is dismissed.
+    expect(urgent.message.data.priority).toBe('critical');
+    expect(normal.message.data).not.toHaveProperty('priority');
   });
 
   it('reports success, dead tokens and transient failures separately', async () => {
@@ -122,6 +127,12 @@ describe('FCM helpers', () => {
     });
     expect(await sendFcmMessage(sa, 'tok', message, respond(503, 'UNAVAILABLE'))).toMatchObject({
       ok: false,
+      invalidToken: false,
+    });
+    // A rejected payload says nothing about the token; disabling it would silence the device for good.
+    expect(await sendFcmMessage(sa, 'tok', message, respond(400, 'INVALID_ARGUMENT'))).toEqual({
+      ok: false,
+      error: 'fcm_400_invalid_argument',
       invalidToken: false,
     });
   });
