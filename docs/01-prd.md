@@ -231,7 +231,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 
 ### F07 — Panic Button (Fase 2)
 
-**US**: Sebagai warga dalam keadaan darurat, saya menekan satu tombol dan security + Ketua RT + tetangga satu blok langsung tahu lokasi saya.
+**US**: Sebagai warga dalam keadaan darurat, saya menekan satu tombol dan security + Ketua RT langsung tahu lokasi saya, lalu seluruh warga dan pengurus perumahan ikut tahu.
 
 **BR**
 - BR07.1 Tombol panic selalu dapat dijangkau: tombol tengah di bottom navigation warga (mobile), dan tombol tetap di header (desktop).
@@ -239,8 +239,8 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR07.3 Setelah aktif: layar jenis kejadian — 🔥 Kebakaran, 🚨 Kejahatan/Pencurian, 🏥 Darurat Medis, ⚠️ Lainnya. Jika tidak memilih dalam 5 detik → dikirim sebagai `darurat_umum`. Jenis bisa diperbarui setelah terkirim.
 - BR07.4 Penerima & waktu (D16, D17). Pengirim boleh warga, security, atau pengurus; akun tanpa rumah (staf) wajib memilih rumah/lokasi kejadian:
   - **T+0**: security yang sedang bertugas (shift aktif saat ini) + Ketua RT dari RT rumah tersebut. Jika tidak ada shift aktif → semua akun `security` + `koordinator_security`.
-  - **T+10 detik** (jika tidak dibatalkan): semua akun warga di **blok yang sama** (kecuali pengirim).
-  - **T+60 detik** tanpa ada yang menekan "Saya menuju lokasi": eskalasi ke semua `security`, `koordinator_security`, `ketua_rw`, `super_admin`; warga pengirim melihat tombol "Telepon Pos Security" (nomor di pengaturan perumahan).
+  - **T+10 detik** (jika tidak dibatalkan): **seluruh perumahan** (D44) — semua warga terverifikasi di semua blok dan semua staf (security, koordinator security, Ketua RT/RW, bendahara, sekretaris, super_admin), kecuali pengirim. Akun yang rumahnya masih menunggu verifikasi tidak ikut. Semua mendapat push berprioritas kritis.
+  - **T+60 detik** tanpa ada yang menekan "Saya menuju lokasi": alarm ditandai tereskalasi dan warga pengirim melihat tombol "Telepon Pos Security" (nomor di pengaturan perumahan). Ke `security`, `koordinator_security`, `ketua_rw`, `super_admin` yang belum menerima alarm, eskalasi tetap mengirim; sejak D44 mereka sudah menerimanya di T+10, sehingga eskalasi umumnya tidak menambah penerima.
 - BR07.5 Pembatalan: pengirim bisa membatalkan dalam 10 detik pertama tanpa alasan ("Tidak sengaja"). Setelah 10 detik, pembatalan butuh alasan dan semua penerima mendapat notifikasi "Dibatalkan oleh pengirim: [alasan]".
 - BR07.6 Respons: penerima pertama dengan peran **security atau koordinator_security** yang menekan **"Saya menuju lokasi"** menjadi penanggung jawab (`acknowledged_by`, status `ditangani`); penerima lain melihat "Ditangani oleh Pak Joko". Pengurus/tetangga dapat menekan **"Saya juga membantu"** (tercatat di log, terlihat semua penerima) tetapi **tidak** menghentikan eskalasi — eskalasi hanya berhenti bila security/koordinator sudah merespons (D30). Status: `aktif` → `ditangani` → `selesai` (catatan wajib) / `alarm_palsu` / `dibatalkan`.
 - BR07.7 Isi alarm: jenis, nama pengirim, rumah (Blok-No), RT, waktu, nomor HP pengirim (tap untuk telepon), lokasi GPS jika izin diberikan (opsional), posisi di denah blok.
@@ -250,7 +250,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 
 **AC**
 - AC07.1 Given shift Pak Joko aktif, when warga C-12 mengirim panic, then HP Pak Joko berbunyi alarm layar penuh dalam ≤ 5 detik (target p95, jaringan normal).
-- AC07.2 Given dibatalkan pada detik ke-6, then tetangga blok C **tidak** menerima notifikasi apa pun.
+- AC07.2 Given dibatalkan pada detik ke-6, then tidak ada warga atau pengurus selain penerima awal yang menerima notifikasi apa pun.
 - AC07.3 Given tidak ada respons 60 detik, then eskalasi terkirim tepat sekali (idempoten).
 - AC07.4 Pembaca layar mengumumkan status ("Sinyal terkirim. Menunggu respons security.") via `aria-live="assertive"`.
 

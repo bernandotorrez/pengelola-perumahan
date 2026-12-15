@@ -622,7 +622,7 @@
     "pickType": "Pilih jenis kejadian",
     "typeSeconds": "Opsional, {{count}} detik lagi. Anda tetap bisa mengubah jenis setelahnya.",
     "changeType": "Ubah jenis kejadian",
-    "neighborSeconds": "Tetangga akan diberi tahu dalam {{count}} detik.",
+    "neighborSeconds": "Seluruh warga dan pengurus akan diberi tahu dalam {{count}} detik.",
     "cancelQuick": "Batalkan (tidak sengaja)",
     "cancelSignal": "Batalkan sinyal",
     "cancelDescription": "Penerima akan mendapat pemberitahuan bahwa sinyal dibatalkan.",

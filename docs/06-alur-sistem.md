@@ -150,7 +150,7 @@ sequenceDiagram
   participant FCM
   actor S as Security bertugas
   actor RT as Ketua RT
-  actor N as Tetangga Blok C
+  actor N as Seluruh warga & pengurus
   W->>App: Tahan 3 dtk (atau ketuk + konfirmasi)
   App->>DB: rpc trigger_panic(lat?, lng?)
   DB->>DB: rate limit, panic_events(active, cancel_window_ends_at=now+10s)
@@ -170,7 +170,7 @@ sequenceDiagram
   else tidak dibatalkan
     Note over DB: pg_cron panic_watchdog (tiap 5 dtk)
     DB->>EF: stage 'neighbors' (jika now ≥ cancel_window_ends_at & belum)
-    EF->>FCM: ke semua akun blok C (kecuali pengirim)
+    EF->>FCM: ke semua warga terverifikasi + semua staf perumahan (kecuali pengirim)
     FCM-->>N: Alarm
   end
   opt Ketua RT / tetangga membantu
@@ -180,7 +180,7 @@ sequenceDiagram
   DB-->>W: Realtime: "Pak Joko menuju lokasi"
   alt tidak ada ack dalam 60 dtk
     DB->>EF: stage 'escalation' (watchdog, idempoten via escalated_at)
-    EF->>FCM: semua security + koordinator + ketua_rw + super_admin
+    EF->>FCM: security/koordinator/ketua_rw/super_admin yang belum menerima (umumnya kosong sejak D44)
     App-->>W: tampilkan tombol Telepon Pos
   end
   S->>DB: rpc resolve_panic(id, 'resolved'|'false_alarm', catatan)

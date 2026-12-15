@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-19 — Panic: alarm ke seluruh perumahan (D44)
+- `2026-12-19 · README.md (D16, D17 → D44), 01-prd.md (F07 BR07.4, AC07.2), 06-alur-sistem.md (§4) · Migration 20261219030100: tahap `neighbors` pada `private.get_panic_dispatch_targets` kini mencakup semua warga terverifikasi di semua blok dan semua staf perumahan (kecuali pengirim) menggantikan warga satu blok; akun anonim dan rumah yang belum terverifikasi tidak ikut; antar-perumahan tetap terisolasi lewat `estate_id`. Jendela batal 10 detik dan tahap awal tetap. Eskalasi T+60 kini praktis tidak menambah penerima (staf sudah dapat di T+10) tetapi tetap menandai `escalated_at` · Permintaan pengurus: semua penghuni harus tahu saat darurat · Pengurus`
+
 ## 2026-12-19 — Dasbor pengurus: dasbor analitik per peran
 - `2026-12-19 · 03-design-system.md (§11.4), 05-security.md (§4 catatan dasbor), 07-api-backend.md (§2.2) · Dasbor `/admin` menjadi dasbor analitik sadar peran: ringkasan angka per peran, 8 grafik (`ChartCard`, dimuat malas), antrean "Perlu tindakan", akses cepat, pengumuman terbaru, agenda. Migration 20261219010100: RPC `get_admin_dashboard_summary()` (security definer, hanya hitungan per status untuk laporan, tiket, panic, tamu di dalam, security bertugas; bagian yang tidak boleh dibaca peran itu `null`; laporan dan panic memerlukan aal2). pgTAP 091 (per peran, lintas perumahan, penolakan) · Satu RPC agregat menggantikan belasan hitungan per tabel; aturan tiap bagian meniru RLS sumbernya (`can_review_report`, `panic_board_access`, kebijakan `tickets_read` dan `visitor_logs_read`) · `DataPanel` mendapat prop `headingId` (opsional) · Builder.`
 
