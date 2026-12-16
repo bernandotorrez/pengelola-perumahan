@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-22 — Paginasi sisi server dan muat lebih banyak notifikasi (D47)
+- `2026-12-22 · README.md (D47), 03-design-system.md (§10b), 07-api-backend.md (§2.9b) · Migration 20261222010100: RPC `list_resident_directory`, `get_resident_directory_summary`, `get_bill_summary`, `get_cash_tx_summary` (`security invoker`). Daftar rumah, warga, tagihan, transaksi kas, aset (admin), dan vendor diambil per halaman dari server (bawaan 10; 10/25/50/100) dengan kartu statistik dari server; notifikasi memakai "Muat lebih banyak" 5 per muatan; batas lama 300 tagihan dan 200 transaksi kas dihapus · Halaman berat di HP dan daftar terpotong diam-diam di batas baris server · Claude atas permintaan pengurus.`
+
 ## 2026-12-21 — Bukti transfer dicek AI lewat antrean (D46)
 - `2026-12-21 · README.md (D46), 01-prd.md (BR12.13, AC12.6), 04-database-schema.md (§7 `ai_check_settings`, `payment_proof_checks`, trigger `enqueue_proof_check`), 05-security.md (§4, §9), 07-api-backend.md (§2.2, §3, §4), legal/kebijakan-privasi.md (§5) · Migration 20261221010100–010200: pengaturan AI per perumahan dengan kunci `ai.sumopod.com` di Vault; antrean `payment_proof_checks` diisi trigger saat pembayaran transfer dibuat; `pg_cron` tiap menit memicu Edge Function `verify-payment-proofs` (maksimal 5 pekerjaan, 3 percobaan, 300 pengecekan per hari per perumahan); putusan dihitung di kode (bukti transfer, tidak dimanipulasi, nominal sama persis); antrean verifikasi menampilkan lencana, penyaring, cek ulang, dan setujui terpilih; AI tidak menyetujui pembayaran · Pengurus ingin pengecekan bukti otomatis tanpa memperlambat warga dan tanpa menyerahkan keputusan uang kepada AI; `privacy_policy_version` tidak dinaikkan (menunggu keputusan pengurus) · Claude atas permintaan pengurus.`
 

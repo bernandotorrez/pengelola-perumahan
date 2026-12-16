@@ -2656,8 +2656,14 @@ isOneToOne: false
 "get_audit_filter_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_bill_summary":
+{ Args: { "p_period"?: string,"p_status"?: string }; Returns: Json
+                           },
 "get_cash_summary":
 { Args: { "p_cash_account_id"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"get_cash_tx_summary":
+{ Args: { "p_account"?: string,"p_status"?: string }; Returns: Json
                            },
 "get_compliance_dashboard":
 { Args: { "p_block_id"?: string,"p_period": string,"p_rt_id"?: string }; Returns: Json
@@ -2707,6 +2713,9 @@ isOneToOne: false
 { Args: { "p_report_id": string }; Returns: {
               "status": Database["public"]['Enums']["ticket_status"],"ticket_id": string,"title": string
             }[]
+                           },
+"get_resident_directory_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_security_attendance_summary":
 { Args: { "p_month": string }; Returns: {
@@ -2867,6 +2876,11 @@ isOneToOne: false
 "list_reports":
 { Args: { "p_before"?: string,"p_before_id"?: string,"p_category"?: Database["public"]['Enums']["report_category"],"p_id"?: string,"p_limit"?: number,"p_rt_id"?: string,"p_scope": string,"p_status"?: Database["public"]['Enums']["report_status"] }; Returns: {
               "assigned_name": string,"assigned_to": string,"can_manage": boolean,"category": Database["public"]['Enums']["report_category"],"created_at": string,"description": string,"id": string,"is_mine": boolean,"location_text": string,"photo_paths": (string)[],"rating": number,"rating_comment": string,"rejection_reason": string,"reporter_name": string,"resolution_note": string,"rt_id": string,"rt_name": string,"status": Database["public"]['Enums']["report_status"],"title": string,"unit_label": string,"visibility": Database["public"]['Enums']["content_visibility"]
+            }[]
+                           },
+"list_resident_directory":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_rt_id"?: string,"p_search"?: string,"p_status"?: string }; Returns: {
+              "full_name": string,"gender": string,"household_id": string,"household_status": string,"occupancy": string,"occupation": string,"phone": string,"relationship": string,"residency_status": string,"resident_id": string,"rt_id": string,"rt_number": number,"total_count": number,"unit_label": string
             }[]
                            },
 "list_retired_attendance_photos":

@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import { isRangeNotSatisfiable, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
 
 export type CashAccountRow = Database['public']['Tables']['cash_accounts']['Row'];
@@ -130,36 +131,65 @@ export interface CashTransactionItem extends CashTransactionRow {
   category_name: string;
 }
 
-export async function listCashTransactions(filters?: {
+export interface CashTxFilters {
   cashAccountId?: string;
   status?: string;
-}): Promise<CashTransactionItem[]> {
+}
+
+/** One page of the cash book, newest first. 'all' (or nothing) means no filter. */
+export async function listCashTransactionsPage(
+  filters: CashTxFilters,
+  page: number,
+  pageSize: number,
+): Promise<Paged<CashTransactionItem>> {
+  const { from, to } = pageRange(page, pageSize);
   let query = supabase
     .from('cash_transactions')
-    .select('*, cash_accounts!inner(name), cash_categories!inner(name)')
+    .select('*, cash_accounts!inner(name), cash_categories!inner(name)', { count: 'exact' })
     .order('trx_date', { ascending: false })
     .order('created_at', { ascending: false })
-    .limit(200);
+    .order('id', { ascending: false })
+    .range(from, to);
 
-  if (filters?.cashAccountId && filters.cashAccountId !== 'all') {
+  if (filters.cashAccountId && filters.cashAccountId !== 'all') {
     query = query.eq('cash_account_id', filters.cashAccountId);
   }
-  if (filters?.status && filters.status !== 'all') {
+  if (filters.status && filters.status !== 'all') {
     query = query.eq('status', filters.status as CashTransactionRow['status']);
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
+  const { data, error, count } = await query;
+  if (error) {
+    if (isRangeNotSatisfiable(error)) return { rows: [], total: 0 };
+    throw error;
+  }
 
   type JoinedTx = CashTransactionRow & {
     cash_accounts?: { name: string } | null;
     cash_categories?: { name: string } | null;
   };
-  return ((data ?? []) as unknown as JoinedTx[]).map((row) => ({
+  const rows = ((data ?? []) as unknown as JoinedTx[]).map((row) => ({
     ...row,
     account_name: row.cash_accounts?.name ?? '',
     category_name: row.cash_categories?.name ?? '',
   }));
+  return { rows, total: count ?? 0 };
+}
+
+export interface CashTxSummary {
+  in_total: number;
+  out_total: number;
+  pending_count: number;
+}
+
+/** Card figures over every transaction that matches the filters (not just the page on screen). */
+export async function getCashTxSummary(filters: CashTxFilters): Promise<CashTxSummary> {
+  const { data, error } = await supabase.rpc('get_cash_tx_summary', {
+    p_account: filters.cashAccountId && filters.cashAccountId !== 'all' ? filters.cashAccountId : undefined,
+    p_status: filters.status && filters.status !== 'all' ? filters.status : undefined,
+  });
+  if (error) throw error;
+  return data as unknown as CashTxSummary;
 }
 
 export async function uploadCashTxAttachment(estateId: string, file: File): Promise<string> {

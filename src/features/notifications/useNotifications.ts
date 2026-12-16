@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
@@ -10,6 +10,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   upsertNotificationPreference,
+  type NotificationCursor,
   type NotificationRow,
 } from './api';
 
@@ -75,9 +76,11 @@ export function useNotificationsList(unreadOnly = false) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
 
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: NOTIFICATION_KEYS.list(unreadOnly),
-    queryFn: () => listNotifications(unreadOnly),
+    queryFn: ({ pageParam }) => listNotifications(unreadOnly, pageParam),
+    initialPageParam: null as NotificationCursor | null,
+    getNextPageParam: (page) => page.next,
     enabled: Boolean(userId),
   });
 }

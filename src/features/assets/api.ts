@@ -1,4 +1,5 @@
 import type { Tables, TablesInsert } from '@/lib/database.types';
+import { isRangeNotSatisfiable, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
 
 export type Asset = Tables<'assets'>;
@@ -10,6 +11,50 @@ export async function listAssets(estateId: string, catalogue = true) {
   const { data, error } = await query;
   if (error) throw error;
   return data;
+}
+
+/** One page of every asset (admin view), by name. */
+export async function listAssetsPage(estateId: string, page: number, pageSize: number): Promise<Paged<Asset>> {
+  const { from, to } = pageRange(page, pageSize);
+  const { data, error, count } = await supabase
+    .from('assets')
+    .select('*', { count: 'exact' })
+    .eq('estate_id', estateId)
+    .order('name')
+    .order('id')
+    .range(from, to);
+  if (error) {
+    if (isRangeNotSatisfiable(error)) return { rows: [], total: 0 };
+    throw error;
+  }
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export interface AssetCounts {
+  total: number;
+  active: number;
+  borrowable: number;
+  attention: number;
+}
+
+/** Card figures over every asset of the estate, independent of the page on screen. */
+export async function getAssetCounts(estateId: string): Promise<AssetCounts> {
+  const head = () => supabase.from('assets').select('id', { count: 'exact', head: true }).eq('estate_id', estateId);
+  const [total, active, borrowable, attention] = await Promise.all([
+    head(),
+    head().eq('is_active', true),
+    head().eq('is_borrowable', true),
+    head().in('condition', ['damaged', 'lost']),
+  ]);
+  for (const result of [total, active, borrowable, attention]) {
+    if (result.error) throw result.error;
+  }
+  return {
+    total: total.count ?? 0,
+    active: active.count ?? 0,
+    borrowable: borrowable.count ?? 0,
+    attention: attention.count ?? 0,
+  };
 }
 
 export async function getAsset(estateId: string, assetId: string) {

@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import { isRangeNotSatisfiable, likePattern, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
 
 export type BillRow = Database['public']['Tables']['bills']['Row'];
@@ -531,31 +532,66 @@ export interface AdminBillItem extends BillRow {
   rt_number: number;
 }
 
-export async function listAdminBills(filters?: {
+export interface AdminBillFilters {
   status?: BillStatus | 'all';
   period?: string;
-}): Promise<AdminBillItem[]> {
+  search?: string;
+}
+
+/** One page of bills, newest period first; the house search runs on the server. */
+export async function listAdminBillsPage(
+  filters: AdminBillFilters,
+  page: number,
+  pageSize: number,
+): Promise<Paged<AdminBillItem>> {
+  const { from, to } = pageRange(page, pageSize);
   let query = supabase
     .from('bills')
-    .select('*, units!inner(label), rts!inner(number)')
+    .select('*, units!inner(label), rts!inner(number)', { count: 'exact' })
     .order('period', { ascending: false, nullsFirst: false })
     .order('due_date', { ascending: false })
-    .limit(300);
+    .order('id', { ascending: false })
+    .range(from, to);
 
-  if (filters?.status && filters.status !== 'all') {
+  if (filters.status && filters.status !== 'all') {
     query = query.eq('status', filters.status);
   }
-  if (filters?.period) {
+  if (filters.period) {
     query = query.eq('period', filters.period);
   }
+  const pattern = likePattern(filters.search ?? '');
+  if (pattern) {
+    query = query.ilike('units.label', pattern);
+  }
 
-  const { data, error } = await query;
-  if (error) throw error;
+  const { data, error, count } = await query;
+  if (error) {
+    if (isRangeNotSatisfiable(error)) return { rows: [], total: 0 };
+    throw error;
+  }
 
   type JoinedBill = BillRow & { units?: { label: string } | null; rts?: { number: number } | null };
-  return ((data ?? []) as unknown as JoinedBill[]).map((row) => ({
+  const rows = ((data ?? []) as unknown as JoinedBill[]).map((row) => ({
     ...row,
     unit_label: row.units?.label ?? '',
     rt_number: row.rts?.number ?? 0,
   }));
+  return { rows, total: count ?? 0 };
+}
+
+export interface BillSummary {
+  total: number;
+  paid: number;
+  unpaid_amount: number;
+  pending: number;
+}
+
+/** Card figures over every bill that matches the status and month filters (not just the page on screen). */
+export async function getBillSummary(filters: Pick<AdminBillFilters, 'status' | 'period'>): Promise<BillSummary> {
+  const { data, error } = await supabase.rpc('get_bill_summary', {
+    p_period: filters.period,
+    p_status: filters.status && filters.status !== 'all' ? filters.status : undefined,
+  });
+  if (error) throw error;
+  return data as unknown as BillSummary;
 }

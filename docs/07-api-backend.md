@@ -230,6 +230,17 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `register_device_token` | `p_token, p_platform (android/web/ios_pwa), p_app_version?` | `uuid` | pengguna sendiri | Upsert per token; token yang berpindah akun dipindahkan ke pemanggil dan diaktifkan lagi (`disabled_at = null`). `push.invalid_token` bila panjang di luar 20–4096 |
 | `unregister_device_token` | `p_token` | — | pemilik token | Menghapus hanya token milik pemanggil |
 
+### 2.9b Daftar berhalaman dan ringkasan (D47)
+Semua `security invoker`: RLS peran pemanggil menentukan baris yang ada; `authenticated` saja (bukan `anon`).
+| RPC | Parameter | Hasil | Catatan |
+|---|---|---|---|
+| `list_resident_directory` | `p_rt_id?, p_status?, p_search?, p_limit default 10 (1–500), p_offset default 0` | baris warga aktif + `total_count`; urut `full_name, id` | pencarian nama atau label rumah, `%` `_` `\` harfiah; tidak memuat NIK/KK |
+| `get_resident_directory_summary` | — | `{residents, households, verified, pending}` | definisi kartu Daftar Warga |
+| `get_bill_summary` | `p_period?, p_status?` | `{total, paid, unpaid_amount, pending}` | atas tagihan yang terlihat dan cocok dengan penyaring bulan dan status |
+| `get_cash_tx_summary` | `p_account?, p_status?` | `{in_total, out_total, pending_count}` | jumlah `posted` per arah dan hitungan `pending_approval` |
+
+Daftar lain (rumah, tagihan, transaksi kas, aset, vendor) memakai kueri tabel `range` + `count: 'exact'` langsung lewat RLS; notifikasi memakai kursor `(created_at, id)`.
+
 ### 2.10 Perumahan & Platform (D41, D42)
 | RPC | Parameter | Hasil | Siapa | Error utama |
 |---|---|---|---|---|

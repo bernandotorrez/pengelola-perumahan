@@ -418,6 +418,13 @@ Sidebar kiri 264px · konten maks 1280px · halaman daftar = PageHeader + filter
 - **Permukaan hero** (`.sp-hero`): gradien `--wk-hero-from` → `--wk-hero-to`, teks `--wk-on-hero` / `--wk-on-hero-muted` (kontras diuji di `scripts/contrast-pairs.ts`). Dipakai untuk kartu tagihan beranda dan panel merek halaman masuk.
 - **Penamaan:** jangan menulis nama produk langsung; pakai `APP_NAME`/`t('app.name')`. "KIR 2" hanya nama perumahan (`estates.name`).
 
+## 10b. Pola Daftar Besar: Paginasi dan Muat Lebih Banyak (D47)
+
+- **Tabel dan daftar kartu besar** diambil per halaman dari server dan diberi `PaginationBar` (`src/components/common`): ringkasan "Menampilkan 11–20 dari 480" (`aria-live="polite"`), tombol Sebelumnya/Berikutnya berlabel teks, nomor halaman (pertama, terakhir, halaman aktif ± 1, elipsis; halaman aktif `aria-current="page"`), pilihan "Per halaman" 10/25/50/100 (bawaan 10). Semua kontrol berukuran sentuh ≥ 44 px dan nonaktif saat memuat.
+- Status halaman memakai `usePageState(kunciPenyaring)`: halaman kembali ke 1 saat penyaring atau ukuran halaman berubah dan dijepit ke halaman terakhir bila data menyusut. Kueri memakai `placeholderData: keepPreviousData` agar tabel tidak berkedip. Pencarian diberi jeda 300 ms (`useDebouncedValue`).
+- Kartu statistik di atas daftar **tidak** dihitung dari baris halaman: angkanya dari server untuk seluruh data yang cocok.
+- **Daftar yang bertambah dari atas** (notifikasi) memakai tombol "Muat lebih banyak" dengan kursor, bukan nomor halaman.
+
 ## 11. Pola Halaman Dasbor
 
 Setiap halaman daftar/ringkasan memakai komponen di `src/components/dashboard/`:
