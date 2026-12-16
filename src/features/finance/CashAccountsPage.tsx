@@ -387,7 +387,7 @@ export function CashAccountsPage() {
                 </SelectContent>
               </Select>
               <Input
-                className="flex-1"
+                className="min-w-[12rem] flex-1"
                 placeholder="Nama kategori baru"
                 aria-label="Nama kategori baru"
                 value={catName}

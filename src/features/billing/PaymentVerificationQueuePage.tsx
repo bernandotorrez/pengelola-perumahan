@@ -297,7 +297,7 @@ export function PaymentVerificationQueuePage() {
             <span>Kembali ke Tagihan</span>
           </Link>
         </Button>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="hidden items-center gap-2 text-sm md:flex">
           <label htmlFor="queue-shortcuts-toggle" className="cursor-pointer text-text-muted">
             Pintasan keyboard (J/K/A/R)
           </label>
