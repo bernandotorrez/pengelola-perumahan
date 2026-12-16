@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-23 — Jadwal terbit tagihan IPL otomatis (D48)
+- `2026-12-23 · README.md (D48), 01-prd.md (BR12.2), 04-database-schema.md (§7 `estate_settings`), 07-api-backend.md (§2.x `update_finance_settings`, tabel cron `generate_monthly_bills`) · Migration 20261223010100: kolom `ipl_issue_day` (1–28, bawaan 1) dan `ipl_auto_issue` (bawaan menyala); `update_finance_settings` menerima kunci baru dan menolak tanggal terbit setelah jatuh tempo; `private.run_auto_issue_for_estate(estate, tanggal)` dipanggil cron harian dengan tanggal lokal perumahan; kartu "Jadwal terbit otomatis" di halaman Tarif IPL · Pengurus ingin memilih tanggal terbit sendiri (selalu bulan berjalan) tanpa menekan tombol manual; perumahan yang ada tetap terbit tanggal 1 · Claude atas permintaan pengurus.`
+
 ## 2026-12-22 — Paginasi sisi server dan muat lebih banyak notifikasi (D47)
 - `2026-12-22 · README.md (D47), 03-design-system.md (§10b), 07-api-backend.md (§2.9b) · Migration 20261222010100: RPC `list_resident_directory`, `get_resident_directory_summary`, `get_bill_summary`, `get_cash_tx_summary` (`security invoker`). Daftar rumah, warga, tagihan, transaksi kas, aset (admin), dan vendor diambil per halaman dari server (bawaan 10; 10/25/50/100) dengan kartu statistik dari server; notifikasi memakai "Muat lebih banyak" 5 per muatan; batas lama 300 tagihan dan 200 transaksi kas dihapus · Halaman berat di HP dan daftar terpotong diam-diam di batas baris server · Claude atas permintaan pengurus.`
 

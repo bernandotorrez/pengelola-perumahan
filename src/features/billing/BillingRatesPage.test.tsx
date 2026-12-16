@@ -44,7 +44,13 @@ const rate = (id: string, componentId: string, amount: number) => ({
   created_at: '2026-01-01',
 });
 
+vi.mock('@/features/finance/api', () => ({
+  getFinanceSettings: vi.fn(async () => ({ ipl_issue_day: 1, ipl_due_day: 10, ipl_auto_issue: true })),
+  updateFinanceSettings: vi.fn(async () => undefined),
+}));
+
 vi.mock('./api', () => ({
+  hasIplBillsForPeriod: vi.fn(async () => false),
   listBillingComponents: vi.fn(),
   listBillingRates: vi.fn(),
   upsertBillingComponent: vi.fn(async () => 'new-component'),
@@ -74,6 +80,13 @@ describe('BillingRatesPage', () => {
       rate('r-2', 'c-sec', 95000),
       rate('r-3', 'c-sam', 35000),
     ]);
+  });
+
+  it('shows the automatic issue schedule next to the manual button', async () => {
+    renderPage();
+    expect(await screen.findByText('Jadwal terbit otomatis')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Tanggal terbit')).toHaveValue('1');
+    expect(screen.getByRole('button', { name: 'Terbitkan Tagihan Bulan Ini' })).toBeInTheDocument();
   });
 
   it('lists each component with its current rate and the full IPL total', async () => {

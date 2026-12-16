@@ -387,6 +387,18 @@ export async function voidReceipt(receiptId: string, reason: string): Promise<vo
   if (error) throw error;
 }
 
+/** True when at least one IPL bill (not cancelled) exists for the month, e.g. '2026-12-01'. */
+export async function hasIplBillsForPeriod(period: string): Promise<boolean> {
+  const { count, error } = await supabase
+    .from('bills')
+    .select('id', { count: 'exact', head: true })
+    .eq('bill_type', 'ipl')
+    .eq('period', period)
+    .neq('status', 'cancelled');
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
 export async function listBillingRates(): Promise<BillingRateRow[]> {
   const { data, error } = await supabase
     .from('billing_rates')

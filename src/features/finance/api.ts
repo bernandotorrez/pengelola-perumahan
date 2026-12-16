@@ -112,6 +112,8 @@ export async function toggleCashCategoryActive(id: string, isActive: boolean) {
 
 export async function updateFinanceSettings(patch: {
   ipl_due_day?: number;
+  ipl_issue_day?: number;
+  ipl_auto_issue?: boolean;
   unique_code_enabled?: boolean;
   late_fee_enabled?: boolean;
   late_fee_amount?: number;
