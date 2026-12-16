@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-24 — Pindah blok ke RT lain (D49)
+- `2026-12-24 · README.md (D49), 04-database-schema.md (§ blocks), 07-api-backend.md (RPC RT) · Migration 20261224010100: RPC `move_block_to_rt` (super_admin, aal2) memindahkan blok, rumah, keluarga yang belum pindah, dan warganya; riwayat tagihan, pembayaran, laporan, dan log tetap di RT lama; `UPDATE` langsung `blocks.rt_id` dicabut; tombol "Ubah RT" di tab Blok halaman Struktur · Blok yang salah RT tidak bisa diperbaiki dari aplikasi, dan `rt_id` rumah disalin dari blok sehingga update langsung akan membuat data tidak sinkron · Claude atas permintaan pengurus.`
+
 ## 2026-12-23 — Jadwal terbit tagihan IPL otomatis (D48)
 - `2026-12-23 · README.md (D48), 01-prd.md (BR12.2), 04-database-schema.md (§7 `estate_settings`), 07-api-backend.md (§2.x `update_finance_settings`, tabel cron `generate_monthly_bills`) · Migration 20261223010100: kolom `ipl_issue_day` (1–28, bawaan 1) dan `ipl_auto_issue` (bawaan menyala); `update_finance_settings` menerima kunci baru dan menolak tanggal terbit setelah jatuh tempo; `private.run_auto_issue_for_estate(estate, tanggal)` dipanggil cron harian dengan tanggal lokal perumahan; kartu "Jadwal terbit otomatis" di halaman Tarif IPL · Pengurus ingin memilih tanggal terbit sendiri (selalu bulan berjalan) tanpa menekan tombol manual; perumahan yang ada tetap terbit tanggal 1 · Claude atas permintaan pengurus.`
 

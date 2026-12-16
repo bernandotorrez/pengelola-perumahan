@@ -2924,6 +2924,9 @@ isOneToOne: false
 "moderate_business":
 { Args: { "p_business_id": string,"p_decision": Database["public"]['Enums']["business_status"],"p_reason"?: string }; Returns: undefined
                            },
+"move_block_to_rt":
+{ Args: { "p_block_id": string,"p_rt_id": string }; Returns: number
+                           },
 "my_vote_status":
 { Args: { "p_poll_id": string }; Returns: {
               "can_vote": boolean,"eligible": boolean,"has_voted": boolean,"unit_label": string,"voted_on": string
