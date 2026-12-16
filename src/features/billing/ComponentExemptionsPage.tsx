@@ -328,7 +328,7 @@ function AddExemptionDialog({
             ))}
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <FormField label="Mulai bulan" required>
               <Input
                 type="month"
@@ -337,7 +337,7 @@ function AddExemptionDialog({
                 onChange={(e) => setFromMonth(e.target.value)}
               />
             </FormField>
-            <FormField label="Sampai bulan (opsional)" hint="Kosongkan bila tanpa batas.">
+            <FormField label="Sampai bulan (opsional)">
               <Input
                 type="month"
                 min={fromMonth}
@@ -346,6 +346,9 @@ function AddExemptionDialog({
               />
             </FormField>
           </div>
+          <p className="-mt-2 text-sm text-text-muted">
+            Kosongkan &ldquo;Sampai bulan&rdquo; bila tanpa batas.
+          </p>
 
           <FormField
             label="Alasan"
