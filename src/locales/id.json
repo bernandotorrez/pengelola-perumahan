@@ -1017,6 +1017,7 @@
     "address": "Blok {{unit}} · RT {{rt}}",
     "ipl": "IPL {{period}}",
     "due": "Jatuh tempo {{date}}",
+    "openedAhead": "Tagihan {{period}} sudah dibuka untuk dibayar.",
     "pay": "Bayar sekarang",
     "seeBills": "Lihat tagihan",
     "noCurrentBill": "Belum ada tagihan IPL untuk bulan ini.",

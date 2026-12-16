@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { supabase } from '@/lib/supabase';
+import { pickIplToPay } from './pickIplToPay';
 
 export async function getHomeIdentity(estateId: string, userId: string, unitIds: string[]) {
   const [profile, units] = await Promise.all([
@@ -25,17 +26,19 @@ export async function getHomeIdentity(estateId: string, userId: string, unitIds:
   return { name: profile.data.full_name, unit: units.data?.[0] };
 }
 
+/** The IPL bill to show on the home card: see pickIplToPay. */
 export async function getCurrentIpl(estateId: string, unitId: string, period: string) {
   const { data, error } = await supabase
     .from('bills')
-    .select('amount, due_date, status')
+    .select('amount, due_date, status, period')
     .eq('estate_id', estateId)
     .eq('unit_id', unitId)
     .eq('bill_type', 'ipl')
-    .eq('period', period)
-    .maybeSingle();
+    .or(`status.eq.unpaid,period.eq.${period}`)
+    .order('period', { ascending: true })
+    .limit(60);
   if (error) throw error;
-  return data;
+  return pickIplToPay(data ?? [], period);
 }
 
 export async function getRecentAnnouncements(estateId: string) {

@@ -194,7 +194,7 @@ export function ResidentHomePage() {
         <Card className="sp-hero overflow-hidden border-0 p-5 shadow-lg sm:p-6">
           <CardHeader>
             <CardTitle className="text-base font-semibold text-inherit">
-              {t('home.ipl', { period: formatPeriod(period) })}
+              {t('home.ipl', { period: formatPeriod(bill?.period ?? period) })}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -215,6 +215,11 @@ export function ResidentHomePage() {
                   </p>
                   <StatusBadge domain="bill" value={bill.status} />
                 </div>
+                {bill.status === 'unpaid' && bill.period && bill.period > period ? (
+                  <p className="text-sm font-semibold">
+                    {t('home.openedAhead', { period: formatPeriod(bill.period) })}
+                  </p>
+                ) : null}
                 <p className="sp-hero-muted text-sm">
                   {t('home.due', { date: formatDate(bill.due_date) })}
                 </p>

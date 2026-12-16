@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-27 — Tagihan baru terlihat di tiga tempat; perapian tampilan mobile
+- `2026-12-27 · 01-prd.md (BR12.2 notifikasi), 07-api-backend.md (`generate_monthly_bills`) · Migration 20261227010100: notifikasi tagihan baru (aplikasi dan push) berjudul "Tagihan IPL {Bulan Tahun} sudah dibuka" dengan isi nominal dan tanggal jatuh tempo; nominal selalu berformat titik. Dashboard warga menampilkan tagihan yang harus dibayar: tagihan belum bayar tertua lebih dulu, termasuk tagihan bulan depan yang dibuka lebih awal ("Tagihan Januari 2027 sudah dibuka untuk dibayar."). Tampilan mobile: baris komponen tarif IPL dan baris kategori kas tidak lagi menjepit kolom nama; dua kolom bulan di dialog pengecualian bertumpuk di HP; sakelar pintasan keyboard disembunyikan di HP · Warga perlu tahu tagihan sudah dibuka (push, daftar notifikasi, dan beranda), dan beberapa formulir dempet di layar 375px · Claude atas permintaan pengurus.`
+
 ## 2026-12-26 — Tanggal terbit boleh setelah jatuh tempo; tagihan bulan berikutnya (revisi D48)
 - `2026-12-26 · README.md (D48), 01-prd.md (BR12.2), 04-database-schema.md (§7 `estate_settings`), 07-api-backend.md (`update_finance_settings`) · Migration 20261226010100: constraint `estate_settings_issue_day_before_due` dan pemeriksaan `finance.issue_day_after_due_day` dicabut; `private.run_auto_issue_for_estate` menerbitkan tagihan **bulan berikutnya** bila tanggal terbit lebih besar dari tanggal jatuh tempo (jatuh tempo `period + (due_day-1)` tetap pada bulan tagihan); kartu "Jadwal terbit otomatis" menampilkan bulan tagihan, tanggal terbit, dan jatuh tempo yang benar · Perumahan membuka pembayaran tgl 26 dengan jatuh tempo tgl 1 (iuran sampah dan security harus lunas di muka); aturan lama menolak jadwal itu dan keputusan "selalu bulan berjalan" tidak mencakupnya · Claude atas permintaan pengurus.`
 

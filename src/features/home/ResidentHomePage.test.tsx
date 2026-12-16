@@ -186,6 +186,31 @@ describe('ResidentHomePage', () => {
     );
   });
 
+  it('announces a bill that was opened for a coming month', async () => {
+    mocks.getCurrentIpl.mockResolvedValue({
+      amount: 150_000,
+      due_date: '2099-01-01',
+      status: 'unpaid',
+      period: '2099-01-01',
+    });
+    renderPage();
+    expect(await screen.findByText('IPL Januari 2099')).toBeInTheDocument();
+    expect(screen.getByText('Tagihan Januari 2099 sudah dibuka untuk dibayar.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bayar sekarang' })).toHaveAttribute('href', '/tagihan/bayar');
+  });
+
+  it('does not announce a bill of the current or an earlier month as newly opened', async () => {
+    mocks.getCurrentIpl.mockResolvedValue({
+      amount: 150_000,
+      due_date: '2000-01-10',
+      status: 'unpaid',
+      period: '2000-01-01',
+    });
+    renderPage();
+    expect(await screen.findByText('IPL Januari 2000')).toBeInTheDocument();
+    expect(screen.queryByText(/sudah dibuka untuk dibayar/)).not.toBeInTheDocument();
+  });
+
   it('offers a table instead of the bill chart', async () => {
     const user = userEvent.setup();
     renderPage();
