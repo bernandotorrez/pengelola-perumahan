@@ -57,7 +57,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-  C[pg_cron tgl 1 00:05 WIB<br/>generate_monthly_bills] --> B[bills status unpaid<br/>untuk setiap unit billable]
+  C[pg_cron 00:05 WIB pada tanggal terbit perumahan (bawaan tgl 1)<br/>generate_monthly_bills] --> B[bills status unpaid<br/>untuk setiap unit billable]
   B --> R1[Pengingat H-3, H0, tgl 20]
   B --> W{Warga bayar}
   W -->|Transfer| S[submit_payment<br/>bukti + pilih tagihan]
@@ -346,7 +346,7 @@ Fan-out notifikasi: fungsi `private.fanout_announcement(id)` menyisipkan `notifi
 ## 12. Cron Job (ringkasan; detail `07-api-backend.md` §4)
 | Job | Jadwal (WIB) | Fungsi |
 |---|---|---|
-| `generate_monthly_bills` | 00:05 tgl 1 | tagihan IPL + pemakaian saldo deposit |
+| `generate_monthly_bills` | 00:05 pada tanggal terbit perumahan (bawaan tgl 1; D48) | tagihan IPL + pemakaian saldo deposit |
 | `billing_reminders` | 08:00 harian | H-3, H0, tgl 20 tunggakan |
 | `panic_watchdog` | tiap 5 detik | tahap tetangga, eskalasi, kirim ulang |
 | `publish_due_announcements` | tiap menit | jadwal tayang & kedaluwarsa |

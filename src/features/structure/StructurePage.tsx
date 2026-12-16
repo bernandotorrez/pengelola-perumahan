@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
   Check,
@@ -11,10 +11,12 @@ import {
   Plus,
   Upload,
 } from '@/components/icons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaginationBar } from '@/components/common/PaginationBar';
+import { usePageState } from '@/components/common/usePageState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
@@ -37,6 +39,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/features/auth/useAuth';
 import type { Database } from '@/lib/database.types';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { toAppError } from '@/lib/errors';
 import {
   createBlock,
@@ -45,9 +48,10 @@ import {
   setRtActive,
   createUnit,
   generateUnitInviteCode,
+  getUnitCounts,
   listBlocks,
   listRts,
-  listUnits,
+  listUnitsPage,
   updateUnit,
   type UnitRow,
 } from './api';
@@ -100,7 +104,30 @@ export function StructurePage() {
 
   const rtsQuery = useQuery({ queryKey: ['structure', 'rts'], queryFn: listRts });
   const blocksQuery = useQuery({ queryKey: ['structure', 'blocks'], queryFn: listBlocks });
-  const unitsQuery = useQuery({ queryKey: ['structure', 'units'], queryFn: listUnits });
+  const debouncedSearch = useDebouncedValue(search);
+  const paging = usePageState(`${rtFilter}|${debouncedSearch}`);
+  const unitsQuery = useQuery({
+    queryKey: [
+      'structure',
+      'units',
+      'page',
+      { rtId: rtFilter, search: debouncedSearch, page: paging.page, pageSize: paging.pageSize },
+    ],
+    queryFn: () =>
+      listUnitsPage({
+        rtId: rtFilter === 'all' ? undefined : rtFilter,
+        search: debouncedSearch,
+        page: paging.page,
+        pageSize: paging.pageSize,
+      }),
+    placeholderData: keepPreviousData,
+  });
+  const countsQuery = useQuery({ queryKey: ['structure', 'units', 'counts'], queryFn: getUnitCounts });
+  const { clampTo } = paging;
+  const unitsTotal = unitsQuery.data?.total;
+  useEffect(() => {
+    if (unitsTotal !== undefined) clampTo(unitsTotal);
+  }, [unitsTotal, clampTo]);
 
   function invalidateAll() {
     void queryClient.invalidateQueries({ queryKey: ['structure'] });
@@ -109,16 +136,11 @@ export function StructurePage() {
   const rts = rtsQuery.data ?? [];
   const activeRtIds = new Set(rts.filter((r) => r.is_active).map((r) => r.id));
   const blocks = blocksQuery.data ?? [];
-  const units = unitsQuery.data ?? [];
+  const units = unitsQuery.data?.rows ?? [];
+  const unitCounts = countsQuery.data;
 
   const rtById = new Map(rts.map((r) => [r.id, r]));
   const blockById = new Map(blocks.map((b) => [b.id, b]));
-
-  const filteredUnits = units.filter((u) => {
-    if (rtFilter !== 'all' && u.rt_id !== rtFilter) return false;
-    if (search.trim() && !u.label.toLowerCase().includes(search.trim().toLowerCase())) return false;
-    return true;
-  });
 
   async function handleRenameRt(e: React.FormEvent) {
     e.preventDefault();
@@ -287,12 +309,12 @@ export function StructurePage() {
         }
       />
 
-      {!isLoading && units.length > 0 ? (
+      {!isLoading && unitCounts && unitCounts.total > 0 ? (
         <StatGrid>
-          <StatCard label="Total rumah" value={units.length} icon={Home} />
+          <StatCard label="Total rumah" value={unitCounts.total} icon={Home} />
           <StatCard
             label="Rumah ditagih IPL"
-            value={units.filter((unit) => unit.is_billable).length}
+            value={unitCounts.billable}
             icon={CircleCheck}
             tone="success"
           />
@@ -303,7 +325,7 @@ export function StructurePage() {
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as 'units' | 'blocks' | 'rts')}>
         <TabsList>
-          <TabsTrigger value="units">Rumah ({units.length})</TabsTrigger>
+          <TabsTrigger value="units">Rumah ({unitCounts?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="blocks">Blok ({blocks.length})</TabsTrigger>
           <TabsTrigger value="rts">RT ({rts.length})</TabsTrigger>
         </TabsList>
@@ -333,13 +355,13 @@ export function StructurePage() {
 
           {isLoading ? (
             <Skeleton className="h-40 w-full" />
-          ) : filteredUnits.length === 0 ? (
+          ) : units.length === 0 ? (
             <EmptyState
               icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
               title="Belum ada rumah yang sesuai"
             />
           ) : (
-            <DataPanel title="Daftar rumah" count={filteredUnits.length} flush>
+            <DataPanel title="Daftar rumah" count={unitsQuery.data?.total ?? 0} flush>
               <div {...scrollRegionProps('Tabel rumah')}>
                 <table className="sp-table sp-table--stack">
                   <thead>
@@ -353,7 +375,7 @@ export function StructurePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredUnits.map((unit) => {
+                    {units.map((unit) => {
                       const rt = rtById.get(unit.rt_id);
                       return (
                         <tr key={unit.id}>
@@ -407,6 +429,14 @@ export function StructurePage() {
                   </tbody>
                 </table>
               </div>
+              <PaginationBar
+                page={paging.page}
+                pageSize={paging.pageSize}
+                total={unitsQuery.data?.total ?? 0}
+                onPageChange={paging.setPage}
+                onPageSizeChange={paging.setPageSize}
+                loading={unitsQuery.isPlaceholderData}
+              />
             </DataPanel>
           )}
         </TabsContent>

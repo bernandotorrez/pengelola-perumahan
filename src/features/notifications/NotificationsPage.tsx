@@ -25,6 +25,7 @@ import {
   useMarkNotificationRead,
   useNotificationPreferences,
   useNotificationsList,
+  useUnreadNotificationsCount,
   useUpdateNotificationPreference,
 } from './useNotifications';
 
@@ -49,7 +50,11 @@ export function NotificationsPage() {
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [prefsOpen, setPrefsOpen] = useState(false);
 
-  const { data: items, isLoading } = useNotificationsList(filter === 'unread');
+  const list = useNotificationsList(filter === 'unread');
+  const { isLoading } = list;
+  const items = list.data?.pages.flatMap((page) => page.rows);
+  // The button follows the server count: the rows loaded so far may all be read while older ones are not.
+  const { data: unreadTotal = 0 } = useUnreadNotificationsCount();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
   const { data: prefs } = useNotificationPreferences();
@@ -88,8 +93,6 @@ export function NotificationsPage() {
     }
   }
 
-  const unreadCount = (items ?? []).filter((n) => n.read_at === null).length;
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -105,7 +108,7 @@ export function NotificationsPage() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={markAllRead.isPending || unreadCount === 0}
+              disabled={markAllRead.isPending || unreadTotal === 0}
               onClick={handleMarkAllRead}
             >
               <CheckCheck className="h-4 w-4" aria-hidden="true" />
@@ -190,6 +193,18 @@ export function NotificationsPage() {
               })}
             </ul>
           )}
+          {list.hasNextPage ? (
+            <div className="flex justify-center pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                loading={list.isFetchingNextPage}
+                onClick={() => void list.fetchNextPage()}
+              >
+                {t('notifications.load_more')}
+              </Button>
+            </div>
+          ) : null}
         </TabsContent>
       </Tabs>
 

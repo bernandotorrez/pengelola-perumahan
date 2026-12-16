@@ -89,7 +89,7 @@ Perubahan pada RPC lama (kontrak tetap): `grant_role` di atas baris yang dihasil
 | `approve_cash_transaction` / `reject_cash_transaction` | `p_id, p_note` | void | ketua_rw fresh, aal2 | |
 | `void_cash_transaction` | `p_id, p_reason` | void | bendahara fresh, aal2 | tidak untuk tx dari payment (pakai void_receipt); periode tertutup ditolak |
 | `transfer_between_cash_accounts` | `p_from, p_to, p_amount, p_date, p_note` | void | bendahara fresh, aal2 | dua transaksi: `out` kategori `transfer_out` di kas asal, `in` kategori `transfer_in` di kas tujuan |
-| `update_finance_settings` | `p_patch jsonb` (ipl_due_day, unique_code_enabled, late_fee_*, expense_approval_threshold, default_payment_cash_account_id) | void | bendahara fresh, aal2 | kolom lain `estate_settings` hanya super_admin |
+| `update_finance_settings` | `p_patch jsonb` (ipl_due_day, ipl_issue_day, ipl_auto_issue, unique_code_enabled, late_fee_*, expense_approval_threshold, default_payment_cash_account_id) | void | bendahara fresh, aal2 | kolom lain `estate_settings` hanya super_admin; `ipl_issue_day` 1–28 dan, bila `ipl_auto_issue`, tidak boleh melewati `ipl_due_day` (nilai akhir setelah patch) → `finance.issue_day_after_due_day` |
 | `preview_finance_period` / `close_finance_period` | `p_period[, p_document_id]` | jsonb / void | bendahara fresh, aal2 | |
 | `get_cash_summary` | `p_from, p_to, p_cash_account_id?` | jsonb (saldo, in/out per kategori per bulan) | semua warga estate (agregat) | |
 | `get_compliance_dashboard` | `p_period, p_rt_id?, p_block_id?` | jsonb: kpi, trend 12 bln, heatmap block×month, per_rt, per_block | bendahara, ketua_rw, super_admin; ketua_rt (RT) | baca `v_unit_ipl_status` |
@@ -230,6 +230,17 @@ Untuk `create_visitor_pass`, klien memakai UUID acak yang sama saat mengulang pe
 | `register_device_token` | `p_token, p_platform (android/web/ios_pwa), p_app_version?` | `uuid` | pengguna sendiri | Upsert per token; token yang berpindah akun dipindahkan ke pemanggil dan diaktifkan lagi (`disabled_at = null`). `push.invalid_token` bila panjang di luar 20–4096 |
 | `unregister_device_token` | `p_token` | — | pemilik token | Menghapus hanya token milik pemanggil |
 
+### 2.9b Daftar berhalaman dan ringkasan (D47)
+Semua `security invoker`: RLS peran pemanggil menentukan baris yang ada; `authenticated` saja (bukan `anon`).
+| RPC | Parameter | Hasil | Catatan |
+|---|---|---|---|
+| `list_resident_directory` | `p_rt_id?, p_status?, p_search?, p_limit default 10 (1–500), p_offset default 0` | baris warga aktif + `total_count`; urut `full_name, id` | pencarian nama atau label rumah, `%` `_` `\` harfiah; tidak memuat NIK/KK |
+| `get_resident_directory_summary` | — | `{residents, households, verified, pending}` | definisi kartu Daftar Warga |
+| `get_bill_summary` | `p_period?, p_status?` | `{total, paid, unpaid_amount, pending}` | atas tagihan yang terlihat dan cocok dengan penyaring bulan dan status |
+| `get_cash_tx_summary` | `p_account?, p_status?` | `{in_total, out_total, pending_count}` | jumlah `posted` per arah dan hitungan `pending_approval` |
+
+Daftar lain (rumah, tagihan, transaksi kas, aset, vendor) memakai kueri tabel `range` + `count: 'exact'` langsung lewat RLS; notifikasi memakai kursor `(created_at, id)`.
+
 ### 2.10 Perumahan & Platform (D41, D42)
 | RPC | Parameter | Hasil | Siapa | Error utama |
 |---|---|---|---|---|
@@ -274,7 +285,7 @@ Semua RPC `platform_*` menulis `audit_logs` (`rpc:platform_list_estates`, `rpc:p
 
 | Job | Ekspresi (UTC) | Aksi |
 |---|---|---|
-| `generate_monthly_bills` | `5 17 * * *` | per estate: jika lokal tanggal 1 → `generate_monthly_bills(estate, period)` lalu `apply_unit_credits` |
+| `generate_monthly_bills` | `5 17 * * *` | per estate: `private.run_auto_issue_for_estate(estate, tanggal lokal)` → bila `ipl_auto_issue` dan tanggal lokal = `ipl_issue_day` → `generate_monthly_bills(estate, bulan tanggal itu)` lalu `apply_unit_credits` |
 | `proof_check_dispatch` | `* * * * *` | `private.request_proof_check_dispatch()`: bila ada pengecekan jatuh tempo, panggil Edge Function `verify-payment-proofs` (Vault kosong dicatat di `job_runs`) |
 | `billing_reminders` | `0 1 * * *` (08:00 WIB) | notifikasi H-3, H0, tanggal 20 (tunggakan); `private.run_billing_reminders_for_estate` per perumahan aktif |
 | `panic_watchdog` | `5 seconds` | tahap neighbors (`now() >= cancel_window_ends_at` & `neighbors_notified_at is null` & status active/acknowledged), escalation (`active` & `now() >= triggered_at + escalation_seconds` & `escalated_at is null`), resend initial jika tidak ada recipients 15 s, resend push ke security belum `seen_at` (maks 3×) → `net.http_post` ke `panic-dispatch` |
@@ -298,7 +309,7 @@ Semua RPC `platform_*` menulis `audit_logs` (`rpc:platform_list_estates`, `rpc:p
 | `security_alerts` | `*/30 * * * *` | `private.run_security_alerts()`: hitung anomali (lima aturan awal + `bulk_export` + `new_device`) hari ini dan kemarin per estate; kirim notifikasi `security.alert` (kategori `system`, prioritas `high`, tautan `/admin/audit`) ke setiap super_admin aktif. Idempoten per (alert, penerima) lewat `private.sent_reminders` |
 | `cleanup_notifications` | `0 21 * * 0` | hapus > 6 bulan; hapus `private.idempotency_keys` > 24 jam |
 
-**Isolasi antar-perumahan dalam cron (migration `20261216010300`).** Job yang menelusuri perumahan atau baris semua perumahan tidak lagi berjalan sebagai satu unit kerja: tiap perumahan (`generate_monthly_bills`, `billing_reminders`, `security_alerts`, `visitor_housekeeping`, `visitor_data_retention`) atau tiap baris (`publish_due_announcements`, `vendor_contract_reminders`, `maintenance_schedule_tickets`, `event_reminders`, `open_close_polls`, `generate_series_events` jalur cron, `panic_browser_watchdog`, `security_absent_check`, `asset_loans_overdue`, `login_device_scan`) berjalan di blok `begin … exception when others` (savepoint). Kegagalan satu unit di-rollback sendiri, dicatat `private.log_estate_job_failure(job, estate_id, error)` ke `job_runs` (status `failed`, `estate_id` terisi, maks satu baris per job+perumahan+pesan per 30 menit), dan unit lain tetap commit. Baris run utama menjadi `failed` dengan `error = 'N estate(s) failed; see job_runs rows with estate_id'`. Perilaku satu perumahan sehat tidak berubah. Tagihan bulanan, pengingat tagihan, dan peringatan keamanan hanya untuk `estates.is_active`; retensi data mencakup semua perumahan. Catatan: perumahan yang gagal pada tanggal 1 tidak dicoba ulang otomatis; jalankan ulang `generate_monthly_bills(estate, period)` (idempoten) setelah penyebabnya diperbaiki.
+**Isolasi antar-perumahan dalam cron (migration `20261216010300`).** Job yang menelusuri perumahan atau baris semua perumahan tidak lagi berjalan sebagai satu unit kerja: tiap perumahan (`generate_monthly_bills`, `billing_reminders`, `security_alerts`, `visitor_housekeeping`, `visitor_data_retention`) atau tiap baris (`publish_due_announcements`, `vendor_contract_reminders`, `maintenance_schedule_tickets`, `event_reminders`, `open_close_polls`, `generate_series_events` jalur cron, `panic_browser_watchdog`, `security_absent_check`, `asset_loans_overdue`, `login_device_scan`) berjalan di blok `begin … exception when others` (savepoint). Kegagalan satu unit di-rollback sendiri, dicatat `private.log_estate_job_failure(job, estate_id, error)` ke `job_runs` (status `failed`, `estate_id` terisi, maks satu baris per job+perumahan+pesan per 30 menit), dan unit lain tetap commit. Baris run utama menjadi `failed` dengan `error = 'N estate(s) failed; see job_runs rows with estate_id'`. Perilaku satu perumahan sehat tidak berubah. Tagihan bulanan, pengingat tagihan, dan peringatan keamanan hanya untuk `estates.is_active`; retensi data mencakup semua perumahan. Catatan: perumahan yang gagal pada tanggal terbitnya tidak dicoba ulang otomatis; jalankan ulang `generate_monthly_bills(estate, period)` (idempoten) setelah penyebabnya diperbaiki.
 
 ## 5. Katalog Notifikasi
 

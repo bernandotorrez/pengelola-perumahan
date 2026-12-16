@@ -1,5 +1,6 @@
 import type { Database } from '@/lib/database.types';
 import { AppError } from '@/lib/errors';
+import { isRangeNotSatisfiable, likePattern, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
 import type { UnitImportRow } from './csvImport';
 
@@ -54,6 +55,37 @@ export async function listUnits(): Promise<UnitRow[]> {
   const { data, error } = await supabase.from('units').select('*').order('label');
   if (error) throw error;
   return data ?? [];
+}
+
+/** One page of houses, filtered and searched on the server. */
+export async function listUnitsPage(input: {
+  rtId?: string;
+  search?: string;
+  page: number;
+  pageSize: number;
+}): Promise<Paged<UnitRow>> {
+  const { from, to } = pageRange(input.page, input.pageSize);
+  let query = supabase.from('units').select('*', { count: 'exact' });
+  if (input.rtId) query = query.eq('rt_id', input.rtId);
+  const pattern = likePattern(input.search ?? '');
+  if (pattern) query = query.ilike('label', pattern);
+  const { data, error, count } = await query.order('label').order('id').range(from, to);
+  if (error) {
+    if (isRangeNotSatisfiable(error)) return { rows: [], total: 0 };
+    throw error;
+  }
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+/** House totals for the whole estate (the cards and the tab label), independent of the page and filters. */
+export async function getUnitCounts(): Promise<{ total: number; billable: number }> {
+  const [all, billable] = await Promise.all([
+    supabase.from('units').select('id', { count: 'exact', head: true }),
+    supabase.from('units').select('id', { count: 'exact', head: true }).eq('is_billable', true),
+  ]);
+  if (all.error) throw all.error;
+  if (billable.error) throw billable.error;
+  return { total: all.count ?? 0, billable: billable.count ?? 0 };
 }
 
 export async function createUnit(input: {

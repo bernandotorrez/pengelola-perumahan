@@ -4,21 +4,51 @@ import type { Database } from '@/lib/database.types';
 export type NotificationRow = Database['public']['Tables']['notifications']['Row'];
 export type NotificationPreferenceRow = Database['public']['Tables']['notification_preferences']['Row'];
 
-export async function listNotifications(unreadOnly = false): Promise<NotificationRow[]> {
+export const NOTIFICATION_PAGE_SIZE = 5;
+
+/** Position of the last notification already shown; the next page continues after it. */
+export interface NotificationCursor {
+  created_at: string;
+  id: string;
+}
+
+export interface NotificationPage {
+  rows: NotificationRow[];
+  next: NotificationCursor | null;
+}
+
+/**
+ * Five notifications after the cursor, newest first. The cursor is (created_at, id) rather than an offset, so
+ * a notification that arrives while the list is open never shifts rows into the next page twice.
+ */
+export async function listNotifications(
+  unreadOnly = false,
+  cursor: NotificationCursor | null = null,
+): Promise<NotificationPage> {
   let query = supabase
     .from('notifications')
     .select('*')
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
-    .limit(100);
+    .limit(NOTIFICATION_PAGE_SIZE + 1);
 
   if (unreadOnly) {
     query = query.is('read_at', null);
   }
+  if (cursor) {
+    query = query.or(
+      `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
+    );
+  }
 
   const { data, error } = await query;
   if (error) throw error;
-  return data ?? [];
+
+  const fetched = data ?? [];
+  const rows = fetched.slice(0, NOTIFICATION_PAGE_SIZE);
+  const last = rows[rows.length - 1];
+  const hasMore = fetched.length > NOTIFICATION_PAGE_SIZE;
+  return { rows, next: hasMore && last ? { created_at: last.created_at, id: last.id } : null };
 }
 
 export async function getUnreadNotificationsCount(): Promise<number> {

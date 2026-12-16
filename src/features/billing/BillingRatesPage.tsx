@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
+import { IssueScheduleCard } from './IssueScheduleCard';
 import {
   generateMonthlyBills,
   listBillingComponents,
@@ -374,10 +375,10 @@ export function BillingRatesPage() {
             <CardTitle className="text-base">Terbitkan Tagihan Bulanan</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <IssueScheduleCard />
             <p className="text-sm text-text-muted">
-              Sistem otomatis menerbitkan tagihan setiap tanggal 1 pukul 00.05 WIB. Gunakan tombol
-              ini jika perlu menerbitkan manual (aman dijalankan berulang / idempoten) dan otomatis
-              memotong saldo deposit rumah.
+              Bila menyala, penerbitan otomatis berjalan pukul 00.05 WIB. Tombol di bawah menerbitkan sekarang bila
+              perlu (aman dijalankan berulang / idempoten) dan otomatis memotong saldo deposit rumah.
             </p>
             <FormField label="Periode tagihan (bulan)">
               <Input

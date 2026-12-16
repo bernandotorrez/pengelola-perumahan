@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CashTransactionsPage } from './CashTransactionsPage';
 import * as financeApi from './api';
 
@@ -53,7 +53,10 @@ vi.mock('./api', () => ({
       sort_order: 6,
     },
   ]),
-  listCashTransactions: vi.fn(async () => [
+  getCashTxSummary: vi.fn(async () => ({ in_total: 500000, out_total: 120000, pending_count: 3 })),
+  listCashTransactionsPage: vi.fn(async () => ({
+    total: 23,
+    rows: [
     {
       id: 'tx-1',
       estate_id: 'est-1',
@@ -80,13 +83,87 @@ vi.mock('./api', () => ({
       account_name: 'BCA Perumahan KIR 2',
       category_name: 'Perbaikan & Perawatan',
     },
-  ]),
+    ],
+  })),
   uploadCashTxAttachment: vi.fn(async () => 'est-1/cash-tx/nota.pdf'),
   recordCashTransaction: vi.fn(async () => 'tx-2'),
   decideCashTransaction: vi.fn(async () => undefined),
   voidCashTransaction: vi.fn(async () => undefined),
   transferBetweenCashAccounts: vi.fn(async () => undefined),
 }));
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <CashTransactionsPage />
+    </QueryClientProvider>,
+  );
+}
+
+describe('CashTransactionsPage paging', () => {
+  beforeEach(() => {
+    vi.mocked(financeApi.listCashTransactionsPage).mockClear();
+    vi.mocked(financeApi.getCashTxSummary).mockClear();
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.setPointerCapture ??= () => undefined;
+    Element.prototype.releasePointerCapture ??= () => undefined;
+    Element.prototype.scrollIntoView ??= () => undefined;
+  });
+
+  it('asks the server for the first ten and shows where the page sits in the whole list', async () => {
+    renderPage();
+    await screen.findByText('Perbaikan pompa air');
+    expect(financeApi.listCashTransactionsPage).toHaveBeenLastCalledWith(
+      { cashAccountId: 'all', status: 'all' },
+      1,
+      10,
+    );
+    expect(screen.getByText('Menampilkan 1–10 dari 23')).toBeInTheDocument();
+  });
+
+  it('takes the cards from the server summary over every matching transaction', async () => {
+    renderPage();
+    await screen.findByText('Perbaikan pompa air');
+    expect(screen.getByText('Pemasukan tercatat').parentElement).toHaveTextContent(/500\.000/);
+    expect(screen.getByText('Pengeluaran tercatat').parentElement).toHaveTextContent(/120\.000/);
+    expect(screen.getByText('Menunggu persetujuan RW').parentElement).toHaveTextContent('3');
+    expect(financeApi.getCashTxSummary).toHaveBeenCalledWith({ cashAccountId: 'all', status: 'all' });
+  });
+
+  it('moves to the next page and changes the page size', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Perbaikan pompa air');
+    await user.click(screen.getByRole('button', { name: 'Berikutnya' }));
+    await waitFor(() =>
+      expect(financeApi.listCashTransactionsPage).toHaveBeenLastCalledWith(expect.anything(), 2, 10),
+    );
+    await user.selectOptions(screen.getByLabelText('Per halaman'), '25');
+    await waitFor(() =>
+      expect(financeApi.listCashTransactionsPage).toHaveBeenLastCalledWith(expect.anything(), 1, 25),
+    );
+  });
+
+  it('returns to page 1 when a filter changes', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Perbaikan pompa air');
+    await user.click(screen.getByRole('button', { name: 'Berikutnya' }));
+    await waitFor(() =>
+      expect(financeApi.listCashTransactionsPage).toHaveBeenLastCalledWith(expect.anything(), 2, 10),
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Filter akun kas' }));
+    await user.click(await screen.findByRole('option', { name: 'BCA Perumahan KIR 2' }));
+    await waitFor(() =>
+      expect(financeApi.listCashTransactionsPage).toHaveBeenLastCalledWith(
+        { cashAccountId: 'acc-bca', status: 'all' },
+        1,
+        10,
+      ),
+    );
+  });
+});
 
 describe('CashTransactionsPage', () => {
   it('renders pending expense transaction and triggers Ketua RW approval', async () => {

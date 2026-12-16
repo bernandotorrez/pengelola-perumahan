@@ -1,5 +1,5 @@
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   createColumnHelper,
@@ -7,12 +7,14 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import { useVirtualizer } from '@tanstack/react-virtual';
 import { Clock, FileSpreadsheet, Home, UserCheck, Users } from '@/components/icons';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaginationBar } from '@/components/common/PaginationBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { usePageState } from '@/components/common/usePageState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
@@ -28,61 +30,17 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
+import { listRts } from '@/features/structure/api';
+import { toAppError } from '@/lib/errors';
 import { hasAnyRole } from '@/lib/permissions';
-import { supabase } from '@/lib/supabase';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import {
+  getResidentDirectorySummary,
+  listAllResidentDirectory,
+  listResidentDirectoryPage,
+  type DirectoryResidentRow,
+} from './directoryApi';
 import { downloadResidentsExcel, type ResidentExportInput } from './exportResidentsExcel';
-
-export interface DirectoryResidentRow {
-  resident_id: string;
-  household_id: string;
-  rt_id: string;
-  rt_number: number;
-  unit_label: string;
-  occupancy: string;
-  household_status: string;
-  full_name: string;
-  relationship: string;
-  gender: string | null;
-  residency_status: string;
-  phone: string | null;
-  occupation: string | null;
-}
-
-async function listResidentDirectory(): Promise<DirectoryResidentRow[]> {
-  const { data, error } = await supabase
-    .from('residents')
-    .select(
-      'id, household_id, rt_id, full_name, relationship, gender, residency_status, phone, occupation, households!residents_household_id_fkey(status, occupancy, units(label), rts(number))',
-    )
-    .eq('is_active', true)
-    .order('full_name', { ascending: true });
-
-  if (error) throw error;
-
-  return (data ?? []).map((r) => {
-    const hh = r.households as {
-      status?: string;
-      occupancy?: string;
-      units?: { label?: string } | null;
-      rts?: { number?: number } | null;
-    } | null;
-    return {
-      resident_id: r.id,
-      household_id: r.household_id,
-      rt_id: r.rt_id,
-      rt_number: hh?.rts?.number ?? 0,
-      unit_label: hh?.units?.label ?? '-',
-      occupancy: hh?.occupancy ?? 'other',
-      household_status: hh?.status ?? 'pending_verification',
-      full_name: r.full_name,
-      relationship: r.relationship,
-      gender: r.gender,
-      residency_status: r.residency_status,
-      phone: r.phone,
-      occupation: r.occupation,
-    };
-  });
-}
 
 const columnHelper = createColumnHelper<DirectoryResidentRow>();
 
@@ -94,31 +52,36 @@ export function ResidentDirectoryPage() {
   const [search, setSearch] = useState('');
   const [rtFilter, setRtFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [exporting, setExporting] = useState(false);
+
+  const debouncedSearch = useDebouncedValue(search);
+  const filters = useMemo(
+    () => ({
+      rtId: rtFilter === 'all' ? undefined : rtFilter,
+      status: statusFilter === 'all' ? undefined : statusFilter,
+      search: debouncedSearch,
+    }),
+    [rtFilter, statusFilter, debouncedSearch],
+  );
+  const paging = usePageState(`${rtFilter}|${statusFilter}|${debouncedSearch}`);
 
   const query = useQuery({
-    queryKey: ['residents', 'directory'],
-    queryFn: listResidentDirectory,
+    queryKey: ['residents', 'directory', 'page', filters, paging.page, paging.pageSize],
+    queryFn: () => listResidentDirectoryPage(filters, paging.page, paging.pageSize),
+    placeholderData: keepPreviousData,
   });
+  const summaryQuery = useQuery({
+    queryKey: ['residents', 'directory', 'summary'],
+    queryFn: getResidentDirectorySummary,
+  });
+  const rtsQuery = useQuery({ queryKey: ['structure', 'rts'], queryFn: listRts });
 
-  const rows = useMemo(() => query.data ?? [], [query.data]);
-
-  const rtNumbers = useMemo(
-    () =>
-      Array.from(new Set(rows.map((r) => r.rt_number).filter((n) => n > 0))).sort((a, b) => a - b),
-    [rows],
-  );
-
-  const filteredRows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return rows.filter((r) => {
-      if (rtFilter !== 'all' && String(r.rt_number) !== rtFilter) return false;
-      if (statusFilter !== 'all' && r.household_status !== statusFilter) return false;
-      if (q && !r.full_name.toLowerCase().includes(q) && !r.unit_label.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [rows, rtFilter, statusFilter, search]);
+  const rows = useMemo(() => query.data?.rows ?? [], [query.data]);
+  const total = query.data?.total ?? 0;
+  const { clampTo } = paging;
+  useEffect(() => {
+    if (query.data) clampTo(query.data.total);
+  }, [query.data, clampTo]);
 
   const columns = useMemo(
     () => [
@@ -156,54 +119,38 @@ export function ResidentDirectoryPage() {
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data: filteredRows,
+    data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const tableRows = table.getRowModel().rows;
-  const virtualizer = useVirtualizer({
-    count: tableRows.length,
-    getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => 60,
-    overscan: 10,
-    // The scroll box starts empty (its header is hidden on phones), so seed a height to render the first rows.
-    initialRect: { width: 0, height: 620 },
-  });
-  const virtualItems = virtualizer.getVirtualItems();
-  const paddingTop = virtualItems.length > 0 ? (virtualItems[0]?.start ?? 0) : 0;
-  const paddingBottom =
-    virtualItems.length > 0
-      ? virtualizer.getTotalSize() - (virtualItems[virtualItems.length - 1]?.end ?? 0)
-      : 0;
+  const stats = summaryQuery.data ?? { residents: 0, households: 0, verified: 0, pending: 0 };
 
-  const stats = useMemo(() => {
-    const households = new Map<string, string>();
-    for (const r of rows) households.set(r.household_id, r.household_status);
-    const statuses = Array.from(households.values());
-    return {
-      residents: rows.length,
-      households: households.size,
-      verified: statuses.filter((v) => v === 'verified').length,
-      pending: statuses.filter((v) => v === 'pending_verification').length,
-    };
-  }, [rows]);
-
-  function handleExportExcel() {
-    const exportInput: ResidentExportInput[] = filteredRows.map((r) => ({
-      unit_label: r.unit_label,
-      rt_number: r.rt_number,
-      occupancy: t(`enums.household_occupancy.${r.occupancy}`),
-      household_status: t(`status.household.${r.household_status}`, r.household_status),
-      full_name: r.full_name,
-      relationship: t(`enums.relationship.${r.relationship}`),
-      gender: r.gender ? t(`enums.gender.${r.gender}`) : null,
-      residency_status: t(`enums.residency_status.${r.residency_status}`),
-      phone: r.phone,
-      occupation: r.occupation,
-    }));
-    downloadResidentsExcel(exportInput);
+  async function handleExportExcel() {
+    setExporting(true);
+    try {
+      const all = await listAllResidentDirectory(filters);
+      const exportInput: ResidentExportInput[] = all.rows.map((r) => ({
+        unit_label: r.unit_label,
+        rt_number: r.rt_number,
+        occupancy: t(`enums.household_occupancy.${r.occupancy}`),
+        household_status: t(`status.household.${r.household_status}`, r.household_status),
+        full_name: r.full_name,
+        relationship: t(`enums.relationship.${r.relationship}`),
+        gender: r.gender ? t(`enums.gender.${r.gender}`) : null,
+        residency_status: t(`enums.residency_status.${r.residency_status}`),
+        phone: r.phone,
+        occupation: r.occupation,
+      }));
+      downloadResidentsExcel(exportInput);
+      if (all.truncated) {
+        toast.warning('Hasil terpotong di 10.000 baris. Persempit penyaring lalu ekspor lagi.');
+      }
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -233,11 +180,12 @@ export function ResidentDirectoryPage() {
             <Button
               type="button"
               variant="outline"
-              disabled={filteredRows.length === 0}
-              onClick={handleExportExcel}
+              loading={exporting}
+              disabled={total === 0}
+              onClick={() => void handleExportExcel()}
             >
               <FileSpreadsheet className="size-4" aria-hidden="true" />
-              <span>Ekspor Excel ({filteredRows.length})</span>
+              <span>Ekspor Excel ({total})</span>
             </Button>
           ) : null
         }
@@ -254,9 +202,9 @@ export function ResidentDirectoryPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Semua RT</SelectItem>
-            {rtNumbers.map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                RT {String(n).padStart(2, '0')}
+            {(rtsQuery.data ?? []).map((rt) => (
+              <SelectItem key={rt.id} value={rt.id}>
+                RT {String(rt.number).padStart(2, '0')}
               </SelectItem>
             ))}
           </SelectContent>
@@ -276,7 +224,7 @@ export function ResidentDirectoryPage() {
 
       <DataPanel
         title="Data warga"
-        count={`${filteredRows.length} dari ${rows.length}`}
+        count={total}
         description="Klik nama untuk membuka detail keluarga."
         flush
       >
@@ -292,38 +240,23 @@ export function ResidentDirectoryPage() {
             />
           </div>
         ) : (
-          <div
-            ref={scrollContainerRef}
-            {...scrollRegionProps('Tabel data warga', 'max-h-[620px] overflow-auto')}
-          >
-            <table className="sp-table sp-table--stack" role="table">
-              <thead>
-                {table.getHeaderGroups().map((hg) => (
-                  <tr key={hg.id} role="row">
-                    {hg.headers.map((header) => (
-                      <th key={header.id} role="columnheader" scope="col">
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {paddingTop > 0 ? (
-                  <tr aria-hidden="true" style={{ height: paddingTop, padding: 0, border: 0 }}>
-                    <td colSpan={columns.length} data-label="" style={{ padding: 0, border: 0 }} />
-                  </tr>
-                ) : null}
-                {virtualItems.map((vRow) => {
-                  const row = tableRows[vRow.index];
-                  if (!row) return null;
-                  return (
-                    <tr
-                      key={row.id}
-                      role="row"
-                      data-index={vRow.index}
-                      ref={virtualizer.measureElement}
-                    >
+          <>
+            <div {...scrollRegionProps('Tabel data warga')}>
+              <table className="sp-table sp-table--stack" role="table">
+                <thead>
+                  {table.getHeaderGroups().map((hg) => (
+                    <tr key={hg.id} role="row">
+                      {hg.headers.map((header) => (
+                        <th key={header.id} role="columnheader" scope="col">
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {tableRows.map((row) => (
+                    <tr key={row.id} role="row">
                       {row.getVisibleCells().map((cell) => (
                         <td
                           key={cell.id}
@@ -334,16 +267,19 @@ export function ResidentDirectoryPage() {
                         </td>
                       ))}
                     </tr>
-                  );
-                })}
-                {paddingBottom > 0 ? (
-                  <tr aria-hidden="true" style={{ height: paddingBottom, padding: 0, border: 0 }}>
-                    <td colSpan={columns.length} data-label="" style={{ padding: 0, border: 0 }} />
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <PaginationBar
+              page={paging.page}
+              pageSize={paging.pageSize}
+              total={total}
+              onPageChange={paging.setPage}
+              onPageSizeChange={paging.setPageSize}
+              loading={query.isPlaceholderData}
+            />
+          </>
         )}
       </DataPanel>
     </div>

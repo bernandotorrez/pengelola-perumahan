@@ -1,5 +1,5 @@
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   Banknote,
@@ -10,12 +10,14 @@ import {
   Settings2,
   Wallet,
 } from '@/components/icons';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaginationBar } from '@/components/common/PaginationBar';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { usePageState } from '@/components/common/usePageState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
@@ -38,10 +40,12 @@ import { listCashAccounts } from '@/features/finance/api';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   cancelBill,
   decideBillWaiver,
-  listAdminBills,
+  getBillSummary,
+  listAdminBillsPage,
   recordCashPayment,
   requestBillWaiver,
   type AdminBillItem,
@@ -61,14 +65,31 @@ export function AdminBillsPage() {
   const [periodMonth, setPeriodMonth] = useState('');
   const [unitSearch, setUnitSearch] = useState('');
 
+  const period = periodMonth ? `${periodMonth}-01` : undefined;
+  const debouncedSearch = useDebouncedValue(unitSearch);
+  const paging = usePageState(`${statusFilter}|${periodMonth}|${debouncedSearch}`);
+
   const billsQuery = useQuery({
-    queryKey: ['billing', 'admin-bills', statusFilter, periodMonth],
+    queryKey: ['billing', 'admin-bills', statusFilter, period, debouncedSearch, paging.page, paging.pageSize],
     queryFn: () =>
-      listAdminBills({
-        status: statusFilter,
-        period: periodMonth ? `${periodMonth}-01` : undefined,
-      }),
+      listAdminBillsPage(
+        { status: statusFilter, period, search: debouncedSearch },
+        paging.page,
+        paging.pageSize,
+      ),
+    placeholderData: keepPreviousData,
   });
+  // The cards follow the status and month filters over every matching bill, not the page or the search.
+  const summaryQuery = useQuery({
+    queryKey: ['billing', 'admin-bills-summary', statusFilter, period],
+    queryFn: () => getBillSummary({ status: statusFilter, period }),
+  });
+  const { clampTo } = paging;
+  const billsTotal = billsQuery.data?.total;
+  useEffect(() => {
+    if (billsTotal !== undefined) clampTo(billsTotal);
+  }, [billsTotal, clampTo]);
+  const bills = billsQuery.data?.rows ?? [];
 
   const cashAccountsQuery = useQuery({
     queryKey: ['finance', 'accounts'],
@@ -88,26 +109,15 @@ export function AdminBillsPage() {
   const [reasonText, setReasonText] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const billItems = useBillItems((billsQuery.data ?? []).map((b) => b.id));
+  const billItems = useBillItems(bills.map((b) => b.id));
 
-  const filtered = useMemo(() => {
-    const q = unitSearch.trim().toLowerCase();
-    return (billsQuery.data ?? []).filter((b) => !q || b.unit_label.toLowerCase().includes(q));
-  }, [billsQuery.data, unitSearch]);
-
-  const stats = useMemo(() => {
-    const all = billsQuery.data ?? [];
-    const sum = (status: BillStatus) =>
-      all.filter((b) => b.status === status).reduce((total, b) => total + b.amount, 0);
-    return {
-      total: all.length,
-      paid: all.filter((b) => b.status === 'paid').length,
-      unpaidAmount: sum('unpaid'),
-      pending: all.filter(
-        (b) => b.status === 'pending_verification' || b.status === 'waiver_pending',
-      ).length,
-    };
-  }, [billsQuery.data]);
+  const summary = summaryQuery.data;
+  const stats = {
+    total: summary?.total ?? 0,
+    paid: summary?.paid ?? 0,
+    unpaidAmount: summary?.unpaid_amount ?? 0,
+    pending: summary?.pending ?? 0,
+  };
 
   const activeCashAccounts = (cashAccountsQuery.data ?? []).filter((a) => a.is_active);
   const effectiveCashAccId =
@@ -255,14 +265,14 @@ export function AdminBillsPage() {
 
       {billsQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
-      ) : filtered.length === 0 ? (
+      ) : bills.length === 0 ? (
         <EmptyState
           icon={<Receipt className="size-6" aria-hidden="true" />}
           title="Tidak ada tagihan yang cocok"
           description="Terbitkan tagihan bulanan dari menu Tarif & Terbitkan."
         />
       ) : (
-        <DataPanel title="Daftar tagihan" count={filtered.length} flush>
+        <DataPanel title="Daftar tagihan" count={billsQuery.data?.total ?? 0} flush>
           <div {...scrollRegionProps('Tabel tagihan')}>
             <table className="sp-table sp-table--stack">
               <thead>
@@ -277,7 +287,7 @@ export function AdminBillsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((b) => (
+                {bills.map((b) => (
                   <tr key={b.id}>
                     <td data-label="Rumah" className="font-semibold">
                       {b.unit_label}
@@ -355,6 +365,14 @@ export function AdminBillsPage() {
               </tbody>
             </table>
           </div>
+          <PaginationBar
+            page={paging.page}
+            pageSize={paging.pageSize}
+            total={billsQuery.data?.total ?? 0}
+            onPageChange={paging.setPage}
+            onPageSizeChange={paging.setPageSize}
+            loading={billsQuery.isPlaceholderData}
+          />
         </DataPanel>
       )}
 

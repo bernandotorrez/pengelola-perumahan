@@ -1,5 +1,6 @@
 import type { Tables } from '@/lib/database.types';
 import { toAppError } from '@/lib/errors';
+import { isRangeNotSatisfiable, likePattern, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
 
 export type Vendor = Tables<'vendors'>;
@@ -29,6 +30,66 @@ export async function listVendors(estateId: string) {
     .order('name');
   if (error) throw toAppError(error);
   return data;
+}
+
+export interface VendorFilters {
+  search?: string;
+  category?: string;
+  status?: string;
+}
+
+/** One page of vendors by name; the name/contact search and the filters run on the server. */
+export async function listVendorsPage(
+  estateId: string,
+  filters: VendorFilters,
+  page: number,
+  pageSize: number,
+): Promise<Paged<Vendor>> {
+  const { from, to } = pageRange(page, pageSize);
+  let query = supabase
+    .from('vendors')
+    .select('*', { count: 'exact' })
+    .eq('estate_id', estateId)
+    .order('name')
+    .order('id')
+    .range(from, to);
+  if (filters.category) query = query.eq('category', filters.category as Vendor['category']);
+  if (filters.status) query = query.eq('status', filters.status as Vendor['status']);
+  const pattern = likePattern(filters.search ?? '');
+  if (pattern) query = query.or(`name.ilike.${pattern},contact_name.ilike.${pattern}`);
+  const { data, error, count } = await query;
+  if (error) {
+    if (isRangeNotSatisfiable(error)) return { rows: [], total: 0 };
+    throw toAppError(error);
+  }
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export interface VendorCounts {
+  total: number;
+  active: number;
+  inactive: number;
+  blocked: number;
+}
+
+/** Card figures over every vendor of the estate (not the filtered page). */
+export async function getVendorCounts(estateId: string): Promise<VendorCounts> {
+  const head = () => supabase.from('vendors').select('id', { count: 'exact', head: true }).eq('estate_id', estateId);
+  const [total, active, inactive, blocked] = await Promise.all([
+    head(),
+    head().eq('status', 'active'),
+    head().eq('status', 'inactive'),
+    head().eq('status', 'blocked'),
+  ]);
+  for (const result of [total, active, inactive, blocked]) {
+    if (result.error) throw toAppError(result.error);
+  }
+  return {
+    total: total.count ?? 0,
+    active: active.count ?? 0,
+    inactive: inactive.count ?? 0,
+    blocked: blocked.count ?? 0,
+  };
 }
 
 export async function getVendor(estateId: string, id: string) {

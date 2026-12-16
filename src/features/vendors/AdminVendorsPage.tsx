@@ -1,12 +1,14 @@
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { CircleCheck, CircleSlash, Plus, Store } from '@/components/icons';
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaginationBar } from '@/components/common/PaginationBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { usePageState } from '@/components/common/usePageState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
@@ -17,9 +19,10 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { useOperationsAccess } from '@/features/maintenance/access';
 import { toAppError } from '@/lib/errors';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { vendorCategories, vendorStatuses } from './constants';
 import { VendorDialog } from './VendorDialog';
-import { listVendors, saveVendor, type VendorDraft } from './api';
+import { getVendorCounts, listVendorsPage, saveVendor, type VendorDraft } from './api';
 
 export function AdminVendorsPage() {
   const { t } = useTranslation();
@@ -31,11 +34,30 @@ export function AdminVendorsPage() {
   const [status, setStatus] = useState('');
   const [creating, setCreating] = useState(false);
 
+  const debouncedSearch = useDebouncedValue(search);
+  const paging = usePageState(`${category}|${status}|${debouncedSearch}`);
   const vendors = useQuery({
-    queryKey: ['vendors', estateId, ...scope],
-    queryFn: () => listVendors(estateId),
+    queryKey: ['vendors', estateId, ...scope, 'page', category, status, debouncedSearch, paging.page, paging.pageSize],
+    queryFn: () =>
+      listVendorsPage(
+        estateId,
+        { search: debouncedSearch, category: category || undefined, status: status || undefined },
+        paging.page,
+        paging.pageSize,
+      ),
+    enabled: Boolean(estateId),
+    placeholderData: keepPreviousData,
+  });
+  const counts = useQuery({
+    queryKey: ['vendors', estateId, ...scope, 'counts'],
+    queryFn: () => getVendorCounts(estateId),
     enabled: Boolean(estateId),
   });
+  const { clampTo } = paging;
+  const vendorsTotal = vendors.data?.total;
+  useEffect(() => {
+    if (vendorsTotal !== undefined) clampTo(vendorsTotal);
+  }, [vendorsTotal, clampTo]);
   const create = useMutation({
     mutationFn: (draft: VendorDraft) => saveVendor(estateId, null, draft),
     onSuccess: (id) => {
@@ -46,17 +68,8 @@ export function AdminVendorsPage() {
     },
   });
 
-  const all = vendors.data ?? [];
-  const visible = all.filter((item) => {
-    const needle = search.trim().toLowerCase();
-    return (
-      (!category || item.category === category) &&
-      (!status || item.status === status) &&
-      (!needle ||
-        item.name.toLowerCase().includes(needle) ||
-        (item.contact_name ?? '').toLowerCase().includes(needle))
-    );
-  });
+  const visible = vendors.data?.rows ?? [];
+  const vendorCounts = counts.data ?? { total: 0, active: 0, inactive: 0, blocked: 0 };
 
   return (
     <div className="space-y-5">
@@ -92,21 +105,21 @@ export function AdminVendorsPage() {
       {vendors.isSuccess && (
         <>
           <StatGrid>
-            <StatCard label={t('vendors.stat_total')} value={all.length} icon={Store} />
+            <StatCard label={t('vendors.stat_total')} value={vendorCounts.total} icon={Store} />
             <StatCard
               label={t('status.vendor.active')}
-              value={all.filter((v) => v.status === 'active').length}
+              value={vendorCounts.active}
               icon={CircleCheck}
               tone="success"
             />
             <StatCard
               label={t('status.vendor.inactive')}
-              value={all.filter((v) => v.status === 'inactive').length}
+              value={vendorCounts.inactive}
               icon={CircleSlash}
             />
             <StatCard
               label={t('status.vendor.blocked')}
-              value={all.filter((v) => v.status === 'blocked').length}
+              value={vendorCounts.blocked}
               icon={CircleSlash}
               tone="danger"
             />
@@ -151,11 +164,11 @@ export function AdminVendorsPage() {
           </FilterBar>
           {visible.length === 0 ? (
             <EmptyState
-              title={t(all.length === 0 ? 'vendors.empty' : 'vendors.empty_filtered')}
+              title={t(vendorCounts.total === 0 ? 'vendors.empty' : 'vendors.empty_filtered')}
               icon={<Store aria-hidden="true" />}
             />
           ) : (
-            <DataPanel title={t('vendors.list')} count={visible.length} flush>
+            <DataPanel title={t('vendors.list')} count={vendors.data?.total ?? 0} flush>
               <div {...scrollRegionProps('Tabel vendor')}>
                 <table className="sp-table sp-table--stack">
                   <thead>
@@ -196,6 +209,14 @@ export function AdminVendorsPage() {
                   </tbody>
                 </table>
               </div>
+              <PaginationBar
+                page={paging.page}
+                pageSize={paging.pageSize}
+                total={vendors.data?.total ?? 0}
+                onPageChange={paging.setPage}
+                onPageSizeChange={paging.setPageSize}
+                loading={vendors.isPlaceholderData}
+              />
             </DataPanel>
           )}
         </>

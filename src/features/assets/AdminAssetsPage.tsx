@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { CircleAlert, CircleCheck, HandHeart, Package } from '@/components/icons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaginationBar } from '@/components/common/PaginationBar';
+import { usePageState } from '@/components/common/usePageState';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -15,7 +17,14 @@ import { useAuth } from '@/features/auth/useAuth';
 import { hasAnyRole } from '@/lib/permissions';
 import { AssetEditor } from './AssetEditor';
 import { AssetFacts, AssetPhotos } from './AssetPresentation';
-import { listAssetContacts, listAssets, saveAsset, type Asset, type AssetDraft } from './api';
+import {
+  getAssetCounts,
+  listAssetContacts,
+  listAssetsPage,
+  saveAsset,
+  type Asset,
+  type AssetDraft,
+} from './api';
 
 export function AdminAssetsPage() {
   const { t } = useTranslation();
@@ -29,11 +38,23 @@ export function AdminAssetsPage() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const queryScope = [session?.user.id, claims?.claims_version, claims?.aal];
 
+  const paging = usePageState('assets');
   const assets = useQuery({
-    queryKey: ['assets', estateId, 'admin', ...queryScope],
-    queryFn: () => listAssets(estateId, false),
+    queryKey: ['assets', estateId, 'admin', ...queryScope, paging.page, paging.pageSize],
+    queryFn: () => listAssetsPage(estateId, paging.page, paging.pageSize),
+    enabled: Boolean(estateId),
+    placeholderData: keepPreviousData,
+  });
+  const counts = useQuery({
+    queryKey: ['assets', estateId, 'admin-counts', ...queryScope],
+    queryFn: () => getAssetCounts(estateId),
     enabled: Boolean(estateId),
   });
+  const { clampTo } = paging;
+  const assetsTotal = assets.data?.total;
+  useEffect(() => {
+    if (assetsTotal !== undefined) clampTo(assetsTotal);
+  }, [assetsTotal, clampTo]);
   const contacts = useQuery({
     queryKey: ['assets', estateId, 'contacts', ...queryScope],
     queryFn: () => listAssetContacts(estateId),
@@ -98,34 +119,34 @@ export function AdminAssetsPage() {
           <Button variant="outline" onClick={() => void assets.refetch()}>{t('common.retry')}</Button>
         } />
       )}
-      {assets.isSuccess && (assets.data.length === 0 ? (
+      {assets.isSuccess && (assets.data.total === 0 ? (
         <EmptyState title={t('assets.admin_empty')} icon={<Package aria-hidden="true" />} />
       ) : (
         <>
         <StatGrid>
-          <StatCard label={t('assets.stat_total')} value={assets.data.length} icon={Package} />
+          <StatCard label={t('assets.stat_total')} value={counts.data?.total ?? assets.data.total} icon={Package} />
           <StatCard
             label={t('assets.active')}
-            value={assets.data.filter((asset) => asset.is_active).length}
+            value={counts.data?.active ?? 0}
             icon={CircleCheck}
             tone="success"
           />
           <StatCard
             label={t('assets.borrowable')}
-            value={assets.data.filter((asset) => asset.is_borrowable).length}
+            value={counts.data?.borrowable ?? 0}
             icon={HandHeart}
             tone="info"
           />
           <StatCard
             label={t('assets.stat_attention')}
-            value={assets.data.filter((asset) => asset.condition === 'damaged' || asset.condition === 'lost').length}
+            value={counts.data?.attention ?? 0}
             icon={CircleAlert}
             tone="warning"
           />
         </StatGrid>
-        <DataPanel title={t('assets.list_title')} count={assets.data.length}>
+        <DataPanel title={t('assets.list_title')} count={assets.data.total}>
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {assets.data.map((asset) => (
+          {assets.data.rows.map((asset) => (
             <li key={asset.id} className="min-w-0">
               <Card className="space-y-3 break-words">
                 <div>
@@ -147,6 +168,14 @@ export function AdminAssetsPage() {
             </li>
           ))}
         </ul>
+        <PaginationBar
+          page={paging.page}
+          pageSize={paging.pageSize}
+          total={assets.data.total}
+          onPageChange={paging.setPage}
+          onPageSizeChange={paging.setPageSize}
+          loading={assets.isPlaceholderData}
+        />
         </DataPanel>
         </>
       ))}

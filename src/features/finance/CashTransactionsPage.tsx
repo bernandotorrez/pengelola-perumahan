@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
@@ -12,12 +12,14 @@ import {
   TrendingUp,
   X,
 } from '@/components/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
+import { PaginationBar } from '@/components/common/PaginationBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { usePageState } from '@/components/common/usePageState';
 import { scrollRegionProps } from '@/components/dashboard/scrollRegion';
 import { DataPanel } from '@/components/dashboard/DataPanel';
 import { FilterBar } from '@/components/dashboard/FilterBar';
@@ -50,8 +52,9 @@ import { hasAnyRole } from '@/lib/permissions';
 import {
   decideCashTransaction,
   listCashAccounts,
+  getCashTxSummary,
   listCashCategories,
-  listCashTransactions,
+  listCashTransactionsPage,
   recordCashTransaction,
   transferBetweenCashAccounts,
   uploadCashTxAttachment,
@@ -75,14 +78,23 @@ export function CashTransactionsPage() {
     queryKey: ['finance', 'categories'],
     queryFn: listCashCategories,
   });
+  const paging = usePageState(`${accFilter}|${statusFilter}`);
   const txQuery = useQuery({
-    queryKey: ['finance', 'transactions', accFilter, statusFilter],
+    queryKey: ['finance', 'transactions', accFilter, statusFilter, paging.page, paging.pageSize],
     queryFn: () =>
-      listCashTransactions({
-        cashAccountId: accFilter,
-        status: statusFilter,
-      }),
+      listCashTransactionsPage({ cashAccountId: accFilter, status: statusFilter }, paging.page, paging.pageSize),
+    placeholderData: keepPreviousData,
   });
+  // The cards cover every transaction that matches the filters, not only the page on screen.
+  const summaryQuery = useQuery({
+    queryKey: ['finance', 'transactions-summary', accFilter, statusFilter],
+    queryFn: () => getCashTxSummary({ cashAccountId: accFilter, status: statusFilter }),
+  });
+  const { clampTo } = paging;
+  const txTotal = txQuery.data?.total;
+  useEffect(() => {
+    if (txTotal !== undefined) clampTo(txTotal);
+  }, [txTotal, clampTo]);
 
   const accounts = (accountsQuery.data ?? []).filter((a) => a.is_active);
   const categories = (categoriesQuery.data ?? []).filter((c) => c.is_active);
@@ -208,12 +220,8 @@ export function CashTransactionsPage() {
     }
   }
 
-  const transactions = txQuery.data ?? [];
-  const postedTotal = (direction: CashDirection) =>
-    transactions
-      .filter((tx) => tx.status === 'posted' && tx.direction === direction)
-      .reduce((sum, tx) => sum + tx.amount, 0);
-  const pendingCount = transactions.filter((tx) => tx.status === 'pending_approval').length;
+  const transactions = txQuery.data?.rows ?? [];
+  const summary = summaryQuery.data ?? { in_total: 0, out_total: 0, pending_count: 0 };
 
   return (
     <div className="space-y-6">
@@ -243,25 +251,25 @@ export function CashTransactionsPage() {
         }
       />
 
-      {txQuery.isSuccess && transactions.length > 0 ? (
+      {txQuery.isSuccess && (txQuery.data?.total ?? 0) > 0 ? (
         <StatGrid className="xl:grid-cols-3">
           <StatCard
             label="Pemasukan tercatat"
-            value={<Money amount={postedTotal('in')} />}
+            value={<Money amount={summary.in_total} />}
             icon={TrendingUp}
             tone="success"
             hint="Sesuai penyaring di bawah"
           />
           <StatCard
             label="Pengeluaran tercatat"
-            value={<Money amount={postedTotal('out')} />}
+            value={<Money amount={summary.out_total} />}
             icon={TrendingDown}
             tone="danger"
             hint="Sesuai penyaring di bawah"
           />
           <StatCard
             label="Menunggu persetujuan RW"
-            value={pendingCount}
+            value={summary.pending_count}
             icon={Clock}
             tone="warning"
             hint="Belum masuk saldo kas"
@@ -306,7 +314,7 @@ export function CashTransactionsPage() {
           title="Belum ada transaksi kas"
         />
       ) : (
-        <DataPanel title="Transaksi kas" count={transactions.length} flush>
+        <DataPanel title="Transaksi kas" count={txQuery.data?.total ?? 0} flush>
           <div {...scrollRegionProps('Tabel transaksi kas')}>
             <table className="sp-table sp-table--stack">
               <thead>
@@ -386,7 +394,15 @@ export function CashTransactionsPage() {
               </tbody>
             </table>
           </div>
-        </DataPanel>
+          <PaginationBar
+            page={paging.page}
+            pageSize={paging.pageSize}
+            total={txQuery.data?.total ?? 0}
+            onPageChange={paging.setPage}
+            onPageSizeChange={paging.setPageSize}
+            loading={txQuery.isPlaceholderData}
+          />
+                </DataPanel>
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
