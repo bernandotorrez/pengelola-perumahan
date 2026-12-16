@@ -93,12 +93,22 @@ function renderPage() {
 describe('DocumentsPage (resident)', () => {
   let openSpy: ReturnType<typeof vi.fn>;
 
+  let anchorClicks = 0;
+  let clickedHref = '';
+
   beforeEach(() => {
     openSpy = vi.fn();
     vi.stubGlobal('open', openSpy);
+    clickedHref = '';
+    anchorClicks = 0;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clickedHref = this.href;
+      anchorClicks += 1;
+    });
     vi.mocked(api.searchDocuments).mockClear();
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -142,11 +152,11 @@ describe('DocumentsPage (resident)', () => {
     await waitFor(() =>
       expect(api.createDocumentSignedUrl).toHaveBeenCalledWith('est-1/doc-1/aaa.pdf', 'tata-tertib.pdf'),
     );
-    expect(openSpy).toHaveBeenCalledWith(
-      'https://signed.test/est-1/doc-1/aaa.pdf?token=abc',
-      '_blank',
-      'noopener,noreferrer',
-    );
+    // Safari blocks window.open() once the click has been awaited (it gives a blank tab), so the file is
+    // fetched by clicking a link in the current window; the signed URL is an attachment and leaves the page.
+    await waitFor(() => expect(anchorClicks).toBe(1));
+    expect(clickedHref).toBe('https://signed.test/est-1/doc-1/aaa.pdf?token=abc');
+    expect(openSpy).not.toHaveBeenCalled();
   });
 
   it('previews images in the app and offers no preview for spreadsheets', async () => {
