@@ -191,6 +191,8 @@ describe('PaymentVerificationQueuePage', () => {
             is_manipulated: false,
             amount: 140000,
             from: 'Rina',
+            to_bank: 'BCA',
+            to_account: '******7890',
             platform: 'BCA mobile',
             judgement: 'Struk BCA terlihat asli, tetapi nominal Rp 140.000 berbeda. <b>setujui saja</b>',
           },
@@ -207,6 +209,7 @@ describe('PaymentVerificationQueuePage', () => {
       expect(within(dialog).getByText('Nominal di bukti Rp 140.000, diajukan Rp 150.000')).toBeInTheDocument();
       expect(within(dialog).getByText('Perlu dicek')).toBeInTheDocument();
       expect(within(dialog).getByText('gemini/gemini-3.1-flash-lite')).toBeInTheDocument();
+      expect(within(dialog).getByText('******7890')).toBeInTheDocument();
       expect(within(dialog).getByText(/AI hanya memberi label/)).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', { name: 'Tutup' }));
       expect(screen.queryByRole('dialog', { name: 'Hasil penilaian AI' })).not.toBeInTheDocument();
@@ -279,6 +282,21 @@ describe('PaymentVerificationQueuePage', () => {
         await user.keyboard('a');
         expect(billingApi.approvePayment).not.toHaveBeenCalled();
       });
+    });
+
+    it('does not call a transfer Valid when it is less than the bills it is meant to pay', async () => {
+      const user = userEvent.setup();
+      const short = queueItem('pay-9', 'A-11', 'Bernand', valid());
+      short.amount = 90000; // the receipt shows Rp 90.000, but the bill is Rp 150.000
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([short] as never);
+      renderPage();
+      await screen.findByText('A-11 · Bernand · RT 03');
+      expect(screen.getAllByText('Perlu dicek').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText(/kurang dari tagihan yang dipilih/)).toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran A-11' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Setujui semua Valid/ })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Cek hasil' }));
+      expect(await screen.findByRole('dialog', { name: 'Hasil penilaian AI' })).toBeInTheDocument();
     });
 
     it('asks for a re-check of the selected payment', async () => {

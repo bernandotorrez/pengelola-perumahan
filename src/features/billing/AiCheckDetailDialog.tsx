@@ -55,6 +55,8 @@ export function AiCheckDetailDialog({
     for (const [key, field] of [
       ['from', 'from'],
       ['to', 'to'],
+      ['to_bank', 'to_bank'],
+      ['to_account', 'to_account'],
       ['platform', 'platform'],
       ['date', 'transaction_date_ymd'],
       ['note', 'transfer_note'],

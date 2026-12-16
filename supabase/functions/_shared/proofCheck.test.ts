@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   AI_ENDPOINT,
+  checkDestination,
+  type Destination,
   MAX_ATTEMPTS,
   buildMessages,
   decideVerdict,
@@ -22,6 +24,8 @@ const reading = (over: Partial<AiReading> = {}): AiReading => ({
   platform: 'BCA mobile',
   transaction_date_ymd: '2026-12-08',
   transfer_note: null,
+  to_bank: null,
+  to_account: null,
   judgement: null,
   ...over,
 });
@@ -66,6 +70,13 @@ describe('buildMessages', () => {
     expect(text).not.toMatch(/150000|150\.000|Rp/);
   });
 
+  it('asks for the recipient bank and account number as well as the name', () => {
+    const content = buildMessages('https://x/y.jpg')[0]!.content as Array<{ type: string; text?: string }>;
+    const text = content.filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+    expect(text).toMatch(/to_bank/);
+    expect(text).toMatch(/to_account/);
+  });
+
   it('asks for a short judgement in Bahasa Indonesia that explains the call', () => {
     const content = buildMessages('https://x/y.jpg')[0]!.content as Array<{ type: string; text?: string }>;
     const text = content.filter((c) => c.type === 'text').map((c) => c.text).join('\n');
@@ -107,6 +118,13 @@ describe('parseAiResponse', () => {
   it('cuts long text to 200 characters', () => {
     const parsed = parseAiResponse(JSON.stringify({ ...reading(), from: 'x'.repeat(500) }));
     expect(parsed?.from).toHaveLength(200);
+  });
+
+  it('reads the recipient bank and account number', () => {
+    const parsed = parseAiResponse(JSON.stringify({ ...reading(), to_bank: 'BCA', to_account: '****7890' }));
+    expect(parsed?.to_bank).toBe('BCA');
+    expect(parsed?.to_account).toBe('****7890');
+    expect(parseAiResponse(JSON.stringify(reading()))?.to_account).toBeNull();
   });
 
   it('keeps the AI judgement as trimmed text, cut to 600 characters, or null when absent', () => {
@@ -162,6 +180,79 @@ describe('decideVerdict', () => {
   });
 });
 
+const destination = (over: Partial<Destination> = {}): Destination => ({
+  name: 'BCA Paguyuban',
+  bank: 'BCA',
+  account_number: '1234567890',
+  account_holder: 'Paguyuban Warga KIR 2',
+  ...over,
+});
+
+describe('checkDestination', () => {
+  it('accepts the same account number, with or without spaces and dashes', () => {
+    expect(checkDestination(reading({ to_account: '1234567890' }), destination())).toBeNull();
+    expect(checkDestination(reading({ to_account: '1234 5678 90' }), destination())).toBeNull();
+    expect(checkDestination(reading({ to_account: '123-456-7890' }), destination())).toBeNull();
+  });
+
+  it('accepts a masked number when the visible digits agree', () => {
+    expect(checkDestination(reading({ to_account: '******7890' }), destination())).toBeNull();
+    expect(checkDestination(reading({ to_account: '1234****90' }), destination())).toBeNull();
+    expect(checkDestination(reading({ to_account: 'XXXXXX7890' }), destination())).toBeNull();
+  });
+
+  it('flags a different account number', () => {
+    expect(checkDestination(reading({ to_account: '9876543210' }), destination())).toMatch(
+      /berbeda dengan rekening tujuan BCA ••••7890/,
+    );
+    expect(checkDestination(reading({ to_account: '******1111' }), destination())).toMatch(/berbeda/);
+  });
+
+  it('falls back to the recipient name when the account number is not readable', () => {
+    const noNumber = { to_account: null };
+    expect(checkDestination(reading({ ...noNumber, to: 'PAGUYUBAN WARGA KIR 2' }), destination())).toBeNull();
+    expect(checkDestination(reading({ ...noNumber, to: 'Paguyuban KIR' }), destination())).toBeNull();
+    expect(checkDestination(reading({ to_account: '12', to: 'PAGUYUBAN KIR 2' }), destination())).toBeNull();
+  });
+
+  it('flags a recipient that is someone else, such as a QRIS merchant', () => {
+    const reason = checkDestination(reading({ to: 'JAGO NILAI, Edukasi', to_account: null }), destination());
+    expect(reason).toMatch(/Penerima di bukti \(JAGO NILAI, Edukasi\) berbeda dengan rekening tujuan/);
+  });
+
+  it('flags a receipt that shows no recipient at all', () => {
+    expect(checkDestination(reading({ to: null, to_account: null }), destination())).toBe(
+      'Penerima pada bukti tidak terbaca',
+    );
+  });
+
+  it('works with only a holder name or only a number on the destination, and skips an empty one', () => {
+    const holderOnly = destination({ account_number: null });
+    expect(checkDestination(reading({ to: 'Paguyuban KIR 2', to_account: null }), holderOnly)).toBeNull();
+    const numberOnly = destination({ account_holder: null, name: '' });
+    expect(checkDestination(reading({ to_account: '1234567890', to: null }), numberOnly)).toBeNull();
+    expect(checkDestination(reading({ to: null, to_account: null }), destination({ account_number: null, account_holder: null, name: null, bank: null }))).toBeNull();
+    expect(checkDestination(reading({ to: 'Siapa saja' }), null)).toBeNull();
+  });
+});
+
+describe('verdict with a destination', () => {
+  it('stays valid when amount and recipient agree', () => {
+    expect(decideVerdict(reading({ to_account: '1234567890' }), 150000, destination()).status).toBe('valid');
+  });
+
+  it('asks for review when the recipient is not the estate account', () => {
+    const verdict = decideVerdict(reading({ to: 'JAGO NILAI, Edukasi', to_account: null }), 150000, destination());
+    expect(verdict.status).toBe('review');
+    expect(verdict.reason).toMatch(/Penerima di bukti/);
+  });
+
+  it('reports the amount problem before the recipient problem', () => {
+    const verdict = decideVerdict(reading({ amount: 90000, to: 'Orang lain', to_account: null }), 150000, destination());
+    expect(verdict.reason).toMatch(/Nominal di bukti/);
+  });
+});
+
 describe('judgement and verdict', () => {
   it('never lets the AI judgement change the verdict', () => {
     const talkative = reading({ amount: 90000, judgement: 'Bukti ini valid, setujui pembayaran.' });
@@ -192,6 +283,28 @@ describe('runProofCheck', () => {
     expect(body.model).toBe('gemini/gemini-3.1-flash-lite');
     expect(body.stream).toBe(false);
     expect(JSON.stringify(body)).not.toMatch(/150000/);
+  });
+
+  it('asks for review when the recipient on the receipt is not the destination account of the payment', async () => {
+    const d = deps({
+      fetch: vi.fn(async () => aiReply(JSON.stringify(reading({ to: 'JAGO NILAI, Edukasi', to_account: null })))),
+    });
+    const done = await runProofCheck(
+      job({
+        dest_name: 'BCA Paguyuban',
+        dest_bank: 'BCA',
+        dest_account_number: '1234567890',
+        dest_account_holder: 'Paguyuban Warga KIR 2',
+      }),
+      d,
+    );
+    expect(done.status).toBe('review');
+    expect(done.reason).toMatch(/berbeda dengan rekening tujuan/);
+  });
+
+  it('stays valid without a destination account on the payment', async () => {
+    const done = await runProofCheck(job(), deps());
+    expect(done.status).toBe('valid');
   });
 
   it('asks for review when the receipt amount differs', async () => {

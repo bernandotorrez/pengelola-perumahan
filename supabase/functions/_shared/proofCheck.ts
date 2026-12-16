@@ -17,6 +17,18 @@ export interface ProofCheckJob {
   model: string;
   api_key: string;
   attempts: number;
+  /** The account the resident was told to pay into; null fields when the payment has none. */
+  dest_name?: string | null;
+  dest_bank?: string | null;
+  dest_account_number?: string | null;
+  dest_account_holder?: string | null;
+}
+
+export interface Destination {
+  name: string | null;
+  bank: string | null;
+  account_number: string | null;
+  account_holder: string | null;
 }
 
 export interface AiReading {
@@ -26,6 +38,8 @@ export interface AiReading {
   amount: number | null;
   from: string | null;
   to: string | null;
+  to_bank: string | null;
+  to_account: string | null;
   platform: string | null;
   transaction_date_ymd: string | null;
   transfer_note: string | null;
@@ -57,7 +71,9 @@ Return ONLY a raw JSON object (no markdown) with exactly these keys:
 - manipulation_reason: string in Bahasa Indonesia describing only the visual evidence, or null when is_manipulated is false.
 - amount: integer, the transferred amount in whole rupiah without separators, or null if unreadable.
 - from: sender name or account as shown, or null.
-- to: recipient name or account as shown, or null.
+- to: recipient name as shown (for a QRIS payment, the merchant name), or null.
+- to_bank: bank or e-wallet of the recipient as shown, or null.
+- to_account: recipient account number, virtual account or phone number exactly as shown, including any masking characters such as * or X, or null.
 - platform: bank or app name, or null.
 - transaction_date_ymd: transaction date as YYYY-MM-DD, or null.
 - transfer_note: the note or remark field on the receipt, or null.
@@ -129,6 +145,8 @@ export function parseAiResponse(raw: string): AiReading | null {
     amount: toAmount(obj.amount),
     from: toText(obj.from),
     to: toText(obj.to),
+    to_bank: toText(obj.to_bank),
+    to_account: toText(obj.to_account),
     platform: toText(obj.platform),
     transaction_date_ymd: toText(obj.transaction_date_ymd),
     transfer_note: toText(obj.transfer_note),
@@ -138,10 +156,80 @@ export function parseAiResponse(raw: string): AiReading | null {
 
 const rupiah = (amount: number) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
 
+const NAME_STOPWORDS = new Set(['bank', 'pt', 'cv', 'yayasan', 'dan', 'atas', 'nama']);
+
+function nameTokens(value: string | null | undefined): Set<string> {
+  const tokens = (value ?? '')
+    .toLowerCase()
+    .replace(/[^a-z]+/g, ' ')
+    .split(' ')
+    .filter((t) => t.length >= 3 && !NAME_STOPWORDS.has(t));
+  return new Set(tokens);
+}
+
+type AccountMatch = 'match' | 'mismatch' | 'unknown';
+
+/** Compares the account number on the receipt, which may be masked, with the expected digits. */
+function matchAccount(shown: string | null, expectedDigits: string): AccountMatch {
+  if (!shown) return 'unknown';
+  const compact = shown.replace(/[\s-]/g, '');
+  if (!compact) return 'unknown';
+  if (/^\d+$/.test(compact)) {
+    if (compact.length < 4) return 'unknown';
+    return compact === expectedDigits || expectedDigits.endsWith(compact) ? 'match' : 'mismatch';
+  }
+  const leading = compact.match(/^\d*/)?.[0] ?? '';
+  const trailing = compact.match(/\d*$/)?.[0] ?? '';
+  if (leading.length + trailing.length < 4) return 'unknown';
+  return expectedDigits.startsWith(leading) && expectedDigits.endsWith(trailing) ? 'match' : 'mismatch';
+}
+
+/**
+ * Compares who received the money with the account the resident was told to pay into. Returns the reason to
+ * review the payment, or null when it agrees or there is nothing to compare with. Bank names are not compared on
+ * their own: "BCA" and "Bank Central Asia" are the same bank, and the account number already identifies it.
+ */
+export function checkDestination(reading: AiReading, dest: Destination | null): string | null {
+  if (!dest) return null;
+  const expectedDigits = (dest.account_number ?? '').replace(/\D/g, '');
+  const expectedName = (dest.account_holder ?? '').trim() || (dest.name ?? '').trim();
+  if (!expectedDigits && !expectedName) return null;
+
+  if (expectedDigits) {
+    const match = matchAccount(reading.to_account, expectedDigits);
+    if (match === 'match') return null;
+    if (match === 'mismatch') {
+      const bank = dest.bank ? `${dest.bank} ` : '';
+      return `Rekening penerima di bukti (${reading.to_account}) berbeda dengan rekening tujuan ${bank}••••${expectedDigits.slice(-4)}`;
+    }
+  }
+
+  if (!reading.to && !reading.to_account) return 'Penerima pada bukti tidak terbaca';
+  if (!expectedName || !reading.to) {
+    // A number we could not compare and no name to fall back on.
+    return reading.to_account && expectedDigits ? null : 'Penerima pada bukti tidak terbaca';
+  }
+  const expected = nameTokens(expectedName);
+  const shown = nameTokens(reading.to);
+  for (const token of shown) if (expected.has(token)) return null;
+  return `Penerima di bukti (${reading.to}) berbeda dengan rekening tujuan (${expectedName})`;
+}
+
+export function destinationOf(job: ProofCheckJob): Destination | null {
+  const dest = {
+    name: job.dest_name ?? null,
+    bank: job.dest_bank ?? null,
+    account_number: job.dest_account_number ?? null,
+    account_holder: job.dest_account_holder ?? null,
+  };
+  return Object.values(dest).some((v) => v && v.trim()) ? dest : null;
+}
+
 /** The verdict comes from code only: free text on the receipt cannot make a payment valid. */
 export function decideVerdict(
   reading: AiReading | null,
   expectedAmount: number,
+  dest: Destination | null = null,
 ): { status: 'valid' | 'review'; reason: string | null } {
   if (!reading) return { status: 'review', reason: 'Hasil AI tidak dapat dibaca' };
   if (!reading.is_bukti_transfer) return { status: 'review', reason: 'Bukan bukti transfer' };
@@ -155,6 +243,8 @@ export function decideVerdict(
       reason: `Nominal di bukti Rp ${rupiah(reading.amount)}, diajukan Rp ${rupiah(expectedAmount)}`,
     };
   }
+  const destinationReason = checkDestination(reading, dest);
+  if (destinationReason) return { status: 'review', reason: destinationReason };
   return { status: 'valid', reason: null };
 }
 
@@ -238,7 +328,7 @@ export async function runProofCheck(job: ProofCheckJob, deps: ProofCheckDeps): P
   const reading = typeof content === 'string' ? parseAiResponse(content) : null;
   if (!reading) return retryOrFail(job, 'Hasil AI tidak dapat dibaca');
 
-  const verdict = decideVerdict(reading, job.amount);
+  const verdict = decideVerdict(reading, job.amount, destinationOf(job));
   return {
     status: verdict.status,
     result: reading,

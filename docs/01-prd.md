@@ -302,7 +302,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR12.3 Bendahara bisa membuat tagihan **di muka** (warga bayar 12 bulan sekaligus): sistem menerbitkan tagihan bulan-bulan mendatang untuk rumah tersebut saat warga memilihnya di layar bayar.
 - BR12.4 Alur bayar transfer:
   1. Warga memilih tagihan (default: semua yang belum lunas, terlama dulu; boleh tambah bulan ke depan s/d 12).
-  2. Layar menampilkan total, rekening tujuan (bank, nomor — tombol salin, atas nama; default = `estate_settings.default_payment_cash_account_id`; jika ada > 1 rekening `is_payment_destination`, warga memilih salah satu dan pilihannya disimpan di `payments.cash_account_id`) dan **kode unik** opsional (3 digit terakhir, pengaturan, default nonaktif).
+  2. Layar menampilkan total, rekening tujuan (bank, nomor — tombol salin, atas nama; default = `estate_settings.default_payment_cash_account_id`; jika ada > 1 rekening `is_payment_destination`, warga memilih salah satu dan pilihannya disimpan di `payments.cash_account_id`) dan **kode unik** opsional (3 digit terakhir, pengaturan, default nonaktif). Nominal transfer **terkunci** sama dengan total tagihan yang dipilih (membayar lebih: tambahkan tagihan di muka); pemeriksaan AI memakai nominal itu dan rekening tujuan yang dipilih untuk menilai bukti.
   3. Warga mengunggah bukti (foto/PDF ≤ 5 MB), mengisi tanggal transfer & bank asal (opsional).
   4. Tagihan terpilih berstatus `menunggu_verifikasi`; pembayaran `pending`.
   5. Bendahara: antrean verifikasi (terlama dulu) → lihat bukti berdampingan dengan detail → **Setujui** atau **Tolak** (alasan wajib, pilihan cepat: "Nominal tidak sesuai", "Bukti tidak terbaca", "Transfer belum masuk", "Lainnya").

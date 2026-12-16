@@ -2467,6 +2467,8 @@
         "platform": "Bank / aplikasi",
         "date": "Tanggal di bukti",
         "to": "Penerima",
+        "to_bank": "Bank penerima",
+        "to_account": "Rekening penerima",
         "note": "Catatan transfer"
       }
     }
