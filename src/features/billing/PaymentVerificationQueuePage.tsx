@@ -38,10 +38,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toAppError } from '@/lib/errors';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { formatDate, formatDateTime, formatRupiah } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
 import { useAuth } from '@/features/auth/useAuth';
 import { AiCheckBadge } from './AiCheckBadge';
+import { AiCheckDetailDialog } from './AiCheckDetailDialog';
 import { proofCheckPollMs, requestProofRecheck } from './aiProofApi';
 import {
   approvePayment,
@@ -77,6 +78,7 @@ export function PaymentVerificationQueuePage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkProcessing, setBulkProcessing] = useState(false);
   const [rechecking, setRechecking] = useState(false);
+  const [aiDetailOpen, setAiDetailOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIdDraft, setSelectedIdDraft] = useState<string | null>(null);
   const [allocMapDraft, setAllocMapDraft] = useState<Record<string, string[]>>({});
@@ -117,6 +119,9 @@ export function PaymentVerificationQueuePage() {
     [filteredQueue],
   );
   const pickedIds = bulkSelected.filter((id) => validIds.has(id));
+  const pickedTotal = filteredQueue
+    .filter((i) => pickedIds.includes(i.id))
+    .reduce((sum, i) => sum + i.amount, 0);
 
   const activeItem =
     filteredQueue.find((item) => item.id === selectedIdDraft) ?? filteredQueue[0] ?? null;
@@ -340,6 +345,23 @@ export function PaymentVerificationQueuePage() {
         </Select>
       </div>
 
+      {isTreasurer && validIds.size > 0 ? (
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setBulkSelected([...validIds]);
+              setBulkOpen(true);
+            }}
+          >
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>{t('aiCheck.queue.approveAllValid', { count: validIds.size })}</span>
+          </Button>
+        </div>
+      ) : null}
+
       {pickedIds.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-divider bg-surface-subtle p-3">
           <p className="text-sm text-text-muted">
@@ -387,7 +409,11 @@ export function PaymentVerificationQueuePage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => setSelectedIdDraft(item.id)}
+                    onClick={(e) => {
+                      setSelectedIdDraft(item.id);
+                      // Safari does not focus a button when it is clicked; the shortcuts need focus in this panel.
+                      e.currentTarget.focus();
+                    }}
                     className={`min-w-0 flex-1 rounded-[12px] border p-3.5 text-left transition-colors ${
                       isSelected
                         ? 'border-action bg-action-soft'
@@ -445,6 +471,13 @@ export function PaymentVerificationQueuePage() {
                     <span className="text-sm font-medium">{t('aiCheck.queue.panelTitle')}</span>
                     <div className="flex items-center gap-2">
                       <AiCheckBadge check={activeItem.ai_check} />
+                      {activeItem.ai_check &&
+                      activeItem.ai_check.status !== 'queued' &&
+                      activeItem.ai_check.status !== 'running' ? (
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setAiDetailOpen(true)}>
+                          {t('aiCheck.queue.viewResult')}
+                        </Button>
+                      ) : null}
                       {isTreasurer ? (
                         <Button
                           type="button"
@@ -628,7 +661,7 @@ export function PaymentVerificationQueuePage() {
           if (!bulkProcessing) setBulkOpen(open);
         }}
         title={t('aiCheck.queue.bulkTitle', { count: pickedIds.length })}
-        description={t('aiCheck.queue.bulkBody')}
+        description={`${t('aiCheck.queue.bulkTotal', { total: formatRupiah(pickedTotal) })} ${t('aiCheck.queue.bulkBody')}`}
         confirmLabel={t('aiCheck.queue.bulkConfirm')}
         loading={bulkProcessing}
         onConfirm={() => void handleBulkApprove()}
@@ -670,6 +703,15 @@ export function PaymentVerificationQueuePage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {activeItem?.ai_check ? (
+        <AiCheckDetailDialog
+          check={activeItem.ai_check}
+          submittedAmount={activeItem.amount}
+          open={aiDetailOpen}
+          onClose={() => setAiDetailOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -681,7 +681,7 @@ create table public.payment_proof_checks (      -- D46: antrean + hasil pengecek
   next_attempt_at timestamptz not null default now(),
   locked_at timestamptz,                        -- 'running' lebih dari 5 menit dianggap macet dan diklaim ulang
   reason text,
-  result jsonb,                                 -- bacaan AI yang sudah divalidasi (nominal, bank, tanggal, penerima, catatan)
+  result jsonb,                                 -- bacaan AI yang sudah divalidasi (nominal, bank, tanggal, penerima, catatan) + `judgement`: penjelasan singkat AI (maks 600 karakter, teks biasa; tidak memengaruhi putusan)
   model text,
   usage jsonb,                                  -- token
   checked_at timestamptz,

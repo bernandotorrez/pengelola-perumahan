@@ -154,6 +154,7 @@ export interface AiCheckSummary {
   reason: string | null;
   result: Record<string, unknown> | null;
   checked_at: string | null;
+  model: string | null;
 }
 
 export interface PendingPaymentQueueItem extends PaymentRow {
@@ -174,7 +175,7 @@ export async function listPendingPaymentsQueue(): Promise<PendingPaymentQueueIte
   const { data, error } = await supabase
     .from('payments')
     .select(
-      '*, units!inner(label), rts!inner(number), payment_allocations(bill_id, amount, bills(description, period)), payment_proof_checks(status, reason, result, checked_at)',
+      '*, units!inner(label), rts!inner(number), payment_allocations(bill_id, amount, bills(description, period)), payment_proof_checks(status, reason, result, checked_at, model)',
     )
     .eq('status', 'pending')
     .order('created_at', { ascending: true });

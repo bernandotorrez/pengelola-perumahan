@@ -6,7 +6,7 @@ const check = (status: NonNullable<Parameters<typeof AiCheckBadge>[0]['check']>[
   status,
   reason: null,
   result: null,
-  checked_at: null,
+  checked_at: null, model: null,
 });
 
 describe('AiCheckBadge', () => {

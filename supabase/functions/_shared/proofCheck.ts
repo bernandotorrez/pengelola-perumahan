@@ -6,6 +6,7 @@ export const AI_ENDPOINT = 'https://ai.sumopod.com/v1/chat/completions';
 const SIGNED_URL_SECONDS = 600;
 const AI_TIMEOUT_MS = 60_000;
 const MAX_TEXT = 200;
+const MAX_JUDGEMENT = 600;
 
 export interface ProofCheckJob {
   check_id: string;
@@ -28,6 +29,8 @@ export interface AiReading {
   platform: string | null;
   transaction_date_ymd: string | null;
   transfer_note: string | null;
+  /** The AI's own short explanation. Shown to the treasurer; it never decides the verdict. */
+  judgement: string | null;
 }
 
 export type CompletionStatus = 'valid' | 'review' | 'failed' | 'skipped' | 'retry';
@@ -58,6 +61,7 @@ Return ONLY a raw JSON object (no markdown) with exactly these keys:
 - platform: bank or app name, or null.
 - transaction_date_ymd: transaction date as YYYY-MM-DD, or null.
 - transfer_note: the note or remark field on the receipt, or null.
+- judgement: string in Bahasa Indonesia, two to four short sentences explaining your call: whether the image looks like a genuine transfer receipt and why, what you could and could not read, and anything unusual. Describe only what is visible. Do not tell anyone to approve or reject the payment.
 
 If is_bukti_transfer is false, set is_manipulated to false and manipulation_reason to null.`;
 
@@ -83,10 +87,10 @@ function toBoolean(value: unknown): boolean | undefined {
   return undefined;
 }
 
-function toText(value: unknown): string | null {
+function toText(value: unknown, max = MAX_TEXT): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
-  return trimmed ? trimmed.slice(0, MAX_TEXT) : null;
+  return trimmed ? trimmed.slice(0, max) : null;
 }
 
 function toAmount(value: unknown): number | null {
@@ -128,6 +132,7 @@ export function parseAiResponse(raw: string): AiReading | null {
     platform: toText(obj.platform),
     transaction_date_ymd: toText(obj.transaction_date_ymd),
     transfer_note: toText(obj.transfer_note),
+    judgement: toText(obj.judgement, MAX_JUDGEMENT),
   };
 }
 

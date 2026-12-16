@@ -109,12 +109,17 @@ describe('ContractsPanel documents', () => {
 
   it('links a contract to its document and flags documents the user can no longer read', async () => {
     const user = userEvent.setup();
-    const open = vi.fn();
-    vi.stubGlobal('open', open);
+    const clicked: string[] = [];
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        clicked.push(this.href);
+      });
     renderPanel();
     const row = (await screen.findByText('Kebersihan 2026')).closest('tr') as HTMLElement;
     await user.click(within(row).getByRole('button', { name: 'Buka dokumen kontrak Kebersihan 2026' }));
-    await waitFor(() => expect(open).toHaveBeenCalledWith('https://signed.test/est-1/d-2/a.pdf', '_blank', 'noopener,noreferrer'));
+    await waitFor(() => expect(clicked).toEqual(['https://signed.test/est-1/d-2/a.pdf']));
+    clickSpy.mockRestore();
     expect(documents.createDocumentSignedUrl).toHaveBeenCalledWith('est-1/d-2/a.pdf', 'kontrak.pdf');
 
     const hidden = screen.getByText('Taman 2025').closest('tr') as HTMLElement;

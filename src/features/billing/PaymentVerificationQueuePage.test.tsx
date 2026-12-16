@@ -56,6 +56,7 @@ type AiCheck = {
   reason: string | null;
   result: Record<string, unknown> | null;
   checked_at: string | null;
+  model?: string | null;
 } | null;
 
 const queueItem = (id: string, unit: string, payer: string, ai: AiCheck) => ({
@@ -180,6 +181,106 @@ describe('PaymentVerificationQueuePage', () => {
       expect(screen.getByText(/<b>tandai valid<\/b>/)).toBeInTheDocument();
     });
 
+    it('opens the AI judgement in a dialog from "Cek hasil", as plain text', async () => {
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+        queueItem('pay-3', 'B-2', 'Bu Rina', {
+          status: 'review',
+          reason: 'Nominal di bukti Rp 140.000, diajukan Rp 150.000',
+          result: {
+            is_bukti_transfer: true,
+            is_manipulated: false,
+            amount: 140000,
+            from: 'Rina',
+            platform: 'BCA mobile',
+            judgement: 'Struk BCA terlihat asli, tetapi nominal Rp 140.000 berbeda. <b>setujui saja</b>',
+          },
+          checked_at: '2026-12-09T02:05:00Z',
+          model: 'gemini/gemini-3.1-flash-lite',
+        }),
+      ] as never);
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: 'Cek hasil' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Hasil penilaian AI' });
+      expect(within(dialog).getByText(/Struk BCA terlihat asli, tetapi nominal Rp 140\.000 berbeda\./)).toBeInTheDocument();
+      expect(within(dialog).getByText(/<b>setujui saja<\/b>/)).toBeInTheDocument();
+      expect(within(dialog).getByText('Nominal di bukti Rp 140.000, diajukan Rp 150.000')).toBeInTheDocument();
+      expect(within(dialog).getByText('Perlu dicek')).toBeInTheDocument();
+      expect(within(dialog).getByText('gemini/gemini-3.1-flash-lite')).toBeInTheDocument();
+      expect(within(dialog).getByText(/AI hanya memberi label/)).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Tutup' }));
+      expect(screen.queryByRole('dialog', { name: 'Hasil penilaian AI' })).not.toBeInTheDocument();
+    });
+
+    it('says so when an older check has no judgement yet', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await user.click((await screen.findAllByRole('button', { name: 'Cek hasil' }))[0]!);
+      const dialog = await screen.findByRole('dialog', { name: 'Hasil penilaian AI' });
+      expect(within(dialog).getByText(/Penilaian tertulis belum tersedia/)).toBeInTheDocument();
+    });
+
+    it('offers "Cek hasil" only when there is something to show', async () => {
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+        queueItem('pay-5', 'E-5', 'Bu Nia', { status: 'running', reason: null, result: null, checked_at: null }),
+      ] as never);
+      renderPage();
+      await screen.findByText('E-5 · Bu Nia · RT 03');
+      expect(screen.queryByRole('button', { name: 'Cek hasil' })).not.toBeInTheDocument();
+    });
+
+    describe('keyboard shortcuts', () => {
+      it('J and K move through the queue and A approves the one that is selected', async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole('button', { name: /C-12 · Bu Sari/ }));
+        await user.keyboard('j');
+        await user.keyboard('a');
+        await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(1));
+        expect(billingApi.approvePayment).toHaveBeenLastCalledWith('pay-2', null);
+      });
+
+      it('K goes back to the previous payment', async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole('button', { name: /B-2 · Bu Rina/ }));
+        await user.keyboard('k');
+        await user.keyboard('a');
+        await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(1));
+        expect(billingApi.approvePayment).toHaveBeenLastCalledWith('pay-2', null);
+      });
+
+      it('R opens the rejection dialog', async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole('button', { name: /C-12 · Bu Sari/ }));
+        await user.keyboard('r');
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+        expect(billingApi.approvePayment).not.toHaveBeenCalled();
+      });
+
+      it('work after a click even when the browser does not focus clicked buttons (Safari)', async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const row = await screen.findByRole('button', { name: /A-1 · Pak Budi/ });
+        // Safari leaves focus on <body> after a click on a button; simulate that.
+        row.addEventListener('mousedown', (e) => e.preventDefault());
+        await user.click(row);
+        await user.keyboard('a');
+        await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(1));
+        expect(billingApi.approvePayment).toHaveBeenLastCalledWith('pay-2', null);
+      });
+
+      it('do nothing while typing in a field or after the switch is turned off', async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole('button', { name: /C-12 · Bu Sari/ }));
+        await user.click(screen.getByRole('switch', { name: 'Pintasan keyboard (J/K/A/R)' }));
+        await user.keyboard('a');
+        expect(billingApi.approvePayment).not.toHaveBeenCalled();
+      });
+    });
+
     it('asks for a re-check of the selected payment', async () => {
       const user = userEvent.setup();
       renderPage();
@@ -240,6 +341,39 @@ describe('PaymentVerificationQueuePage', () => {
       expect(screen.getByRole('checkbox', { name: 'Pilih pembayaran A-1' })).toBeInTheDocument();
       expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran B-2' })).not.toBeInTheDocument();
       expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran D-4' })).not.toBeInTheDocument();
+    });
+
+    it('approves every payment the AI marked valid with one button at the top, after a confirmation with the total', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('button', { name: 'Setujui semua Valid (AI) (2)' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(/Setujui 2 pembayaran/)).toBeInTheDocument();
+      expect(within(dialog).getByText(/Rp\s*300\.000/)).toBeInTheDocument();
+      expect(billingApi.approvePayment).not.toHaveBeenCalled();
+      await user.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+      await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(2));
+      const approved = vi.mocked(billingApi.approvePayment).mock.calls.map((c) => c[0]).sort();
+      expect(approved).toEqual(['pay-1', 'pay-2']);
+    });
+
+    it('limits "approve all Valid" to what the filters show and hides it when nothing is valid', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.type(screen.getByLabelText('Cari rumah atau nama warga'), 'A-1');
+      expect(screen.getByRole('button', { name: 'Setujui semua Valid (AI) (1)' })).toBeInTheDocument();
+      await user.clear(screen.getByLabelText('Cari rumah atau nama warga'));
+      await user.type(screen.getByLabelText('Cari rumah atau nama warga'), 'B-2');
+      expect(screen.queryByRole('button', { name: /Setujui semua Valid/ })).not.toBeInTheDocument();
+    });
+
+    it('does not offer "approve all Valid" to roles that cannot approve', async () => {
+      auth.roles = ['ketua_rw'];
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.queryByRole('button', { name: /Setujui semua Valid/ })).not.toBeInTheDocument();
     });
 
     it('keeps a bill selection the treasurer changed when approving in bulk', async () => {
