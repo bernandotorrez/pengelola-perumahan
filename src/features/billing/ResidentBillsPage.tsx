@@ -19,7 +19,9 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { formatDate } from '@/lib/format';
+import { BillBreakdown } from './BillBreakdown';
 import { getUnitBalance, listMyBillingUnits, listUnitBills } from './api';
+import { useBillItems } from './useBillItems';
 
 export function ResidentBillsPage() {
   const { claims } = useAuth();
@@ -52,6 +54,7 @@ export function ResidentBillsPage() {
 
   const balance = balanceQuery.data;
   const bills = billsQuery.data ?? [];
+  const billItems = useBillItems(bills.map((b) => b.id));
 
   return (
     <div className="space-y-6">
@@ -155,6 +158,7 @@ export function ResidentBillsPage() {
                         {bill.description || bill.bill_type.toUpperCase()}
                       </p>
                       <p className="text-sm text-text-muted">Jatuh tempo {formatDate(bill.due_date)}</p>
+                      <BillBreakdown items={billItems.get(bill.id) ?? []} />
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="num text-base font-bold text-text">

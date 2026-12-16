@@ -155,19 +155,77 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"billing_rates": {
+                },"bill_items": {
                   Row: {
-                    "amount": number,"bill_type": Database["public"]['Enums']["bill_type"],"created_at": string,"created_by": string | null,"effective_from": string,"estate_id": string,"id": string,"note": string | null
+                    "amount": number,"bill_id": string,"component_id": string,"created_at": string,"estate_id": string,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from": string,"estate_id": string,"id"?: string,"note"?: string | null
+                    "amount": number,"bill_id": string,"component_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"name": string
                   }
                   Update: {
-                    "amount"?: number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null
+                    "amount"?: number,"bill_id"?: string,"component_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "bill_items_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_items_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_items_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_components": {
+                  Row: {
+                    "code": string,"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"estate_id": string,"id"?: string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_components_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_rates": {
+                  Row: {
+                    "amount": number,"bill_type": Database["public"]['Enums']["bill_type"],"component_id": string,"created_at": string,"created_by": string | null,"effective_from": string,"estate_id": string,"id": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"bill_type"?: Database["public"]['Enums']["bill_type"],"component_id": string,"created_at"?: string,"created_by"?: string | null,"effective_from": string,"estate_id": string,"id"?: string,"note"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"bill_type"?: Database["public"]['Enums']["bill_type"],"component_id"?: string,"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_rates_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "billing_rates_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: false
@@ -1897,6 +1955,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"unit_component_exemptions": {
+                  Row: {
+                    "component_id": string,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"reason": string,"revoked_at": string | null,"revoked_by": string | null,"unit_id": string,"valid_from": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "component_id": string,"created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"reason": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"unit_id": string,"valid_from": string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "component_id"?: string,"created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"reason"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"unit_id"?: string,"valid_from"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "unit_component_exemptions_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_component_exemptions_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_component_exemptions_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"unit_credits": {
                   Row: {
                     "amount": number,"applied_payment_id": string | null,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"note": string | null,"source_payment_id": string | null,"unit_id": string
@@ -2315,6 +2405,9 @@ isOneToOne: false
 "add_report_comment":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_report_id": string }; Returns: string
                            },
+"add_unit_component_exemption":
+{ Args: { "p_component_ids": (string)[],"p_reason": string,"p_unit_id": string,"p_valid_from": string,"p_valid_until": string }; Returns: (string)[]
+                           },
 "anonymize_user_account":
 { Args: { "p_user_id": string }; Returns: Json
                            },
@@ -2511,6 +2604,9 @@ isOneToOne: false
                            },
 "get_compliance_dashboard":
 { Args: { "p_block_id"?: string,"p_period": string,"p_rt_id"?: string }; Returns: Json
+                           },
+"get_component_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
@@ -2883,6 +2979,9 @@ isOneToOne: false
 "revoke_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
                            },
+"revoke_unit_component_exemption":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "rsvp_event":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
                            },
@@ -2914,8 +3013,8 @@ isOneToOne: false
 "send_payment_reminders":
 { Args: { "p_unit_ids": (string)[] }; Returns: number
                            },
-"set_billing_rate":
-{ Args: { "p_amount": number,"p_effective_from": string,"p_note"?: string }; Returns: string
+"set_billing_rates":
+{ Args: { "p_effective_from": string,"p_items": Json,"p_note"?: string }; Returns: number
                            },
 "set_business_owner_status":
 { Args: { "p_business_id": string,"p_status": Database["public"]['Enums']["business_status"] }; Returns: undefined
@@ -2985,6 +3084,9 @@ isOneToOne: false
                            },
 "update_unit_billing_party":
 { Args: { "p_billing_party": Database["public"]['Enums']["billing_party"],"p_unit_id": string }; Returns: undefined
+                           },
+"upsert_billing_component":
+{ Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string,"p_sort_order"?: number }; Returns: string
                            },
 "upsert_resident":
 { Args: { "p_household_id": string,"p_resident": Json }; Returns: string

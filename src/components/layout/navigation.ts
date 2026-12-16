@@ -1,4 +1,5 @@
 import {
+  Ban,
   Building2,
   Camera,
   CalendarDays,
@@ -77,6 +78,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { to: '/admin/warga', labelKey: 'resident_list', icon: Users },
       { to: '/admin/struktur', labelKey: 'structure', icon: Building2 },
       { to: '/admin/tagihan/tarif', labelKey: 'rates', icon: Coins },
+      { to: '/admin/tagihan/pengecualian', labelKey: 'exemptions', icon: Ban },
       { to: '/admin/iuran', labelKey: 'levy_types', icon: ClipboardList },
       { to: '/admin/kas', labelKey: 'cash_accounts', icon: Wallet },
       { to: '/admin/aset', labelKey: 'assets', icon: Package },
@@ -100,6 +102,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { to: '/admin/tagihan/verifikasi', labelKey: 'payment_verify', icon: UserCheck },
       { to: '/admin/tagihan', labelKey: 'bills', icon: Receipt },
+      { to: '/admin/tagihan/komponen', labelKey: 'component_report', icon: ChartColumn },
       { to: '/admin/kas/transaksi', labelKey: 'cash_transactions', icon: Coins },
       { to: '/admin/kas/laporan', labelKey: 'finance_reports', icon: FileText },
       { to: '/admin/kepatuhan', labelKey: 'compliance', icon: ChartColumn },
@@ -282,6 +285,8 @@ export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
   '/admin/warga': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
   '/admin/struktur': BOARD,
   '/admin/tagihan/tarif': ['super_admin', 'bendahara'],
+  '/admin/tagihan/pengecualian': ['super_admin', 'bendahara'],
+  '/admin/tagihan/komponen': ['super_admin', 'bendahara', 'ketua_rw'],
   '/admin/iuran': ['super_admin', 'bendahara', 'ketua_rt'],
   '/admin/kas': ['super_admin', 'bendahara', 'ketua_rw', 'sekretaris'],
   '/admin/aset': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],

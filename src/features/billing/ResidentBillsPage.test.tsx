@@ -96,6 +96,10 @@ vi.mock('./api', () => ({
     },
   ]),
   cancelPendingPayment: vi.fn(async () => undefined),
+  listBillItems: vi.fn(async () => [
+    { id: 'i-1', estate_id: 'est-1', bill_id: 'bill-1', component_id: 'c-kas', name: 'Iuran Kas', amount: 20000, created_at: '2026-12-01T00:00:00Z' },
+    { id: 'i-2', estate_id: 'est-1', bill_id: 'bill-1', component_id: 'c-sec', name: 'Iuran Security', amount: 130000, created_at: '2026-12-01T00:00:00Z' },
+  ]),
 }));
 
 describe('ResidentBillsPage & ResidentPaymentHistoryPage', () => {
@@ -109,6 +113,19 @@ describe('ResidentBillsPage & ResidentPaymentHistoryPage', () => {
 
     expect(await screen.findByText('IPL 12/2026')).toBeInTheDocument();
     expect(screen.getByText(/^Rp\s*50\.000$/)).toBeInTheDocument();
+  });
+
+  it('shows the component breakdown under a bill that has items', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ResidentBillsPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Iuran Kas')).toBeInTheDocument();
+    expect(screen.getByText('Iuran Security')).toBeInTheDocument();
+    expect(billingApi.listBillItems).toHaveBeenCalledWith(['bill-1']);
   });
 
   it('cancels a pending payment submission from history', async () => {

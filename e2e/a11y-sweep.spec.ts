@@ -16,7 +16,8 @@ const SECURITY_ROUTES = [
 ];
 const ADMIN_ROUTES = [
   '/admin', '/admin/warga', '/admin/warga/verifikasi', '/admin/struktur', '/admin/statistik',
-  '/admin/tagihan', '/admin/tagihan/tarif', '/admin/tagihan/verifikasi', '/admin/iuran',
+  '/admin/tagihan', '/admin/tagihan/tarif', '/admin/tagihan/pengecualian', '/admin/tagihan/komponen',
+  '/admin/tagihan/verifikasi', '/admin/iuran',
   '/admin/kas', '/admin/kas/transaksi', '/admin/kas/laporan', '/admin/kepatuhan',
   '/admin/security/jadwal', '/admin/tamu', '/admin/panic', '/admin/cctv', '/admin/pengumuman',
   '/admin/kegiatan', '/admin/rapat', '/admin/voting', '/admin/laporan', '/admin/umkm',

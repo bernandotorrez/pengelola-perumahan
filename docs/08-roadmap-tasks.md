@@ -73,7 +73,7 @@
 |---|---|---|---|---|
 | T1.13 | Tabel keuangan (`04` §7) + RLS + trigger (prevent_delete, closed_period_guard, receipts_immutable, audit) + kategori seed | T0.08 | L | pgTAP lengkap per peran |
 | T1.14 | Kas & rekening: CRUD cash_accounts, rekening tujuan pembayaran, saldo (`v_cash_balances`) | T1.13 | M | |
-| T1.15 | Tarif IPL (`set_billing_rate`) + `generate_monthly_bills` + cron (UTC→WIB) + `job_runs` | T1.13 | M | AC12.1 (idempoten) |
+| T1.15 | Tarif IPL (`set_billing_rate`, kini `set_billing_rates` per komponen, D45) + `generate_monthly_bills` + cron (UTC→WIB) + `job_runs` | T1.13 | M | AC12.1 (idempoten) |
 | T1.16 | Halaman Tagihan warga: daftar, status, detail, riwayat, saldo deposit | T1.15 | M | |
 | T1.17 | Alur bayar 3 langkah + unggah bukti (kompres, storage policy) + `submit_payment` + `cancel_payment` + bayar di muka (`create_advance_bills`) | T1.16 | L | AC12.2; E2E lansia-friendly (keyboard & 125% teks) |
 | T1.18 | Antrean verifikasi bendahara (layout `03` §7.3) + `approve_payment` / `reject_payment` + alokasi manual + kelebihan → deposit + pintasan keyboard | T1.17 | L | AC12.3; self-review ditolak |

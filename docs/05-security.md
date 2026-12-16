@@ -300,7 +300,10 @@ Aturan umum:
 | app_config | semua authenticated | — | — (service role) | — |
 | cash_accounts | E and (BOARD or account `is_payment_destination`) | bendahara (aal2) | bendahara (aal2) | — |
 | cash_categories | E | bendahara | bendahara (non-system) | — |
-| billing_rates | E | RPC `set_billing_rate` | — | — |
+| billing_rates | E | RPC `set_billing_rates` | — | — |
+| billing_components | E | RPC `upsert_billing_component` (bendahara/super_admin, aal2) | RPC `upsert_billing_component` | — (dinonaktifkan, tidak dihapus) |
+| unit_component_exemptions | E and (bendahara or ketua_rw or super_admin) | RPC `add_unit_component_exemption` (bendahara/super_admin, aal2) | RPC `revoke_unit_component_exemption` | — (trigger `prevent_delete`) |
+| bill_items | E and bill induknya terlihat (RLS `bills`) | sistem (`generate_monthly_bills`, `create_advance_bills`) | — | — (trigger `prevent_delete`) |
 | levies | E and (BOARD or status = 'published') | bendahara | bendahara (draft saja) | — |
 | bills | E and (OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(coalesce(period, created_at::date))) or FIN or RT_SCOPE(rt_id)) | RPC/cron | RPC | — |
 | payments | E and (submitted_by = auth.uid() or OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(created_at::date)) or FIN or RT_SCOPE(rt_id)) | RPC `submit_payment` | RPC `approve_payment`/`reject_payment`/`cancel_payment` | — |

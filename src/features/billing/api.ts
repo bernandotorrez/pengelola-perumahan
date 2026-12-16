@@ -3,6 +3,9 @@ import { supabase } from '@/lib/supabase';
 
 export type BillRow = Database['public']['Tables']['bills']['Row'];
 export type BillingRateRow = Database['public']['Tables']['billing_rates']['Row'];
+export type BillingComponentRow = Database['public']['Tables']['billing_components']['Row'];
+export type BillItemRow = Database['public']['Tables']['bill_items']['Row'];
+export type ExemptionRow = Database['public']['Tables']['unit_component_exemptions']['Row'];
 export type BillStatus = Database['public']['Enums']['bill_status'];
 export type PaymentRow = Database['public']['Tables']['payments']['Row'];
 export type ReceiptRow = Database['public']['Tables']['receipts']['Row'];
@@ -250,6 +253,7 @@ export interface ReceiptSnapshotData {
     period: string | null;
     label: string;
     amount: number;
+    components?: Array<{ name: string; amount: number }>;
   }>;
 }
 
@@ -376,18 +380,126 @@ export async function listBillingRates(): Promise<BillingRateRow[]> {
   return data ?? [];
 }
 
-export async function setBillingRate(input: {
-  amount: number;
-  effectiveFrom: string;
-  note?: string;
+export async function listBillingComponents(): Promise<BillingComponentRow[]> {
+  const { data, error } = await supabase
+    .from('billing_components')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function upsertBillingComponent(input: {
+  id?: string;
+  name?: string;
+  isActive?: boolean;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc('set_billing_rate', {
-    p_amount: input.amount,
+  const { data, error } = await supabase.rpc('upsert_billing_component', {
+    // The generated type has no null for a required argument; PostgREST passes null to the RPC.
+    p_id: (input.id ?? null) as string,
+    // Null name / null is_active keep the stored values on update (a new component defaults to active).
+    p_name: (input.name ?? null) as string,
+    p_is_active: (input.isActive ?? null) as boolean,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function setBillingRates(input: {
+  effectiveFrom: string;
+  items: Array<{ componentId: string; amount: number }>;
+  note?: string;
+}): Promise<number> {
+  const { data, error } = await supabase.rpc('set_billing_rates', {
     p_effective_from: input.effectiveFrom,
+    p_items: input.items.map((item) => ({ component_id: item.componentId, amount: item.amount })),
     p_note: input.note?.trim() || undefined,
   });
   if (error) throw error;
   return data;
+}
+
+export interface ExemptionListItem extends ExemptionRow {
+  unit_label: string;
+}
+
+export async function listExemptions(): Promise<ExemptionListItem[]> {
+  const { data, error } = await supabase
+    .from('unit_component_exemptions')
+    .select('*, units!inner(label)')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(({ units, ...row }) => ({ ...row, unit_label: units.label }));
+}
+
+export async function addExemption(input: {
+  unitId: string;
+  componentIds: string[];
+  validFrom: string;
+  validUntil?: string | null;
+  reason: string;
+}): Promise<string[]> {
+  const { data, error } = await supabase.rpc('add_unit_component_exemption', {
+    p_unit_id: input.unitId,
+    p_component_ids: input.componentIds,
+    p_valid_from: input.validFrom,
+    p_valid_until: (input.validUntil ?? null) as string,
+    p_reason: input.reason.trim(),
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function revokeExemption(id: string): Promise<void> {
+  const { error } = await supabase.rpc('revoke_unit_component_exemption', { p_id: id });
+  if (error) throw error;
+}
+
+export async function listBillItems(billIds: string[]): Promise<BillItemRow[]> {
+  if (billIds.length === 0) return [];
+  // Chunked so the URL stays short and one response (50 bills x up to 12 components) stays under
+  // the API row limit.
+  const chunks: string[][] = [];
+  for (let i = 0; i < billIds.length; i += 50) chunks.push(billIds.slice(i, i + 50));
+  const results = await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from('bill_items')
+        .select('*, billing_components(sort_order)')
+        .in('bill_id', chunk);
+      if (error) throw error;
+      return data ?? [];
+    }),
+  );
+  // Same order as the receipt: the component order set by the treasurer.
+  return results
+    .flat()
+    .sort(
+      (a, b) =>
+        (a.billing_components?.sort_order ?? 0) - (b.billing_components?.sort_order ?? 0) ||
+        a.created_at.localeCompare(b.created_at),
+    )
+    .map(({ billing_components: _order, ...item }) => item);
+}
+
+export interface ComponentReportRow {
+  period: string;
+  component_id: string | null;
+  component_name: string | null;
+  billed: number;
+  paid: number;
+  outstanding: number;
+  waived: number;
+}
+
+export async function getComponentReport(from: string, to: string): Promise<ComponentReportRow[]> {
+  const { data, error } = await supabase.rpc('get_component_report', {
+    p_from: from,
+    p_to: to,
+  });
+  if (error) throw error;
+  return (data ?? []) as unknown as ComponentReportRow[];
 }
 
 export async function generateMonthlyBills(estateId: string, period: string): Promise<number> {

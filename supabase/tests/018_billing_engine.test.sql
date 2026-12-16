@@ -21,8 +21,14 @@ end $$;
 
 -- 1. Bendahara with AAL2 updates IPL tariff for current/future month
 select tests.authenticate_as(current_setting('test.bend')::uuid, 'aal2');
-select ok(
-  public.set_billing_rate(175000, (current_setting('test.period')::date + interval '1 month')::date, 'Tarif baru') is not null,
+select is(
+  public.set_billing_rates(
+    (current_setting('test.period')::date + interval '1 month')::date,
+    jsonb_build_array(jsonb_build_object(
+      'component_id', (select id from public.billing_components where estate_id = '00000000-0000-0000-0000-000000000001' and code = 'ipl'),
+      'amount', 175000)),
+    'Tarif baru'),
+  1,
   'bendahara sets upcoming monthly IPL billing rate'
 );
 

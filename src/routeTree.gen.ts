@@ -98,6 +98,8 @@ import { Route as AdminAdminPengaturanIndexRouteImport } from './routes/_admin/a
 import { Route as AdminAdminPengaturanPeranRouteImport } from './routes/_admin/admin/pengaturan/peran'
 import { Route as AdminAdminSecurityJadwalRouteImport } from './routes/_admin/admin/security/jadwal'
 import { Route as AdminAdminTagihanIndexRouteImport } from './routes/_admin/admin/tagihan/index'
+import { Route as AdminAdminTagihanKomponenRouteImport } from './routes/_admin/admin/tagihan/komponen'
+import { Route as AdminAdminTagihanPengecualianRouteImport } from './routes/_admin/admin/tagihan/pengecualian'
 import { Route as AdminAdminTagihanTarifRouteImport } from './routes/_admin/admin/tagihan/tarif'
 import { Route as AdminAdminTagihanVerifikasiRouteImport } from './routes/_admin/admin/tagihan/verifikasi'
 import { Route as AdminAdminVendorIndexRouteImport } from './routes/_admin/admin/vendor/index'
@@ -559,6 +561,18 @@ const AdminAdminTagihanIndexRoute = AdminAdminTagihanIndexRouteImport.update({
   path: '/admin/tagihan/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminTagihanKomponenRoute =
+  AdminAdminTagihanKomponenRouteImport.update({
+    id: '/admin/tagihan/komponen',
+    path: '/admin/tagihan/komponen',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminAdminTagihanPengecualianRoute =
+  AdminAdminTagihanPengecualianRouteImport.update({
+    id: '/admin/tagihan/pengecualian',
+    path: '/admin/tagihan/pengecualian',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminTagihanTarifRoute = AdminAdminTagihanTarifRouteImport.update({
   id: '/admin/tagihan/tarif',
   path: '/admin/tagihan/tarif',
@@ -712,6 +726,8 @@ export interface FileRoutesByFullPath {
   '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
+  '/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
@@ -811,6 +827,8 @@ export interface FileRoutesByTo {
   '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
+  '/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
@@ -916,6 +934,8 @@ export interface FileRoutesById {
   '/_admin/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
   '/_admin/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/_admin/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/_admin/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
+  '/_admin/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/_admin/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
   '/_admin/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/_admin/admin/vendor/$id': typeof AdminAdminVendorIdRoute
@@ -1019,6 +1039,8 @@ export interface FileRouteTypes {
     | '/admin/maintenance/$id'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
+    | '/admin/tagihan/komponen'
+    | '/admin/tagihan/pengecualian'
     | '/admin/tagihan/tarif'
     | '/admin/tagihan/verifikasi'
     | '/admin/vendor/$id'
@@ -1118,6 +1140,8 @@ export interface FileRouteTypes {
     | '/admin/maintenance/$id'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
+    | '/admin/tagihan/komponen'
+    | '/admin/tagihan/pengecualian'
     | '/admin/tagihan/tarif'
     | '/admin/tagihan/verifikasi'
     | '/admin/vendor/$id'
@@ -1222,6 +1246,8 @@ export interface FileRouteTypes {
     | '/_admin/admin/maintenance/$id'
     | '/_admin/admin/pengaturan/peran'
     | '/_admin/admin/security/jadwal'
+    | '/_admin/admin/tagihan/komponen'
+    | '/_admin/admin/tagihan/pengecualian'
     | '/_admin/admin/tagihan/tarif'
     | '/_admin/admin/tagihan/verifikasi'
     | '/_admin/admin/vendor/$id'
@@ -1891,6 +1917,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminTagihanIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/tagihan/komponen': {
+      id: '/_admin/admin/tagihan/komponen'
+      path: '/admin/tagihan/komponen'
+      fullPath: '/admin/tagihan/komponen'
+      preLoaderRoute: typeof AdminAdminTagihanKomponenRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/tagihan/pengecualian': {
+      id: '/_admin/admin/tagihan/pengecualian'
+      path: '/admin/tagihan/pengecualian'
+      fullPath: '/admin/tagihan/pengecualian'
+      preLoaderRoute: typeof AdminAdminTagihanPengecualianRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/tagihan/tarif': {
       id: '/_admin/admin/tagihan/tarif'
       path: '/admin/tagihan/tarif'
@@ -2009,6 +2049,8 @@ interface AdminRouteChildren {
   AdminAdminMaintenanceIdRoute: typeof AdminAdminMaintenanceIdRoute
   AdminAdminPengaturanPeranRoute: typeof AdminAdminPengaturanPeranRoute
   AdminAdminSecurityJadwalRoute: typeof AdminAdminSecurityJadwalRoute
+  AdminAdminTagihanKomponenRoute: typeof AdminAdminTagihanKomponenRoute
+  AdminAdminTagihanPengecualianRoute: typeof AdminAdminTagihanPengecualianRoute
   AdminAdminTagihanTarifRoute: typeof AdminAdminTagihanTarifRoute
   AdminAdminTagihanVerifikasiRoute: typeof AdminAdminTagihanVerifikasiRoute
   AdminAdminVendorIdRoute: typeof AdminAdminVendorIdRoute
@@ -2047,6 +2089,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminMaintenanceIdRoute: AdminAdminMaintenanceIdRoute,
   AdminAdminPengaturanPeranRoute: AdminAdminPengaturanPeranRoute,
   AdminAdminSecurityJadwalRoute: AdminAdminSecurityJadwalRoute,
+  AdminAdminTagihanKomponenRoute: AdminAdminTagihanKomponenRoute,
+  AdminAdminTagihanPengecualianRoute: AdminAdminTagihanPengecualianRoute,
   AdminAdminTagihanTarifRoute: AdminAdminTagihanTarifRoute,
   AdminAdminTagihanVerifikasiRoute: AdminAdminTagihanVerifikasiRoute,
   AdminAdminVendorIdRoute: AdminAdminVendorIdRoute,
