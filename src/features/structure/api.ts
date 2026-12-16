@@ -29,6 +29,16 @@ export async function setRtActive(rtId: string, active: boolean) {
   if (error) throw error;
 }
 
+/** Moves a block, its houses and its current households to another RT. Returns how many houses moved. */
+export async function moveBlockToRt(blockId: string, rtId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('move_block_to_rt', {
+    p_block_id: blockId,
+    p_rt_id: rtId,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function listBlocks(): Promise<BlockRow[]> {
   const { data, error } = await supabase
     .from('blocks')

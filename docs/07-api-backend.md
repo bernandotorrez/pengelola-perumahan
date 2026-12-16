@@ -17,8 +17,9 @@ Kolom **Siapa** = pemeriksaan di dalam fungsi (*fresh* = cek tabel `user_roles`,
 |---|---|---|---|---|
 | `update_rt` | `p_rt_id, p_name` | void | super_admin fresh, aal2 | `common.not_found`, `common.invalid_input`, `auth.mfa_required` |
 | `set_rt_active` | `p_rt_id, p_active` | void | super_admin fresh, aal2; menonaktifkan ditolak bila RT masih punya KK yang belum pindah atau Ketua RT aktif | `rt.has_households`, `rt.has_head`, `common.not_found` |
+| `move_block_to_rt` | `p_block_id, p_rt_id` | int jumlah rumah yang pindah | super_admin fresh, aal2; RT tujuan aktif, satu perumahan, berbeda dari RT sekarang | `common.not_found`, `rt.inactive`, `common.invalid_input` |
 
-Nomor RT tidak dapat diubah (dipakai peran, kode undangan, dan label). `UPDATE` langsung pada `rts` hanya diizinkan untuk kolom `name`. Trigger menolak blok atau rumah baru di RT nonaktif (`rt.inactive`), termasuk lewat impor CSV. Aksi dicatat di `audit_logs` (`rpc:update_rt`, `rpc:set_rt_active`).
+Nomor RT tidak dapat diubah (dipakai peran, kode undangan, dan label). `UPDATE` langsung pada `rts` hanya diizinkan untuk kolom `name`. Trigger menolak blok atau rumah baru di RT nonaktif (`rt.inactive`), termasuk lewat impor CSV. Aksi dicatat di `audit_logs` (`rpc:update_rt`, `rpc:set_rt_active`, `rpc:move_block_to_rt`). `move_block_to_rt` memindahkan blok, rumahnya, keluarga yang belum `moved_out`, dan wargamya; riwayat (tagihan, pembayaran, laporan, log) tetap di RT lama (D49). `UPDATE` langsung pada `blocks` hanya untuk kolom `name`, `map_image_path`, `sort_order`.
 
 ### 2.1 Onboarding & Warga
 | RPC | Parameter | Hasil | Siapa | Error utama |

@@ -206,6 +206,7 @@ create table public.blocks (
   unique (estate_id, code)
 );
 create index blocks_rt_id_idx on public.blocks (rt_id);
+-- rt_id berubah hanya lewat RPC move_block_to_rt (D49); UPDATE langsung dibatasi ke name, map_image_path, sort_order.
 
 create table public.units (
   id uuid primary key default gen_random_uuid(),

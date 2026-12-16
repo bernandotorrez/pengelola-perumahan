@@ -52,10 +52,11 @@ import {
   listBlocks,
   listRts,
   listUnitsPage,
+  moveBlockToRt,
   updateUnit,
   type UnitRow,
 } from './api';
-import type { RtRow } from './api';
+import type { BlockRow, RtRow } from './api';
 import { UnitCsvImportDialog } from './UnitCsvImportDialog';
 
 export function StructurePage() {
@@ -93,6 +94,10 @@ export function StructurePage() {
   const [blockRtId, setBlockRtId] = useState('');
   const [blockCode, setBlockCode] = useState('');
   const [blockName, setBlockName] = useState('');
+
+  const [moveTarget, setMoveTarget] = useState<BlockRow | null>(null);
+  const [moveRtId, setMoveRtId] = useState('');
+  const [moving, setMoving] = useState(false);
 
   const [unitDialog, setUnitDialog] = useState(false);
   const [unitBlockId, setUnitBlockId] = useState('');
@@ -200,6 +205,28 @@ export function StructurePage() {
       invalidateAll();
     } catch (err: unknown) {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    }
+  }
+
+  async function handleMoveBlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!moveTarget || !moveRtId) return;
+    setMoving(true);
+    try {
+      const unitCount = await moveBlockToRt(moveTarget.id, moveRtId);
+      const to = rtById.get(moveRtId);
+      toast.success(
+        `${moveTarget.name ?? `Blok ${moveTarget.code}`} dipindah ke ${
+          to ? (to.name ?? `RT ${String(to.number).padStart(2, '0')}`) : 'RT baru'
+        } (${unitCount} rumah ikut pindah).`,
+      );
+      setMoveTarget(null);
+      setMoveRtId('');
+      invalidateAll();
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setMoving(false);
     }
   }
 
@@ -462,6 +489,7 @@ export function StructurePage() {
                     <th scope="col">Blok</th>
                     <th scope="col">Kode</th>
                     <th scope="col">RT</th>
+                    {canEdit ? <th scope="col">Aksi</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -478,6 +506,24 @@ export function StructurePage() {
                         <td data-label="RT" className="text-text-muted">
                           {rt ? `RT ${String(rt.number).padStart(2, '0')}` : '-'}
                         </td>
+                        {canEdit ? (
+                          <td data-label="Aksi">
+                            <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                aria-label={`Ubah RT ${blk.name ?? `Blok ${blk.code}`}`}
+                                onClick={() => {
+                                  setMoveTarget(blk);
+                                  setMoveRtId('');
+                                }}
+                              >
+                                Ubah RT
+                              </Button>
+                            </div>
+                          </td>
+                        ) : null}
                       </tr>
                     );
                   })}
@@ -733,6 +779,47 @@ export function StructurePage() {
             </FormField>
             <Button type="submit" className="w-full" disabled={!blockRtId || !blockCode}>
               {t('common.save')}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(moveTarget)}
+        onOpenChange={(open) => {
+          if (!open) setMoveTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Ubah RT {moveTarget ? (moveTarget.name ?? `Blok ${moveTarget.code}`) : ''}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleMoveBlock} className="space-y-4">
+            <p className="text-sm text-text-muted">
+              Rumah, keluarga, dan warga yang masih tinggal di blok ini ikut pindah ke RT baru.
+              Tagihan, pembayaran, dan laporan yang sudah ada tetap tercatat di RT lama. Ketua RT
+              tidak berganti otomatis; atur di Manajemen Peran bila perlu.
+            </p>
+            <FormField label="RT baru" required>
+              <Select value={moveRtId} onValueChange={setMoveRtId}>
+                <SelectTrigger aria-label="RT baru">
+                  <SelectValue placeholder="Pilih RT" />
+                </SelectTrigger>
+                <SelectContent>
+                  {rts
+                    .filter((rt) => rt.is_active && rt.id !== moveTarget?.rt_id)
+                    .map((rt) => (
+                      <SelectItem key={rt.id} value={rt.id}>
+                        {rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <Button type="submit" className="w-full" disabled={!moveRtId} loading={moving}>
+              Pindahkan
             </Button>
           </form>
         </DialogContent>
