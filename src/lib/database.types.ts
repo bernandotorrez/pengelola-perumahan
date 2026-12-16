@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "announcement_reads": {
+            "ai_check_settings": {
+                  Row: {
+                    "enabled": boolean,"estate_id": string,"key_hint": string | null,"model": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"estate_id": string,"key_hint"?: string | null,"model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "enabled"?: boolean,"estate_id"?: string,"key_hint"?: string | null,"model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_check_settings_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: true
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcement_reads": {
                   Row: {
                     "announcement_id": string,"estate_id": string,"read_at": string,"user_id": string
                   }
@@ -155,19 +175,77 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"billing_rates": {
+                },"bill_items": {
                   Row: {
-                    "amount": number,"bill_type": Database["public"]['Enums']["bill_type"],"created_at": string,"created_by": string | null,"effective_from": string,"estate_id": string,"id": string,"note": string | null
+                    "amount": number,"bill_id": string,"component_id": string,"created_at": string,"estate_id": string,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from": string,"estate_id": string,"id"?: string,"note"?: string | null
+                    "amount": number,"bill_id": string,"component_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"name": string
                   }
                   Update: {
-                    "amount"?: number,"bill_type"?: Database["public"]['Enums']["bill_type"],"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null
+                    "amount"?: number,"bill_id"?: string,"component_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "bill_items_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_items_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_items_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_components": {
+                  Row: {
+                    "code": string,"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"estate_id": string,"id"?: string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_components_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_rates": {
+                  Row: {
+                    "amount": number,"bill_type": Database["public"]['Enums']["bill_type"],"component_id": string,"created_at": string,"created_by": string | null,"effective_from": string,"estate_id": string,"id": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"bill_type"?: Database["public"]['Enums']["bill_type"],"component_id": string,"created_at"?: string,"created_by"?: string | null,"effective_from": string,"estate_id": string,"id"?: string,"note"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"bill_type"?: Database["public"]['Enums']["bill_type"],"component_id"?: string,"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"estate_id"?: string,"id"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_rates_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "billing_rates_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: false
@@ -1277,6 +1355,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_proof_checks": {
+                  Row: {
+                    "attempts": number,"checked_at": string | null,"created_at": string,"estate_id": string,"id": string,"locked_at": string | null,"model": string | null,"next_attempt_at": string,"payment_id": string,"reason": string | null,"result": Json | null,"status": string,"usage": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"checked_at"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"locked_at"?: string | null,"model"?: string | null,"next_attempt_at"?: string,"payment_id": string,"reason"?: string | null,"result"?: Json | null,"status"?: string,"usage"?: Json | null
+                  }
+                  Update: {
+                    "attempts"?: number,"checked_at"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"locked_at"?: string | null,"model"?: string | null,"next_attempt_at"?: string,"payment_id"?: string,"reason"?: string | null,"result"?: Json | null,"status"?: string,"usage"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_proof_checks_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_proof_checks_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"cash_account_id": string | null,"created_at": string,"estate_id": string,"gateway_provider": string | null,"gateway_ref": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"proof_paths": (string)[],"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rt_id": string,"sender_bank": string | null,"status": Database["public"]['Enums']["payment_status"],"submitted_by": string | null,"transfer_date": string | null,"unique_code": number | null,"unit_id": string,"updated_at": string
@@ -1897,6 +2001,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"unit_component_exemptions": {
+                  Row: {
+                    "component_id": string,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"reason": string,"revoked_at": string | null,"revoked_by": string | null,"unit_id": string,"valid_from": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "component_id": string,"created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"reason": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"unit_id": string,"valid_from": string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "component_id"?: string,"created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"reason"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"unit_id"?: string,"valid_from"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "unit_component_exemptions_component_id_fkey"
+      columns: ["component_id"]
+isOneToOne: false
+      referencedRelation: "billing_components"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_component_exemptions_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "unit_component_exemptions_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"unit_credits": {
                   Row: {
                     "amount": number,"applied_payment_id": string | null,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"note": string | null,"source_payment_id": string | null,"unit_id": string
@@ -2315,6 +2451,9 @@ isOneToOne: false
 "add_report_comment":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_report_id": string }; Returns: string
                            },
+"add_unit_component_exemption":
+{ Args: { "p_component_ids": (string)[],"p_reason": string,"p_unit_id": string,"p_valid_from": string,"p_valid_until": string }; Returns: (string)[]
+                           },
 "anonymize_user_account":
 { Args: { "p_user_id": string }; Returns: Json
                            },
@@ -2383,6 +2522,11 @@ isOneToOne: false
 "cast_vote":
 { Args: { "p_client_request_id"?: string,"p_option_ids": (string)[],"p_poll_id": string }; Returns: boolean
                            },
+"claim_proof_checks":
+{ Args: { "p_limit"?: number }; Returns: {
+              "amount": number,"api_key": string,"attempts": number,"check_id": string,"estate_id": string,"model": string,"payment_id": string,"proof_path": string
+            }[]
+                           },
 "close_finance_period":
 { Args: { "p_document_id"?: string,"p_period": string }; Returns: string
                            },
@@ -2391,6 +2535,9 @@ isOneToOne: false
                            },
 "complete_action_item":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"complete_proof_check":
+{ Args: { "p_id": string,"p_reason": string,"p_result": Json,"p_retry_in_minutes"?: number,"p_status": string,"p_usage": Json }; Returns: undefined
                            },
 "convert_report_to_ticket":
 { Args: { "p_facility_id"?: string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_report_id": string }; Returns: string
@@ -2492,6 +2639,9 @@ isOneToOne: false
 "get_admin_dashboard_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_ai_check_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_announcement_read_stats":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -2511,6 +2661,9 @@ isOneToOne: false
                            },
 "get_compliance_dashboard":
 { Args: { "p_block_id"?: string,"p_period": string,"p_rt_id"?: string }; Returns: Json
+                           },
+"get_component_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "get_display_names":
 { Args: { "p_user_ids": (string)[] }; Returns: {
@@ -2850,6 +3003,9 @@ isOneToOne: false
 "request_asset_loan":
 { Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
                            },
+"request_proof_recheck":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
 "request_shift_swap":
 { Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
                            },
@@ -2883,6 +3039,9 @@ isOneToOne: false
 "revoke_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_rt_id"?: string,"p_user_id": string }; Returns: undefined
                            },
+"revoke_unit_component_exemption":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "rsvp_event":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
                            },
@@ -2914,8 +3073,11 @@ isOneToOne: false
 "send_payment_reminders":
 { Args: { "p_unit_ids": (string)[] }; Returns: number
                            },
-"set_billing_rate":
-{ Args: { "p_amount": number,"p_effective_from": string,"p_note"?: string }; Returns: string
+"set_ai_check_settings":
+{ Args: { "p_api_key"?: string,"p_enabled": boolean,"p_model": string }; Returns: undefined
+                           },
+"set_billing_rates":
+{ Args: { "p_effective_from": string,"p_items": Json,"p_note"?: string }; Returns: number
                            },
 "set_business_owner_status":
 { Args: { "p_business_id": string,"p_status": Database["public"]['Enums']["business_status"] }; Returns: undefined
@@ -2985,6 +3147,9 @@ isOneToOne: false
                            },
 "update_unit_billing_party":
 { Args: { "p_billing_party": Database["public"]['Enums']["billing_party"],"p_unit_id": string }; Returns: undefined
+                           },
+"upsert_billing_component":
+{ Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string,"p_sort_order"?: number }; Returns: string
                            },
 "upsert_resident":
 { Args: { "p_household_id": string,"p_resident": Json }; Returns: string

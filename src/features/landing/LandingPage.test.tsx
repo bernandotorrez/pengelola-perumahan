@@ -38,6 +38,13 @@ describe('LandingPage', () => {
     expect(screen.queryByRole('tabpanel', { name: /Tombol darurat/ })).not.toBeInTheDocument();
   });
 
+  it('highlights that every transfer proof is checked by AI in the background', async () => {
+    await renderLanding();
+    expect(screen.getByRole('heading', { name: 'Bukti transfer dicek AI' })).toBeInTheDocument();
+    expect(screen.getByText(/Bila diaktifkan pengurus/)).toBeInTheDocument();
+    expect(screen.getByText(/Bendahara tetap menyetujui/)).toBeInTheDocument();
+  });
+
   it('shows the content of the chosen role', async () => {
     await renderLanding();
     const user = userEvent.setup();

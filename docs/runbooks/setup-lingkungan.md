@@ -144,3 +144,17 @@ select started_at, job_name, estate_id, error from public.job_runs
 where status = 'failed' and estate_id is not null order by started_at desc limit 50;
 ```
 Jalankan sebagai pemilik database (SQL editor). Baris ber-`estate_id` hanya terlihat oleh Admin Sistem perumahan itu sendiri lewat API. Tagihan bulanan yang gagal untuk satu perumahan tidak dicoba ulang otomatis: setelah penyebabnya diperbaiki, panggil `generate_monthly_bills(estate_id, 'YYYY-MM-01')` (idempoten).
+
+## Pengecekan bukti transfer oleh AI (D46)
+
+Tidak ada rahasia global baru: fungsi `verify-payment-proofs` memakai `INTERNAL_FUNCTION_SECRET` dan rahasia Vault
+`supabase_project_url` / `internal_function_secret` yang sama dengan pengiriman push. Setelah `supabase functions deploy
+verify-payment-proofs`, Super Admin tiap perumahan mengisi kunci `ai.sumopod.com` dan menyalakan fitur dari
+**Pengaturan → Pengecekan AI** (kunci disimpan di Vault per perumahan, tidak pernah di repo).
+
+- Fitur mati bawaan; tanpa kunci atau dengan fitur mati, pembayaran tidak masuk antrean AI dan dicek manual seperti biasa.
+- Masalah konfigurasi tampil di tabel `job_runs`: `proof_check_dispatch` (Vault kosong), `proof_check_ai_key` (kunci ditolak),
+  `proof_check_worker` (klaim atau simpan hasil gagal), `proof_check_enqueue` (trigger antrean).
+- Uji lokal ujung ke ujung tidak mungkin dengan Supabase lokal: tautan bukti bertanda tangan memakai alamat internal
+  (`SUPABASE_URL` lokal) yang tidak dapat dijangkau `ai.sumopod.com`. Cukup uji di proyek yang dapat diakses publik.
+

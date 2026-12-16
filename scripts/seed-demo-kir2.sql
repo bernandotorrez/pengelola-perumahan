@@ -167,7 +167,7 @@ begin
   where estate_id = v_estate and default_payment_cash_account_id is null;
   insert into public.billing_rates (estate_id, bill_type, amount, effective_from, note, created_by)
   values (v_estate, 'ipl', 150000, v_month - interval '4 months', 'Tarif IPL dasar (demo)', v_bend)
-  on conflict (estate_id, bill_type, effective_from) do nothing;
+  on conflict do nothing;
 
   -- Households: 24 verified (A-1..A-2, A-4..A-10, B-1..B-10, C-12, D-1..D-4), 1 pending (A-3)
   v_n := 0;

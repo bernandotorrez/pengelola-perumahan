@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,10 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toAppError } from '@/lib/errors';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { hasAnyRole } from '@/lib/permissions';
+import { useAuth } from '@/features/auth/useAuth';
+import { AiCheckBadge } from './AiCheckBadge';
+import { proofCheckPollMs, requestProofRecheck } from './aiProofApi';
 import {
   approvePayment,
   createPaymentProofSignedUrl,
@@ -55,14 +60,23 @@ const REJECT_PRESETS = [
 export function PaymentVerificationQueuePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { claims } = useAuth();
+  // Re-checks and bulk approval are treasurer actions on the server too.
+  const isTreasurer = hasAnyRole(claims, ['bendahara', 'super_admin']);
 
   const queueQuery = useQuery({
     queryKey: ['billing', 'pending-queue'],
     queryFn: listPendingPaymentsQueue,
+    refetchInterval: (query) => proofCheckPollMs(query.state.data),
   });
 
   const workspaceRef = useRef<HTMLElement | null>(null);
   const [rtFilter, setRtFilter] = useState('all');
+  const [aiFilter, setAiFilter] = useState('all');
+  const [bulkSelected, setBulkSelected] = useState<string[]>([]);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
+  const [rechecking, setRechecking] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIdDraft, setSelectedIdDraft] = useState<string | null>(null);
   const [allocMapDraft, setAllocMapDraft] = useState<Record<string, string[]>>({});
@@ -81,6 +95,11 @@ export function PaymentVerificationQueuePage() {
     const q = searchQuery.trim().toLowerCase();
     return (queueQuery.data ?? []).filter((item) => {
       if (rtFilter !== 'all' && String(item.rt_number) !== rtFilter) return false;
+      const aiStatus = item.ai_check?.status ?? null;
+      if (aiFilter === 'valid' && aiStatus !== 'valid') return false;
+      if (aiFilter === 'review' && aiStatus !== 'review') return false;
+      if (aiFilter === 'open' && aiStatus === 'valid') return false;
+      if (aiFilter === 'open' && aiStatus === 'review') return false;
       if (
         q &&
         !item.unit_label.toLowerCase().includes(q) &&
@@ -90,7 +109,14 @@ export function PaymentVerificationQueuePage() {
       }
       return true;
     });
-  }, [queueQuery.data, rtFilter, searchQuery]);
+  }, [queueQuery.data, rtFilter, aiFilter, searchQuery]);
+
+  // Only payments the AI marked valid can be picked, and only while they are still on screen.
+  const validIds = useMemo(
+    () => new Set(filteredQueue.filter((i) => i.ai_check?.status === 'valid').map((i) => i.id)),
+    [filteredQueue],
+  );
+  const pickedIds = bulkSelected.filter((id) => validIds.has(id));
 
   const activeItem =
     filteredQueue.find((item) => item.id === selectedIdDraft) ?? filteredQueue[0] ?? null;
@@ -142,6 +168,59 @@ export function PaymentVerificationQueuePage() {
       setProcessing(false);
     }
   }, [activeItem, queryClient, selectedBillIds, t]);
+
+  async function handleRecheck() {
+    if (!activeItem) return;
+    setRechecking(true);
+    try {
+      await requestProofRecheck(activeItem.id);
+      toast.success(t('aiCheck.queue.recheckScheduled'));
+      await queryClient.invalidateQueries({ queryKey: ['billing', 'pending-queue'] });
+    } catch (err: unknown) {
+      const key = toAppError(err).messageKey;
+      toast.error(
+        key === 'common.invalid_input' ? t('aiCheck.queue.recheckBlocked') : t(key, t('errors.unknown')),
+      );
+    } finally {
+      setRechecking(false);
+    }
+  }
+
+  async function handleBulkApprove() {
+    setBulkProcessing(true);
+    // Statuses may have changed since the boxes were ticked: act only on what is still valid on the server.
+    const fresh = (await queueQuery.refetch()).data ?? [];
+    const stillValid = new Map(fresh.filter((i) => i.ai_check?.status === 'valid').map((i) => [i.id, i]));
+    const targets = pickedIds.filter((id) => stillValid.has(id));
+    const skipped = pickedIds.length - targets.length;
+    let approved = 0;
+    let failed = 0;
+    let firstFailure: string | null = null;
+    for (const id of targets) {
+      const item = stillValid.get(id);
+      // Keep a bill selection changed in the detail panel, like the single approval does.
+      const custom = allocMapDraft[id];
+      const hasCustom = custom !== undefined && item !== undefined && custom.length !== item.allocations.length;
+      try {
+        await approvePayment(id, hasCustom ? custom.map((bill_id) => ({ bill_id })) : null);
+        approved += 1;
+      } catch (err: unknown) {
+        failed += 1;
+        firstFailure ??= t(toAppError(err).messageKey, t('errors.unknown'));
+      }
+    }
+    setBulkSelected([]);
+    setBulkOpen(false);
+    setBulkProcessing(false);
+    const summary =
+      t('aiCheck.queue.bulkSummary', { approved, failed }) +
+      (skipped > 0 ? `, ${t('aiCheck.queue.bulkSkipped', { count: skipped })}` : '') +
+      (firstFailure ? `. ${firstFailure}` : '');
+    if (failed > 0) toast.error(summary);
+    else toast.success(summary);
+    await queryClient.invalidateQueries({ queryKey: ['billing'] });
+    await queryClient.invalidateQueries({ queryKey: ['finance'] });
+  }
 
   async function handleReject(e: React.FormEvent) {
     e.preventDefault();
@@ -228,7 +307,7 @@ export function PaymentVerificationQueuePage() {
         subtitle="Periksa bukti transfer warga sebelum menerbitkan kuitansi dan mencatat kas."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Input
           aria-label="Cari rumah atau nama warga"
           placeholder="Cari rumah (C-12) atau pengirim..."
@@ -248,7 +327,30 @@ export function PaymentVerificationQueuePage() {
             ))}
           </SelectContent>
         </Select>
+        <Select value={aiFilter} onValueChange={setAiFilter}>
+          <SelectTrigger aria-label={t('aiCheck.queue.filterLabel')}>
+            <SelectValue placeholder={t('aiCheck.queue.filterAll')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('aiCheck.queue.filterAll')}</SelectItem>
+            <SelectItem value="valid">{t('aiCheck.queue.filterValid')}</SelectItem>
+            <SelectItem value="review">{t('aiCheck.queue.filterReview')}</SelectItem>
+            <SelectItem value="open">{t('aiCheck.queue.filterOpen')}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
+
+      {pickedIds.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-divider bg-surface-subtle p-3">
+          <p className="text-sm text-text-muted">
+            {t('aiCheck.queue.picked', { count: pickedIds.length })}
+          </p>
+          <Button type="button" size="sm" onClick={() => setBulkOpen(true)}>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>{t('aiCheck.queue.bulkButton', { count: pickedIds.length })}</span>
+          </Button>
+        </div>
+      ) : null}
 
       {queueQuery.isLoading ? (
         <Skeleton className="h-72 w-full" />
@@ -268,29 +370,47 @@ export function PaymentVerificationQueuePage() {
             {filteredQueue.map((item) => {
               const isSelected = activeItem?.id === item.id;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedIdDraft(item.id)}
-                  className={`w-full rounded-[12px] border p-3.5 text-left transition-colors ${
-                    isSelected
-                      ? 'border-action bg-action-soft'
-                      : 'border-divider bg-surface hover:bg-surface-subtle'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-text">
-                      {item.unit_label} · {item.payer_name}
-                    </span>
-                    <span className="num text-sm font-bold text-text">
-                      <Money amount={item.amount} />
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-text-muted">
-                    RT {String(item.rt_number).padStart(2, '0')} ·{' '}
-                    {formatDateTime(item.created_at)}
-                  </p>
-                </button>
+                <div key={item.id} className="flex items-start gap-2">
+                  {isTreasurer && item.ai_check?.status === 'valid' ? (
+                    <Checkbox
+                      className="mt-3.5"
+                      aria-label={t('aiCheck.queue.pick', { unit: item.unit_label })}
+                      checked={pickedIds.includes(item.id)}
+                      onCheckedChange={(next) =>
+                        setBulkSelected((prev) =>
+                          next ? [...prev.filter((id) => id !== item.id), item.id] : prev.filter((id) => id !== item.id),
+                        )
+                      }
+                    />
+                  ) : (
+                    <span className="w-6 shrink-0" aria-hidden="true" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIdDraft(item.id)}
+                    className={`min-w-0 flex-1 rounded-[12px] border p-3.5 text-left transition-colors ${
+                      isSelected
+                        ? 'border-action bg-action-soft'
+                        : 'border-divider bg-surface hover:bg-surface-subtle'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-text">
+                        {item.unit_label} · {item.payer_name}
+                      </span>
+                      <span className="num text-sm font-bold text-text">
+                        <Money amount={item.amount} />
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-text-muted">
+                      RT {String(item.rt_number).padStart(2, '0')} ·{' '}
+                      {formatDateTime(item.created_at)}
+                    </p>
+                    <div className="mt-2">
+                      <AiCheckBadge check={item.ai_check} />
+                    </div>
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -318,6 +438,63 @@ export function PaymentVerificationQueuePage() {
                       {activeItem.sender_bank ? ` · ${activeItem.sender_bank}` : ''}
                     </strong>
                   </div>
+                </div>
+
+                <div className="space-y-2 rounded-xl border border-divider p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium">{t('aiCheck.queue.panelTitle')}</span>
+                    <div className="flex items-center gap-2">
+                      <AiCheckBadge check={activeItem.ai_check} />
+                      {isTreasurer ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          loading={rechecking}
+                          disabled={
+                            activeItem.ai_check?.status === 'queued' ||
+                            activeItem.ai_check?.status === 'running'
+                          }
+                          onClick={() => void handleRecheck()}
+                        >
+                          {t('aiCheck.queue.recheck')}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {activeItem.ai_check?.reason ? (
+                    <p className="text-sm text-text">{activeItem.ai_check.reason}</p>
+                  ) : null}
+                  {activeItem.proof_paths.length > 1 ? (
+                    <p className="text-xs text-text-muted">{t('aiCheck.queue.firstOnly')}</p>
+                  ) : null}
+                  {activeItem.ai_check?.result ? (
+                    <dl className="grid gap-1 text-sm sm:grid-cols-2">
+                      {(
+                        [
+                          ['amount', activeItem.ai_check.result.amount],
+                          ['from', activeItem.ai_check.result.from],
+                          ['platform', activeItem.ai_check.result.platform],
+                          ['date', activeItem.ai_check.result.transaction_date_ymd],
+                          ['to', activeItem.ai_check.result.to],
+                          ['note', activeItem.ai_check.result.transfer_note],
+                        ] as const
+                      )
+                        .filter(([, value]) => value !== null && value !== undefined && value !== '')
+                        .map(([key, value]) => (
+                          <div key={key}>
+                            <dt className="inline text-text-muted">{t(`aiCheck.queue.read.${key}`)}: </dt>
+                            <dd className="inline font-medium text-text">
+                              {key === 'amount' && typeof value === 'number' ? (
+                                <Money amount={value} />
+                              ) : (
+                                String(value)
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                    </dl>
+                  ) : null}
                 </div>
 
                 <div className="space-y-2 rounded-xl border border-divider p-3">
@@ -443,6 +620,19 @@ export function PaymentVerificationQueuePage() {
           ) : null}
         </section>
       )}
+
+      <ConfirmDialog
+        open={bulkOpen}
+        onOpenChange={(open) => {
+          // Closing mid-run would hide a run that keeps going.
+          if (!bulkProcessing) setBulkOpen(open);
+        }}
+        title={t('aiCheck.queue.bulkTitle', { count: pickedIds.length })}
+        description={t('aiCheck.queue.bulkBody')}
+        confirmLabel={t('aiCheck.queue.bulkConfirm')}
+        loading={bulkProcessing}
+        onConfirm={() => void handleBulkApprove()}
+      />
 
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent>

@@ -47,6 +47,8 @@ import {
   type AdminBillItem,
   type BillStatus,
 } from './api';
+import { BillBreakdown } from './BillBreakdown';
+import { useBillItems } from './useBillItems';
 
 export function AdminBillsPage() {
   const { t } = useTranslation();
@@ -85,6 +87,8 @@ export function AdminBillsPage() {
   } | null>(null);
   const [reasonText, setReasonText] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const billItems = useBillItems((billsQuery.data ?? []).map((b) => b.id));
 
   const filtered = useMemo(() => {
     const q = unitSearch.trim().toLowerCase();
@@ -182,6 +186,14 @@ export function AdminBillsPage() {
                 <span>Tarif & Terbitkan</span>
               </Link>
             </Button>
+            {hasAnyRole(claims, ['bendahara', 'ketua_rw', 'super_admin']) ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/admin/tagihan/komponen">
+                  <Receipt className="h-4 w-4" aria-hidden="true" />
+                  <span>Laporan Komponen</span>
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild size="sm">
               <Link to="/admin/tagihan/verifikasi">
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
@@ -271,7 +283,10 @@ export function AdminBillsPage() {
                       {b.unit_label}
                     </td>
                     <td data-label="RT">RT {String(b.rt_number).padStart(2, '0')}</td>
-                    <td data-label="Keterangan">{b.description || b.bill_type.toUpperCase()}</td>
+                    <td data-label="Keterangan">
+                      {b.description || b.bill_type.toUpperCase()}
+                      <BillBreakdown items={billItems.get(b.id) ?? []} />
+                    </td>
                     <td data-label="Jatuh Tempo">{formatDate(b.due_date)}</td>
                     <td data-label="Nominal" className="num font-semibold">
                       <Money amount={b.amount} />

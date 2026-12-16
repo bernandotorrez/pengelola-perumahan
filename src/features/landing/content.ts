@@ -37,6 +37,7 @@ export const MORE_FEATURES = [
   { key: 'announcements', icon: Megaphone },
   { key: 'shifts', icon: Clock },
   { key: 'documents', icon: FolderOpen },
+  { key: 'aiproof', icon: ShieldCheck },
   { key: 'assets', icon: Store },
 ] as const satisfies readonly { key: string; icon: IconComponent }[];
 

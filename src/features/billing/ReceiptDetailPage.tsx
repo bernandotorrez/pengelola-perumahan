@@ -23,6 +23,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
+import { BillBreakdown } from './BillBreakdown';
 import { getReceiptById, voidReceipt, type ReceiptSnapshotData } from './api';
 
 export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
@@ -187,11 +188,14 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
 
           <div className="border-t border-divider pt-3 space-y-2 text-sm">
             {(snapshot.items ?? []).map((item) => (
-              <div key={item.bill_id} className="flex justify-between">
-                <span>{item.label}</span>
-                <span className="num font-medium">
-                  <Money amount={item.amount} />
-                </span>
+              <div key={item.bill_id}>
+                <div className="flex justify-between">
+                  <span>{item.label}</span>
+                  <span className="num font-medium">
+                    <Money amount={item.amount} />
+                  </span>
+                </div>
+                <BillBreakdown items={item.components ?? []} />
               </div>
             ))}
             <div className="flex justify-between border-t border-divider pt-2 text-base font-bold">

@@ -606,16 +606,83 @@ create table public.cash_categories (
 );
 create unique index cash_categories_code_uidx on public.cash_categories (estate_id, code) where code is not null;
 
+create table public.billing_components (       -- D45
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  code text not null,                          -- 'ipl' = komponen bawaan "IPL (belum dirinci)"; lainnya 'k' + 8 hex
+  name text not null check (char_length(btrim(name)) between 2 and 60),
+  sort_order smallint not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (estate_id, code)
+);
+create unique index billing_components_estate_name_uidx on public.billing_components (estate_id, lower(name));
+-- Trigger: estates (after insert) membuat komponen 'ipl'; maksimal 12 komponen dijaga RPC.
+
 create table public.billing_rates (
   id uuid primary key default gen_random_uuid(),
   estate_id uuid not null references public.estates(id),
   bill_type public.bill_type not null default 'ipl' check (bill_type = 'ipl'),
+  component_id uuid not null references public.billing_components(id),   -- trigger mengisi komponen 'ipl' bila kosong
   amount bigint not null check (amount > 0),
   effective_from date not null check (extract(day from effective_from) = 1),
   note text,
   created_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),
-  unique (estate_id, bill_type, effective_from)
+  unique (estate_id, component_id, effective_from)
+);
+
+create table public.bill_items (                -- D45: rincian komponen satu tagihan IPL (salinan saat terbit)
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  bill_id uuid not null references public.bills(id),
+  component_id uuid not null references public.billing_components(id),
+  name text not null,
+  amount bigint not null check (amount > 0),
+  created_at timestamptz not null default now(),
+  unique (bill_id, component_id)               -- jumlah item = bills.amount; tagihan lama tidak punya item
+);
+
+create table public.unit_component_exemptions ( -- D45: rumah dibebaskan dari komponen tertentu
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  unit_id uuid not null references public.units(id),
+  component_id uuid not null references public.billing_components(id),
+  valid_from date not null check (extract(day from valid_from) = 1),
+  valid_until date check (valid_until is null or extract(day from valid_until) = 1),   -- inklusif; null = tanpa batas
+  reason text not null check (char_length(btrim(reason)) >= 5),
+  created_by uuid references auth.users(id) default auth.uid(),
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  revoked_by uuid references auth.users(id),
+  check (valid_until is null or valid_until >= valid_from)
+);
+-- Komponen berlaku bagi rumah U pada periode P: aktif, punya tarif ber-effective_from <= P, dan tidak ada pengecualian
+-- (revoked_at null, valid_from <= P, valid_until null atau >= P). Fungsi: private.unit_bill_components().
+
+create table public.ai_check_settings (        -- D46: satu baris per perumahan; kunci API ada di Vault, bukan di sini
+  estate_id uuid primary key references public.estates(id),
+  enabled boolean not null default false,
+  model text not null default 'gemini/gemini-3.1-flash-lite' check (char_length(model) between 1 and 100),
+  key_hint text,                                -- 4 karakter terakhir kunci
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+
+create table public.payment_proof_checks (      -- D46: antrean + hasil pengecekan AI, satu baris per pembayaran
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  payment_id uuid not null unique references public.payments(id),
+  status text not null default 'queued' check (status in ('queued','running','valid','review','failed','skipped')),
+  attempts smallint not null default 0,         -- naik saat diklaim; maksimal 3
+  next_attempt_at timestamptz not null default now(),
+  locked_at timestamptz,                        -- 'running' lebih dari 5 menit dianggap macet dan diklaim ulang
+  reason text,
+  result jsonb,                                 -- bacaan AI yang sudah divalidasi (nominal, bank, tanggal, penerima, catatan)
+  model text,
+  usage jsonb,                                  -- token
+  checked_at timestamptz,
+  created_at timestamptz not null default now()
 );
 
 create table public.levies (                 -- iuran insidental
@@ -1758,13 +1825,14 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 | `bills_fill` | bills | `private.fill_location_from_unit()` | isi `rt_id`, `block_id` |
 | `payments_fill`, `panic_fill`, `visitor_logs_fill`, `reports_fill` | | `private.fill_location_from_unit()` | isi `rt_id` (dan `block_id` bila ada kolomnya) |
 | `identity_active_sync` | residents (after update of is_active), households (after update of status) | `private.sync_identity_active()` | sinkron `is_active` di `private.resident_identities` / `household_identities` |
-| `prevent_delete` | bills, payments, payment_allocations, receipts, cash_transactions, finance_periods, unit_credits, audit_logs, sensitive_access_logs, panic_events, panic_event_logs, poll_voters, poll_ballots | `private.prevent_delete()` | `raise exception 'delete_not_allowed'` |
+| `prevent_delete` | bills, bill_items, unit_component_exemptions, payments, payment_allocations, receipts, cash_transactions, finance_periods, unit_credits, audit_logs, sensitive_access_logs, panic_events, panic_event_logs, poll_voters, poll_ballots | `private.prevent_delete()` | `raise exception 'delete_not_allowed'` |
 | `receipts_immutable` | receipts (before update) | `private.receipts_immutable()` | hanya `voided_at`, `void_reason` yang boleh berubah |
 | `closed_period_guard` | cash_transactions (before insert/update) | `private.closed_period_guard()` | tolak jika `date_trunc('month', trx_date)` ada di `finance_periods` |
-| `audit` | households, residents, user_roles, bills, payments, receipts, cash_transactions, cash_accounts, billing_rates, estate_settings, polls | `private.audit_row()` | tulis `audit_logs` |
+| `audit` | households, residents, user_roles, bills, payments, receipts, cash_transactions, cash_accounts, billing_rates, billing_components, bill_items, unit_component_exemptions, estate_settings, polls | `private.audit_row()` | tulis `audit_logs` |
 | `pin_limit` | announcements (after update of is_pinned) | `private.announcement_pin_limit()` | lepas sematan tertua bila > 3 |
 | `role_change_bump` | user_roles (after insert/update) | `private.bump_claims_version()` | `profiles.claims_version += 1` + notifikasi "Peran Anda berubah, muat ulang" |
 | `panic_dispatch` | panic_events (after insert) | `private.enqueue_panic_dispatch()` | `net.http_post` ke Edge Function `panic-dispatch` (stage initial) |
+| `enqueue_proof_check` | payments (after insert, method `transfer`, status `pending`) | `private.enqueue_proof_check()` | bila `ai_check_settings.enabled` dan kunci Vault ada: baris `payment_proof_checks` `queued` (PDF: `skipped`); galat hanya dicatat, tidak menggagalkan pembayaran |
 | `notify_push` | notifications (after insert, when `push_requested`) | `private.enqueue_push()` | `net.http_post` ke `send-push` (batched per 100 via cron sebagai cadangan) |
 
 ## 21. Data Seed Wajib (production)

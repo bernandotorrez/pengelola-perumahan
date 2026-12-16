@@ -131,9 +131,17 @@ function ReceiptPdfDocument({
 
         <View style={styles.table}>
           {snapshot.items.map((item) => (
-            <View key={item.bill_id} style={styles.tableRow}>
-              <Text>{item.label}</Text>
-              <Text>{formatRupiah(item.amount)}</Text>
+            <View key={item.bill_id}>
+              <View style={styles.tableRow}>
+                <Text>{item.label}</Text>
+                <Text>{formatRupiah(item.amount)}</Text>
+              </View>
+              {(item.components ?? []).map((component) => (
+                <View key={component.name} style={styles.tableRow}>
+                  <Text style={styles.note}>  {component.name}</Text>
+                  <Text style={styles.note}>{formatRupiah(component.amount)}</Text>
+                </View>
+              ))}
             </View>
           ))}
           <View style={styles.totalRow}>

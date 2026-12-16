@@ -236,7 +236,7 @@ begin
 
   insert into public.billing_rates (estate_id, bill_type, amount, effective_from, note, created_by)
   values (v_estate_id, 'ipl', 150000, '2026-01-01', 'Tarif IPL Dasar KIR 2', v_u_bend)
-  on conflict (estate_id, bill_type, effective_from) do nothing;
+  on conflict do nothing;
 
   insert into public.document_folders (estate_id, name, system_code, default_access, sort_order) values
     (v_estate_id, 'Laporan Keuangan', 'finance_reports', 'residents', 1),

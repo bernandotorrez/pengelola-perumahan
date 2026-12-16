@@ -297,8 +297,8 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - Sebagai bendahara, saya memverifikasi bukti dengan cepat dan mencatat pembayaran tunai.
 
 **BR**
-- BR12.1 Tarif IPL berlaku per rumah sama rata (`billing_rates`, punya `effective_from`). Mengubah tarif tidak mengubah tagihan yang sudah terbit.
-- BR12.2 **Generate tagihan otomatis** tanggal 1 pukul 00:05 WIB (pg_cron) untuk setiap rumah dengan `units.is_billable = true`. Jatuh tempo default tanggal 10 (pengaturan). Idempoten (unique `unit_id, bill_type, period`). Rumah `kosong`/`belum_serah_terima` tetap ditagih kecuali `is_billable=false` diset bendahara (keputusan per rumah).
+- BR12.1 Tarif IPL tersusun dari **komponen** (1–12, nama bebas, mis. Iuran Kas, Iuran Security, Iuran Sampah) yang diatur Bendahara; tiap komponen punya tarif sama rata untuk semua rumah dengan `effective_from` sendiri (`billing_components`, `billing_rates`). Mengubah tarif atau nama tidak mengubah tagihan yang sudah terbit. Lihat D45.
+- BR12.2 **Generate tagihan otomatis** (nominal = jumlah komponen yang berlaku bagi rumah itu pada periode, setelah dikurangi pengecualian aktif; rumah tanpa komponen tersisa tidak ditagih) tanggal 1 pukul 00:05 WIB (pg_cron) untuk setiap rumah dengan `units.is_billable = true`. Jatuh tempo default tanggal 10 (pengaturan). Idempoten (unique `unit_id, bill_type, period`). Rumah `kosong`/`belum_serah_terima` tetap ditagih kecuali `is_billable=false` diset bendahara (keputusan per rumah).
 - BR12.3 Bendahara bisa membuat tagihan **di muka** (warga bayar 12 bulan sekaligus): sistem menerbitkan tagihan bulan-bulan mendatang untuk rumah tersebut saat warga memilihnya di layar bayar.
 - BR12.4 Alur bayar transfer:
   1. Warga memilih tagihan (default: semua yang belum lunas, terlama dulu; boleh tambah bulan ke depan s/d 12).
@@ -313,12 +313,17 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR12.8 Pengingat otomatis: H-3 jatuh tempo, hari jatuh tempo, dan setiap tanggal 20 untuk tunggakan (notifikasi in-app + push; WhatsApp Fase 5).
 - BR12.9 Bendahara bisa **membebaskan** tagihan (alasan wajib, mis. warga kurang mampu/duka): status menjadi `menunggu persetujuan pembebasan` (tidak bisa dibayar/dipilih) → ketua_rw menyetujui (`dibebaskan`) atau menolak (kembali `belum bayar`).
 - BR12.10 **Payment gateway (Fase 5, opsional)**: Midtrans atau Xendit (Snap/Invoice: VA, QRIS, e-wallet). Skema sudah menyiapkan `payments.method = 'gateway'`, `payment_gateway_events`. Webhook → Edge Function verifikasi signature → pembayaran `approved` otomatis tanpa bendahara. Biaya admin gateway ditanggung warga (ditampilkan sebelum bayar) — keputusan final di Fase 5.
+- BR12.11 **Pengecualian komponen per rumah**: Bendahara/Super Admin (MFA) memilih rumah, satu atau beberapa komponen, bulan mulai (bulan berjalan atau setelahnya), bulan akhir opsional, dan alasan (≥ 5 karakter, tanpa data identitas). Pengecualian dapat dicabut (tidak dihapus) dan hanya memengaruhi tagihan yang diterbitkan sesudahnya; tagihan bulan berjalan yang sudah terbit diperbaiki dengan batalkan lalu terbitkan ulang. Contoh: rumah belum dihuni dikecualikan dari Iuran Sampah (Rp150.000 menjadi Rp115.000).
+- BR12.12 **Laporan per komponen** (Bendahara, Super Admin, Ketua RW): per bulan dan komponen, jumlah ditagih, lunas, belum dibayar, dan dibebaskan; tagihan lama tanpa rincian ditampilkan sebagai "Tanpa rincian". Maksimal 24 bulan per tampilan.
+- BR12.13 **Pengecekan bukti transfer oleh AI (antrean, D46)**: bila Super Admin menyalakan fitur dan mengisi kunci API, bukti transfer baru dibaca AI di belakang layar (bukan saat warga mengirim). Hasil menjadi lencana di antrean verifikasi: Valid (AI), Perlu dicek (dengan alasan), Gagal dicek, Tidak dicek (PDF), atau Belum dicek. Putusan: bukti transfer asli, tidak dimanipulasi, nominal sama persis dengan yang diajukan. AI tidak menyetujui pembayaran; Bendahara tetap menyetujui dan dapat menyetujui sekaligus yang bertanda Valid (AI). Bendahara dapat meminta cek ulang.
 
 **AC**
 - AC12.1 Given tarif Rp150.000 dan 500 rumah billable, when cron berjalan 1 Jan, then 500 tagihan Januari dibuat; menjalankan ulang tidak membuat duplikat.
 - AC12.2 Given warga memilih Nov, Des, Jan dan unggah bukti, then ketiga tagihan `menunggu_verifikasi` dan tidak bisa dipilih lagi pada pembayaran lain.
 - AC12.3 Given pembayaran ditolak, then tagihan bisa dibayar ulang dan riwayat penolakan tetap tersimpan.
 - AC12.4 Kuitansi yang sudah terbit tidak berubah walau nama warga/tarif berubah kemudian.
+- AC12.6 Given fitur pengecekan AI aktif dan warga mengirim bukti Rp150.000 yang terbaca Rp150.000, then pembayaran tetap `menunggu verifikasi` dan antrean Bendahara menampilkan "Valid (AI)"; bukti yang terbaca Rp140.000 menampilkan "Perlu dicek" beserta alasannya; bila AI mati atau gagal, pembayaran tetap bisa dicek manual.
+- AC12.5 Given komponen Kas 20.000, Security 95.000, Sampah 35.000 dan satu rumah dikecualikan dari Sampah, when tagihan terbit, then rumah itu Rp115.000 (2 item) dan rumah lain Rp150.000 (3 item).
 
 ### F13 — Dasbor Kepatuhan Pembayaran (Fase 1)
 
