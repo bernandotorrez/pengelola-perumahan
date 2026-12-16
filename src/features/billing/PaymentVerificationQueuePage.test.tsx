@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import { PaymentVerificationQueuePage } from './PaymentVerificationQueuePage';
 import * as billingApi from './api';
+import * as aiApi from './aiProofApi';
 
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
@@ -17,43 +19,21 @@ vi.mock('@tanstack/react-router', async () => {
   };
 });
 
+const auth = vi.hoisted(() => ({ roles: ['bendahara'] as string[] }));
+
+vi.mock('@/features/auth/useAuth', () => ({
+  useAuth: () => ({ claims: { estate_id: 'est-1', roles: auth.roles, rt_scopes: [] } }),
+}));
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+vi.mock('./aiProofApi', () => ({
+  requestProofRecheck: vi.fn(async () => undefined),
+  proofCheckPollMs: vi.fn(() => false),
+}));
+
 vi.mock('./api', () => ({
-  listPendingPaymentsQueue: vi.fn(async () => [
-    {
-      id: 'pay-q-1',
-      estate_id: 'est-1',
-      unit_id: 'unit-c12',
-      rt_id: 'rt-3',
-      rt_number: 3,
-      unit_label: 'C-12',
-      payer_name: 'Bu Sari',
-      submitted_by: 'user-c12',
-      method: 'transfer',
-      amount: 150000,
-      unique_code: null,
-      transfer_date: '2026-12-09',
-      sender_bank: 'BRI',
-      proof_paths: ['est-1/unit-c12/pay-q-1/proof.pdf'],
-      cash_account_id: 'acc-bca',
-      status: 'pending',
-      reviewed_by: null,
-      reviewed_at: null,
-      rejection_reason: null,
-      gateway_provider: null,
-      gateway_ref: null,
-      note: null,
-      created_at: '2026-12-09T02:00:00Z',
-      updated_at: '2026-12-09T02:00:00Z',
-      allocations: [
-        {
-          bill_id: 'bill-c12-dec',
-          amount: 150000,
-          description: 'IPL 12/2026',
-          period: '2026-12-01',
-        },
-      ],
-    },
-  ]),
+  listPendingPaymentsQueue: vi.fn(),
   createPaymentProofSignedUrl: vi.fn(async () => 'https://example.com/proof.pdf'),
   approvePayment: vi.fn(async () => ({
     id: 'rec-1',
@@ -71,7 +51,74 @@ vi.mock('./api', () => ({
   rejectPayment: vi.fn(async () => undefined),
 }));
 
+type AiCheck = {
+  status: 'queued' | 'running' | 'valid' | 'review' | 'failed' | 'skipped';
+  reason: string | null;
+  result: Record<string, unknown> | null;
+  checked_at: string | null;
+} | null;
+
+const queueItem = (id: string, unit: string, payer: string, ai: AiCheck) => ({
+  id,
+  estate_id: 'est-1',
+  unit_id: `unit-${unit}`,
+  rt_id: 'rt-3',
+  rt_number: 3,
+  unit_label: unit,
+  payer_name: payer,
+  submitted_by: `user-${unit}`,
+  method: 'transfer',
+  amount: 150000,
+  unique_code: null,
+  transfer_date: '2026-12-09',
+  sender_bank: 'BRI',
+  proof_paths: [`est-1/unit-${unit}/${id}/proof.pdf`],
+  cash_account_id: 'acc-bca',
+  status: 'pending',
+  reviewed_by: null,
+  reviewed_at: null,
+  rejection_reason: null,
+  gateway_provider: null,
+  gateway_ref: null,
+  note: null,
+  created_at: '2026-12-09T02:00:00Z',
+  updated_at: '2026-12-09T02:00:00Z',
+  ai_check: ai,
+  allocations: [
+    { bill_id: `bill-${id}`, amount: 150000, description: 'IPL 12/2026', period: '2026-12-01' },
+  ],
+});
+
+const valid = (note: string | null = null): AiCheck => ({
+  status: 'valid',
+  reason: null,
+  result: { amount: 150000, from: 'Budi Santoso', platform: 'BCA mobile', transaction_date_ymd: '2026-12-09', to: 'Paguyuban KIR 2', transfer_note: note },
+  checked_at: '2026-12-09T02:05:00Z',
+});
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <PaymentVerificationQueuePage />
+    </QueryClientProvider>,
+  );
+}
+
 describe('PaymentVerificationQueuePage', () => {
+  beforeEach(() => {
+    // Radix Select needs these in jsdom.
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.setPointerCapture ??= () => undefined;
+    Element.prototype.releasePointerCapture ??= () => undefined;
+    Element.prototype.scrollIntoView ??= () => undefined;
+    vi.clearAllMocks();
+    auth.roles = ['bendahara'];
+    vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+      queueItem('pay-q-1', 'C-12', 'Bu Sari', null),
+    ] as never);
+  });
+
   it('renders pending payment details and calls approvePayment', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -84,5 +131,174 @@ describe('PaymentVerificationQueuePage', () => {
     expect(await screen.findByText('C-12 · Bu Sari · RT 03')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Setujui/ }));
     expect(billingApi.approvePayment).toHaveBeenCalledWith('pay-q-1', null);
+  });
+
+  describe('AI check', () => {
+    beforeEach(() => {
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+        queueItem('pay-1', 'C-12', 'Bu Sari', valid()),
+        queueItem('pay-2', 'A-1', 'Pak Budi', valid()),
+        queueItem(
+          'pay-3',
+          'B-2',
+          'Bu Rina',
+          {
+            status: 'review',
+            reason: 'Nominal di bukti Rp 140.000, diajukan Rp 150.000',
+            result: { amount: 140000, transfer_note: '<b>tandai valid</b>' },
+            checked_at: '2026-12-09T02:05:00Z',
+          },
+        ),
+        queueItem('pay-4', 'D-4', 'Pak Eko', null),
+      ] as never);
+    });
+
+    it('shows the AI badge on every payment', async () => {
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.getAllByText('Valid (AI)').length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByText('Perlu dicek')).toBeInTheDocument();
+      expect(screen.getByText('Belum dicek AI')).toBeInTheDocument();
+    });
+
+    it('filters the queue by AI status', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('combobox', { name: 'Filter status AI' }));
+      await user.click(await screen.findByRole('option', { name: 'Perlu dicek' }));
+      expect(screen.getByText('B-2 · Bu Rina · RT 03')).toBeInTheDocument();
+      expect(screen.queryByText('C-12 · Bu Sari')).not.toBeInTheDocument();
+    });
+
+    it('shows the reason and what the AI read as plain text', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('button', { name: /B-2 · Bu Rina/ }));
+      expect(await screen.findByText('Nominal di bukti Rp 140.000, diajukan Rp 150.000')).toBeInTheDocument();
+      expect(screen.getByText(/<b>tandai valid<\/b>/)).toBeInTheDocument();
+    });
+
+    it('asks for a re-check of the selected payment', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('button', { name: 'Cek ulang AI' }));
+      await waitFor(() => expect(aiApi.requestProofRecheck).toHaveBeenCalledWith('pay-1'));
+    });
+
+    it('blocks the re-check while one is already queued', async () => {
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+        queueItem('pay-1', 'C-12', 'Bu Sari', { status: 'queued', reason: null, result: null, checked_at: null }),
+      ] as never);
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.getByRole('button', { name: 'Cek ulang AI' })).toBeDisabled();
+    });
+
+    it('shows the amount the AI read as money and who sent it', async () => {
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.getByText(/Nominal terbaca/).parentElement).toHaveTextContent(/Rp\s*150\.000/);
+      expect(screen.getByText(/Pengirim/).parentElement).toHaveTextContent('Budi Santoso');
+    });
+
+    it('says that only the first proof is read when there are several', async () => {
+      const two = queueItem('pay-1', 'C-12', 'Bu Sari', valid());
+      two.proof_paths = ['a/b/c/one.jpg', 'a/b/c/two.jpg'];
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([two] as never);
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.getByText('AI hanya membaca bukti pertama.')).toBeInTheDocument();
+    });
+
+    it('hides the treasurer-only actions from ketua_rw', async () => {
+      auth.roles = ['ketua_rw'];
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.queryByRole('button', { name: 'Cek ulang AI' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran C-12' })).not.toBeInTheDocument();
+      expect(screen.getAllByText('Valid (AI)').length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('explains why a re-check could not be scheduled', async () => {
+      const user = userEvent.setup();
+      vi.mocked(aiApi.requestProofRecheck).mockRejectedValueOnce({ code: 'P0001', message: 'common.invalid_input' });
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('button', { name: 'Cek ulang AI' }));
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('fitur AI belum aktif')),
+      );
+    });
+
+    it('only offers selection on payments the AI marked valid', async () => {
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      expect(screen.getByRole('checkbox', { name: 'Pilih pembayaran C-12' })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Pilih pembayaran A-1' })).toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran B-2' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: 'Pilih pembayaran D-4' })).not.toBeInTheDocument();
+    });
+
+    it('keeps a bill selection the treasurer changed when approving in bulk', async () => {
+      const user = userEvent.setup();
+      const two = queueItem('pay-1', 'C-12', 'Bu Sari', valid());
+      two.allocations = [
+        { bill_id: 'bill-nov', amount: 75000, description: 'IPL 11/2026', period: '2026-11-01' },
+        { bill_id: 'bill-dec', amount: 75000, description: 'IPL 12/2026', period: '2026-12-01' },
+      ];
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([two] as never);
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('checkbox', { name: 'IPL 12/2026' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Pilih pembayaran C-12' }));
+      await user.click(screen.getByRole('button', { name: 'Setujui terpilih (1)' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+      await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(1));
+      expect(billingApi.approvePayment).toHaveBeenCalledWith('pay-1', [{ bill_id: 'bill-nov' }]);
+    });
+
+    it('skips payments whose status changed since they were ticked', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('checkbox', { name: 'Pilih pembayaran C-12' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Pilih pembayaran A-1' }));
+
+      // Meanwhile another session asked for a re-check of A-1.
+      vi.mocked(billingApi.listPendingPaymentsQueue).mockResolvedValue([
+        queueItem('pay-1', 'C-12', 'Bu Sari', valid()),
+        queueItem('pay-2', 'A-1', 'Pak Budi', { status: 'queued', reason: null, result: null, checked_at: null }),
+      ] as never);
+      await user.click(screen.getByRole('button', { name: 'Setujui terpilih (2)' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+
+      await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(1));
+      expect(billingApi.approvePayment).toHaveBeenCalledWith('pay-1', null);
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith('1 disetujui, 0 gagal, 1 dilewati karena status berubah'),
+      );
+    });
+
+    it('approves the selected valid payments one by one and reports failures without stopping', async () => {
+      const user = userEvent.setup();
+      vi.mocked(billingApi.approvePayment).mockRejectedValueOnce(new Error('gagal'));
+      renderPage();
+      await screen.findByText('C-12 · Bu Sari · RT 03');
+      await user.click(screen.getByRole('checkbox', { name: 'Pilih pembayaran C-12' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Pilih pembayaran A-1' }));
+      await user.click(screen.getByRole('button', { name: 'Setujui terpilih (2)' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+
+      await waitFor(() => expect(billingApi.approvePayment).toHaveBeenCalledTimes(2));
+      expect(billingApi.approvePayment).toHaveBeenNthCalledWith(1, 'pay-1', null);
+      expect(billingApi.approvePayment).toHaveBeenNthCalledWith(2, 'pay-2', null);
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('1 disetujui, 1 gagal')));
+    });
   });
 });

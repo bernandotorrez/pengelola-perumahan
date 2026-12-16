@@ -301,6 +301,8 @@ Aturan umum:
 | cash_accounts | E and (BOARD or account `is_payment_destination`) | bendahara (aal2) | bendahara (aal2) | — |
 | cash_categories | E | bendahara | bendahara (non-system) | — |
 | billing_rates | E | RPC `set_billing_rates` | — | — |
+| ai_check_settings | E and super_admin | RPC `set_ai_check_settings` (super_admin fresh, aal2); kunci API di Vault, tidak di tabel | RPC `set_ai_check_settings` | — |
+| payment_proof_checks | E and (bendahara or ketua_rw or super_admin) | trigger `enqueue_proof_check`, RPC `request_proof_recheck`, `service_role` (Edge Function) | `service_role` lewat `claim_proof_checks`/`complete_proof_check` | — (trigger `prevent_delete`) |
 | billing_components | E | RPC `upsert_billing_component` (bendahara/super_admin, aal2) | RPC `upsert_billing_component` | — (dinonaktifkan, tidak dihapus) |
 | unit_component_exemptions | E and (bendahara or ketua_rw or super_admin) | RPC `add_unit_component_exemption` (bendahara/super_admin, aal2) | RPC `revoke_unit_component_exemption` | — (trigger `prevent_delete`) |
 | bill_items | E and bill induknya terlihat (RLS `bills`) | sistem (`generate_monthly_bills`, `create_advance_bills`) | — | — (trigger `prevent_delete`) |
@@ -499,6 +501,7 @@ create policy proofs_read on storage.objects for select to authenticated using (
 | Keamanan | Dokumen ini. |
 | Pejabat Pelindungan Data | Pengurus menunjuk satu orang (mis. sekretaris) sebagai kontak privasi; tercantum di Kebijakan Privasi. |
 | Notifikasi kegagalan pelindungan | Prosedur: deteksi → super_admin + kontak privasi menilai → pemberitahuan tertulis ke warga terdampak **≤ 3×24 jam** (prosedur & templat: `docs/runbooks/insiden-data.md`). |
+| Pengecekan bukti oleh AI (D46) | Fitur mati bawaan; hanya Super Admin yang menyalakannya. Gambar bukti (memuat nama dan nomor rekening) dikirim ke `ai.sumopod.com` lewat URL bertanda tangan 10 menit; diungkapkan di Kebijakan Privasi (§5). Kunci API per perumahan di Vault, dibaca hanya oleh `service_role` dan tidak pernah di tabel, audit, log, atau respons klien. Keluaran AI diperlakukan tidak tepercaya (skema divalidasi, ditampilkan sebagai teks); AI tidak memutuskan uang. |
 | Lokasi data | Supabase region Singapura (transfer lintas negara: diungkapkan di kebijakan privasi; Singapura memiliki PDPA setara). |
 
 ## 10. Audit & Pemantauan

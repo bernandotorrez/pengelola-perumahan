@@ -95,6 +95,7 @@ import { Route as AdminAdminLaporanIdRouteImport } from './routes/_admin/admin/l
 import { Route as AdminAdminMaintenanceIndexRouteImport } from './routes/_admin/admin/maintenance/index'
 import { Route as AdminAdminMaintenanceIdRouteImport } from './routes/_admin/admin/maintenance/$id'
 import { Route as AdminAdminPengaturanIndexRouteImport } from './routes/_admin/admin/pengaturan/index'
+import { Route as AdminAdminPengaturanAiRouteImport } from './routes/_admin/admin/pengaturan/ai'
 import { Route as AdminAdminPengaturanPeranRouteImport } from './routes/_admin/admin/pengaturan/peran'
 import { Route as AdminAdminSecurityJadwalRouteImport } from './routes/_admin/admin/security/jadwal'
 import { Route as AdminAdminTagihanIndexRouteImport } from './routes/_admin/admin/tagihan/index'
@@ -544,6 +545,11 @@ const AdminAdminPengaturanIndexRoute =
     path: '/admin/pengaturan/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminPengaturanAiRoute = AdminAdminPengaturanAiRouteImport.update({
+  id: '/admin/pengaturan/ai',
+  path: '/admin/pengaturan/ai',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminPengaturanPeranRoute =
   AdminAdminPengaturanPeranRouteImport.update({
     id: '/admin/pengaturan/peran',
@@ -724,6 +730,7 @@ export interface FileRoutesByFullPath {
   '/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
   '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
+  '/admin/pengaturan/ai': typeof AdminAdminPengaturanAiRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
@@ -825,6 +832,7 @@ export interface FileRoutesByTo {
   '/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
   '/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
+  '/admin/pengaturan/ai': typeof AdminAdminPengaturanAiRoute
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
@@ -932,6 +940,7 @@ export interface FileRoutesById {
   '/_admin/admin/kas/transaksi': typeof AdminAdminKasTransaksiRoute
   '/_admin/admin/laporan/$id': typeof AdminAdminLaporanIdRoute
   '/_admin/admin/maintenance/$id': typeof AdminAdminMaintenanceIdRoute
+  '/_admin/admin/pengaturan/ai': typeof AdminAdminPengaturanAiRoute
   '/_admin/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/_admin/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
   '/_admin/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
@@ -1037,6 +1046,7 @@ export interface FileRouteTypes {
     | '/admin/kas/transaksi'
     | '/admin/laporan/$id'
     | '/admin/maintenance/$id'
+    | '/admin/pengaturan/ai'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
     | '/admin/tagihan/komponen'
@@ -1138,6 +1148,7 @@ export interface FileRouteTypes {
     | '/admin/kas/transaksi'
     | '/admin/laporan/$id'
     | '/admin/maintenance/$id'
+    | '/admin/pengaturan/ai'
     | '/admin/pengaturan/peran'
     | '/admin/security/jadwal'
     | '/admin/tagihan/komponen'
@@ -1244,6 +1255,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/kas/transaksi'
     | '/_admin/admin/laporan/$id'
     | '/_admin/admin/maintenance/$id'
+    | '/_admin/admin/pengaturan/ai'
     | '/_admin/admin/pengaturan/peran'
     | '/_admin/admin/security/jadwal'
     | '/_admin/admin/tagihan/komponen'
@@ -1896,6 +1908,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminPengaturanIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/pengaturan/ai': {
+      id: '/_admin/admin/pengaturan/ai'
+      path: '/admin/pengaturan/ai'
+      fullPath: '/admin/pengaturan/ai'
+      preLoaderRoute: typeof AdminAdminPengaturanAiRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/pengaturan/peran': {
       id: '/_admin/admin/pengaturan/peran'
       path: '/admin/pengaturan/peran'
@@ -2047,6 +2066,7 @@ interface AdminRouteChildren {
   AdminAdminKasTransaksiRoute: typeof AdminAdminKasTransaksiRoute
   AdminAdminLaporanIdRoute: typeof AdminAdminLaporanIdRoute
   AdminAdminMaintenanceIdRoute: typeof AdminAdminMaintenanceIdRoute
+  AdminAdminPengaturanAiRoute: typeof AdminAdminPengaturanAiRoute
   AdminAdminPengaturanPeranRoute: typeof AdminAdminPengaturanPeranRoute
   AdminAdminSecurityJadwalRoute: typeof AdminAdminSecurityJadwalRoute
   AdminAdminTagihanKomponenRoute: typeof AdminAdminTagihanKomponenRoute
@@ -2087,6 +2107,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminKasTransaksiRoute: AdminAdminKasTransaksiRoute,
   AdminAdminLaporanIdRoute: AdminAdminLaporanIdRoute,
   AdminAdminMaintenanceIdRoute: AdminAdminMaintenanceIdRoute,
+  AdminAdminPengaturanAiRoute: AdminAdminPengaturanAiRoute,
   AdminAdminPengaturanPeranRoute: AdminAdminPengaturanPeranRoute,
   AdminAdminSecurityJadwalRoute: AdminAdminSecurityJadwalRoute,
   AdminAdminTagihanKomponenRoute: AdminAdminTagihanKomponenRoute,

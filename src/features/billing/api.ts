@@ -146,7 +146,17 @@ export async function submitPayment(input: {
   return data;
 }
 
+export type AiCheckStatus = 'queued' | 'running' | 'valid' | 'review' | 'failed' | 'skipped';
+
+export interface AiCheckSummary {
+  status: AiCheckStatus;
+  reason: string | null;
+  result: Record<string, unknown> | null;
+  checked_at: string | null;
+}
+
 export interface PendingPaymentQueueItem extends PaymentRow {
+  ai_check: AiCheckSummary | null;
   unit_label: string;
   rt_id: string;
   rt_number: number;
@@ -163,7 +173,7 @@ export async function listPendingPaymentsQueue(): Promise<PendingPaymentQueueIte
   const { data, error } = await supabase
     .from('payments')
     .select(
-      '*, units!inner(label), rts!inner(number), payment_allocations(bill_id, amount, bills(description, period))',
+      '*, units!inner(label), rts!inner(number), payment_allocations(bill_id, amount, bills(description, period)), payment_proof_checks(status, reason, result, checked_at)',
     )
     .eq('status', 'pending')
     .order('created_at', { ascending: true });
@@ -172,6 +182,7 @@ export async function listPendingPaymentsQueue(): Promise<PendingPaymentQueueIte
   type JoinedQueue = PaymentRow & {
     units?: { label: string } | null;
     rts?: { number: number } | null;
+    payment_proof_checks?: AiCheckSummary | AiCheckSummary[] | null;
     payment_allocations?: Array<{
       bill_id: string;
       amount: number;
@@ -196,6 +207,10 @@ export async function listPendingPaymentsQueue(): Promise<PendingPaymentQueueIte
     unit_label: r.units?.label ?? '',
     rt_number: r.rts?.number ?? 0,
     payer_name: (r.submitted_by && nameMap.get(r.submitted_by)) || 'Warga',
+    // One check per payment: PostgREST returns an object (or null), tolerate a one-element array too.
+    ai_check: Array.isArray(r.payment_proof_checks)
+      ? (r.payment_proof_checks[0] ?? null)
+      : (r.payment_proof_checks ?? null),
     allocations: (r.payment_allocations ?? []).map((a) => ({
       bill_id: a.bill_id,
       amount: a.amount,

@@ -22,7 +22,7 @@ const ADMIN_ROUTES = [
   '/admin/security/jadwal', '/admin/tamu', '/admin/panic', '/admin/cctv', '/admin/pengumuman',
   '/admin/kegiatan', '/admin/rapat', '/admin/voting', '/admin/laporan', '/admin/umkm',
   '/admin/aset', '/admin/fasilitas', '/admin/vendor', '/admin/dokumen', '/admin/maintenance',
-  '/admin/pengaturan', '/admin/pengaturan/peran', '/admin/audit',
+  '/admin/pengaturan', '/admin/pengaturan/peran', '/admin/pengaturan/ai', '/admin/audit',
 ];
 const PUBLIC_ROUTES = ['/masuk', '/daftar', '/lupa-sandi', '/kebijakan-privasi', '/syarat-penggunaan'];
 

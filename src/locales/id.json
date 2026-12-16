@@ -1959,7 +1959,11 @@
       },
       "billing": {
         "title": "Iuran IPL digital",
-        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi dan kuitansi terbit otomatis, tanpa kejar-kejaran lewat chat."
+        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi (bila diaktifkan, AI ikut membaca bukti di belakang layar) dan kuitansi terbit otomatis, tanpa kejar-kejaran lewat chat."
+      },
+      "aiproof": {
+        "title": "Bukti transfer dicek AI",
+        "text": "Bila diaktifkan pengurus, setiap bukti transfer dibaca AI di belakang layar: benar bukti transfer atau bukan, ada tanda manipulasi atau tidak, nominalnya sama atau tidak. AI hanya memberi tanda; Bendahara tetap menyetujui."
       },
       "guest": {
         "title": "Tamu dengan kode QR",
@@ -2258,6 +2262,7 @@
       "structure": "RT, Blok & Rumah",
       "rates": "Tarif IPL",
       "exemptions": "Pengecualian Rumah",
+      "ai_check": "Pengecekan AI",
       "component_report": "Laporan Komponen",
       "levy_types": "Tipe Iuran",
       "cash_accounts": "Kas & Rekening",
@@ -2382,6 +2387,69 @@
     "keys_missing": "Kunci enkripsi identitas belum dikonfigurasi.",
     "reason_required": "Alasan pembukaan identitas wajib diisi lengkap."
   },
+  "aiCheck": {
+    "badge": {
+      "none": "Belum dicek AI",
+      "waiting": "Menunggu cek AI",
+      "valid": "Valid (AI)",
+      "review": "Perlu dicek",
+      "failed": "Gagal dicek AI",
+      "skipped": "Tidak dicek AI"
+    },
+    "settings": {
+      "title": "Pengecekan AI Bukti Transfer",
+      "subtitle": "Bukti transfer warga dibaca AI di belakang layar. Hasilnya hanya menjadi lencana di antrean Bendahara; persetujuan tetap manual.",
+      "warnTitle": "Data dikirim ke pihak ketiga",
+      "warnBody": "Gambar bukti transfer, termasuk nama dan nomor rekening di dalamnya, dikirim ke ai.sumopod.com hanya untuk dibaca dan dinilai. Matikan fitur ini kapan saja.",
+      "card": "Pengaturan",
+      "loadError": "Pengaturan tidak dapat dimuat.",
+      "enable": "Aktifkan pengecekan AI",
+      "needKey": "Isi kunci API dulu untuk bisa mengaktifkan.",
+      "keyLabel": "Kunci API ai.sumopod.com",
+      "keyHintKeep": "Kosongkan bila tidak ingin mengganti kunci.",
+      "keyHintNew": "Kunci disimpan terenkripsi dan tidak pernah ditampilkan lagi.",
+      "installed": "Terpasang ••••{{hint}}",
+      "noKey": "Belum ada kunci",
+      "remove": "Hapus kunci",
+      "modelLabel": "Nama model",
+      "modelHint": "Bawaan: gemini/gemini-3.1-flash-lite",
+      "save": "Simpan",
+      "saved": "Pengaturan pengecekan AI disimpan.",
+      "keyRemoved": "Kunci API dihapus.",
+      "removeTitle": "Hapus kunci API?",
+      "removeBody": "Pengecekan AI akan dimatikan. Pembayaran tetap bisa dicek manual oleh Bendahara.",
+      "removeConfirm": "Hapus"
+    },
+    "queue": {
+      "filterLabel": "Filter status AI",
+      "filterAll": "Semua status AI",
+      "filterValid": "Valid (AI)",
+      "filterReview": "Perlu dicek",
+      "filterOpen": "Belum atau gagal dicek",
+      "pick": "Pilih pembayaran {{unit}}",
+      "picked": "{{count}} pembayaran bertanda Valid (AI) dipilih.",
+      "bulkButton": "Setujui terpilih ({{count}})",
+      "bulkTitle": "Setujui {{count}} pembayaran?",
+      "bulkBody": "Setiap pembayaran disetujui dengan seluruh tagihannya dan kuitansi terbit. Hasil AI hanya membaca gambar bukti, bukan mutasi rekening.",
+      "bulkConfirm": "Setujui",
+      "bulkSummary": "{{approved}} disetujui, {{failed}} gagal",
+      "bulkSkipped": "{{count}} dilewati karena status berubah",
+      "panelTitle": "Pengecekan AI",
+      "recheck": "Cek ulang AI",
+      "recheckScheduled": "Pengecekan ulang dijadwalkan. Hasilnya muncul dalam beberapa menit.",
+      "recheckBlocked": "Pengecekan ulang belum bisa dijadwalkan: fitur AI belum aktif atau pengecekan sedang berjalan.",
+      "firstOnly": "AI hanya membaca bukti pertama.",
+      "read": {
+        "amount": "Nominal terbaca",
+        "from": "Pengirim",
+        "platform": "Bank / aplikasi",
+        "date": "Tanggal di bukti",
+        "to": "Penerima",
+        "note": "Catatan transfer"
+      }
+    }
+  },
+
   "billing": {
     "components": {
       "detailTitle": "Rincian IPL",

@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "announcement_reads": {
+            "ai_check_settings": {
+                  Row: {
+                    "enabled": boolean,"estate_id": string,"key_hint": string | null,"model": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"estate_id": string,"key_hint"?: string | null,"model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "enabled"?: boolean,"estate_id"?: string,"key_hint"?: string | null,"model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_check_settings_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: true
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcement_reads": {
                   Row: {
                     "announcement_id": string,"estate_id": string,"read_at": string,"user_id": string
                   }
@@ -1335,6 +1355,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_proof_checks": {
+                  Row: {
+                    "attempts": number,"checked_at": string | null,"created_at": string,"estate_id": string,"id": string,"locked_at": string | null,"model": string | null,"next_attempt_at": string,"payment_id": string,"reason": string | null,"result": Json | null,"status": string,"usage": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"checked_at"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"locked_at"?: string | null,"model"?: string | null,"next_attempt_at"?: string,"payment_id": string,"reason"?: string | null,"result"?: Json | null,"status"?: string,"usage"?: Json | null
+                  }
+                  Update: {
+                    "attempts"?: number,"checked_at"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"locked_at"?: string | null,"model"?: string | null,"next_attempt_at"?: string,"payment_id"?: string,"reason"?: string | null,"result"?: Json | null,"status"?: string,"usage"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_proof_checks_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_proof_checks_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"cash_account_id": string | null,"created_at": string,"estate_id": string,"gateway_provider": string | null,"gateway_ref": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"proof_paths": (string)[],"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rt_id": string,"sender_bank": string | null,"status": Database["public"]['Enums']["payment_status"],"submitted_by": string | null,"transfer_date": string | null,"unique_code": number | null,"unit_id": string,"updated_at": string
@@ -2476,6 +2522,11 @@ isOneToOne: false
 "cast_vote":
 { Args: { "p_client_request_id"?: string,"p_option_ids": (string)[],"p_poll_id": string }; Returns: boolean
                            },
+"claim_proof_checks":
+{ Args: { "p_limit"?: number }; Returns: {
+              "amount": number,"api_key": string,"attempts": number,"check_id": string,"estate_id": string,"model": string,"payment_id": string,"proof_path": string
+            }[]
+                           },
 "close_finance_period":
 { Args: { "p_document_id"?: string,"p_period": string }; Returns: string
                            },
@@ -2484,6 +2535,9 @@ isOneToOne: false
                            },
 "complete_action_item":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"complete_proof_check":
+{ Args: { "p_id": string,"p_reason": string,"p_result": Json,"p_retry_in_minutes"?: number,"p_status": string,"p_usage": Json }; Returns: undefined
                            },
 "convert_report_to_ticket":
 { Args: { "p_facility_id"?: string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_report_id": string }; Returns: string
@@ -2583,6 +2637,9 @@ isOneToOne: false
 { Args: { "p_unit_id": string }; Returns: string
                            },
 "get_admin_dashboard_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_ai_check_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_announcement_read_stats":
@@ -2946,6 +3003,9 @@ isOneToOne: false
 "request_asset_loan":
 { Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
                            },
+"request_proof_recheck":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
 "request_shift_swap":
 { Args: { "p_reason"?: string,"p_shift_id": string,"p_target_shift_id"?: string,"p_target_user_id": string }; Returns: string
                            },
@@ -3012,6 +3072,9 @@ isOneToOne: false
                            },
 "send_payment_reminders":
 { Args: { "p_unit_ids": (string)[] }; Returns: number
+                           },
+"set_ai_check_settings":
+{ Args: { "p_api_key"?: string,"p_enabled": boolean,"p_model": string }; Returns: undefined
                            },
 "set_billing_rates":
 { Args: { "p_effective_from": string,"p_items": Json,"p_note"?: string }; Returns: number

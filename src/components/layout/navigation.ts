@@ -148,6 +148,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { to: '/admin/pengaturan', labelKey: 'estate_settings', icon: Settings, exact: true },
       { to: '/admin/pengaturan/peran', labelKey: 'roles', icon: ShieldCheck },
+      { to: '/admin/pengaturan/ai', labelKey: 'ai_check', icon: ShieldCheck },
       { to: '/admin/audit', labelKey: 'audit', icon: FileText },
     ],
   },
@@ -313,6 +314,7 @@ export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
   '/admin/maintenance': ['super_admin', 'ketua_rw', 'ketua_rt', 'bendahara', 'sekretaris'],
   '/admin/pengaturan': ['super_admin'],
   '/admin/pengaturan/peran': ['super_admin'],
+  '/admin/pengaturan/ai': ['super_admin'],
   '/admin/audit': ['super_admin', 'ketua_rw'],
 };
 

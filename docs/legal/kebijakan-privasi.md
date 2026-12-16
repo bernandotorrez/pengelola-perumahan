@@ -48,6 +48,8 @@ Kami tidak menjual atau membagikan data Anda kepada pihak lain untuk kepentingan
 ## 5. Penyedia layanan & lokasi data
 Data disimpan di layanan **Supabase** (server di **Singapura**). Kami juga memakai Google Firebase (pengiriman notifikasi), Cloudflare (hosting aplikasi web), Sentry (catatan error, tanpa data pribadi), dan [penyedia email]. Penyedia tersebut memproses data atas instruksi kami.
 
+Bila pengurus perumahan Anda menyalakan fitur **pengecekan bukti transfer oleh AI**, gambar bukti transfer yang Anda unggah (yang memuat nama dan nomor rekening) dikirim ke penyedia AI **ai.sumopod.com** hanya untuk dibaca dan dinilai. Hasil penilaian disimpan bersama data pembayaran. Penilaian AI hanya menjadi petunjuk bagi Bendahara; persetujuan pembayaran tetap dilakukan manusia. Pengurus dapat mematikan fitur ini kapan saja.
+
 ## 6. Keamanan
 Koneksi terenkripsi (HTTPS); NIK & No. KK disimpan terenkripsi; akses dibatasi sesuai peran; pengurus wajib memakai verifikasi dua langkah; aktivitas sensitif dicatat.
 

@@ -660,6 +660,31 @@ create table public.unit_component_exemptions ( -- D45: rumah dibebaskan dari ko
 -- Komponen berlaku bagi rumah U pada periode P: aktif, punya tarif ber-effective_from <= P, dan tidak ada pengecualian
 -- (revoked_at null, valid_from <= P, valid_until null atau >= P). Fungsi: private.unit_bill_components().
 
+create table public.ai_check_settings (        -- D46: satu baris per perumahan; kunci API ada di Vault, bukan di sini
+  estate_id uuid primary key references public.estates(id),
+  enabled boolean not null default false,
+  model text not null default 'gemini/gemini-3.1-flash-lite' check (char_length(model) between 1 and 100),
+  key_hint text,                                -- 4 karakter terakhir kunci
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+
+create table public.payment_proof_checks (      -- D46: antrean + hasil pengecekan AI, satu baris per pembayaran
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  payment_id uuid not null unique references public.payments(id),
+  status text not null default 'queued' check (status in ('queued','running','valid','review','failed','skipped')),
+  attempts smallint not null default 0,         -- naik saat diklaim; maksimal 3
+  next_attempt_at timestamptz not null default now(),
+  locked_at timestamptz,                        -- 'running' lebih dari 5 menit dianggap macet dan diklaim ulang
+  reason text,
+  result jsonb,                                 -- bacaan AI yang sudah divalidasi (nominal, bank, tanggal, penerima, catatan)
+  model text,
+  usage jsonb,                                  -- token
+  checked_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
 create table public.levies (                 -- iuran insidental
   id uuid primary key default gen_random_uuid(),
   estate_id uuid not null references public.estates(id),
@@ -1807,6 +1832,7 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 | `pin_limit` | announcements (after update of is_pinned) | `private.announcement_pin_limit()` | lepas sematan tertua bila > 3 |
 | `role_change_bump` | user_roles (after insert/update) | `private.bump_claims_version()` | `profiles.claims_version += 1` + notifikasi "Peran Anda berubah, muat ulang" |
 | `panic_dispatch` | panic_events (after insert) | `private.enqueue_panic_dispatch()` | `net.http_post` ke Edge Function `panic-dispatch` (stage initial) |
+| `enqueue_proof_check` | payments (after insert, method `transfer`, status `pending`) | `private.enqueue_proof_check()` | bila `ai_check_settings.enabled` dan kunci Vault ada: baris `payment_proof_checks` `queued` (PDF: `skipped`); galat hanya dicatat, tidak menggagalkan pembayaran |
 | `notify_push` | notifications (after insert, when `push_requested`) | `private.enqueue_push()` | `net.http_post` ke `send-push` (batched per 100 via cron sebagai cadangan) |
 
 ## 21. Data Seed Wajib (production)
