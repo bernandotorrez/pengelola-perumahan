@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Building2 } from '@/components/icons';
 import { STATS } from './content';
 import { Confetti, Wave } from './decor';
 import { container } from './styles';
@@ -18,7 +17,7 @@ export function StatsSection() {
       />
       <Wave fill="#ffffff" flip />
       <Confetti className="opacity-60" />
-      <div className={`${container} relative flex flex-col gap-12 pt-28 pb-12 sm:pt-32`}>
+      <div className={`${container} relative flex flex-col gap-12 pt-28 pb-24 sm:pt-32`}>
         <div className="flex flex-wrap items-center gap-x-16 gap-y-10">
           <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
             <h2 className="m-0 text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.025em] text-white">
@@ -36,19 +35,6 @@ export function StatsSection() {
               </div>
             ))}
           </dl>
-        </div>
-
-        <div className="mx-auto -mb-24 flex w-full max-w-[860px] flex-wrap items-center gap-6 rounded-[28px] bg-white p-8 text-neutral-900 shadow-[0_24px_60px_rgba(0,0,0,0.25)] sm:p-10">
-          <span className="flex size-16 flex-none items-center justify-center rounded-2xl bg-primary-50 text-[34px] text-primary-700">
-            <Building2 />
-          </span>
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
-            <span className="text-[13px] font-extrabold tracking-[0.1em] text-accent-600 uppercase">
-              {t('landing.stats.client.eyebrow')}
-            </span>
-            <h3 className="m-0 text-2xl font-extrabold tracking-tight text-primary-900">{t('landing.stats.client.title')}</h3>
-            <p className="m-0 text-base text-neutral-600">{t('landing.stats.client.text')}</p>
-          </div>
         </div>
       </div>
     </section>

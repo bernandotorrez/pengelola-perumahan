@@ -1851,16 +1851,11 @@
     },
     "stats": {
       "title": "Dibangun untuk perumahan nyata",
-      "body": "SatuPagar dirancang bersama pengurus Perumahan KIR 2, lalu disiapkan untuk perumahan lain.",
+      "body": "SatuPagar dirancang untuk kebutuhan sehari-hari pengurus perumahan, dari iuran dan kas sampai keamanan gerbang.",
       "features": { "value": "20", "label": "fitur dalam satu aplikasi" },
       "roles": { "value": "3", "label": "peran dengan tampilan sendiri" },
       "platforms": { "value": "PWA", "label": "bisa dipasang di layar utama ponsel" },
-      "price": { "value": "Rp500.000", "label": "per bulan, semua fitur" },
-      "client": {
-        "eyebrow": "Klien pertama",
-        "title": "Perumahan KIR 2",
-        "text": "Sekitar 500 rumah, dibagi per RT lalu blok. Struktur dan kebutuhan pengurusnya menjadi acuan rancangan SatuPagar."
-      }
+      "price": { "value": "Rp500.000", "label": "per bulan, semua fitur" }
     },
     "pains": {
       "title": "Tiga kebiasaan lama yang bisa pensiun",
