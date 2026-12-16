@@ -1818,8 +1818,8 @@
       "verified": "Pembayaran terverifikasi",
       "verifiedBody": "Kuitansi terkirim ke warga",
       "points": {
-        "platforms": "Web dan aplikasi Android",
-        "encrypted": "Data warga terenkripsi",
+        "platforms": "Bisa dipasang di layar utama ponsel (PWA)",
+        "access": "Akses data sesuai peran",
         "price": "Rp500.000/bulan, semua fitur"
       }
     },
@@ -1854,7 +1854,7 @@
       "body": "SatuPagar dirancang bersama pengurus Perumahan KIR 2, lalu disiapkan untuk perumahan lain.",
       "features": { "value": "20", "label": "fitur dalam satu aplikasi" },
       "roles": { "value": "3", "label": "peran dengan tampilan sendiri" },
-      "platforms": { "value": "2", "label": "platform: web dan Android" },
+      "platforms": { "value": "PWA", "label": "bisa dipasang di layar utama ponsel" },
       "price": { "value": "Rp500.000", "label": "per bulan, semua fitur" },
       "client": {
         "eyebrow": "Klien pertama",
@@ -2034,8 +2034,8 @@
       "title": "Lebih banyak alasan memilih SatuPagar",
       "body": "Aman, jelas, dan dibantu dari awal. Pengurus berganti, tetapi riwayat dan privasi tetap terlindungi.",
       "platforms": {
-        "title": "Web dan aplikasi Android",
-        "text": "Dipakai lewat peramban atau aplikasi Android. Alarm darurat bekerja penuh di aplikasi Android."
+        "title": "Bisa dipasang di layar utama",
+        "text": "Dibuka lewat peramban di ponsel atau komputer, dan bisa dipasang ke layar utama seperti aplikasi (PWA). Aplikasi Android sedang disiapkan."
       },
       "support": {
         "title": "Dibantu dari awal",
@@ -2115,7 +2115,7 @@
         "Pengumuman, rapat, dan kegiatan",
         "Dokumen, vendor, dan UMKM warga",
         "Akun warga, pengurus, dan security",
-        "Web dan aplikasi Android"
+        "Web yang bisa dipasang di layar utama (PWA)"
       ]
     },
     "faq": {
@@ -2143,7 +2143,7 @@
         },
         "devices": {
           "q": "Bisa dipakai di ponsel apa saja?",
-          "a": "Bisa lewat peramban web di ponsel atau komputer, dan tersedia sebagai aplikasi Android (APK). Alarm darurat bekerja penuh di aplikasi Android."
+          "a": "Bisa lewat peramban web di ponsel atau komputer, dan bisa dipasang ke layar utama ponsel seperti aplikasi (PWA). Aplikasi Android (APK) sedang disiapkan. Sampai saat itu, pemberitahuan darurat di web terlihat saat aplikasi sedang terbuka."
         }
       }
     },

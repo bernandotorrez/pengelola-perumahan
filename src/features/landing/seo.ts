@@ -45,7 +45,7 @@ export function buildLandingSeo(
     url: canonical,
     description: copy.description,
     applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web, Android',
+    operatingSystem: 'Web',
     inLanguage: 'id',
     image,
     offers: {

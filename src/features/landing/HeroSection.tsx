@@ -39,7 +39,7 @@ export function HeroSection() {
             </a>
           </div>
           <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-7 gap-y-2.5 p-0 text-[15.5px] text-primary-50">
-            {(['platforms', 'encrypted', 'price'] as const).map((key) => (
+            {(['platforms', 'access', 'price'] as const).map((key) => (
               <li key={key} className="flex items-center gap-2">
                 <Check className="text-lg text-[#e3ae42]" />
                 {t(`landing.hero.points.${key}`)}
