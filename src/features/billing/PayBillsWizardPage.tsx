@@ -58,6 +58,8 @@ export function PayBillsWizardPage() {
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  // The amount at the moment of sending: once the bills turn pending, the form total drops to zero.
+  const [sentAmount, setSentAmount] = useState(0);
   const [paymentId] = useState(() => crypto.randomUUID());
 
   const unitsQuery = useQuery({ queryKey: ['billing', 'my-units'], queryFn: listMyBillingUnits });
@@ -132,7 +134,11 @@ export function PayBillsWizardPage() {
     setCreatingAdvance(true);
     try {
       const created = await createAdvanceBills(activeUnitId, Number(advanceMonths));
-      toast.success(`${created.length} tagihan bulan mendatang ditambahkan.`);
+      toast.success(
+        created.length > 0
+          ? `${created.length} tagihan bulan mendatang ditambahkan.`
+          : 'Tidak ada tagihan bulan mendatang yang perlu dibuat: bulan-bulan itu sudah ditagih atau dibebaskan dari semua komponen.',
+      );
       setSelectedIdsDraft([...selectedIds, ...created.map((b) => b.id)]);
       await queryClient.invalidateQueries({ queryKey: ['billing', 'unit-bills', activeUnitId] });
     } catch (err: unknown) {
@@ -190,6 +196,7 @@ export function PayBillsWizardPage() {
         cashAccountId: activeCashAccountId || undefined,
       });
 
+      setSentAmount(transferAmount);
       setSubmittedId(id);
       toast.success('Bukti transfer terkirim. Bendahara akan memeriksa dalam 1–2 hari.');
       void queryClient.invalidateQueries({ queryKey: ['billing'] });
@@ -211,7 +218,7 @@ export function PayBillsWizardPage() {
             <p className="text-base text-text-muted">
               Bukti transfer sebesar{' '}
               <strong className="num">
-                <Money amount={transferAmount} />
+                <Money amount={sentAmount} />
               </strong>{' '}
               telah dikirim. Bendahara akan memverifikasi dan menerbitkan kuitansi resmi.
             </p>
