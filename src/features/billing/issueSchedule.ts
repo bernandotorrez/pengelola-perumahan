@@ -22,7 +22,20 @@ export function nextIssueDate(today: Date, issueDay: number, thisMonthIssued = f
     : new Date(today.getFullYear(), today.getMonth() + 1, issueDay);
 }
 
-/** "Tagihan Januari 2027 terbit otomatis 25 Januari 2027, jatuh tempo 28 Januari 2027." */
+/**
+ * Bills for the month after the issue day are issued when the issue day is later than the due day (payment opens
+ * on the 26th, due on the 1st): the due date would otherwise be before the bills exist.
+ */
+function monthOffset(issueDay: number, dueDay: number): number {
+  return issueDay > dueDay ? 1 : 0;
+}
+
+/** First day of the month the run on this month's issue day would bill. */
+export function candidatePeriod(today: Date, issueDay: number, dueDay: number): Date {
+  return new Date(today.getFullYear(), today.getMonth() + monthOffset(issueDay, dueDay), 1);
+}
+
+/** "Tagihan Januari 2027 terbit otomatis 26 Desember 2026, jatuh tempo 1 Januari 2027." */
 export function formatIssuePreview(input: {
   today: Date;
   issueDay: number;
@@ -30,8 +43,8 @@ export function formatIssuePreview(input: {
   thisMonthIssued?: boolean;
 }): string {
   const issue = nextIssueDate(input.today, input.issueDay, input.thisMonthIssued);
-  const period = monthYear.format(issue);
-  return `Tagihan ${period} terbit otomatis ${issue.getDate()} ${period}, jatuh tempo ${input.dueDay} ${period}.`;
+  const period = new Date(issue.getFullYear(), issue.getMonth() + monthOffset(input.issueDay, input.dueDay), 1);
+  return `Tagihan ${monthYear.format(period)} terbit otomatis ${issue.getDate()} ${monthYear.format(issue)}, jatuh tempo ${input.dueDay} ${monthYear.format(period)}.`;
 }
 
 export function formatMonthYear(date: Date): string {

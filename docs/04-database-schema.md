@@ -164,7 +164,7 @@ create table public.platform_admins (
 create table public.estate_settings (
   estate_id uuid primary key references public.estates(id) on delete cascade,
   ipl_due_day smallint not null default 10 check (ipl_due_day between 1 and 28),
-  ipl_issue_day smallint not null default 1 check (ipl_issue_day between 1 and 28), -- tanggal terbit otomatis (D48); <= ipl_due_day bila ipl_auto_issue
+  ipl_issue_day smallint not null default 1 check (ipl_issue_day between 1 and 28), -- tanggal terbit otomatis (D48); > ipl_due_day berarti tagihan bulan berikutnya
   ipl_auto_issue boolean not null default true,
   unique_code_enabled boolean not null default false,
   late_fee_enabled boolean not null default false,
