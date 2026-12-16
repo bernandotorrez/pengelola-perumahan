@@ -15,7 +15,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FileUpload } from '@/components/ui/file-upload';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
-import { MoneyInput } from '@/components/ui/money-input';
 import {
   Select,
   SelectContent,
@@ -26,7 +25,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRupiah } from '@/lib/format';
 import {
   createAdvanceBills,
   getPaymentSettings,
@@ -114,8 +113,10 @@ export function PayBillsWizardPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [transferDate, setTransferDate] = useState(todayJakartaIso());
   const [senderBank, setSenderBank] = useState('');
-  const [amountDraft, setAmountDraft] = useState<number | null>(null);
-  const transferAmount = amountDraft ?? selectedTotal;
+  // The amount is fixed to the selected bills. A free amount let a resident declare Rp 90.000 for a
+  // Rp 150.000 bill, which the AI then called valid and the treasurer could not approve. To pay more, the
+  // resident adds advance bills instead.
+  const transferAmount = selectedTotal;
   const [submitting, setSubmitting] = useState(false);
 
   async function handleCopyAccountNumber(accNo: string) {
@@ -491,8 +492,12 @@ export function PayBillsWizardPage() {
               </FormField>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label="Nominal yang ditransfer" required>
-                  <MoneyInput value={transferAmount} onValueChange={setAmountDraft} />
+                <FormField
+                  label="Nominal yang ditransfer"
+                  required
+                  hint="Sesuai tagihan yang dipilih. Untuk membayar lebih, tambahkan tagihan bulan berikutnya."
+                >
+                  <Input readOnly value={formatRupiah(transferAmount)} className="num font-semibold" />
                 </FormField>
 
                 <FormField label="Tanggal transfer" required>
