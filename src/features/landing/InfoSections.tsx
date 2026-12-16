@@ -63,7 +63,7 @@ export function ReasonsSection() {
   const { t } = useTranslation();
   return (
     <section className="bg-[#faf8f5]">
-      <div className={`${container} flex flex-col gap-14 pt-44 pb-20`}>
+      <div className={`${container} flex flex-col gap-14 pt-20 pb-20`}>
         <div className="mx-auto flex max-w-[780px] flex-col items-center gap-3 text-center">
           <h2 className={h2}>{t('landing.safety.title')}</h2>
           <p className={lead}>{t('landing.safety.body')}</p>
