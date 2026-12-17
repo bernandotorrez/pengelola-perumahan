@@ -14,6 +14,7 @@ import {
   Siren,
   X,
 } from '@/components/icons';
+import { PullToRefresh } from '@/features/pwa/PullToRefresh';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePageAccessDenies } from '@/features/rbac/usePageAccessDenies';
 import { SecurityPostContact } from '@/features/home/SecurityPostContact';
@@ -396,6 +397,7 @@ export function DashboardShell({
             area === 'security' ? 'max-w-[760px]' : 'max-w-[1360px]',
           )}
         >
+          <PullToRefresh key={pathname} />
           {children}
         </main>
       </div>

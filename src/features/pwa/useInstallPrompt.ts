@@ -10,7 +10,7 @@ export type InstallMode = 'native' | 'ios' | null;
 export const INSTALL_DISMISSED_KEY = 'satupagar.install.dismissedAt';
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
-function isInstalled() {
+export function isInstalled() {
   return (
     window.matchMedia?.('(display-mode: standalone)').matches === true ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true

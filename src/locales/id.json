@@ -926,6 +926,10 @@
     }
   },
   "pwa": {
+    "pull": "Tarik untuk menyegarkan",
+    "release": "Lepaskan untuk menyegarkan",
+    "refreshing": "Memperbarui data…",
+    "refreshFailed": "Data gagal diperbarui. Coba lagi.",
     "install_title": "Pasang SatuPagar di perangkat Anda",
     "install_body": "Buka lebih cepat dari layar utama atau desktop, tampil layar penuh seperti aplikasi.",
     "install_ios": "Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.",
