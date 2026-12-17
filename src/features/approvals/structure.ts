@@ -1,8 +1,4 @@
 import { createEstateRole, listEstateRoles, type BundleRole } from '@/features/rbac/api';
-import { getRoleLabels, setRoleLabels } from './api';
-
-/** The name the head of a paguyuban goes by; it replaces "Ketua RW" for display. */
-export const PAGUYUBAN_HEAD_NAME = 'Ketua Paguyuban';
 
 /**
  * Typical board of a paguyuban. Each is a custom role: a name for the board position plus the system roles it
@@ -32,18 +28,16 @@ export const PAGUYUBAN_ROLES: Array<{ name: string; description: string; baseRol
 ];
 
 export interface StructureResult {
-  renamed: boolean;
   created: number;
   skipped: number;
 }
 
 /**
- * Sets up the paguyuban board in one go: "Ketua RW" is shown as "Ketua Paguyuban" and the deputy and section roles
- * are created. Safe to run again: roles that exist (by name, ignoring case) are skipped, and a name the estate
- * already chose for the head role is kept.
+ * Creates the deputy and section roles of a paguyuban in one go. Safe to run again: a role whose name already exists
+ * (ignoring case) is skipped.
  */
 export async function applyPaguyubanStructure(): Promise<StructureResult> {
-  const [existing, labels] = await Promise.all([listEstateRoles(), getRoleLabels()]);
+  const existing = await listEstateRoles();
   const taken = new Set(existing.map((r) => r.name.trim().toLowerCase()));
 
   let created = 0;
@@ -56,9 +50,5 @@ export async function applyPaguyubanStructure(): Promise<StructureResult> {
     await createEstateRole(role);
     created += 1;
   }
-
-  // The head keeps its default name only if the estate never renamed it.
-  const renamed = (labels.ketua_rw ?? 'Ketua RW') === 'Ketua RW';
-  if (renamed) await setRoleLabels({ ketua_rw: PAGUYUBAN_HEAD_NAME });
-  return { renamed, created, skipped };
+  return { created, skipped };
 }

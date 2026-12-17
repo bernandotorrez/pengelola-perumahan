@@ -10,7 +10,7 @@ import { toAppError } from '@/lib/errors';
 import { getRoleLabels, setRoleLabels } from './api';
 
 const RENAMEABLE: Array<{ role: string; fallback: string }> = [
-  { role: 'ketua_rw', fallback: 'Ketua RW' },
+  { role: 'ketua_rw', fallback: 'Ketua Paguyuban' },
   { role: 'ketua_rt', fallback: 'Ketua RT' },
   { role: 'bendahara', fallback: 'Bendahara' },
   { role: 'sekretaris', fallback: 'Sekretaris' },
@@ -18,7 +18,7 @@ const RENAMEABLE: Array<{ role: string; fallback: string }> = [
   { role: 'security', fallback: 'Security' },
 ];
 
-/** How this estate calls its roles ("Ketua RW" → "Ketua Paguyuban"). Only the name changes, not the access. */
+/** How this estate calls its roles ("Ketua Paguyuban" → "Ketua Umum"). Only the name changes, not the access. */
 export function RoleNamesCard() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -52,7 +52,7 @@ export function RoleNamesCard() {
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Nama jabatan</CardTitle>
         <p className="text-sm text-text-muted">
-          Ubah nama peran sesuai perumahan Anda, misalnya &ldquo;Ketua RW&rdquo; menjadi &ldquo;Ketua Paguyuban&rdquo;. Hanya nama
+          Ubah nama peran sesuai perumahan Anda, misalnya &ldquo;Ketua Paguyuban&rdquo; menjadi &ldquo;Ketua Umum&rdquo;. Hanya nama
           yang berganti; hak akses peran tetap sama. Jabatan lain, seperti Wakil Ketua, dibuat di Manajemen Peran sebagai peran kustom.
         </p>
       </CardHeader>

@@ -8,7 +8,7 @@ import { RoleNamesCard } from './RoleNamesCard';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('./api', () => ({
-  getRoleLabels: vi.fn(async () => ({ ketua_rw: 'Ketua RW', bendahara: 'Bendahara' })),
+  getRoleLabels: vi.fn(async () => ({ ketua_rw: 'Ketua Paguyuban', bendahara: 'Bendahara' })),
   setRoleLabels: vi.fn(async () => undefined),
 }));
 
@@ -27,13 +27,13 @@ describe('RoleNamesCard', () => {
   it('renames roles for the estate, sending an empty value for the ones left at their default', async () => {
     const user = userEvent.setup();
     renderCard();
-    const field = await screen.findByLabelText('Nama untuk Ketua RW');
+    const field = await screen.findByLabelText('Nama untuk Ketua Paguyuban');
     await user.clear(field);
-    await user.type(field, 'Ketua Paguyuban');
+    await user.type(field, 'Ketua Umum');
     await user.click(screen.getByRole('button', { name: 'Simpan nama jabatan' }));
     await waitFor(() => expect(api.setRoleLabels).toHaveBeenCalledTimes(1));
     expect(api.setRoleLabels).toHaveBeenCalledWith({
-      ketua_rw: 'Ketua Paguyuban',
+      ketua_rw: 'Ketua Umum',
       ketua_rt: '',
       bendahara: '',
       sekretaris: '',
@@ -46,7 +46,7 @@ describe('RoleNamesCard', () => {
     vi.mocked(api.setRoleLabels).mockRejectedValueOnce({ code: 'P0001', message: 'approval.label_taken' });
     const user = userEvent.setup();
     renderCard();
-    await screen.findByLabelText('Nama untuk Ketua RW');
+    await screen.findByLabelText('Nama untuk Ketua Paguyuban');
     await user.click(screen.getByRole('button', { name: 'Simpan nama jabatan' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('sudah dipakai')));
   });

@@ -24,7 +24,7 @@ describe('RoleLabelsSync', () => {
         <RoleName />
       </QueryClientProvider>,
     );
-    expect(screen.getByText('Ketua RW')).toBeInTheDocument();
+    expect(screen.getByText('Ketua Paguyuban')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('Ketua Paguyuban')).toBeInTheDocument());
     expect(i18n.t('enums.app_role.bendahara')).toBe('Bendahara');
   });

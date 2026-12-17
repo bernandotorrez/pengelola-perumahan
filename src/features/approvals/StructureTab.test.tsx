@@ -41,16 +41,15 @@ describe('StructureTab', () => {
   });
 
   it('applies the structure and tells the admin what changed', async () => {
-    mocks.apply.mockResolvedValue({ renamed: true, created: 4, skipped: 0 });
+    mocks.apply.mockResolvedValue({ created: 4, skipped: 0 });
     renderTab();
     await userEvent.click(screen.getByRole('button', { name: 'Terapkan struktur paguyuban' }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledTimes(1));
     expect(mocks.toastSuccess.mock.calls[0]?.[0]).toContain('4 jabatan baru dibuat');
-    expect(mocks.toastSuccess.mock.calls[0]?.[0]).toContain('Ketua Paguyuban');
   });
 
   it('says so when everything already exists', async () => {
-    mocks.apply.mockResolvedValue({ renamed: false, created: 0, skipped: 4 });
+    mocks.apply.mockResolvedValue({ created: 0, skipped: 4 });
     renderTab();
     await userEvent.click(screen.getByRole('button', { name: 'Terapkan struktur paguyuban' }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith(expect.stringContaining('sudah lengkap')));

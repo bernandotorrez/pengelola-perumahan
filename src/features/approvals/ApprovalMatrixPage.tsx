@@ -345,7 +345,7 @@ export function ApprovalMatrixPage() {
       )}
       {canEdit ? (
         <Alert variant="info" title="Nama jabatan diatur di Peran & Akses">
-          Mengganti &ldquo;Ketua RW&rdquo; menjadi &ldquo;Ketua Paguyuban&rdquo; dan menyiapkan struktur pengurus paguyuban dilakukan di{' '}
+          Mengganti nama jabatan dan menyiapkan struktur pengurus paguyuban dilakukan di{' '}
           <Link to="/admin/pengaturan/peran" className="font-semibold underline">
             Pengaturan → Peran & Akses → Struktur & Jabatan
           </Link>

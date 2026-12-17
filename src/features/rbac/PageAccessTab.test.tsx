@@ -135,7 +135,7 @@ describe('PageAccessTab', () => {
       await screen.findByRole('checkbox', { name: 'Ketua RT dapat membuka Aset & Peminjaman' }),
     ).not.toBeChecked();
     expect(
-      screen.getByRole('checkbox', { name: 'Ketua RW dapat membuka Aset & Peminjaman' }),
+      screen.getByRole('checkbox', { name: 'Ketua Paguyuban dapat membuka Aset & Peminjaman' }),
     ).toBeChecked();
   });
 
@@ -189,7 +189,7 @@ describe('PageAccessTab', () => {
   it('is keyboard operable: space toggles the focused cell', async () => {
     const user = userEvent.setup();
     renderTab();
-    const cell = await screen.findByRole('checkbox', { name: 'Ketua RW dapat membuka Data Warga' });
+    const cell = await screen.findByRole('checkbox', { name: 'Ketua Paguyuban dapat membuka Data Warga' });
     cell.focus();
     await user.keyboard(' ');
     await waitFor(() =>

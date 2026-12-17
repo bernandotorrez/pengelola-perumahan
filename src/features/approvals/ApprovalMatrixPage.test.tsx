@@ -15,7 +15,7 @@ vi.mock('./api', () => ({
   getApprovalMatrix: vi.fn(),
   setApprovalRules: vi.fn(async () => undefined),
   resetApprovalRules: vi.fn(async () => undefined),
-  getRoleLabels: vi.fn(async () => ({ ketua_rw: 'Ketua RW', bendahara: 'Bendahara' })),
+  getRoleLabels: vi.fn(async () => ({ ketua_rw: 'Ketua Paguyuban', bendahara: 'Bendahara' })),
   setRoleLabels: vi.fn(async () => undefined),
 }));
 vi.mock('@/features/rbac/api', () => ({
@@ -26,7 +26,7 @@ vi.mock('@/features/rbac/api', () => ({
 }));
 
 const ref = (r: string, name: string) => ({ ref: r, kind: r.startsWith('custom:') ? 'custom' : 'role', name });
-const rw = ref('ketua_rw', 'Ketua RW');
+const rw = ref('ketua_rw', 'Ketua Paguyuban');
 const none = { is_default: true, ranges: [{ amount_from: 0, amount_to: null, levels: [] }] };
 const matrix = () => ({
   cash_expense: {
@@ -59,7 +59,7 @@ describe('ApprovalMatrixPage', () => {
     renderPage();
     expect(await screen.findByText('Pengeluaran kas')).toBeInTheDocument();
     expect(screen.getByText(/Rp\s*0 – Rp\s*1\.999\.999: tanpa persetujuan/)).toBeInTheDocument();
-    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW/)).toBeInTheDocument();
+    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban/)).toBeInTheDocument();
     expect(screen.getAllByText('Bawaan sistem').length).toBeGreaterThanOrEqual(5);
   });
 
@@ -67,11 +67,11 @@ describe('ApprovalMatrixPage', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('Pengeluaran kas');
-    await user.click(within(group('Pengeluaran kas rentang 2 tingkat 1')).getByLabelText('Ketua RW'));
+    await user.click(within(group('Pengeluaran kas rentang 2 tingkat 1')).getByLabelText('Ketua Paguyuban'));
     // unchecking the only first-level approver means nobody at all; check it again, then add level 2
-    await user.click(within(group('Pengeluaran kas rentang 2 tingkat 1')).getByLabelText('Ketua RW'));
+    await user.click(within(group('Pengeluaran kas rentang 2 tingkat 1')).getByLabelText('Ketua Paguyuban'));
     await user.click(within(group('Pengeluaran kas rentang 2 tingkat 2 (opsional)')).getByLabelText('Admin Sistem'));
-    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW, lalu Admin Sistem/)).toBeInTheDocument();
+    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban, lalu Admin Sistem/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Simpan matriks Pengeluaran kas' }));
     await waitFor(() => expect(api.setApprovalRules).toHaveBeenCalledTimes(1));
     expect(api.setApprovalRules).toHaveBeenCalledWith('cash_expense', [
@@ -92,9 +92,9 @@ describe('ApprovalMatrixPage', () => {
     expect(screen.queryByRole('group', { name: 'Pengeluaran kas rentang 2 tingkat 5 (opsional)' })).not.toBeInTheDocument();
     await user.click(within(l(4)).getByLabelText('Admin Sistem'));
     // an approver already on another level cannot be picked again
-    expect(within(l(4)).getByLabelText('Ketua RW')).toBeDisabled();
+    expect(within(l(4)).getByLabelText('Ketua Paguyuban')).toBeDisabled();
     expect(
-      screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW, lalu Sekretaris, lalu Wakil Ketua, lalu Admin Sistem/),
+      screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban, lalu Sekretaris, lalu Wakil Ketua, lalu Admin Sistem/),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Simpan matriks Pengeluaran kas' }));
     await waitFor(() => expect(api.setApprovalRules).toHaveBeenCalledTimes(1));
@@ -112,7 +112,7 @@ describe('ApprovalMatrixPage', () => {
     await user.click(within(l(2)).getByLabelText('Sekretaris'));
     await user.click(within(l(3)).getByLabelText('Admin Sistem'));
     await user.click(within(l(2)).getByLabelText('Sekretaris'));
-    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW, lalu Admin Sistem/)).toBeInTheDocument();
+    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban, lalu Admin Sistem/)).toBeInTheDocument();
     expect(within(l(2)).getByLabelText('Admin Sistem')).toBeChecked();
   });
 
@@ -121,7 +121,7 @@ describe('ApprovalMatrixPage', () => {
     renderPage();
     await screen.findByText('Pengeluaran kas');
     await user.click(await within(group('Pengeluaran kas rentang 2 tingkat 1')).findByLabelText('Wakil Ketua'));
-    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW atau Wakil Ketua/)).toBeInTheDocument();
+    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban atau Wakil Ketua/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Simpan matriks Pengeluaran kas' }));
     await waitFor(() => expect(api.setApprovalRules).toHaveBeenCalled());
     expect(api.setApprovalRules).toHaveBeenCalledWith('cash_expense', [
@@ -143,11 +143,11 @@ describe('ApprovalMatrixPage', () => {
     renderPage();
     await screen.findByText('Peminjaman aset');
     expect(screen.queryByRole('group', { name: 'Peminjaman aset rentang 1 tingkat 2 (opsional)' })).not.toBeInTheDocument();
-    await user.click(within(group('Peminjaman aset rentang 1 tingkat 1')).getByLabelText('Ketua RW'));
+    await user.click(within(group('Peminjaman aset rentang 1 tingkat 1')).getByLabelText('Ketua Paguyuban'));
     const level2 = group('Peminjaman aset rentang 1 tingkat 2 (opsional)');
-    expect(within(level2).getByLabelText('Ketua RW')).toBeDisabled();
+    expect(within(level2).getByLabelText('Ketua Paguyuban')).toBeDisabled();
     expect(within(level2).getByLabelText('Admin Sistem')).toBeEnabled();
-    await user.click(within(group('Peminjaman aset rentang 1 tingkat 1')).getByLabelText('Ketua RW'));
+    await user.click(within(group('Peminjaman aset rentang 1 tingkat 1')).getByLabelText('Ketua Paguyuban'));
     expect(screen.queryByRole('group', { name: 'Peminjaman aset rentang 1 tingkat 2 (opsional)' })).not.toBeInTheDocument();
   });
 
@@ -206,7 +206,7 @@ describe('ApprovalMatrixPage', () => {
     auth.roles = ['ketua_rw'];
     renderPage();
     expect(await screen.findByText(/Hanya Super Admin yang dapat mengubah matriks/)).toBeInTheDocument();
-    expect(await screen.findByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW/)).toBeInTheDocument();
+    expect(await screen.findByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua Paguyuban/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simpan matriks/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Nama jabatan')).not.toBeInTheDocument();
   });

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toAppError } from '@/lib/errors';
 import { RoleNamesCard } from './RoleNamesCard';
-import { applyPaguyubanStructure, PAGUYUBAN_HEAD_NAME, PAGUYUBAN_ROLES } from './structure';
+import { applyPaguyubanStructure, PAGUYUBAN_ROLES } from './structure';
 
 /** Peran & Akses → Struktur & jabatan: one-click paguyuban board plus renaming the system roles. */
 export function StructureTab() {
@@ -21,8 +21,8 @@ export function StructureTab() {
       const result = await applyPaguyubanStructure();
       await queryClient.invalidateQueries();
       toast.success(
-        result.created > 0 || result.renamed
-          ? `Struktur paguyuban disiapkan: ${result.created} jabatan baru dibuat${result.renamed ? `, "Ketua RW" kini tampil sebagai "${PAGUYUBAN_HEAD_NAME}"` : ''}.`
+        result.created > 0
+          ? `Struktur paguyuban disiapkan: ${result.created} jabatan baru dibuat.`
           : 'Struktur paguyuban sudah lengkap, tidak ada yang perlu ditambah.',
       );
     } catch (err: unknown) {
@@ -38,16 +38,12 @@ export function StructureTab() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Struktur pengurus paguyuban</CardTitle>
           <p className="text-sm text-text-muted">
-            Perumahan yang dikelola paguyuban tidak memakai RW. Tombol di bawah menampilkan &ldquo;Ketua RW&rdquo; sebagai &ldquo;
-            {PAGUYUBAN_HEAD_NAME}&rdquo; di seluruh aplikasi dan membuat jabatan pendamping sebagai peran kustom. Ketua RT tetap ada.
+            Perumahan yang dikelola paguyuban tidak memakai RW: peran sistem tertinggi tampil sebagai &ldquo;Ketua Paguyuban&rdquo; di seluruh aplikasi.
+            Tombol di bawah membuat jabatan pendamping sebagai peran kustom. Ketua RT tetap ada.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
           <ul className="divide-y divide-divider rounded-xl border border-divider">
-            <li className="px-3 py-2.5">
-              <p className="font-semibold text-text">{PAGUYUBAN_HEAD_NAME}</p>
-              <p className="text-sm text-text-muted">Nama baru untuk peran sistem Ketua RW. Hak aksesnya sama.</p>
-            </li>
             {PAGUYUBAN_ROLES.map((role) => (
               <li key={role.name} className="px-3 py-2.5">
                 <p className="font-semibold text-text">{role.name}</p>
@@ -56,8 +52,7 @@ export function StructureTab() {
             ))}
           </ul>
           <Alert variant="info">
-            Jabatan baru belum dipegang siapa pun. Tetapkan orangnya di tab Penugasan. Nama yang sudah Anda ubah sendiri dan jabatan dengan nama yang sama
-            tidak ditimpa, jadi tombol ini aman ditekan ulang.
+            Jabatan baru belum dipegang siapa pun. Tetapkan orangnya di tab Penugasan. Jabatan dengan nama yang sama tidak dibuat dua kali, jadi tombol ini aman ditekan ulang.
           </Alert>
           <Button type="button" loading={applying} onClick={() => void handleApply()}>
             Terapkan struktur paguyuban

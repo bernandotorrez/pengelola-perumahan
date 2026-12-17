@@ -2,6 +2,10 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-05 — Nama bawaan peran tertinggi: Ketua Paguyuban
+- `2027-01-05 · 05-security.md (tidak berubah) · Tab Penugasan memuat kartu Siapa memegang peran apa: tiap peran sistem dengan nama pemegangnya, RT untuk Ketua RT, dan keterangan "via" untuk peran dari peran kustom; membaca user_roles dan profiles yang sudah dibuka untuk Admin Sistem, tanpa migration · Admin tidak bisa melihat siapa yang memegang suatu peran · Claude atas permintaan pengurus.`
+- `2027-01-05 · README.md (D56) · Nama tampilan bawaan ketua_rw menjadi Ketua Paguyuban di aplikasi dan database (migration 20270105010100); nilai enum tidak diganti; tombol Struktur & jabatan hanya membuat jabatan pendamping · Semua perumahan dikelola paguyuban · Claude atas permintaan pengurus.`
+
 ## 2027-01-04 — Matriks Persetujuan: banyak tingkat
 - `2027-01-04 · README.md (D55), 07-api-backend.md · Batas dua tingkat dicabut: satu rentang bisa sampai delapan tingkat, penyetuju berbeda di tiap tingkat; editor menampilkan tingkat baru setelah tingkat sebelumnya terisi; migration 20270104010100 + tes 112 · Perumahan butuh rantai persetujuan lebih dari dua orang · Claude atas permintaan pengurus.`
 

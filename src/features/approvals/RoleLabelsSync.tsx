@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { getRoleLabels } from './api';
 
 /**
- * Replaces the app's role names (enums.app_role.*) with the estate's own, so "Ketua RW" can read "Ketua Paguyuban"
+ * Replaces the app's role names (enums.app_role.*) with the estate's own, so "Ketua Paguyuban" can read, say, "Ketua Umum"
  * on every screen that shows a role. Renders nothing.
  */
 export function RoleLabelsSync() {

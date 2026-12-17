@@ -204,7 +204,7 @@ export async function generateFinanceReportPdfBlob(
   data: FinanceReportData,
   kind: ReportKind,
   /** The estate's own name for the head role, e.g. "Ketua Paguyuban". */
-  chairTitle = 'Ketua RW',
+  chairTitle = 'Ketua Paguyuban',
 ): Promise<Blob> {
   return pdf(<FinanceReportPdfDocument data={data} kind={kind} chairTitle={chairTitle} />).toBlob();
 }

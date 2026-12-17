@@ -2639,7 +2639,7 @@
   "enums": {
     "app_role": {
       "super_admin": "Admin Sistem",
-      "ketua_rw": "Ketua RW",
+      "ketua_rw": "Ketua Paguyuban",
       "ketua_rt": "Ketua RT",
       "bendahara": "Bendahara",
       "sekretaris": "Sekretaris",
@@ -2847,7 +2847,7 @@
     "roles": {
       "warga": "Warga",
       "super_admin": "Admin utama",
-      "ketua_rw": "Ketua RW",
+      "ketua_rw": "Ketua Paguyuban",
       "ketua_rt": "Ketua RT",
       "sekretaris": "Sekretaris",
       "bendahara": "Bendahara",

@@ -52,7 +52,7 @@ export function approverOptions(
   ];
 }
 
-/** "Rp 0 – Rp 1.999.999: tanpa persetujuan" / "Mulai Rp 10.000.000: disetujui Ketua RW atau Wakil, lalu Admin Sistem". */
+/** "Rp 0 – Rp 1.999.999: tanpa persetujuan" / "Mulai Rp 10.000.000: disetujui Ketua Paguyuban atau Wakil, lalu Admin Sistem". */
 export function describeRange(
   range: { amount_from: number; amount_to: number | null; levels: string[][] },
   hasAmount: boolean,
