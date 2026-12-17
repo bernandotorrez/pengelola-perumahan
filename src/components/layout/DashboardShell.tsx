@@ -222,7 +222,6 @@ export function DashboardShell({
 
   return (
     <div
-      data-theme={area === 'security' ? 'dark' : undefined}
       className="min-h-dvh bg-bg text-text lg:flex"
     >
       {extras}
@@ -292,8 +291,7 @@ export function DashboardShell({
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-backdrop backdrop-blur-[2px] lg:hidden" />
           <DialogPrimitive.Content
-            data-theme={area === 'security' ? 'dark' : undefined}
-            className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[88vw] flex-col bg-surface text-text shadow-lg outline-none lg:hidden"
+                  className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[88vw] flex-col bg-surface text-text shadow-lg outline-none lg:hidden"
           >
             <DialogPrimitive.Title className="sr-only">
               {t('nav.shell.main_menu')}
@@ -371,7 +369,7 @@ export function DashboardShell({
             ) : null}
             {area !== 'platform' ? (
               <Link
-                to="/notifikasi"
+                to={area === 'security' ? '/security/notifikasi' : '/notifikasi'}
                 search={area === 'admin' ? BOARD_MENU_SEARCH : undefined}
                 aria-label={
                   unreadNotifications > 0
