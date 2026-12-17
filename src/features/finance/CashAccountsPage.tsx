@@ -80,16 +80,11 @@ export function CashAccountsPage() {
   const [savingCat, setSavingCat] = useState(false);
 
   const [dueDayDraft, setDueDayDraft] = useState<string | null>(null);
-  const [thresholdDraft, setThresholdDraft] = useState<number | null | undefined>(undefined);
   const [defaultPaymentAccountDraft, setDefaultPaymentAccountDraft] = useState<string | null>(null);
   const [uniqueCodeDraft, setUniqueCodeDraft] = useState<boolean | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
   const dueDay = dueDayDraft ?? String(settingsQuery.data?.ipl_due_day ?? 10);
-  const threshold =
-    thresholdDraft !== undefined
-      ? thresholdDraft
-      : (settingsQuery.data?.expense_approval_threshold ?? 2000000);
   const defaultPaymentAccountId =
     defaultPaymentAccountDraft ?? settingsQuery.data?.default_payment_cash_account_id ?? '';
   const uniqueCodeEnabled =
@@ -186,13 +181,11 @@ export function CashAccountsPage() {
     try {
       await updateFinanceSettings({
         ipl_due_day: Number(dueDay),
-        expense_approval_threshold: threshold ?? 0,
         unique_code_enabled: uniqueCodeEnabled,
         default_payment_cash_account_id: defaultPaymentAccountId || null,
       });
       toast.success('Pengaturan keuangan disimpan.');
       setDueDayDraft(null);
-      setThresholdDraft(undefined);
       setDefaultPaymentAccountDraft(null);
       setUniqueCodeDraft(null);
       void queryClient.invalidateQueries({ queryKey: ['finance', 'settings'] });
@@ -322,12 +315,18 @@ export function CashAccountsPage() {
                 />
               </FormField>
 
-              <FormField
-                label="Ambang persetujuan pengeluaran Ketua RW"
-                hint="Pengeluaran di atas atau sama dengan nominal ini perlu persetujuan Ketua RW. Dipakai selama Matriks Persetujuan belum diatur; aturan bertingkat ada di Pengaturan → Matriks Persetujuan."
-              >
-                <MoneyInput value={threshold} onValueChange={setThresholdDraft} />
-              </FormField>
+              <div className="rounded-xl border border-divider p-3 text-sm">
+                <p className="font-medium text-text">Persetujuan pengeluaran</p>
+                <p className="mt-1 text-text-muted">
+                  Siapa yang menyetujui pengeluaran, dan di atas nominal berapa, diatur di Matriks Persetujuan.
+                </p>
+                <Link
+                  to="/admin/pengaturan/persetujuan"
+                  className="mt-2 inline-block font-semibold text-action underline"
+                >
+                  Buka Matriks Persetujuan
+                </Link>
+              </div>
 
               <FormField label="Rekening utama pembayaran warga">
                 <Select

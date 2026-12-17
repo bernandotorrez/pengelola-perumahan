@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-01 — Kolom ambang persetujuan pengeluaran dicabut dari Kas & Rekening
+- `2027-01-01 · 01-prd.md (BR02.6), README.md (D52) · Tanpa migration: kolom "Ambang persetujuan pengeluaran Ketua RW" di Kas & Rekening diganti tautan ke Matriks Persetujuan. Nilai `estate_settings.expense_approval_threshold` tetap tersimpan dan dipakai sebagai aturan bawaan sampai pengeluaran diatur di matriks; menyimpan pengaturan keuangan tidak lagi mengirim nilai itu · Dua tempat untuk satu aturan membingungkan, matriks sudah lebih lengkap · Claude atas permintaan pengurus.`
+
 ## 2026-12-31 — Tagihan di muka diambil alih saat bulannya diterbitkan (revisi D51)
 - `2026-12-31 · README.md (D51) · Migration 20261231010100: `generate_monthly_bills` mengubah tagihan di muka warga untuk bulan yang diterbitkan menjadi tagihan terbitan (bukan lagi `is_advance`) · Warga hanya boleh membatalkan tagihan yang ia tambahkan sendiri; tanpa ini warga bisa menambahkan bulan lebih awal lalu menghapusnya setelah Bendahara menerbitkan bulan itu · Claude atas permintaan pengurus.`
 

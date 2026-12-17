@@ -3329,7 +3329,7 @@
     "expense": "Pengeluaran kas",
     "record_expense": "Catat sebagai pengeluaran kas",
     "expense_recorded": "Pengeluaran kas dicatat.",
-    "expense_threshold_note": "Pengeluaran di atas ambang batas tetap menunggu persetujuan Ketua RW.",
+    "expense_threshold_note": "Pengeluaran yang butuh persetujuan menurut Matriks Persetujuan tetap menunggu penyetujunya.",
     "expense_pending_treasurer": "Bendahara dapat mencatat biaya ini sebagai pengeluaran kas.",
     "open_cash": "Buka transaksi kas",
     "cash_account": "Kas",
