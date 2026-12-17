@@ -19,3 +19,11 @@
   Cache-Control: no-store
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
+
+# Cloudflare Pages serves player.html at /player and redirects /player.html there, so the same rules apply to both.
+/player
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https:; media-src blob: https:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

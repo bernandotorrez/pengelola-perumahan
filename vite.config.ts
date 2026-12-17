@@ -99,7 +99,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // player.html is the CCTV HLS player: a page of its own with its own security headers, never the app shell.
         globIgnores: ['player.html'],
-        navigateFallbackDenylist: [/^\/api\//, /^\/rest\//, /^\/auth\//, /^\/functions\//, /^\/player\.html/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/rest\//, /^\/auth\//, /^\/functions\//, /^\/player(?:\.html)?(?:[?#]|$)/],
         runtimeCaching: [
           {
             urlPattern: /\/storage\/v1\/object\/(?:sign|public)\/media\//i,
