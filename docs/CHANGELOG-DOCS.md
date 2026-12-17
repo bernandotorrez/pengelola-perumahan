@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-06 — Admin Sistem tidak lagi ditawarkan sebagai penyetuju
+- `2027-01-06 · README.md (D52, tidak berubah), 07-api-backend.md · Matriks Persetujuan tidak lagi menampilkan Admin Sistem sebagai pilihan penyetuju; aturan lama yang masih menyebutnya tetap terlihat agar bisa dicabut. Server tidak berubah: Admin Sistem tetap bisa menggantikan penyetuju bila jabatan itu kosong, supaya permintaan tidak macet · Admin Sistem pengatur aturan, bukan jabatan pengurus · Claude atas permintaan pengurus.`
+
 ## 2027-01-05 — Nama bawaan peran tertinggi: Ketua Paguyuban
 - `2027-01-05 · 05-security.md (tidak berubah) · Tab Penugasan memuat kartu Siapa memegang peran apa: tiap peran sistem dengan nama pemegangnya, RT untuk Ketua RT, dan keterangan "via" untuk peran dari peran kustom; membaca user_roles dan profiles yang sudah dibuka untuk Admin Sistem, tanpa migration · Admin tidak bisa melihat siapa yang memegang suatu peran · Claude atas permintaan pengurus.`
 - `2027-01-05 · README.md (D56) · Nama tampilan bawaan ketua_rw menjadi Ketua Paguyuban di aplikasi dan database (migration 20270105010100); nilai enum tidak diganti; tombol Struktur & jabatan hanya membuat jabatan pendamping · Semua perumahan dikelola paguyuban · Claude atas permintaan pengurus.`

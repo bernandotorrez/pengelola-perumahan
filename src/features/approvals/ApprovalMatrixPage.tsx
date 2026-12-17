@@ -236,7 +236,12 @@ function SubjectCard({
                         <LevelPicker
                           label={`${meta.title} rentang ${n} tingkat ${level + 1}${level === 0 ? '' : ' (opsional)'}`}
                           idPrefix={`${meta.id}-${n}-l${level + 1}`}
-                          options={options}
+                          options={
+                            // An older rule may still name Admin Sistem: keep it visible so it can be taken out.
+                            row.levels.some((refs) => refs.includes('super_admin'))
+                              ? [...options, { ref: 'super_admin', name: roleName('super_admin') }]
+                              : options
+                          }
                           selected={row.levels[level] ?? []}
                           blocked={others}
                           onToggle={(ref, checked) => toggle(i, level, ref, checked)}

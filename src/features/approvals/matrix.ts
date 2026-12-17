@@ -20,8 +20,12 @@ export const SUBJECTS: Array<{ id: ApprovalSubject; title: string; hint: string;
   },
 ];
 
-/** System roles that can approve; the estate's own names for them come from the role labels. */
-export const APPROVER_ROLES: ApproverRole[] = ['ketua_rw', 'sekretaris', 'bendahara', 'super_admin'];
+/**
+ * System roles the matrix offers as approvers; the estate's own names for them come from the role labels. Admin Sistem
+ * is not offered: it is the one who sets the rules, not a position on the board. (A rule saved earlier that still names
+ * it stays visible and can be removed, see SubjectCard.)
+ */
+export const APPROVER_ROLES: ApproverRole[] = ['ketua_rw', 'sekretaris', 'bendahara'];
 
 /** Loans are decided on the asset loan screen, which the treasurer cannot open. */
 export function rolesFor(subject: ApprovalSubject): ApproverRole[] {
