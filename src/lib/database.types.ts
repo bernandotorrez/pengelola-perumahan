@@ -2736,6 +2736,9 @@ isOneToOne: false
               "end_at": string,"quantity_used": number,"start_at": string
             }[]
                            },
+"get_asset_loan_approvals":
+{ Args: { "p_loan_ids": (string)[] }; Returns: Json
+                           },
 "get_audit_filter_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

@@ -461,6 +461,10 @@
     "return_record": "Pengembalian",
     "note": "Catatan",
     "loan_updated": "Status pinjaman diperbarui.",
+    "waiting_level": "Menunggu persetujuan tingkat {{level}}: {{names}}.",
+    "approved_by_you": "Anda sudah menyetujui tingkat sebelumnya.",
+    "or": "atau",
+    "not_your_turn": "Anda bukan penyetuju untuk tingkat ini, atau sudah menyetujui tingkat sebelumnya. Daftar sudah diperbarui.",
     "action_error": "Pinjaman gagal diperbarui. Muat ulang daftar sebelum mencoba lagi.",
     "invalid_status": "Status pinjaman sudah berubah atau jadwalnya telah berakhir."
   },

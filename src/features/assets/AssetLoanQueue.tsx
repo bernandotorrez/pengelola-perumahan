@@ -17,8 +17,8 @@ import { assetSelectClass, listAssets, type Asset } from './api';
 import { AssetLoanAction } from './AssetLoanActions';
 import { AssetPhotos } from './AssetPresentation';
 import {
-  listAssetLoans, listAssignedLoans, listLoanDisplayNames, listRentalBills, loadAssetTimezone,
-  type AssetLoan, type LoanAction,
+  getLoanApprovals, listAssetLoans, listAssignedLoans, listLoanDisplayNames, listRentalBills, loadAssetTimezone,
+  type AssetLoan, type LoanAction, type LoanApproval,
 } from './loan-api';
 
 const loanStatuses: AssetLoan['status'][] = ['requested', 'approved', 'borrowed', 'overdue', 'returned', 'rejected', 'cancelled'];
@@ -41,13 +41,14 @@ function actionsFor(loan: AssetLoan, canManage: boolean, canCancel: boolean): Lo
 
 type RentalBill = Awaited<ReturnType<typeof listRentalBills>>[number];
 
-function LoanCard({ loan, asset, timezone, borrower, actions, bill }: {
+function LoanCard({ loan, asset, timezone, borrower, actions, bill, approval }: {
   loan: AssetLoan;
   asset?: Asset;
   timezone: string;
   borrower?: string;
   actions: LoanAction[];
   bill?: RentalBill;
+  approval?: LoanApproval;
 }) {
   const { t } = useTranslation();
   const name = asset?.name ?? t('assets.detail');
@@ -61,6 +62,15 @@ function LoanCard({ loan, asset, timezone, borrower, actions, bill }: {
         </div>
         <StatusBadge domain="loan" value={loan.status} />
       </div>
+      {loan.status === 'requested' && approval && approval.next_approvers.length > 0 && (
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 text-sm text-text-muted">
+          {t('assets.waiting_level', {
+            level: approval.level_done + 1,
+            names: approval.next_approvers.map((a) => a.name).join(` ${t('assets.or')} `),
+          })}
+          {approval.approved_by_me ? ` ${t('assets.approved_by_you')}` : ''}
+        </p>
+      )}
       <dl className="space-y-2">
         <div>
           <dt className="text-sm text-text-muted">{t('assets.loan_quantity')}</dt>
@@ -165,6 +175,12 @@ export function AssetLoanQueue({ mode, showHeading = false }: {
     enabled: mode !== 'borrower' && userIds.length > 0,
   });
   const loanIds = loanQuery.data?.map(({ id }) => id) ?? [];
+  const requestedIds = loanQuery.data?.filter((loan) => loan.status === 'requested').map(({ id }) => id) ?? [];
+  const approvals = useQuery({
+    queryKey: ['assets', estateId, 'loan-approvals', requestedIds, ...queryScope],
+    queryFn: () => getLoanApprovals(requestedIds),
+    enabled: Boolean(estateId && viewerId) && requestedIds.length > 0,
+  });
   const bills = useQuery({
     queryKey: ['assets', estateId, 'loan-bills', loanIds, ...queryScope],
     queryFn: () => listRentalBills(estateId, loanIds),
@@ -188,6 +204,7 @@ export function AssetLoanQueue({ mode, showHeading = false }: {
   const assetById = new Map(assets.data.map((asset) => [asset.id, asset]));
   const nameById = new Map(names.data?.map(({ user_id, full_name }) => [user_id, full_name]));
   const billByLoan = new Map(bills.data?.map((bill) => [bill.asset_loan_id, bill]));
+  const approvalByLoan = new Map(approvals.data?.map((entry) => [entry.loan_id, entry]));
 
   return (
     <section className="space-y-4" aria-label={t(mode === 'assigned' ? 'assets.assigned_loans' : 'assets.loan_queue')}>
@@ -214,11 +231,19 @@ export function AssetLoanQueue({ mode, showHeading = false }: {
           {selected.map((loan) => {
             const asset = assetById.get(loan.asset_id);
             const mayAct = mode !== 'borrower' && (canManage || asset?.pic_user_id === viewerId);
+            const approval = approvalByLoan.get(loan.id);
+            // With a matrix for loans only the approver of the next level may decide; hold the buttons back until
+            // that is known so a card never offers an action the server would refuse.
+            const waitingForMatrix = loan.status === 'requested' && approvals.isPending && requestedIds.length > 0;
+            const actions = actionsFor(loan, mayAct, mode === 'borrower' && viewerId === loan.borrower_id)
+              .filter((action) => (action === 'approve' || action === 'reject')
+                ? !waitingForMatrix && (!approval || approval.can_decide)
+                : true);
             return (
               <li key={loan.id} className="min-w-0">
                 <LoanCard loan={loan} asset={asset} timezone={timezone.data}
                   borrower={nameById.get(loan.borrower_id)} bill={billByLoan.get(loan.id)}
-                  actions={actionsFor(loan, mayAct, mode === 'borrower' && viewerId === loan.borrower_id)} />
+                  approval={approval} actions={actions} />
               </li>
             );
           })}

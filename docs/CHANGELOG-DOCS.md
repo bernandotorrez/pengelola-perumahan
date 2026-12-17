@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-07 — Pemberitahuan pinjaman dan kemajuan persetujuan pada kartu pinjaman
+- `2027-01-07 · 07-api-backend.md · Pengajuan pinjaman aset yang butuh persetujuan tetapi tanpa aturan matriks kini memberi notifikasi (aplikasi + push) ke Ketua, Sekretaris, Admin Sistem, dan PIC aset; sebelumnya hanya penyetuju matriks yang diberi tahu. Keputusan setuju/tolak pinjaman dan pembayaran sudah memberi push ke warga sejak awal. RPC baru get_asset_loan_approvals: tingkat yang selesai, penyetuju berikutnya, dan apakah pemanggil boleh memutuskan; kartu pinjaman menampilkan "Menunggu persetujuan tingkat N", menyembunyikan Setujui/Tolak bagi yang tidak berhak atau sudah menyetujui, dan memuat ulang daftar saat aksi ditolak · Admin menekan Setujui lagi pada kartu yang belum berubah (tingkat 1 selesai, status tetap requested) dan menerima galat · Claude atas laporan pengurus.`
+
 ## 2027-01-07 — Batas pengembalian mengikuti lama pinjam maksimal
 - `2027-01-07 · 01-prd.md (tidak berubah) · Formulir pinjam aset warga: kalender Batas pengembalian dibatasi dari Mulai pinjam sampai Mulai pinjam + lama pinjam maksimal aset; tanggal yang terlalu jauh ditarik ke batas, tanggal yang tidak setelah mulai dikosongkan; keterangan di bawah kolom menyebut batasnya. Server sudah menolak melebihi batas (asset.max_days_exceeded) · Sebelumnya warga baru tahu batasnya setelah menekan kirim · Claude atas permintaan pengurus.`
 

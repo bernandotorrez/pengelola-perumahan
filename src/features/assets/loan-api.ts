@@ -6,6 +6,22 @@ type LoanRpcs = Database['public']['Functions'];
 export type AssetLoan = Tables<'asset_loans'>;
 export type LoanAction = 'approve' | 'reject' | 'handover' | 'return' | 'cancel';
 
+/** Where a requested loan stands in the approval matrix (only present when the estate has a matrix rule for loans). */
+export interface LoanApproval {
+  loan_id: string;
+  level_done: number;
+  next_approvers: Array<{ ref: string; name: string }>;
+  can_decide: boolean;
+  approved_by_me: boolean;
+}
+
+export async function getLoanApprovals(loanIds: string[]): Promise<LoanApproval[]> {
+  if (loanIds.length === 0) return [];
+  const { data, error } = await supabase.rpc('get_asset_loan_approvals', { p_loan_ids: loanIds });
+  if (error) throw error;
+  return data as unknown as LoanApproval[];
+}
+
 export async function getAssetAvailability(assetId: string, from: string, to: string) {
   const { data, error } = await supabase.rpc('get_asset_availability', {
     p_asset_id: assetId, p_from: from, p_to: to,

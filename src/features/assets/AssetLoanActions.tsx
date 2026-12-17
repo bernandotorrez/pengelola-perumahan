@@ -33,6 +33,11 @@ export function AssetLoanAction({ loan, action }: { loan: AssetLoan; action: Loa
       void queryClient.invalidateQueries({ queryKey: ['bills'] });
       toast.success(t('assets.loan_updated'));
     },
+    // A refused action usually means the card is stale (someone else decided, or this person already took their
+    // level): load the list again so the card shows the real state.
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: ['assets', loan.estate_id] });
+    },
   });
 
   function changeOpen(next: boolean) {
@@ -70,6 +75,8 @@ export function AssetLoanAction({ loan, action }: { loan: AssetLoan; action: Loa
         failure = t('assets.available_amount', { count: Number(error.details) });
       } else if (error.message === 'asset.invalid_loan_status') {
         failure = t('assets.invalid_status');
+      } else if ('code' in error && error.code === '42501') {
+        failure = t('assets.not_your_turn');
       }
     }
   }
