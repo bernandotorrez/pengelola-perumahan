@@ -31,7 +31,7 @@ grant execute on function pg_temp.q(text) to public;
 
 -- ---- display names
 select tests.authenticate_as(current_setting('test.rw')::uuid, 'aal2');
-select is(public.get_role_labels() ->> 'ketua_rw', 'Ketua RW', 'by default the role reads Ketua RW');
+select is(public.get_role_labels() ->> 'ketua_rw', 'Ketua Paguyuban', 'by default the role reads Ketua Paguyuban');
 select throws_ok($$select public.set_role_labels('{"ketua_rw":"Ketua Paguyuban"}'::jsonb)$$, '42501', null, 'only the Super Admin renames roles');
 select tests.authenticate_as(current_setting('test.super')::uuid, 'aal2');
 select lives_ok($$select public.set_role_labels('{"ketua_rw":"  Ketua Paguyuban  "}'::jsonb)$$, 'the Super Admin renames a role');
