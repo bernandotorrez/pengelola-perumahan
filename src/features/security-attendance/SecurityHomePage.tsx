@@ -1,10 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { CalendarDays, Package, QrCode, UserPlus, Users, Wrench } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import { formatDateTime } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
 import { listAttendanceShifts, readAttendancePosition, recordAttendance, uploadAttendancePhoto } from './api';
 import { getCheckInStatus } from './attendance';
+import { ActionGrid, ActionTile } from './SecurityActions';
 
 export function SecurityHomePage() {
   const { t } = useTranslation();
@@ -45,7 +46,11 @@ export function SecurityHomePage() {
       <SecurityPanicPanel />
       {shifts.isPending && <p role="status">{t('securitySchedule.loading')}</p>}
       {shifts.error && <Alert variant="danger">{t(toAppError(shifts.error).messageKey)}</Alert>}
-      {shifts.data && !shift && <p>{t('security_attendance.no_shift')}</p>}
+      {shifts.data && !shift && (
+        <Card className="p-4 text-text-muted">
+          <p>{t('security_attendance.no_shift')}</p>
+        </Card>
+      )}
       {shift && (
         <Card className="space-y-4">
           <div>
@@ -70,25 +75,32 @@ export function SecurityHomePage() {
           )}
         </Card>
       )}
-      {hasRole(claims, 'security') && <Button asChild className="min-h-14 w-full">
-        <Link to="/security/scan">{t('visitor_gate.scan')}</Link>
-      </Button>}
       {hasRole(claims, 'security') && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button asChild variant="outline" className="min-h-14">
-            <Link to="/security/tamu/baru">{t('visitor_walk_in.new')}</Link>
-          </Button>
-          <Button asChild variant="outline" className="min-h-14">
-            <Link to="/security/tamu/baru" search={{ mode: 'kurir' }}>{t('visitor_walk_in.quick_title')}</Link>
-          </Button>
-        </div>
+        <ActionTile to="/security/scan" icon={QrCode} primary>
+          {t('visitor_gate.scan')}
+        </ActionTile>
       )}
-      <Button asChild variant="outline" className="min-h-14">
-        <Link to="/security/tamu">{t('visitor_gate.inside')}</Link>
-      </Button>
-      <Button asChild variant="outline" className="min-h-14">
-        <Link to="/security/jadwal">{t('securitySchedule.title')}</Link>
-      </Button>
+      <ActionGrid>
+        {hasRole(claims, 'security') && (
+          <>
+            <ActionTile to="/security/tamu/baru" icon={UserPlus}>
+              {t('visitor_walk_in.new')}
+            </ActionTile>
+            <ActionTile to="/security/tamu/baru" search={{ mode: 'kurir' }} icon={Package}>
+              {t('visitor_walk_in.quick_title')}
+            </ActionTile>
+          </>
+        )}
+        <ActionTile to="/security/tamu" icon={Users}>
+          {t('visitor_gate.inside')}
+        </ActionTile>
+        <ActionTile to="/security/jadwal" icon={CalendarDays}>
+          {t('securitySchedule.title')}
+        </ActionTile>
+        <ActionTile to="/security/perawatan" icon={Wrench}>
+          {t('nav.menu.report_problem')}
+        </ActionTile>
+      </ActionGrid>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { useDeferredValue, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from '@/lib/zod';
+import { Package, UserPlus } from '@/components/icons';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/useAuth';
+import { ActionTile } from '@/features/security-attendance/SecurityActions';
 import { AppError, toAppError } from '@/lib/errors';
 import { hasRole } from '@/lib/permissions';
 import { createWalkIn, recordCourier, searchVisitorDestinations, uploadVisitorPhoto } from './visitorWalkInApi';
@@ -136,7 +138,7 @@ export function NewGateVisitorPage({ quick }: { quick: boolean }) {
                 <FormField label={t('visitor_walk_in.photo')} hint={t('visitor_walk_in.photo_hint')}>
                   <Input name="photo" type="file" accept="image/jpeg,image/webp" className="min-h-14" />
                 </FormField>
-                <Button type="submit" className="min-h-14" loading={submitVisitor.isPending} disabled={!destination}>
+                <Button type="submit" className="min-h-14 w-full" loading={submitVisitor.isPending} disabled={!destination}>
                   {t('visitor_walk_in.request_approval')}
                 </Button>
               </>
@@ -145,11 +147,9 @@ export function NewGateVisitorPage({ quick }: { quick: boolean }) {
         </form>
       ) : <Alert variant="danger">{t('errors.forbidden')}</Alert>}
       {permitted && (
-        <Button asChild variant="outline" className="min-h-14">
-          <Link to="/security/tamu/baru" search={quick ? {} : { mode: 'kurir' }}>
-            {t(quick ? 'visitor_walk_in.new' : 'visitor_walk_in.quick_title')}
-          </Link>
-        </Button>
+        <ActionTile to="/security/tamu/baru" search={quick ? {} : { mode: 'kurir' }} icon={quick ? UserPlus : Package}>
+          {t(quick ? 'visitor_walk_in.new' : 'visitor_walk_in.quick_title')}
+        </ActionTile>
       )}
     </section>
   );
