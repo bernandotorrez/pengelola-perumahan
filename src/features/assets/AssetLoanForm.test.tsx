@@ -38,9 +38,11 @@ describe('AssetLoanForm return date', () => {
 
   it('asks for the start first, then allows a return at most max days later', () => {
     const { from, until } = renderForm();
+    expect(until).toBeDisabled();
     expect(until).not.toHaveAttribute('max');
     expect(screen.getByText(/Pilih mulai pinjam dulu\. Maksimal 3 hari/)).toBeInTheDocument();
     fireEvent.change(from, { target: { value: '2037-01-10T08:00' } });
+    expect(until).toBeEnabled();
     expect(until).toHaveAttribute('min', '2037-01-10T08:00');
     expect(until).toHaveAttribute('max', '2037-01-13T08:00');
     expect(screen.getByText(/Paling lambat 3 hari setelah mulai pinjam/)).toBeInTheDocument();

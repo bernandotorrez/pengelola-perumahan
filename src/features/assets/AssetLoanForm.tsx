@@ -132,6 +132,7 @@ export function AssetLoanForm({ asset, timezone }: { asset: Asset; timezone: str
               type="datetime-local"
               min={fromValue || min}
               max={latest || undefined}
+              disabled={!fromValue}
               required
               value={untilValue}
               onChange={(event) => setUntilValue(clampReturn(event.target.value, fromValue, asset.max_days, timezone))}

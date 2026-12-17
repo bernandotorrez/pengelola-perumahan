@@ -14,7 +14,8 @@ export function latestReturn(from: string, maxDays: number, timezone: string): s
 /** Keeps the return date inside [start, latest]: too late is pulled back, not after the start is cleared. */
 export function clampReturn(until: string, from: string, maxDays: number, timezone: string): string {
   const latest = latestReturn(from, maxDays, timezone);
-  if (!until || !latest) return until;
+  if (!from || !latest) return '';
+  if (!until) return until;
   if (until <= from) return '';
   return until > latest ? latest : until;
 }

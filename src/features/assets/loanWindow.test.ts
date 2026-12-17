@@ -32,6 +32,10 @@ describe('clampReturn', () => {
     expect(clampReturn('2027-01-09T08:00', '2027-01-10T08:00', 3, TZ)).toBe('');
   });
 
+  it('clears the return date when the start is cleared', () => {
+    expect(clampReturn('2027-01-12T10:00', '', 3, TZ)).toBe('');
+  });
+
   it('leaves an empty return date empty', () => {
     expect(clampReturn('', '2027-01-10T08:00', 3, TZ)).toBe('');
   });
