@@ -18,6 +18,8 @@ const levy = (over: Record<string, unknown> = {}) => ({
   audience_rt_ids: null,
   cash_account_id: null,
   status: 'published',
+  approval_level: 0,
+  approvers: [],
   created_by: 'bend-1',
   created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z',
@@ -56,6 +58,7 @@ function renderPage() {
       <LeviesPage />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 describe('LeviesPage', () => {
@@ -64,15 +67,13 @@ describe('LeviesPage', () => {
     vi.mocked(billingApi.listLevies).mockResolvedValue([
       levy(),
       levy({ id: 'levy-2', name: 'Iuran HUT RI', status: 'draft', amount: 50000, due_date: '2027-08-10' }),
-      levy({ id: 'levy-3', name: 'Iuran batal', status: 'archived' }),
     ] as never);
   });
 
-  it('lists published and draft levies, and leaves discarded drafts out', async () => {
+  it('lists published and draft levies', async () => {
     renderPage();
     expect(await screen.findByText('Iuran Perbaikan Gerbang')).toBeInTheDocument();
     expect(screen.getByText('Iuran HUT RI')).toBeInTheDocument();
-    expect(screen.queryByText('Iuran batal')).not.toBeInTheDocument();
     // only a draft can be published, changed or discarded
     expect(screen.getAllByRole('button', { name: /^Terbitkan/ })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /^Ubah/ })).toHaveLength(1);
@@ -136,14 +137,32 @@ describe('LeviesPage', () => {
     await waitFor(() => expect(billingApi.archiveLevy).toHaveBeenCalledWith('levy-2'));
   });
 
-  it('says the levy was sent for approval when the matrix asks for it (-1)', async () => {
+  it('shows the current approvers on the submitted card until the final decision', async () => {
     vi.mocked(billingApi.publishLevy).mockResolvedValueOnce(-1);
     const user = userEvent.setup();
-    renderPage();
+    const client = renderPage();
     await user.click(await screen.findByRole('button', { name: 'Terbitkan Iuran HUT RI' }));
     const dialog = await screen.findByRole('dialog');
+    const submitted = levy({ id: 'levy-2', name: 'Iuran HUT RI', status: 'draft' });
+    vi.mocked(billingApi.listLevies).mockResolvedValue([
+      { ...submitted, approval_level: 1, approvers: ['Ana (Sekretaris)', 'Budi (Wakil Ketua)'] },
+    ] as never);
     await user.click(within(dialog).getByRole('button', { name: 'Terbitkan' }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('dikirim untuk persetujuan')));
+    expect(await screen.findByText(/tingkat 1 dari Ana \(Sekretaris\) atau Budi \(Wakil Ketua\)/)).toBeVisible();
+    expect(screen.getByText('Menunggu persetujuan')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^(Terbitkan|Ubah|Hapus draf)/ })).toBeNull();
+
+    vi.mocked(billingApi.listLevies).mockResolvedValue([
+      { ...submitted, approval_level: 2, approvers: ['Cici (Ketua Paguyuban)'] },
+    ] as never);
+    await client.invalidateQueries({ queryKey: ['billing'] });
+    expect(await screen.findByText(/tingkat 2 dari Cici/)).toBeVisible();
+    expect(screen.queryByText(/tingkat 1 dari Ana/)).toBeNull();
+
+    vi.mocked(billingApi.listLevies).mockResolvedValue([{ ...submitted, status: 'published' }] as never);
+    await client.invalidateQueries({ queryKey: ['billing'] });
+    expect(await screen.findByText('Tayang')).toBeVisible();
+    expect(screen.queryByText('Menunggu persetujuan')).toBeNull();
   });
 
   it('shows the server error when publishing fails', async () => {

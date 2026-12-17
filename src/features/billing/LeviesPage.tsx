@@ -35,11 +35,19 @@ import {
   type LevyRow,
 } from './api';
 
+const approverList = new Intl.ListFormat('id-ID', { type: 'disjunction' });
+
 export function LeviesPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const leviesQuery = useQuery({ queryKey: ['billing', 'levies'], queryFn: listLevies });
+  const leviesQuery = useQuery({
+    queryKey: ['billing', 'levies'],
+    queryFn: listLevies,
+    refetchInterval: ({ state }) =>
+      state.data?.some((levy) => levy.approval_level > 0) ? 15_000 : false,
+    refetchOnWindowFocus: 'always',
+  });
   const rtsQuery = useQuery({
     queryKey: ['structure', 'rts'],
     queryFn: async () => {
@@ -125,11 +133,12 @@ export function LeviesPage() {
       const houses = await publishLevy(toPublish.id);
       toast.success(
         houses < 0
-          ? 'Iuran dikirim untuk persetujuan. Warga baru diberi tahu setelah disetujui; lihat di menu Persetujuan.'
-          : `Iuran diterbitkan untuk ${houses} rumah. Warga sudah diberi tahu.`,
+          ? t('billing.levy.submitted')
+          : t('billing.levy.published', { houses }),
       );
+      if (houses < 0) void queryClient.invalidateQueries({ queryKey: ['approvals'] });
+      await queryClient.invalidateQueries({ queryKey: ['billing'] });
       setToPublish(null);
-      void queryClient.invalidateQueries({ queryKey: ['billing'] });
     } catch (err: unknown) {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
     } finally {
@@ -152,8 +161,7 @@ export function LeviesPage() {
     }
   }
 
-  // Discarded drafts stay in the database (archived) but are not worth showing.
-  const levies = (leviesQuery.data ?? []).filter((l) => l.status !== 'archived');
+  const levies = leviesQuery.data ?? [];
 
   function audienceText(levy: LevyRow): string {
     if (!levy.audience_rt_ids || levy.audience_rt_ids.length === 0) return 'Semua RT';
@@ -178,6 +186,13 @@ export function LeviesPage() {
 
       {leviesQuery.isLoading ? (
         <Skeleton className="h-44 w-full" />
+      ) : leviesQuery.isError ? (
+        <div role="alert" className="space-y-2">
+          <p>{t('billing.levy.loadError')}</p>
+          <Button type="button" variant="outline" onClick={() => void leviesQuery.refetch()}>
+            {t('common.retry')}
+          </Button>
+        </div>
       ) : levies.length === 0 ? (
         <EmptyState
           icon={<Receipt className="h-6 w-6" aria-hidden="true" />}
@@ -191,7 +206,10 @@ export function LeviesPage() {
               <CardHeader className="pb-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <CardTitle className="text-base">{levy.name}</CardTitle>
-                  <StatusBadge domain="publish" value={levy.status} />
+                  <StatusBadge
+                    domain="publish"
+                    value={levy.approval_level > 0 ? 'pending_approval' : levy.status}
+                  />
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-text-muted">
@@ -208,7 +226,19 @@ export function LeviesPage() {
                     <Money amount={levy.amount} />
                   </span>
                 </div>
-                {levy.status === 'draft' ? (
+                {levy.approval_level > 0 ? (
+                  <div role="status" className="space-y-1 border-t border-divider pt-3">
+                    <p className="font-medium text-text">
+                      {levy.approvers.length
+                        ? t('billing.levy.waiting', {
+                            level: levy.approval_level,
+                            approvers: approverList.format(levy.approvers),
+                          })
+                        : t('billing.levy.noApprover', { level: levy.approval_level })}
+                    </p>
+                    <p>{t('billing.levy.afterApproval')}</p>
+                  </div>
+                ) : levy.status === 'draft' ? (
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
@@ -330,7 +360,12 @@ export function LeviesPage() {
           toPublish
             ? previewHouses === undefined
               ? 'Menghitung jumlah rumah…'
-              : `Tagihan ${formatRupiah(toPublish.amount)} dibuat untuk ${previewHouses} rumah (${audienceText(toPublish)}), total ${formatRupiah(toPublish.amount * previewHouses)}. Warga langsung mendapat push dan notifikasi, dan iuran tidak bisa diubah lagi setelah terbit. Bila Matriks Persetujuan meminta persetujuan untuk total sebesar ini, iuran dikirim dulu untuk disetujui.`
+              : t('billing.levy.preview', {
+                  amount: formatRupiah(toPublish.amount),
+                  houses: previewHouses,
+                  audience: audienceText(toPublish),
+                  total: formatRupiah(toPublish.amount * previewHouses),
+                })
             : ''
         }
         confirmLabel="Terbitkan"

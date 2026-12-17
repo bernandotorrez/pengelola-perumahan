@@ -136,6 +136,7 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'estate.inactive': { tone: 'neutral', icon: CircleSlash },
 
   'publish.draft': { tone: 'neutral', icon: CircleSlash },
+  'publish.pending_approval': { tone: 'warning', icon: Clock },
   'publish.scheduled': { tone: 'info', icon: Clock },
   'publish.published': { tone: 'success', icon: CircleCheck },
   'publish.archived': { tone: 'neutral', icon: CircleSlash },

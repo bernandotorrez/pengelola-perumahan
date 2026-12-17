@@ -2855,6 +2855,11 @@ isOneToOne: false
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"list_admin_levies":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount": number,"approval_level": number,"approvers": (string)[],"audience_rt_ids": (string)[],"description": string,"due_date": string,"id": string,"name": string,"status": Database["public"]['Enums']["publish_status"]
+            }[]
+                           },
 "list_archived_documents":
 { Args: { "p_folder_id"?: string,"p_limit"?: number }; Returns: {
               "access_level": Database["public"]['Enums']["doc_access_level"],"access_roles": (Database["public"]['Enums']["app_role"])[],"archived_at": string,"created_at": string,"current_version": number,"description": string,"doc_date": string,"file_name": string,"file_path": string,"folder_id": string,"id": string,"mime_type": string,"size_bytes": number,"tags": (string)[],"title": string,"updated_at": string,"uploaded_by": string

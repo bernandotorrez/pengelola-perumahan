@@ -2537,6 +2537,15 @@
   },
 
   "billing": {
+    "levy": {
+      "submitted": "Iuran dikirim untuk persetujuan.",
+      "published": "Tagihan diterbitkan untuk {{houses}} rumah.",
+      "waiting": "Menunggu persetujuan tingkat {{level}} dari {{approvers}}.",
+      "noApprover": "Belum ada penyetuju yang tersedia di tingkat {{level}}. Hubungi Admin Sistem.",
+      "afterApproval": "Tagihan terbit dan warga diberi tahu setelah persetujuan terakhir.",
+      "loadError": "Data iuran dan status persetujuan gagal dimuat.",
+      "preview": "Tagihan {{amount}} untuk {{houses}} rumah ({{audience}}), total {{total}}. Jika perlu persetujuan, tagihan terbit setelah persetujuan terakhir. Saat terbit, warga mendapat notifikasi dan iuran terkunci."
+    },
     "components": {
       "detailTitle": "Rincian IPL",
       "detailHint": "IPL tersusun dari komponen. Satu kali simpan menetapkan nominal semua komponen untuk bulan yang dipilih.",
@@ -2648,6 +2657,7 @@
     },
     "publish": {
       "draft": "Draf",
+      "pending_approval": "Menunggu persetujuan",
       "scheduled": "Terjadwal",
       "published": "Tayang",
       "archived": "Arsip"

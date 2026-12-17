@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-17 — Status persetujuan di kartu iuran insidental
+- `07-api-backend.md` · RPC `list_admin_levies` menampilkan tingkat, nama, dan jabatan penyetuju di kartu agar bendahara dapat memantau pengajuan. Setelah persetujuan terakhir, tagihan terbit dan push masuk antrean warga. Codex atas permintaan pengurus.
+
 ## 2027-01-09 — Pemutar HLS: bawaan Safari lebih dulu, kode galat singkat
 - `2027-01-09 · README.md (D58, tidak berubah) · Pemutar memakai pemutaran HLS bawaan browser bila ada (Safari dan iPhone, tanpa MediaSource dan tanpa syarat CORS pada siaran) dan hls.js hanya untuk browser yang tidak bisa (Firefox, sebagian Chrome); saat gagal, pemutar dan status "Uji tayangan" menampilkan kode singkat (mis. manifestLoadError, media-4) agar kegagalan di HP bisa dijelaskan · Siaran belum tentu tayang di PWA iPhone dan penyebabnya tidak terlihat · Claude atas laporan pengurus.`
 
