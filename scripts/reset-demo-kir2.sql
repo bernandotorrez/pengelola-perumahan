@@ -6,6 +6,8 @@
 --
 -- Safe by default: as it stands it only REPORTS what it would delete. To delete, change v_execute to true.
 -- Run it in the Supabase SQL Editor of the STAGING project. Never against production.
+-- The result is a table named "hasil" at the bottom of the editor: with v_execute false it starts with LAPORAN SAJA,
+-- after a real delete it ends with SELESAI.
 --
 -- Removes: every row of the estate demo-kir2 (all tables with an estate_id, financial rows included: a demo estate
 -- holds no real money), the estate itself, and the demo accounts (<name>@demo-kir2.test).
@@ -13,6 +15,10 @@
 -- Refuses to run when the estate also has accounts that are not demo accounts (a real person who joined the demo
 -- estate), unless you set v_delete_real_accounts to true: their sign-in accounts are then deleted too and they have
 -- to register again.
+
+-- The SQL Editor does not show NOTICE messages, so the report is returned as a result table at the end.
+create temp table if not exists pg_temp.demo_kir2_report (line_no serial, info text);
+truncate pg_temp.demo_kir2_report;
 
 do $reset$
 declare
@@ -31,7 +37,7 @@ declare
 begin
   select id into v_estate from public.estates where slug = 'demo-kir2';
   if v_estate is null then
-    raise notice 'Perumahan demo-kir2 tidak ada. Tidak ada yang perlu dihapus; jalankan seed-demo-kir2.sql.';
+    insert into pg_temp.demo_kir2_report (info) values ('Perumahan demo-kir2 tidak ada. Tidak ada yang perlu dihapus; jalankan seed-demo-kir2.sql.');
     return;
   end if;
 
@@ -53,16 +59,16 @@ begin
   join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
   where c.table_schema = 'public' and c.column_name = 'estate_id';
 
-  raise notice 'Perumahan demo-kir2 (%): % akun akan dihapus.', v_estate, coalesce(array_length(v_user_ids, 1), 0);
+  insert into pg_temp.demo_kir2_report (info) values (format('Perumahan demo-kir2 (%s): %s akun demo akan dihapus.', v_estate, coalesce(array_length(v_user_ids, 1), 0)));
   foreach v_table in array v_tables loop
     execute format('select count(*) from public.%I where estate_id = $1', v_table) into v_count using v_estate;
     if v_count > 0 then
-      raise notice '  %: % baris', v_table, v_count;
+      insert into pg_temp.demo_kir2_report (info) values (format('  %s: %s baris', v_table, v_count));
     end if;
   end loop;
 
   if not v_execute then
-    raise notice 'Ini hanya laporan. Tidak ada yang dihapus. Ubah v_execute menjadi true untuk menghapus.';
+    insert into pg_temp.demo_kir2_report (info) values ('LAPORAN SAJA: belum ada yang dihapus. Ubah v_execute menjadi true lalu jalankan lagi untuk menghapus.');
     return;
   end if;
 
@@ -100,6 +106,8 @@ begin
   if v_user_ids is not null then
     delete from auth.users where id = any (v_user_ids);
   end if;
-  raise notice 'Selesai dalam % putaran. Jalankan seed-demo-kir2.sql untuk mengisi ulang.', v_pass;
+  insert into pg_temp.demo_kir2_report (info) values (format('SELESAI: perumahan dan akun demo dihapus dalam %s putaran. Jalankan seed-demo-kir2.sql untuk mengisi ulang.', v_pass));
 end
 $reset$;
+
+select info as hasil from pg_temp.demo_kir2_report order by line_no;
