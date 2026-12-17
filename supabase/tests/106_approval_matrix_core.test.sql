@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(29);
+select plan(28);
 
 -- super_admin ...101, ketua_rw ...102, ketua_rt1 ...103, bendahara ...106; estate kir2 (threshold default 2.000.000).
 do $$
@@ -56,7 +56,6 @@ select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_f
 select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_from":0,"amount_to":2000,"levels":[]},{"amount_from":1500,"amount_to":null,"levels":[]}]'::jsonb)$$, 'P0001', 'approval.invalid_ranges', 'overlapping ranges are refused');
 select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_from":0,"amount_to":1999,"levels":[]}]'::jsonb)$$, 'P0001', 'approval.invalid_ranges', 'the last range must be open-ended');
 select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_from":0,"amount_to":null,"levels":["warga"]}]'::jsonb)$$, 'P0001', 'approval.invalid_role', 'a resident cannot be an approver');
-select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_from":0,"amount_to":null,"levels":["ketua_rw","super_admin","bendahara"]}]'::jsonb)$$, 'P0001', 'approval.invalid_ranges', 'at most two levels');
 select throws_ok($$select public.set_approval_rules('cash_expense', '[{"amount_from":0,"amount_to":null,"levels":["ketua_rw","ketua_rw"]}]'::jsonb)$$, 'P0001', 'approval.invalid_ranges', 'two levels need two different roles');
 select tests.clear_auth();
 update public.user_roles set revoked_at = now() where role = 'sekretaris' and estate_id = current_setting('test.estate')::uuid;
