@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-07 — Tayangan langsung CCTV lewat iframe HTTPS
+- `2027-01-07 · README.md (D57), 05-security.md (§8 CSP), 04-database-schema.md (§10) · Form CCTV memilih cara tayangan langsung: tanpa, embed HTTPS (host/IP, port, jalur), atau gateway stream go2rtc/MediaMTX (host/IP, port, nama siaran), isian mengikuti pilihan; tombol Lihat langsung membuka halaman itu di iframe terbatas; CSP frame-src menjadi blob: https:; list_cameras dan list_cameras_for_admin mengembalikan kolom stream_*; migration 20270107010100 + tes 114 · Pengurus ingin warga melihat kamera tanpa Hik-Connect, dengan alamat sendiri atau lewat gateway · Claude atas permintaan pengurus.`
+
 ## 2027-01-07 — Cara mengulang seed demo staging
 - `2027-01-07 · runbooks/setup-lingkungan.md (E.6) · Skrip baru scripts/reset-demo-kir2.sql mengosongkan perumahan demo-kir2 dan akun @demo-kir2.test (bawaan hanya melaporkan, v_execute=true untuk menghapus; menolak bila ada akun non-demo); menjalankan ulang seed-demo-kir2.sql aman karena idempoten; keduanya diuji di database lokal · Email demo yang sudah ada membuat pengguna ragu cara mengulang dari awal · Claude atas permintaan pengurus.`
 

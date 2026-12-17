@@ -5,7 +5,19 @@ type Camera = Tables<'cctv_cameras'>;
 
 export type DirectoryCamera = Pick<
   Camera,
-  'id' | 'name' | 'location_text' | 'visibility' | 'channel_no' | 'app_link' | 'web_link'
+  | 'id'
+  | 'name'
+  | 'location_text'
+  | 'visibility'
+  | 'channel_no'
+  | 'app_link'
+  | 'web_link'
+  | 'stream_mode'
+  | 'stream_host'
+  | 'stream_port'
+  | 'stream_path'
+  | 'stream_gateway'
+  | 'stream_name'
 > & { block_code: string | null };
 
 export type ManagedCamera = Pick<
@@ -21,6 +33,12 @@ export type ManagedCamera = Pick<
   | 'web_link'
   | 'sort_order'
   | 'is_active'
+  | 'stream_mode'
+  | 'stream_host'
+  | 'stream_port'
+  | 'stream_path'
+  | 'stream_gateway'
+  | 'stream_name'
 >;
 
 export type CameraDraft = Omit<ManagedCamera, 'id'>;

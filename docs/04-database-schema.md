@@ -1027,7 +1027,13 @@ create table public.cctv_cameras (
   channel_no smallint,
   app_link text,                             -- deep link / intent Hik-Connect
   web_link text,
-  stream_url text,                           -- Fase 5 (HLS/WebRTC)
+  stream_url text,                           -- cadangan untuk Fase 5 (HLS/WebRTC), belum dipakai
+  stream_mode text,                          -- D57: 'embed' atau 'gateway'; null = tanpa tayangan langsung
+  stream_host text,                          -- nama domain atau IPv4; alamat selalu https://
+  stream_port integer,                       -- 1..65535, kosong = 443
+  stream_path text,                          -- hanya embed: diawali '/', tanpa spasi, '#', '@'
+  stream_gateway text,                       -- hanya gateway: 'go2rtc' atau 'mediamtx'
+  stream_name text,                          -- hanya gateway: nama siaran ^[A-Za-z0-9._-]{1,100}$
   thumbnail_path text,
   sort_order smallint not null default 0,
   is_active boolean not null default true,

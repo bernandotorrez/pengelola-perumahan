@@ -18,6 +18,7 @@ import {
 import { useAuth } from '@/features/auth/useAuth';
 import { listCameras, type DirectoryCamera } from './api';
 import { HIK_CONNECT_STORES, hikConnectHref, safeCameraUrl } from './hik-connect';
+import { streamUrl } from './stream';
 
 const GUIDE_KEY = 'wk.cctv.guide';
 
@@ -114,6 +115,7 @@ function CameraCard({ camera }: { camera: DirectoryCamera }) {
   ].filter(Boolean).join(' · ');
   const href = hikConnectHref(camera.app_link, navigator.userAgent);
   const webLink = safeCameraUrl(camera.web_link);
+  const liveUrl = streamUrl(camera);
 
   return (
     <Card className="space-y-3">
@@ -122,6 +124,7 @@ function CameraCard({ camera }: { camera: DirectoryCamera }) {
         {place && <CardDescription>{place}</CardDescription>}
         {camera.visibility === 'internal' && <CardDescription>{t('cctv.internal')}</CardDescription>}
       </div>
+      {liveUrl && <LiveViewDialog name={camera.name} url={liveUrl} />}
       <Dialog>
         <DialogTrigger asChild>
           <Button variant="outline" aria-label={t('cctv.open_named', { name: camera.name })}>
@@ -150,5 +153,40 @@ function CameraCard({ camera }: { camera: DirectoryCamera }) {
         </DialogContent>
       </Dialog>
     </Card>
+  );
+}
+
+/**
+ * The camera's own HTTPS page inside a sandboxed frame. The frame is only created while the dialog is open, so a
+ * list of cameras loads nothing from outside. It gets no referrer and may run its own scripts, never ours.
+ */
+function LiveViewDialog({ name, url }: { name: string; url: string }) {
+  const { t } = useTranslation();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button aria-label={t('cctv.watch_live_named', { name })}>{t('cctv.watch_live')}</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="break-words">{name}</DialogTitle>
+          <DialogDescription>{t('cctv.live_blank_hint')}</DialogDescription>
+        </DialogHeader>
+        <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+          <iframe
+            src={url}
+            title={t('cctv.live_frame_title', { name })}
+            className="size-full border-0"
+            sandbox="allow-scripts allow-same-origin allow-popups"
+            referrerPolicy="no-referrer"
+            allow="fullscreen"
+            allowFullScreen
+          />
+        </div>
+        <Button asChild variant="outline" className="w-fit">
+          <a href={url} target="_blank" rel="noopener noreferrer">{t('cctv.live_open_tab')}</a>
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 }
