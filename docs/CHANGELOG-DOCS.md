@@ -2,6 +2,12 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-09 — Alamat .m3u8 yang tersimpan sebagai embed diputar sebagai HLS
+- `2027-01-09 · README.md (D58, tidak berubah) · Alamat berakhir .m3u8 yang disimpan sebagai Embed HTTPS tidak lagi dibuka di iframe (browser hanya mencoba mengunduhnya dan sandbox memblokirnya: "Download … was blocked because the triggering iframe has the sandbox flag set"); tampilan memutarnya lewat pemutar HLS, dan form menyimpannya sebagai HLS langsung dengan pemberitahuan; embed dengan .m3u8 berparameter ditolak · Pengurus memilih Embed untuk link HLS · Claude atas laporan pengurus.`
+
+## 2027-01-09 — Tagihan IPL bulan yang sudah diterbitkan tidak bisa dihapus warga
+- `2027-01-09 · README.md (D51, tidak berubah) · Migration 20270109010100: tagihan bertanda "bayar di muka" yang bulannya sudah diterbitkan (rumah lain memegang tagihan bendahara untuk periode yang sama) diubah menjadi tagihan biasa, dan cancel_advance_bill menolak tagihan bulan yang sudah diterbitkan (billing.month_issued); kartu beranda mendahulukan tagihan terbitan bendahara dan menyebut tagihan awal dengan jujur ("tagihan bayar di muka yang Anda tambahkan sendiri") alih-alih "sudah dibuka" · Warga bisa menghapus tagihan IPL bulanan yang sebenarnya sudah ditetapkan · Claude atas laporan pengurus.`
+
 ## 2027-01-08 — Pratinjau CCTV ringan, uji tayangan untuk admin, panduan Hik-Connect dihapus
 - `2027-01-08 · README.md (D59) · Kartu kamera warga memuat pratinjau langsung yang hanya diputar saat terlihat, maksimal 2 sekaligus, berhenti setelah 3 menit atau saat tab tersembunyi, tidak otomatis saat hemat data; tombol Perbesar; kolom Tayangan langsung dan tombol Uji tayangan dengan status (pemutar HLS melapor lewat postMessage) di menu CCTV admin; panduan Hik-Connect dihapus dari halaman warga · Warga ingin langsung melihat kamera tanpa membebani perangkat; admin perlu tahu tayangan berhasil atau tidak · Claude atas permintaan pengurus.`
 

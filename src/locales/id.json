@@ -815,6 +815,7 @@
     "stream_none_hint": "Kamera hanya ditampilkan lewat tautan Hik-Connect dan tautan web di atas.",
     "stream_embed_hint": "Untuk halaman kamera yang memang disiapkan untuk ditanam, misalnya halaman embed CCTV publik. Warga melihatnya langsung di aplikasi lewat bingkai (iframe). Halaman login bawaan kamera biasanya tidak bisa ditanam.",
     "stream_hls_hint": "Untuk siaran langsung berbentuk alamat HLS yang berakhir .m3u8. Aplikasi memutarnya di pemutar sendiri, jadi tidak perlu halaman khusus. Siarannya harus HTTPS dan mengizinkan diputar dari situs lain (CORS). Jangan pakai alamat yang memuat token atau kata sandi.",
+    "stream_becomes_hls": "Alamat ini berupa daftar putar HLS (.m3u8), jadi akan disimpan dan diputar sebagai HLS langsung. Halaman biasa tidak bisa menampilkannya.",
     "stream_hls_host": "Alamat siaran (host atau IP)",
     "stream_hls_path": "Jalur siaran",
     "stream_hls_path_hint": "Berakhir .m3u8, tanpa tanda tanya atau parameter, misalnya /streams/kamera.m3u8.",
@@ -1065,6 +1066,7 @@
     "ipl": "IPL {{period}}",
     "due": "Jatuh tempo {{date}}",
     "openedAhead": "Tagihan {{period}} sudah dibuka untuk dibayar.",
+    "advanceNote": "Ini tagihan bayar di muka yang Anda tambahkan sendiri.",
     "levy": {
       "title": "Iuran insidental",
       "opened": "Iuran ini sudah dibuka untuk dibayar.",
@@ -2563,6 +2565,7 @@
       "linkReport": "Laporan per komponen"
     },
     "bill_not_payable": "Salah satu tagihan tidak dapat dibayar.",
+    "month_issued": "Bulan ini sudah diterbitkan pengurus, jadi tagihannya tidak bisa dihapus.",
     "payment_not_pending": "Pembayaran ini sudah diproses atau dibatalkan.",
     "self_review_forbidden": "Anda tidak dapat memverifikasi pembayaran yang Anda kirim sendiri.",
     "amount_mismatch": "Nominal transfer tidak cocok dengan alokasi tagihan.",
