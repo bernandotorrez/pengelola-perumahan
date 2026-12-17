@@ -121,7 +121,6 @@ export function AdminAnnouncementsPage() {
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   const [selectedRoles, setSelectedRoles] = useState<AppRole[]>([]);
   const [isPinned, setIsPinned] = useState(false);
-  const [sendPush, setSendPush] = useState(true);
   const [scheduleAt, setScheduleAt] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -208,7 +207,6 @@ export function AdminAnnouncementsPage() {
         audienceRoles: selectedRoles,
         attachmentPaths: uploadedPaths,
         isPinned,
-        sendPush,
         publishAt: scheduleAt ? new Date(scheduleAt).toISOString() : null,
         expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
       };
@@ -588,12 +586,7 @@ export function AdminAnnouncementsPage() {
                 </label>
                 <Switch id="ann-pin" checked={isPinned} onCheckedChange={setIsPinned} />
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
-                <label htmlFor="ann-push" className="cursor-pointer font-medium">
-                  Kirim notifikasi push
-                </label>
-                <Switch id="ann-push" checked={sendPush} onCheckedChange={setSendPush} />
-              </div>
+              <p className="self-center text-sm text-text-muted">{t('announcement.pushOnPublish')}</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

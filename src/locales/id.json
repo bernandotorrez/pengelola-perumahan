@@ -2536,6 +2536,9 @@
     }
   },
 
+  "announcement": {
+    "pushOnPublish": "Saat tayang, pengumuman otomatis dikirim ke perangkat penerima yang mengaktifkan notifikasi pengumuman."
+  },
   "billing": {
     "levy": {
       "submitted": "Iuran dikirim untuk persetujuan.",

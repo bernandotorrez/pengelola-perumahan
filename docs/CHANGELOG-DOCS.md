@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-17 — Push pengumuman otomatis
+- PRD BR08.3, alur dan API · Atas permintaan pengurus, pengumuman langsung dan terjadwal mengirim push saat tayang sesuai sasaran dan preferensi penerima. Kolom lama `send_push` diabaikan.
+
 ## 2026-12-17 — Status persetujuan di kartu iuran insidental
 - `07-api-backend.md` · RPC `list_admin_levies` menampilkan tingkat, nama, dan jabatan penyetuju di kartu agar bendahara dapat memantau pengajuan. Setelah persetujuan terakhir, tagihan terbit dan push masuk antrean warga. Codex atas permintaan pengurus.
 

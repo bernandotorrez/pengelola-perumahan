@@ -259,7 +259,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 **BR**
 - BR08.1 Isi: judul (≤ 120 karakter), isi (rich text terbatas: tebal, miring, daftar, tautan; disimpan sebagai Markdown, dirender dengan sanitasi), kategori (`umum`, `keuangan`, `keamanan`, `kegiatan`, `kebersihan`, `darurat`, `lainnya`), lampiran (gambar/PDF ≤ 5 file, ≤ 10 MB total), sematkan (pin), jadwal tayang, tanggal kedaluwarsa.
 - BR08.2 Audiens: semua warga, RT tertentu (multi-pilih), blok tertentu, peran tertentu (mis. hanya pengurus). Ketua RT hanya bisa memilih RT-nya.
-- BR08.3 Status: `draft` → `terjadwal` → `tayang` → `arsip`. Push dikirim saat tayang (Fase 2+) jika opsi "Kirim notifikasi" dicentang; kategori `darurat` selalu push dengan prioritas tinggi.
+- BR08.3 Status: `draft` → `terjadwal` → `tayang` → `arsip`. Push otomatis saat tayang sesuai audiens dan preferensi penerima; kategori `darurat` selalu push dengan prioritas tinggi.
 - BR08.4 Tanda baca: sistem mencatat siapa yang membuka; penulis melihat "Dibaca 312 / 498 rumah".
 - BR08.5 Pengumuman tersemat maksimal 3; yang lebih lama otomatis lepas sematan.
 
