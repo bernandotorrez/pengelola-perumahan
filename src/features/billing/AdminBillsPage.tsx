@@ -59,7 +59,8 @@ export function AdminBillsPage() {
   const { claims } = useAuth();
   const queryClient = useQueryClient();
   const canTreasurerAct = hasAnyRole(claims, ['bendahara', 'super_admin']);
-  const canRwApproveWaiver = hasAnyRole(claims, ['ketua_rw', 'super_admin']);
+  // The approval matrix names the approvers and the server enforces it; this hides the buttons from roles that never approve.
+  const canRwApproveWaiver = hasAnyRole(claims, ['ketua_rw', 'sekretaris', 'bendahara', 'super_admin']);
 
   const [statusFilter, setStatusFilter] = useState<BillStatus | 'all'>('all');
   const [periodMonth, setPeriodMonth] = useState('');
@@ -162,7 +163,7 @@ export function AdminBillsPage() {
     try {
       if (reasonAction.type === 'waive') {
         await requestBillWaiver(reasonAction.bill.id, reasonText);
-        toast.success('Pengajuan pembebasan dikirim ke Ketua RW.');
+        toast.success('Pengajuan pembebasan dikirim untuk disetujui.');
       } else if (reasonAction.type === 'cancel') {
         await cancelBill(reasonAction.bill.id, reasonText);
         toast.success('Tagihan dibatalkan.');

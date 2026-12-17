@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatIssuePreview, nextIssueDate, todayInJakarta } from './issueSchedule';
+import { candidatePeriod, formatIssuePreview, nextIssueDate, todayInJakarta } from './issueSchedule';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day);
 
@@ -33,6 +33,32 @@ describe('todayInJakarta', () => {
     vi.setSystemTime(new Date('2026-12-24T20:00:00Z')); // already the 25th in Jakarta
     expect(todayInJakarta()).toEqual(d(2026, 12, 25));
     vi.useRealTimers();
+  });
+});
+
+describe('bills opened before the month (issue day after the due day)', () => {
+  it('names next month as the bill month and its due day', () => {
+    expect(formatIssuePreview({ today: d(2026, 12, 10), issueDay: 26, dueDay: 1 })).toBe(
+      'Tagihan Januari 2027 terbit otomatis 26 Desember 2026, jatuh tempo 1 Januari 2027.',
+    );
+  });
+
+  it('keeps the same month when the issue day is on or before the due day', () => {
+    expect(formatIssuePreview({ today: d(2026, 12, 10), issueDay: 10, dueDay: 10 })).toBe(
+      'Tagihan Januari 2027 terbit otomatis 10 Januari 2027, jatuh tempo 10 Januari 2027.',
+    );
+  });
+
+  it('crosses the year end in both directions', () => {
+    expect(formatIssuePreview({ today: d(2026, 12, 28), issueDay: 26, dueDay: 1 })).toBe(
+      'Tagihan Februari 2027 terbit otomatis 26 Januari 2027, jatuh tempo 1 Februari 2027.',
+    );
+  });
+
+  it('candidatePeriod is the month the next run on the issue day would bill', () => {
+    expect(candidatePeriod(d(2026, 12, 10), 26, 1)).toEqual(d(2027, 1, 1));
+    expect(candidatePeriod(d(2026, 12, 10), 25, 28)).toEqual(d(2026, 12, 1));
+    expect(candidatePeriod(d(2026, 12, 10), 10, 10)).toEqual(d(2026, 12, 1));
   });
 });
 

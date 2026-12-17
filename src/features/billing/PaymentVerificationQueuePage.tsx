@@ -43,6 +43,7 @@ import { hasAnyRole } from '@/lib/permissions';
 import { useAuth } from '@/features/auth/useAuth';
 import { AiCheckBadge } from './AiCheckBadge';
 import { AiCheckDetailDialog } from './AiCheckDetailDialog';
+import { withAllocationCheck } from './withAllocationCheck';
 import { proofCheckPollMs, requestProofRecheck } from './aiProofApi';
 import {
   approvePayment,
@@ -68,6 +69,7 @@ export function PaymentVerificationQueuePage() {
   const queueQuery = useQuery({
     queryKey: ['billing', 'pending-queue'],
     queryFn: listPendingPaymentsQueue,
+    select: (rows) => rows.map(withAllocationCheck),
     refetchInterval: (query) => proofCheckPollMs(query.state.data),
   });
 
@@ -295,7 +297,7 @@ export function PaymentVerificationQueuePage() {
             <span>Kembali ke Tagihan</span>
           </Link>
         </Button>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="hidden items-center gap-2 text-sm md:flex">
           <label htmlFor="queue-shortcuts-toggle" className="cursor-pointer text-text-muted">
             Pintasan keyboard (J/K/A/R)
           </label>

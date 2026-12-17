@@ -65,7 +65,7 @@ const TARGET_ROLES: Array<{ value: AppRole; label: string }> = [
   { value: 'ketua_rt', label: 'Ketua RT' },
   { value: 'bendahara', label: 'Bendahara' },
   { value: 'sekretaris', label: 'Sekretaris' },
-  { value: 'ketua_rw', label: 'Ketua RW' },
+  { value: 'ketua_rw', label: 'Ketua Paguyuban' },
   { value: 'koordinator_security', label: 'Koordinator Security' },
   { value: 'security', label: 'Petugas Security' },
 ];
@@ -501,7 +501,7 @@ export function AdminAnnouncementsPage() {
                             );
                           }}
                         />
-                        <span>{r.label}</span>
+                        <span>{t(`enums.app_role.${r.value}`, r.label)}</span>
                       </label>
                     );
                   })}

@@ -55,7 +55,7 @@ describe('CustomRoleDialog', () => {
   it('offers the six assignable roles with descriptions, never Admin Sistem, and warns about full powers', () => {
     renderDialog();
     for (const name of [
-      'Ketua RW',
+      'Ketua Paguyuban',
       'Ketua RT',
       'Bendahara',
       'Sekretaris',

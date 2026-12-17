@@ -98,6 +98,12 @@ export async function getPaymentSettings() {
   return data;
 }
 
+/** Cancels an advance bill the resident added and has not paid (kept as cancelled, not deleted). */
+export async function cancelAdvanceBill(billId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_advance_bill', { p_bill_id: billId });
+  if (error) throw error;
+}
+
 export async function createAdvanceBills(unitId: string, months: number): Promise<BillRow[]> {
   const { data, error } = await supabase.rpc('create_advance_bills', {
     p_unit_id: unitId,
@@ -315,15 +321,18 @@ export async function listLevies(): Promise<LevyRow[]> {
   return data ?? [];
 }
 
-export async function createAndPublishLevy(input: {
+export interface LevyInput {
   name: string;
   description?: string;
   amount: number;
   dueDate: string;
   audienceRtIds?: string[];
   cashAccountId?: string;
-}): Promise<number> {
-  const { data: levyId, error: createErr } = await supabase.rpc('create_levy', {
+}
+
+/** Saves a levy as a draft: nothing is billed and nobody is notified until publishLevy. */
+export async function createLevyDraft(input: LevyInput): Promise<string> {
+  const { data, error } = await supabase.rpc('create_levy', {
     p_name: input.name,
     p_description: input.description?.trim() || '',
     p_amount: input.amount,
@@ -331,13 +340,43 @@ export async function createAndPublishLevy(input: {
     p_audience_rt_ids: input.audienceRtIds?.length ? input.audienceRtIds : undefined,
     p_cash_account_id: input.cashAccountId || undefined,
   });
-  if (createErr) throw createErr;
+  if (error) throw error;
+  return data;
+}
 
-  const { data: count, error: pubErr } = await supabase.rpc('publish_levy', {
+export async function updateLevy(levyId: string, input: LevyInput): Promise<void> {
+  const { error } = await supabase.rpc('update_levy', {
     p_levy_id: levyId,
+    p_name: input.name,
+    p_description: input.description?.trim() || '',
+    p_amount: input.amount,
+    p_due_date: input.dueDate,
+    p_audience_rt_ids: input.audienceRtIds?.length ? input.audienceRtIds : undefined,
+    p_cash_account_id: input.cashAccountId || undefined,
   });
-  if (pubErr) throw pubErr;
-  return count;
+  if (error) throw error;
+}
+
+/** Issues the bills of a draft levy and notifies the residents. Returns how many houses were billed. */
+export async function publishLevy(levyId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('publish_levy', { p_levy_id: levyId });
+  if (error) throw error;
+  return data;
+}
+
+/** Discards a draft (it is kept as archived, never deleted). */
+export async function archiveLevy(levyId: string): Promise<void> {
+  const { error } = await supabase.rpc('archive_levy', { p_levy_id: levyId });
+  if (error) throw error;
+}
+
+/** Houses a levy would bill: billable houses, in the chosen RTs or in all of them. */
+export async function countBillableUnits(audienceRtIds: string[] | null): Promise<number> {
+  let query = supabase.from('units').select('id', { count: 'exact', head: true }).eq('is_billable', true);
+  if (audienceRtIds && audienceRtIds.length > 0) query = query.in('rt_id', audienceRtIds);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
 }
 
 export async function recordCashPayment(input: {
@@ -380,12 +419,14 @@ export async function cancelBill(billId: string, reason: string): Promise<void> 
   if (error) throw error;
 }
 
-export async function voidReceipt(receiptId: string, reason: string): Promise<void> {
-  const { error } = await supabase.rpc('void_receipt', {
+/** 'voided' when the receipt is void now, 'pending_approval' when the approval matrix asks for approval first. */
+export async function voidReceipt(receiptId: string, reason: string): Promise<'voided' | 'pending_approval'> {
+  const { data, error } = await supabase.rpc('void_receipt', {
     p_receipt_id: receiptId,
     p_reason: reason,
   });
   if (error) throw error;
+  return data === 'pending_approval' ? 'pending_approval' : 'voided';
 }
 
 /** True when at least one IPL bill (not cancelled) exists for the month, e.g. '2026-12-01'. */

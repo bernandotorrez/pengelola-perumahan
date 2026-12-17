@@ -242,7 +242,7 @@ export async function decideCashTransaction(
   }
   const { error } = await supabase.rpc('reject_cash_transaction', {
     p_id: id,
-    p_note: note?.trim() || 'Ditolak Ketua RW',
+    p_note: note?.trim() || 'Ditolak penyetuju',
   });
   if (error) throw error;
 }

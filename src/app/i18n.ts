@@ -13,6 +13,8 @@ void i18n.use(initReactI18next).init({
   interpolation: {
     escapeValue: false,
   },
+  // Role names can be replaced per estate after login (RoleLabelsSync); screens must redraw when that happens.
+  react: { bindI18nStore: 'added' },
 });
 
 export { i18n };

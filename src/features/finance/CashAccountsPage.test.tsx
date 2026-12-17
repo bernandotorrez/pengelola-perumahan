@@ -101,4 +101,28 @@ describe('CashAccountsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }));
     expect(financeApi.updateFinanceSettings).toHaveBeenCalled();
   });
+
+  it('leaves approval of expenses to the approval matrix: no threshold field, a link instead', async () => {
+    const user = userEvent.setup();
+    vi.mocked(financeApi.updateFinanceSettings).mockClear();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <CashAccountsPage />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('heading', { name: 'BCA Perumahan KIR 2' });
+    expect(screen.queryByText(/Ambang persetujuan pengeluaran/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Buka Matriks Persetujuan' })).toHaveAttribute(
+      'href',
+      '/admin/pengaturan/persetujuan',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }));
+    expect(financeApi.updateFinanceSettings).toHaveBeenCalledTimes(1);
+    // saving the other settings must not overwrite the threshold the default rule still reads
+    expect(vi.mocked(financeApi.updateFinanceSettings).mock.calls[0]?.[0]).not.toHaveProperty(
+      'expense_approval_threshold',
+    );
+  });
 });

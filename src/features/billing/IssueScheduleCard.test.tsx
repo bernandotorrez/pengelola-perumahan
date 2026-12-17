@@ -105,30 +105,62 @@ describe('IssueScheduleCard', () => {
     );
   });
 
-  it('blocks an issue day after the due day before asking the server', async () => {
+  it('issues next month\'s bills when the issue day is after the due day (open on the 26th, due on the 1st)', async () => {
+    vi.mocked(finance.getFinanceSettings).mockResolvedValue({
+      ipl_issue_day: 26,
+      ipl_due_day: 1,
+      ipl_auto_issue: true,
+    } as never);
+    renderCard();
+    expect(
+      await screen.findByText('Tagihan Januari 2027 terbit otomatis 26 Desember 2026, jatuh tempo 1 Januari 2027.'),
+    ).toBeInTheDocument();
+    // the bills a run on the 26th would issue are January's, so that is the month to look for
+    expect(hasIplBillsForPeriod).toHaveBeenCalledWith('2027-01-01');
+    expect(screen.getByRole('button', { name: 'Simpan Jadwal' })).toBeEnabled();
+  });
+
+  it('moves on to the following month once those next-month bills exist', async () => {
+    vi.mocked(finance.getFinanceSettings).mockResolvedValue({
+      ipl_issue_day: 26,
+      ipl_due_day: 1,
+      ipl_auto_issue: true,
+    } as never);
+    vi.mocked(hasIplBillsForPeriod).mockResolvedValue(true);
+    renderCard();
+    expect(
+      await screen.findByText('Tagihan Februari 2027 terbit otomatis 26 Januari 2027, jatuh tempo 1 Februari 2027.'),
+    ).toBeInTheDocument();
+  });
+
+  it('lets an issue day after the due day be chosen and saved', async () => {
     vi.mocked(finance.getFinanceSettings).mockResolvedValue({
       ipl_issue_day: 1,
       ipl_due_day: 10,
       ipl_auto_issue: true,
     } as never);
+    vi.mocked(hasIplBillsForPeriod).mockResolvedValue(true);
     const user = userEvent.setup();
     renderCard();
     await user.selectOptions(await screen.findByLabelText('Tanggal terbit'), '20');
-    expect(screen.getByText('Tanggal terbit tidak boleh melewati tanggal jatuh tempo (tanggal 10).')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Simpan Jadwal' })).toBeDisabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simpan Jadwal' }));
+    await waitFor(() =>
+      expect(finance.updateFinanceSettings).toHaveBeenCalledWith({ ipl_issue_day: 20, ipl_auto_issue: true }),
+    );
   });
 
   it('shows what the server said when saving fails', async () => {
     const user = userEvent.setup();
     vi.mocked(finance.updateFinanceSettings).mockRejectedValueOnce({
       code: 'P0001',
-      message: 'finance.issue_day_after_due_day',
+      message: 'finance.insufficient_permission',
     });
     renderCard();
     await user.selectOptions(await screen.findByLabelText('Tanggal terbit'), '26');
     await user.click(screen.getByRole('button', { name: 'Simpan Jadwal' }));
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('tidak boleh melewati tanggal jatuh tempo')),
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Izin keuangan Anda tidak mencukupi')),
     );
   });
 });

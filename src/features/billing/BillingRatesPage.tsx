@@ -260,7 +260,7 @@ export function BillingRatesPage() {
                 <ul className="space-y-3">
                   {active.map((c) => (
                     <li key={c.id} className="flex flex-wrap items-end gap-2">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                         <Input
                           aria-label={t('billing.components.nameOf', { name: c.name })}
                           value={renamed[c.id] ?? c.name}
@@ -288,7 +288,7 @@ export function BillingRatesPage() {
                   ))}
                   {drafts.map((d, index) => (
                     <li key={d.key} className="flex flex-wrap items-end gap-2">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                         <Input
                           aria-label={t('billing.components.newName', { n: index + 1 })}
                           value={d.name}

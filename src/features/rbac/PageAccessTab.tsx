@@ -98,6 +98,9 @@ export function PageAccessTab() {
       <Alert variant="warning" title={t('rbac.access.alert_title')}>
         {t('rbac.access.alert_body')}
       </Alert>
+      <Alert variant="info" title={t('rbac.access.grant_title')}>
+        {t('rbac.access.grant_body')}
+      </Alert>
       <StatusMessage message={message} />
       {failure ? (
         <Alert variant="danger">{t(toAppError(failure).messageKey, t('errors.unknown'))}</Alert>
@@ -210,7 +213,14 @@ export function PageAccessTab() {
                             </td>
                             {MATRIX_ROLES.map((role) => (
                               <td key={role} data-label={roleName(role)}>
-                                <div className="flex justify-center max-md:justify-end">
+                                <div
+                                  className="flex justify-center max-md:justify-end"
+                                  title={
+                                    isDefaultAllowed(page, role)
+                                      ? undefined
+                                      : t('rbac.access.cell_locked', { role: roleName(role), page: pageName })
+                                  }
+                                >
                                   <Checkbox
                                     aria-label={t('rbac.access.cell', {
                                       role: roleName(role),

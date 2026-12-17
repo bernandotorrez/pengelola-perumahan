@@ -105,6 +105,44 @@ export async function listStaffRoles(estateId: string, userId: string) {
   return data;
 }
 
+export interface RoleHolder {
+  userId: string;
+  name: string;
+  role: string;
+  rt: string | null;
+  /** Set when the role comes from a custom role of the estate rather than being granted directly. */
+  viaEstateRoleId: string | null;
+}
+
+/** Everyone who holds a staff role in the estate, with their names: the "who is Ketua Paguyuban?" view. */
+export async function listRoleHolders(estateId: string): Promise<RoleHolder[]> {
+  const { data: rows, error } = await supabase
+    .from('user_roles')
+    .select('user_id, role, source_estate_role_id, rts(number)')
+    .eq('estate_id', estateId)
+    .is('revoked_at', null)
+    .limit(1000);
+  if (error) throw error;
+  const ids = [...new Set(rows.map((row) => row.user_id))];
+  const names = new Map<string, string>();
+  if (ids.length > 0) {
+    const { data: profiles, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .eq('estate_id', estateId)
+      .in('id', ids);
+    if (profileError) throw profileError;
+    for (const profile of profiles) names.set(profile.id, profile.full_name);
+  }
+  return rows.map((row) => ({
+    userId: row.user_id,
+    name: names.get(row.user_id) ?? '',
+    role: row.role,
+    rt: row.rts ? `RT ${row.rts.number}` : null,
+    viaEstateRoleId: row.source_estate_role_id,
+  }));
+}
+
 export async function updateRole(action: 'grant' | 'revoke', userId: string, scope: RoleScope) {
   const { error } = await supabase.rpc(action === 'grant' ? 'grant_role' : 'revoke_role', {
     p_user_id: userId,

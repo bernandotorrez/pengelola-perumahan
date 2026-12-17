@@ -61,6 +61,22 @@ describe('PageAccessTab', () => {
     expect(screen.queryByRole('checkbox', { name: /Admin Sistem dapat membuka/ })).toBeNull();
   });
 
+  it('tells the admin how to give a role access it does not have, and why a cell is greyed out', async () => {
+    renderTab();
+    expect(await screen.findByText('Ingin peran lain bisa membuka halaman yang kotaknya redup?')).toBeInTheDocument();
+    expect(screen.getByText(/buat peran kustom di tab Peran Kustom/)).toBeInTheDocument();
+    expect(screen.getByText(/agar seorang pengurus dapat mengatur Tarif IPL/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cara membaca: kotak bercentang/)).toBeInTheDocument();
+
+    const locked = await screen.findByRole('checkbox', { name: 'Sekretaris dapat membuka Tarif IPL' });
+    expect(locked.closest('[title]')).toHaveAttribute(
+      'title',
+      expect.stringContaining('Sekretaris tidak berhak atas Tarif IPL (aturan sistem)'),
+    );
+    const allowed = screen.getByRole('checkbox', { name: 'Bendahara dapat membuka Tarif IPL' });
+    expect(allowed.closest('[title]')).toBeNull();
+  });
+
   it('enables only default-allowed cells and omits protected and super_admin-only pages', async () => {
     renderTab();
     const allowed = await screen.findByRole('checkbox', { name: 'Bendahara dapat membuka Tarif IPL' });
@@ -119,7 +135,7 @@ describe('PageAccessTab', () => {
       await screen.findByRole('checkbox', { name: 'Ketua RT dapat membuka Aset & Peminjaman' }),
     ).not.toBeChecked();
     expect(
-      screen.getByRole('checkbox', { name: 'Ketua RW dapat membuka Aset & Peminjaman' }),
+      screen.getByRole('checkbox', { name: 'Ketua Paguyuban dapat membuka Aset & Peminjaman' }),
     ).toBeChecked();
   });
 
@@ -173,7 +189,7 @@ describe('PageAccessTab', () => {
   it('is keyboard operable: space toggles the focused cell', async () => {
     const user = userEvent.setup();
     renderTab();
-    const cell = await screen.findByRole('checkbox', { name: 'Ketua RW dapat membuka Data Warga' });
+    const cell = await screen.findByRole('checkbox', { name: 'Ketua Paguyuban dapat membuka Data Warga' });
     cell.focus();
     await user.keyboard(' ');
     await waitFor(() =>

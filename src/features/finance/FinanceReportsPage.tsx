@@ -80,7 +80,7 @@ export function FinanceReportsPage() {
     setExportingPdf(true);
     try {
       const { generateFinanceReportPdfBlob } = await import('./FinanceReportPdf');
-      const blob = await generateFinanceReportPdfBlob(report, kind);
+      const blob = await generateFinanceReportPdfBlob(report, kind, t('enums.app_role.ketua_rw'));
       void logDataExport('finance_pdf', countFinanceReportRows(report, kind));
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -111,7 +111,7 @@ export function FinanceReportsPage() {
 
       if (finFolder) {
         const { generateFinanceReportPdfBlob } = await import('./FinanceReportPdf');
-        const blob = await generateFinanceReportPdfBlob(report, 'cash_flow');
+        const blob = await generateFinanceReportPdfBlob(report, 'cash_flow', t('enums.app_role.ketua_rw'));
         const doc = await uploadDocumentFile({
           estateId,
           folderId: finFolder.id,

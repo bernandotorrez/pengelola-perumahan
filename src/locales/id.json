@@ -166,7 +166,7 @@
   "audit": {
     "title": "Log Audit",
     "subtitle": "Jejak perubahan data penting dan peringatan keamanan.",
-    "forbidden_title": "Halaman ini khusus Admin Sistem dan Ketua RW",
+    "forbidden_title": "Halaman ini khusus Admin Sistem dan Ketua",
     "forbidden_description": "Log audit memuat jejak perubahan data sensitif sehingga akses dibatasi.",
     "unknown_actor": "Sistem",
     "load_failed": "Log audit gagal dimuat",
@@ -1017,6 +1017,13 @@
     "address": "Blok {{unit}} · RT {{rt}}",
     "ipl": "IPL {{period}}",
     "due": "Jatuh tempo {{date}}",
+    "openedAhead": "Tagihan {{period}} sudah dibuka untuk dibayar.",
+    "levy": {
+      "title": "Iuran insidental",
+      "opened": "Iuran ini sudah dibuka untuk dibayar.",
+      "pay": "Bayar",
+      "payNamed": "Bayar {{name}}"
+    },
     "pay": "Bayar sekarang",
     "seeBills": "Lihat tagihan",
     "noCurrentBill": "Belum ada tagihan IPL untuk bulan ini.",
@@ -1509,6 +1516,7 @@
     "tabs": {
       "label": "Bagian Peran & Akses",
       "assignments": "Penugasan",
+      "structure": "Struktur & jabatan",
       "custom": "Peran kustom",
       "access": "Akses menu",
       "defaults": "Matriks bawaan"
@@ -1625,10 +1633,13 @@
     },
     "access": {
       "title": "Akses menu per peran",
-      "description": "Sembunyikan halaman admin dari peran tertentu di perumahan ini. Hanya bisa mengurangi, tidak bisa menambah akses di luar bawaan.",
+      "description": "Atur menu admin mana yang tampil untuk tiap peran di perumahan ini. Tabel ini hanya bisa menyembunyikan halaman dari peran yang memang berhak membukanya; tabel ini tidak bisa memberi akses baru.",
       "alert_title": "Ini hanya menyembunyikan menu dan halaman",
       "alert_body": "Pembatasan ini hanya mengatur tampilan menu dan akses ke halaman. Data tetap dilindungi hak akses di server, bukan oleh pengaturan ini, jadi peran yang halamannya disembunyikan masih dapat memakai peran sistemnya. Untuk benar-benar mencabut kemampuan, cabut peran atau ubah paket peran kustom.",
-      "legend": "Centang berarti peran dapat membuka halaman. Kotak redup tanpa centang berarti peran itu memang tidak punya akses bawaan, dan tidak bisa ditambah di sini.",
+      "legend": "Cara membaca: kotak bercentang = peran dapat membuka halaman; kotak kosong yang bisa diklik = halaman disembunyikan dari peran itu; kotak redup = peran itu memang tidak berhak atas halaman tersebut (aturan sistem), dan tidak bisa dicentang di sini.",
+      "grant_title": "Ingin peran lain bisa membuka halaman yang kotaknya redup?",
+      "grant_body": "Hak membuka dan mengubah data diatur oleh peran sistem di server, bukan oleh tabel ini. Caranya: buat peran kustom di tab Peran Kustom yang berisi peran sistem yang berhak atas halaman itu, lalu tetapkan ke orangnya. Contoh: agar seorang pengurus dapat mengatur Tarif IPL, buat peran kustom berisi peran Bendahara dan tetapkan kepadanya. Perlu diingat, peran kustom membawa semua hak peran sistem di dalamnya, bukan hanya satu halaman; setelah itu Anda dapat menyembunyikan halaman lain yang tidak diperlukan lewat tabel ini.",
+      "cell_locked": "{{role}} tidak berhak atas {{page}} (aturan sistem). Untuk memberi akses, buat peran kustom berisi peran sistem yang berhak.",
       "locked_title": "Admin Sistem",
       "locked_body": "Selalu penuh: Admin Sistem selalu dapat membuka semua halaman dan tidak bisa dibatasi. Halaman Dasbor dan Peran & Akses juga tidak bisa disembunyikan dari siapa pun yang berhak.",
       "roles_title": "Kembalikan ke bawaan",
@@ -2075,7 +2086,7 @@
       "pengurus": {
         "label": "Pengurus",
         "title": "Administrasi yang tertata",
-        "text": "Ketua RW, ketua RT, bendahara, dan sekretaris bekerja dari data yang sama.",
+        "text": "Ketua paguyuban, ketua RT, bendahara, dan sekretaris bekerja dari data yang sama.",
         "points": [
           "Verifikasi warga baru dan pembayaran masuk",
           "Kas, laporan bulanan, dan dasbor kepatuhan",
@@ -2126,7 +2137,7 @@
         },
         "who": {
           "q": "Siapa saja yang bisa memakai aplikasi ini?",
-          "a": "Warga, pengurus (ketua RW, ketua RT, bendahara, sekretaris), dan petugas security. Masing-masing melihat menu sesuai perannya."
+          "a": "Warga, pengurus (ketua paguyuban, ketua RT, bendahara, sekretaris), dan petugas security. Masing-masing melihat menu sesuai perannya."
         },
         "accounts": {
           "q": "Apakah semua anggota keluarga harus punya akun?",
@@ -2258,8 +2269,10 @@
       "rates": "Tarif IPL",
       "exemptions": "Pengecualian Rumah",
       "ai_check": "Pengecekan AI",
+      "approval_matrix": "Matriks Persetujuan",
+      "approvals": "Persetujuan",
       "component_report": "Laporan Komponen",
-      "levy_types": "Tipe Iuran",
+      "levy_types": "Iuran Insidental",
       "cash_accounts": "Kas & Rekening",
       "assets": "Aset & Peminjaman",
       "facilities": "Fasilitas",
@@ -2467,6 +2480,8 @@
         "platform": "Bank / aplikasi",
         "date": "Tanggal di bukti",
         "to": "Penerima",
+        "to_bank": "Bank penerima",
+        "to_account": "Rekening penerima",
         "note": "Catatan transfer"
       }
     }
@@ -2511,8 +2526,7 @@
     "period_has_pending": "Masih ada transaksi atau pembayaran menunggu persetujuan di bulan ini.",
     "system_category_protected": "Kategori bawaan sistem tidak dapat diubah atau dihapus.",
     "use_void_receipt": "Transaksi dari pembayaran hanya bisa dibatalkan melalui menu batalkan kuitansi.",
-    "reminder_cooldown": "Pengingat tagihan untuk rumah ini sudah dikirim dalam 3 hari terakhir.",
-    "issue_day_after_due_day": "Tanggal terbit otomatis tidak boleh melewati tanggal jatuh tempo. Ubah jadwal terbit di halaman Tarif IPL dulu."
+    "reminder_cooldown": "Pengingat tagihan untuk rumah ini sudah dikirim dalam 3 hari terakhir."
   },
   "receipts": {
     "immutable": "Data kuitansi tidak dapat diubah setelah diterbitkan."
@@ -2625,7 +2639,7 @@
   "enums": {
     "app_role": {
       "super_admin": "Admin Sistem",
-      "ketua_rw": "Ketua RW",
+      "ketua_rw": "Ketua Paguyuban",
       "ketua_rt": "Ketua RT",
       "bendahara": "Bendahara",
       "sekretaris": "Sekretaris",
@@ -2833,7 +2847,7 @@
     "roles": {
       "warga": "Warga",
       "super_admin": "Admin utama",
-      "ketua_rw": "Ketua RW",
+      "ketua_rw": "Ketua Paguyuban",
       "ketua_rt": "Ketua RT",
       "sekretaris": "Sekretaris",
       "bendahara": "Bendahara",
@@ -3319,7 +3333,7 @@
     "expense": "Pengeluaran kas",
     "record_expense": "Catat sebagai pengeluaran kas",
     "expense_recorded": "Pengeluaran kas dicatat.",
-    "expense_threshold_note": "Pengeluaran di atas ambang batas tetap menunggu persetujuan Ketua RW.",
+    "expense_threshold_note": "Pengeluaran yang butuh persetujuan menurut Matriks Persetujuan tetap menunggu penyetujunya.",
     "expense_pending_treasurer": "Bendahara dapat mencatat biaya ini sebagai pengeluaran kas.",
     "open_cash": "Buka transaksi kas",
     "cash_account": "Kas",
@@ -3412,7 +3426,7 @@
     "bank_saved": "Rekening disimpan.",
     "invalid_bank_account": "Isi bank, nomor rekening (5-30 angka), dan nama pemilik dengan benar.",
     "contracts": "Kontrak",
-    "contracts_hint": "Sekretaris dan Ketua RW diingatkan sebelum kontrak berakhir.",
+    "contracts_hint": "Sekretaris dan Ketua diingatkan sebelum kontrak berakhir.",
     "contracts_empty": "Belum ada kontrak",
     "add_contract": "Tambah kontrak",
     "edit_contract": "Ubah kontrak",
@@ -3590,6 +3604,14 @@
     "invalid_unit_number": "Gunakan 1–4 angka, boleh diikuti satu huruf. Jika menyertakan kode blok, gunakan kode blok yang dipilih.",
     "occupancy": "Status Hunian",
     "unit_added": "Rumah berhasil ditambahkan."
+  },
+  "approval": {
+    "invalid_ranges": "Rentang nominal tidak valid: harus mulai dari Rp 0, bersambung tanpa celah atau tumpang tindih, berakhir tanpa batas, dan paling banyak delapan tingkat, dengan penyetuju berbeda di setiap tingkat.",
+    "invalid_role": "Peran itu tidak boleh menjadi penyetuju. Pilih Ketua, Sekretaris, Bendahara, atau Super Admin.",
+    "role_unfilled": "Peran itu belum dipegang siapa pun di perumahan ini, jadi permintaan tidak akan pernah disetujui. Tetapkan dulu pemegang perannya di Manajemen Peran.",
+    "same_person": "Orang yang sama tidak boleh menyetujui dua tingkat pada satu permintaan.",
+    "request_pending": "Permintaan ini sedang menunggu persetujuan dan tidak dapat diubah atau diajukan lagi.",
+    "label_taken": "Nama itu sudah dipakai peran lain atau peran kustom. Pilih nama yang berbeda."
   },
   "rt": {
     "has_households": "RT ini masih memiliki keluarga aktif. Pindahkan atau tutup data keluarganya dulu.",

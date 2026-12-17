@@ -101,6 +101,7 @@ export const ADMIN_NAV: NavGroup[] = [
     icon: Wallet,
     items: [
       { to: '/admin/tagihan/verifikasi', labelKey: 'payment_verify', icon: UserCheck },
+      { to: '/admin/persetujuan', labelKey: 'approvals', icon: ClipboardList },
       { to: '/admin/tagihan', labelKey: 'bills', icon: Receipt },
       { to: '/admin/tagihan/komponen', labelKey: 'component_report', icon: ChartColumn },
       { to: '/admin/kas/transaksi', labelKey: 'cash_transactions', icon: Coins },
@@ -148,6 +149,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { to: '/admin/pengaturan', labelKey: 'estate_settings', icon: Settings, exact: true },
       { to: '/admin/pengaturan/peran', labelKey: 'roles', icon: ShieldCheck },
+      { to: '/admin/pengaturan/persetujuan', labelKey: 'approval_matrix', icon: ShieldCheck },
       { to: '/admin/pengaturan/ai', labelKey: 'ai_check', icon: ShieldCheck },
       { to: '/admin/audit', labelKey: 'audit', icon: FileText },
     ],
@@ -315,6 +317,8 @@ export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
   '/admin/pengaturan': ['super_admin'],
   '/admin/pengaturan/peran': ['super_admin'],
   '/admin/pengaturan/ai': ['super_admin'],
+  '/admin/pengaturan/persetujuan': ['super_admin', 'ketua_rw', 'bendahara', 'sekretaris'],
+  '/admin/persetujuan': ['super_admin', 'ketua_rw', 'bendahara', 'sekretaris'],
   '/admin/audit': ['super_admin', 'ketua_rw'],
 };
 

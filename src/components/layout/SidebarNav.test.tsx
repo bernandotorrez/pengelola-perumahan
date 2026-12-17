@@ -24,7 +24,7 @@ describe('findActiveNav', () => {
     expect(findActiveNav(RESIDENT_NAV, '/tagihan/riwayat')?.item.to).toBe('/tagihan/riwayat');
   });
 
-  it('keeps Master Data as a parent of Data Warga and Tipe Iuran', () => {
+  it('keeps Master Data as a parent of Data Warga and Iuran Insidental', () => {
     const master = ADMIN_NAV.find((g) => g.id === 'master');
     expect(master?.items.map((i) => i.to)).toEqual(
       expect.arrayContaining(['/admin/warga', '/admin/iuran', '/admin/kas']),
@@ -40,7 +40,7 @@ describe('SidebarNav', () => {
 
     const master = await screen.findByRole('button', { name: 'Master Data' });
     expect(master).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('link', { name: 'Tipe Iuran' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Iuran Insidental' })).toHaveAttribute(
       'aria-current',
       'page',
     );

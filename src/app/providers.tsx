@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { useCallback } from 'react';
 import { InstallAppPrompt } from '@/components/common/InstallAppPrompt';
 import { PwaUpdatePrompt } from '@/components/common/PwaUpdatePrompt';
+import { RoleLabelsSync } from '@/features/approvals/RoleLabelsSync';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { AuthState } from '@/features/auth/types';
@@ -34,6 +35,7 @@ export function Providers() {
                 <RouterProvider router={router} />
                 <Toaster />
                 <PwaUpdatePrompt />
+                <RoleLabelsSync />
                 <InstallAppPrompt />
               </TooltipProvider>
             </AppearanceProvider>

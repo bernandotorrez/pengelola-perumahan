@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { Package, QrCode, UserPlus } from '@/components/icons';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/useAuth';
+import { ActionGrid, ActionTile } from '@/features/security-attendance/SecurityActions';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
@@ -36,12 +37,22 @@ export function InsideVisitorsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('visitor_gate.inside')} backTo="/security"
-        actions={canRecord && <>
-          <Button asChild className="min-h-14"><Link to="/security/scan">{t('visitor_gate.scan')}</Link></Button>
-          <Button asChild variant="outline" className="min-h-14"><Link to="/security/tamu/baru">{t('visitor_walk_in.new')}</Link></Button>
-          <Button asChild variant="outline" className="min-h-14"><Link to="/security/tamu/baru" search={{ mode: 'kurir' }}>{t('visitor_walk_in.quick_title')}</Link></Button>
-        </>} />
+      <PageHeader title={t('visitor_gate.inside')} backTo="/security" />
+      {canRecord && (
+        <div className="space-y-3">
+          <ActionTile to="/security/scan" icon={QrCode} primary>
+            {t('visitor_gate.scan')}
+          </ActionTile>
+          <ActionGrid>
+            <ActionTile to="/security/tamu/baru" icon={UserPlus}>
+              {t('visitor_walk_in.new')}
+            </ActionTile>
+            <ActionTile to="/security/tamu/baru" search={{ mode: 'kurir' }} icon={Package}>
+              {t('visitor_walk_in.quick_title')}
+            </ActionTile>
+          </ActionGrid>
+        </div>
+      )}
       <VisitorRequestsPanel viewer="security" />
       {leave.isSuccess && <p role="status">{t('visitor_gate.out_recorded')}</p>}
       {error && <Alert variant="danger">{t(toAppError(error).messageKey)}</Alert>}

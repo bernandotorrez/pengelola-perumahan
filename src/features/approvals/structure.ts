@@ -1,0 +1,54 @@
+import { createEstateRole, listEstateRoles, type BundleRole } from '@/features/rbac/api';
+
+/**
+ * Typical board of a paguyuban. Each is a custom role: a name for the board position plus the system roles it
+ * needs. A deputy carries the same system role as the officer, so the server treats them alike.
+ */
+export const PAGUYUBAN_ROLES: Array<{ name: string; description: string; baseRoles: BundleRole[] }> = [
+  {
+    name: 'Wakil Ketua Paguyuban',
+    description: 'Mendampingi dan menggantikan Ketua Paguyuban. Hak aksesnya sama dengan Ketua.',
+    baseRoles: ['ketua_rw'],
+  },
+  {
+    name: 'Wakil Bendahara',
+    description: 'Membantu Bendahara mengelola kas, tagihan, dan verifikasi pembayaran.',
+    baseRoles: ['bendahara'],
+  },
+  {
+    name: 'Wakil Sekretaris',
+    description: 'Membantu Sekretaris mengelola data warga, pengumuman, kegiatan, dan dokumen.',
+    baseRoles: ['sekretaris'],
+  },
+  {
+    name: 'Seksi Keamanan',
+    description: 'Mengawasi petugas security, jadwal jaga, dan kejadian darurat.',
+    baseRoles: ['koordinator_security'],
+  },
+];
+
+export interface StructureResult {
+  created: number;
+  skipped: number;
+}
+
+/**
+ * Creates the deputy and section roles of a paguyuban in one go. Safe to run again: a role whose name already exists
+ * (ignoring case) is skipped.
+ */
+export async function applyPaguyubanStructure(): Promise<StructureResult> {
+  const existing = await listEstateRoles();
+  const taken = new Set(existing.map((r) => r.name.trim().toLowerCase()));
+
+  let created = 0;
+  let skipped = 0;
+  for (const role of PAGUYUBAN_ROLES) {
+    if (taken.has(role.name.toLowerCase())) {
+      skipped += 1;
+      continue;
+    }
+    await createEstateRole(role);
+    created += 1;
+  }
+  return { created, skipped };
+}

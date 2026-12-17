@@ -137,6 +137,60 @@ describe('PayBillsWizardPage', () => {
     expect(thanks.parentElement).toHaveTextContent(/Bukti transfer sebesar\s*Rp\s*150\.000/);
   });
 
+  it('fixes the transfer amount to the selected bills so the resident cannot declare a different one', async () => {
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('IPL 12/2026')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+    expect(await screen.findByText('7410889900')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Saya Sudah Transfer' }));
+
+    const amount = screen.getByLabelText(/Nominal yang ditransfer/);
+    expect(amount).toHaveAttribute('readonly');
+    expect((amount as HTMLInputElement).value).toMatch(/150\.000/);
+    await user.type(amount, '9');
+    expect((amount as HTMLInputElement).value).toMatch(/150\.000$/);
+
+    await user.upload(
+      screen.getByLabelText('Pilih file'),
+      new File(['%PDF-1.4'], 'bukti.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Kirim Bukti Pembayaran' }));
+    await screen.findByText('Terima Kasih!');
+    expect(billingApi.submitPayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 150000 }));
+  });
+
+  it('lets the resident remove an advance bill they added but have not paid', async () => {
+    vi.mocked(billingApi.listUnitBills).mockResolvedValueOnce([
+      {
+        id: 'bill-adv',
+        estate_id: 'est-1',
+        unit_id: 'unit-c12',
+        bill_type: 'ipl',
+        period: '2027-01-01',
+        description: 'IPL 01/2027 (Bayar di Muka)',
+        amount: 150000,
+        due_date: '2027-01-10',
+        status: 'unpaid',
+        is_advance: true,
+      },
+    ] as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('IPL 01/2027 (Bayar di Muka)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hapus tagihan IPL 01/2027 (Bayar di Muka)' })).toBeInTheDocument();
+  });
+
   it('explains when no advance bill was needed', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

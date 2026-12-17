@@ -1,28 +1,36 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LeviesPage } from './LeviesPage';
 import * as billingApi from './api';
 
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+const levy = (over: Record<string, unknown> = {}) => ({
+  id: 'levy-1',
+  estate_id: 'est-1',
+  name: 'Iuran Perbaikan Gerbang',
+  description: 'Penggantian palang otomatis',
+  amount: 100000,
+  due_date: '2026-12-20',
+  audience_rt_ids: null,
+  cash_account_id: null,
+  status: 'published',
+  created_by: 'bend-1',
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:00:00Z',
+  ...over,
+});
+
 vi.mock('./api', () => ({
-  listLevies: vi.fn(async () => [
-    {
-      id: 'levy-1',
-      estate_id: 'est-1',
-      name: 'Iuran Perbaikan Gerbang',
-      description: 'Penggantian palang otomatis',
-      amount: 100000,
-      due_date: '2026-12-20',
-      audience_rt_ids: null,
-      cash_account_id: null,
-      status: 'published',
-      created_by: 'bend-1',
-      created_at: '2026-12-01T00:00:00Z',
-      updated_at: '2026-12-01T00:00:00Z',
-    },
-  ]),
-  createAndPublishLevy: vi.fn(async () => 60),
+  listLevies: vi.fn(),
+  createLevyDraft: vi.fn(async () => 'levy-new'),
+  updateLevy: vi.fn(async () => undefined),
+  publishLevy: vi.fn(async () => 60),
+  archiveLevy: vi.fn(async () => undefined),
+  countBillableUnits: vi.fn(async () => 60),
 }));
 
 vi.mock('@/lib/supabase', () => ({
@@ -30,7 +38,10 @@ vi.mock('@/lib/supabase', () => ({
     from: vi.fn(() => ({
       select: () => ({
         order: async () => ({
-          data: [{ id: 'rt-1', number: 1, name: 'RT 01' }],
+          data: [
+            { id: 'rt-1', number: 1, name: null },
+            { id: 'rt-2', number: 2, name: null },
+          ],
           error: null,
         }),
       }),
@@ -38,24 +49,110 @@ vi.mock('@/lib/supabase', () => ({
   },
 }));
 
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <LeviesPage />
+    </QueryClientProvider>,
+  );
+}
+
 describe('LeviesPage', () => {
-  it('renders incidental levies and creates + publishes a new levy', async () => {
-    const user = userEvent.setup();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <LeviesPage />
-      </QueryClientProvider>,
-    );
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(billingApi.listLevies).mockResolvedValue([
+      levy(),
+      levy({ id: 'levy-2', name: 'Iuran HUT RI', status: 'draft', amount: 50000, due_date: '2027-08-10' }),
+      levy({ id: 'levy-3', name: 'Iuran batal', status: 'archived' }),
+    ] as never);
+  });
 
+  it('lists published and draft levies, and leaves discarded drafts out', async () => {
+    renderPage();
     expect(await screen.findByText('Iuran Perbaikan Gerbang')).toBeInTheDocument();
+    expect(screen.getByText('Iuran HUT RI')).toBeInTheDocument();
+    expect(screen.queryByText('Iuran batal')).not.toBeInTheDocument();
+    // only a draft can be published, changed or discarded
+    expect(screen.getAllByRole('button', { name: /^Terbitkan/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Ubah/ })).toHaveLength(1);
+  });
 
+  it('saves a new levy as a draft and issues no bill', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Iuran Perbaikan Gerbang');
     await user.click(screen.getByRole('button', { name: 'Buat Iuran Insidental' }));
     await user.type(screen.getByLabelText(/Nama iuran/), 'Dana Sosial');
-    const dueInput = screen.getByLabelText(/Jatuh tempo/);
-    await user.type(dueInput, '2026-12-30');
-    await user.click(screen.getByRole('button', { name: 'Terbitkan Tagihan Iuran' }));
+    await user.type(screen.getByLabelText(/Jatuh tempo/), '2026-12-30');
+    await user.click(screen.getByRole('button', { name: 'Simpan Draf' }));
 
-    expect(billingApi.createAndPublishLevy).toHaveBeenCalled();
+    await waitFor(() => expect(billingApi.createLevyDraft).toHaveBeenCalledTimes(1));
+    expect(billingApi.createLevyDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Dana Sosial', dueDate: '2026-12-30' }),
+    );
+    expect(billingApi.publishLevy).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('draf'));
+  });
+
+  it('shows how many houses and what total before publishing, and publishes only after confirming', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Terbitkan Iuran HUT RI' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(within(dialog).getByText(/60 rumah/)).toBeInTheDocument());
+    expect(within(dialog).getByText(/Rp\s*3\.000\.000/)).toBeInTheDocument();
+    expect(billingApi.publishLevy).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Terbitkan' }));
+    await waitFor(() => expect(billingApi.publishLevy).toHaveBeenCalledWith('levy-2'));
+    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('60 rumah'));
+  });
+
+  it('changes a draft through the same form', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Ubah Iuran HUT RI' }));
+    const name = screen.getByLabelText(/Nama iuran/);
+    expect(name).toHaveValue('Iuran HUT RI');
+    await user.clear(name);
+    await user.type(name, 'Iuran HUT RI 2027');
+    await user.click(screen.getByRole('button', { name: 'Simpan Draf' }));
+    await waitFor(() => expect(billingApi.updateLevy).toHaveBeenCalledTimes(1));
+    expect(billingApi.updateLevy).toHaveBeenCalledWith(
+      'levy-2',
+      expect.objectContaining({ name: 'Iuran HUT RI 2027', amount: 50000 }),
+    );
+    expect(billingApi.createLevyDraft).not.toHaveBeenCalled();
+  });
+
+  it('discards a draft only after confirming', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Hapus draf Iuran HUT RI' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(billingApi.archiveLevy).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Hapus draf' }));
+    await waitFor(() => expect(billingApi.archiveLevy).toHaveBeenCalledWith('levy-2'));
+  });
+
+  it('says the levy was sent for approval when the matrix asks for it (-1)', async () => {
+    vi.mocked(billingApi.publishLevy).mockResolvedValueOnce(-1);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Terbitkan Iuran HUT RI' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Terbitkan' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('dikirim untuk persetujuan')));
+  });
+
+  it('shows the server error when publishing fails', async () => {
+    vi.mocked(billingApi.publishLevy).mockRejectedValueOnce({ code: '42501', message: 'auth.mfa_required' });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Terbitkan Iuran HUT RI' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Terbitkan' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
   });
 });

@@ -20,6 +20,7 @@ import { estateRolesKey, listEstateRoles } from '@/features/rbac/api';
 import { toAppError } from '@/lib/errors';
 import { normalizePhone } from '@/lib/phone';
 import { AccountPicker } from './AccountPicker';
+import { RoleHoldersCard } from './RoleHoldersCard';
 import {
   inviteStaff,
   listRoleScopes,
@@ -81,6 +82,7 @@ export function AssignmentsTab() {
 
   return (
     <div className="space-y-4">
+      <RoleHoldersCard estateId={estateId} />
       {rts.isError && (
         <Button variant="outline" onClick={() => void rts.refetch()}>
           {t('roles.reload_rts')}

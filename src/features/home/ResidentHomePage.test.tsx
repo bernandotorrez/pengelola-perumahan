@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   claims: null as unknown as AppClaims,
   getHomeIdentity: vi.fn(),
   getCurrentIpl: vi.fn(),
+  getOpenLevyBills: vi.fn(),
   getOnDutySecurity: vi.fn(),
   getBillSnapshot: vi.fn(),
   getCashSnapshot: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock('./SecurityPostContact', () => ({
 vi.mock('./api', () => ({
   getHomeIdentity: mocks.getHomeIdentity,
   getCurrentIpl: mocks.getCurrentIpl,
+  getOpenLevyBills: mocks.getOpenLevyBills,
   getOnDutySecurity: mocks.getOnDutySecurity,
 }));
 vi.mock('./residentDashboardApi', async (importOriginal) => ({
@@ -89,6 +91,7 @@ beforeEach(() => {
     unit: { id: 'unit-c12', label: 'C-12', rts: { number: 3 } },
   });
   mocks.getCurrentIpl.mockResolvedValue({ amount: 150_000, due_date: '2026-12-10', status: 'unpaid' });
+  mocks.getOpenLevyBills.mockResolvedValue([]);
   mocks.getOnDutySecurity.mockResolvedValue([
     { full_name: 'Pak Joko', post_name: 'Pos 1', start_at: '2026-12-14T00:00:00Z' },
   ]);
@@ -184,6 +187,56 @@ describe('ResidentHomePage', () => {
       'href',
       'tel:+6281200000000',
     );
+  });
+
+  it('lists incidental levies that are open for payment, with their own amount', async () => {
+    mocks.getOpenLevyBills.mockResolvedValue([
+      { id: 'b-1', description: 'Iuran HUT RI 2027', amount: 50_000, due_date: '2027-08-10' },
+      { id: 'b-2', description: 'Iuran Maulid Nabi', amount: 25_000, due_date: '2027-09-01' },
+    ]);
+    renderPage();
+    const card = await screen.findByRole('region', { name: 'Iuran insidental' });
+    expect(within(card).getByText('Iuran HUT RI 2027')).toBeInTheDocument();
+    expect(within(card).getByText('Iuran Maulid Nabi')).toBeInTheDocument();
+    expect(within(card).getAllByText(/sudah dibuka untuk dibayar/)).toHaveLength(2);
+    expect(within(card).getByText(/Rp\s*50\.000/)).toBeInTheDocument();
+    expect(within(card).getByText(/Rp\s*25\.000/)).toBeInTheDocument();
+    expect(within(card).getByText(/Jatuh tempo 10 Agt 2027/)).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Bayar Iuran HUT RI 2027' })).toHaveAttribute(
+      'href',
+      '/tagihan/bayar',
+    );
+  });
+
+  it('shows no levy card when nothing incidental is open', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: /Bu Sari/ });
+    expect(screen.queryByRole('region', { name: 'Iuran insidental' })).not.toBeInTheDocument();
+  });
+
+  it('announces a bill that was opened for a coming month', async () => {
+    mocks.getCurrentIpl.mockResolvedValue({
+      amount: 150_000,
+      due_date: '2099-01-01',
+      status: 'unpaid',
+      period: '2099-01-01',
+    });
+    renderPage();
+    expect(await screen.findByText('IPL Januari 2099')).toBeInTheDocument();
+    expect(screen.getByText('Tagihan Januari 2099 sudah dibuka untuk dibayar.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bayar sekarang' })).toHaveAttribute('href', '/tagihan/bayar');
+  });
+
+  it('does not announce a bill of the current or an earlier month as newly opened', async () => {
+    mocks.getCurrentIpl.mockResolvedValue({
+      amount: 150_000,
+      due_date: '2000-01-10',
+      status: 'unpaid',
+      period: '2000-01-01',
+    });
+    renderPage();
+    expect(await screen.findByText('IPL Januari 2000')).toBeInTheDocument();
+    expect(screen.queryByText(/sudah dibuka untuk dibayar/)).not.toBeInTheDocument();
   });
 
   it('offers a table instead of the bill chart', async () => {

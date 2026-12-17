@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -22,9 +23,17 @@ import { MoneyInput } from '@/components/ui/money-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toAppError } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRupiah } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
-import { createAndPublishLevy, listLevies } from './api';
+import {
+  archiveLevy,
+  countBillableUnits,
+  createLevyDraft,
+  listLevies,
+  publishLevy,
+  updateLevy,
+  type LevyRow,
+} from './api';
 
 export function LeviesPage() {
   const { t } = useTranslation();
@@ -40,7 +49,9 @@ export function LeviesPage() {
     },
   });
 
+  // The form creates a draft, or changes one when `editing` is set.
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<LevyRow | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | null>(50000);
@@ -48,7 +59,41 @@ export function LeviesPage() {
   const [selectedRts, setSelectedRts] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  async function handlePublishLevy(e: React.FormEvent) {
+  const [toPublish, setToPublish] = useState<LevyRow | null>(null);
+  const [toDiscard, setToDiscard] = useState<LevyRow | null>(null);
+  const [acting, setActing] = useState(false);
+
+  const previewQuery = useQuery({
+    queryKey: ['billing', 'levy-preview', toPublish?.id, toPublish?.audience_rt_ids],
+    queryFn: () => countBillableUnits(toPublish?.audience_rt_ids ?? null),
+    enabled: toPublish !== null,
+  });
+
+  const rts = rtsQuery.data ?? [];
+  const rtLabel = (rt: { number: number; name: string | null }) =>
+    rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`;
+
+  function openCreate() {
+    setEditing(null);
+    setName('');
+    setDescription('');
+    setAmount(50000);
+    setDueDate('');
+    setSelectedRts([]);
+    setOpen(true);
+  }
+
+  function openEdit(levy: LevyRow) {
+    setEditing(levy);
+    setName(levy.name);
+    setDescription(levy.description ?? '');
+    setAmount(levy.amount);
+    setDueDate(levy.due_date);
+    setSelectedRts(levy.audience_rt_ids ?? []);
+    setOpen(true);
+  }
+
+  async function handleSaveDraft(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !amount || amount <= 0 || !dueDate) {
       toast.error('Nama iuran, nominal, dan tanggal jatuh tempo wajib diisi.');
@@ -56,18 +101,15 @@ export function LeviesPage() {
     }
     setSaving(true);
     try {
-      const cnt = await createAndPublishLevy({
-        name,
-        description,
-        amount,
-        dueDate,
-        audienceRtIds: selectedRts,
-      });
-      toast.success(`Iuran insidental diterbitkan untuk ${cnt} rumah.`);
+      const input = { name, description, amount, dueDate, audienceRtIds: selectedRts };
+      if (editing) await updateLevy(editing.id, input);
+      else await createLevyDraft(input);
+      toast.success(
+        editing
+          ? 'Draf iuran diperbarui. Belum ada tagihan yang terbit.'
+          : 'Iuran disimpan sebagai draf. Belum ada tagihan yang terbit; tekan Terbitkan bila sudah siap.',
+      );
       setOpen(false);
-      setName('');
-      setDescription('');
-      setSelectedRts([]);
       void queryClient.invalidateQueries({ queryKey: ['billing'] });
     } catch (err: unknown) {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
@@ -76,15 +118,58 @@ export function LeviesPage() {
     }
   }
 
-  const levies = leviesQuery.data ?? [];
+  async function handlePublish() {
+    if (!toPublish) return;
+    setActing(true);
+    try {
+      const houses = await publishLevy(toPublish.id);
+      toast.success(
+        houses < 0
+          ? 'Iuran dikirim untuk persetujuan. Warga baru diberi tahu setelah disetujui; lihat di menu Persetujuan.'
+          : `Iuran diterbitkan untuk ${houses} rumah. Warga sudah diberi tahu.`,
+      );
+      setToPublish(null);
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setActing(false);
+    }
+  }
+
+  async function handleDiscard() {
+    if (!toDiscard) return;
+    setActing(true);
+    try {
+      await archiveLevy(toDiscard.id);
+      toast.success('Draf iuran dihapus.');
+      setToDiscard(null);
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
+    } catch (err: unknown) {
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setActing(false);
+    }
+  }
+
+  // Discarded drafts stay in the database (archived) but are not worth showing.
+  const levies = (leviesQuery.data ?? []).filter((l) => l.status !== 'archived');
+
+  function audienceText(levy: LevyRow): string {
+    if (!levy.audience_rt_ids || levy.audience_rt_ids.length === 0) return 'Semua RT';
+    const names = rts.filter((rt) => levy.audience_rt_ids?.includes(rt.id)).map(rtLabel);
+    return names.length > 0 ? names.join(', ') : `${levy.audience_rt_ids.length} RT`;
+  }
+
+  const previewHouses = previewQuery.data;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Iuran Insidental"
-        subtitle="Kelola pungutan khusus seperti HUT RI, perbaikan gerbang, atau acara warga."
+        subtitle="Kelola pungutan khusus seperti HUT RI, perbaikan gerbang, atau acara warga. Simpan sebagai draf, periksa, lalu terbitkan."
         actions={
-          <Button type="button" size="sm" onClick={() => setOpen(true)}>
+          <Button type="button" size="sm" onClick={openCreate}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Buat Iuran Insidental</span>
           </Button>
@@ -109,17 +194,50 @@ export function LeviesPage() {
                   <StatusBadge domain="publish" value={levy.status} />
                 </div>
               </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-2 text-sm text-text-muted">
-                <div>
-                  {levy.description ? <p className="text-text">{levy.description}</p> : null}
-                  <p className="mt-1 inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4" aria-hidden="true" />
-                    <span>Jatuh tempo {formatDate(levy.due_date)}</span>
-                  </p>
+              <CardContent className="space-y-3 text-sm text-text-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    {levy.description ? <p className="text-text">{levy.description}</p> : null}
+                    <p className="mt-1 inline-flex items-center gap-1.5">
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                      <span>Jatuh tempo {formatDate(levy.due_date)}</span>
+                    </p>
+                    <p className="mt-1">Target: {audienceText(levy)}</p>
+                  </div>
+                  <span className="num text-base font-bold text-text">
+                    <Money amount={levy.amount} />
+                  </span>
                 </div>
-                <span className="num text-base font-bold text-text">
-                  <Money amount={levy.amount} />
-                </span>
+                {levy.status === 'draft' ? (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      aria-label={`Terbitkan ${levy.name}`}
+                      onClick={() => setToPublish(levy)}
+                    >
+                      Terbitkan
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Ubah ${levy.name}`}
+                      onClick={() => openEdit(levy)}
+                    >
+                      Ubah
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Hapus draf ${levy.name}`}
+                      onClick={() => setToDiscard(levy)}
+                    >
+                      Hapus draf
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ))}
@@ -129,9 +247,9 @@ export function LeviesPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Buat & Terbitkan Iuran Insidental</DialogTitle>
+            <DialogTitle>{editing ? 'Ubah Draf Iuran Insidental' : 'Buat Iuran Insidental'}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handlePublishLevy} className="space-y-4">
+          <form onSubmit={handleSaveDraft} className="space-y-4">
             <FormField label="Nama iuran" required>
               <Input
                 value={name}
@@ -168,7 +286,7 @@ export function LeviesPage() {
                 Target RT (kosongkan untuk semua RT)
               </p>
               <div className="flex flex-wrap gap-4">
-                {(rtsQuery.data ?? []).map((rt) => {
+                {rts.map((rt) => {
                   const boxId = `levy-rt-${rt.id}`;
                   const checked = selectedRts.includes(rt.id);
                   return (
@@ -183,7 +301,7 @@ export function LeviesPage() {
                         }}
                       />
                       <label htmlFor={boxId} className="cursor-pointer">
-                        {rt.name ?? `RT ${String(rt.number).padStart(2, '0')}`}
+                        {rtLabel(rt)}
                       </label>
                     </div>
                   );
@@ -191,12 +309,47 @@ export function LeviesPage() {
               </div>
             </div>
 
+            <p className="text-sm text-text-muted">
+              Tersimpan sebagai draf: belum ada tagihan dan belum ada pemberitahuan ke warga.
+            </p>
+
             <Button type="submit" size="lg" className="w-full" loading={saving}>
-              Terbitkan Tagihan Iuran
+              Simpan Draf
             </Button>
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={toPublish !== null}
+        onOpenChange={(next) => {
+          if (!next && !acting) setToPublish(null);
+        }}
+        title={`Terbitkan ${toPublish?.name ?? 'iuran'}?`}
+        description={
+          toPublish
+            ? previewHouses === undefined
+              ? 'Menghitung jumlah rumah…'
+              : `Tagihan ${formatRupiah(toPublish.amount)} dibuat untuk ${previewHouses} rumah (${audienceText(toPublish)}), total ${formatRupiah(toPublish.amount * previewHouses)}. Warga langsung mendapat push dan notifikasi, dan iuran tidak bisa diubah lagi setelah terbit. Bila Matriks Persetujuan meminta persetujuan untuk total sebesar ini, iuran dikirim dulu untuk disetujui.`
+            : ''
+        }
+        confirmLabel="Terbitkan"
+        loading={acting}
+        onConfirm={() => void handlePublish()}
+      />
+
+      <ConfirmDialog
+        open={toDiscard !== null}
+        onOpenChange={(next) => {
+          if (!next && !acting) setToDiscard(null);
+        }}
+        title={`Hapus draf ${toDiscard?.name ?? 'iuran'}?`}
+        description="Draf ini tidak akan diterbitkan. Belum ada tagihan yang dibuat, jadi tidak ada warga yang terpengaruh."
+        confirmLabel="Hapus draf"
+        variant="destructive"
+        loading={acting}
+        onConfirm={() => void handleDiscard()}
+      />
     </div>
   );
 }

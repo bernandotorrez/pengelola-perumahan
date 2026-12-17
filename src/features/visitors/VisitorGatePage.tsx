@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Camera, Users } from '@/components/icons';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/useAuth';
+import { ActionTile } from '@/features/security-attendance/SecurityActions';
 import { AppError, toAppError } from '@/lib/errors';
 import { hasRole } from '@/lib/permissions';
 import { checkInVisitor, checkOutVisitor, previewVisitorEntry } from './visitorGateApi';
@@ -65,20 +66,21 @@ export function VisitorGatePage() {
       <PageHeader title={t('visitor_gate.scan')} backTo="/security" />
       {!hasRole(claims, 'security') ? <Alert variant="warning">{t('errors.forbidden')}</Alert> : (
         <>
-          {notice && <p role="status">{notice}</p>}
-          <Button className="min-h-14" variant="outline" disabled={record.isPending} onClick={() => {
+          {notice && <Alert variant="success">{notice}</Alert>}
+          <Button className="min-h-16 w-full gap-3 text-lg" disabled={record.isPending} onClick={() => {
             lookup.reset();
             record.reset();
             setScanning(!scanning);
           }}>
+            <Camera className="size-6" aria-hidden="true" />
             {t(scanning ? 'visitor_gate.stop_camera' : 'visitor_gate.start_camera')}
           </Button>
           {scanning && <VisitorQrCamera onRead={onRead} />}
-          <form onSubmit={manual} className="space-y-3">
+          <form onSubmit={manual} className="space-y-3 rounded-2xl border border-divider p-4">
             <FormField label={t('visitor_gate.code')} required>
               <Input name="code" autoComplete="off" spellCheck={false} maxLength={512} required />
             </FormField>
-            <Button type="submit" className="min-h-14" loading={lookup.isPending} disabled={record.isPending}>
+            <Button type="submit" variant="outline" className="min-h-14 w-full" loading={lookup.isPending} disabled={record.isPending}>
               {t('visitor_gate.lookup')}
             </Button>
           </form>
@@ -92,15 +94,15 @@ export function VisitorGatePage() {
               {entry.watchlist_warning && <Alert variant="warning" title={t('visitor_gate.watchlist')}>
                 {entry.watchlist_warning}
               </Alert>}
-              <Button className="min-h-14" loading={record.isPending}
+              <Button className="min-h-14 w-full" loading={record.isPending}
                 onClick={() => lookup.data && record.mutate(lookup.data)}>
                 {t(entry.action === 'check_out' ? 'visitor_gate.check_out' : 'visitor_gate.allow_entry')}
               </Button>
             </Card>
           )}
-          <Button asChild variant="outline" className="min-h-14">
-            <Link to="/security/tamu">{t('visitor_gate.inside')}</Link>
-          </Button>
+          <ActionTile to="/security/tamu" icon={Users}>
+            {t('visitor_gate.inside')}
+          </ActionTile>
         </>
       )}
     </div>

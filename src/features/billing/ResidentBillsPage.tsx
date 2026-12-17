@@ -21,6 +21,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { formatDate } from '@/lib/format';
 import { BillBreakdown } from './BillBreakdown';
 import { getUnitBalance, listMyBillingUnits, listUnitBills } from './api';
+import { CancelAdvanceBillButton } from './CancelAdvanceBillButton';
 import { useBillItems } from './useBillItems';
 
 export function ResidentBillsPage() {
@@ -165,6 +166,7 @@ export function ResidentBillsPage() {
                         <Money amount={bill.amount} />
                       </span>
                       <StatusBadge domain="bill" value={bill.status} />
+                      <CancelAdvanceBillButton bill={bill} />
                     </div>
                   </li>
                 ))}

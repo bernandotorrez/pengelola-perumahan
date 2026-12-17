@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(36);
+select plan(43);
 
 -- super_admin ...101, ketua_rw ...102, bendahara ...106; estate kir2 (60 billable houses, IPL rate from 2026-01-01).
 insert into public.estates (id, name, slug, short_code)
@@ -55,31 +55,27 @@ select throws_ok($$ select public.update_finance_settings('{"ipl_issue_day": "ab
 select throws_ok($$ select public.update_finance_settings('{"ipl_issue_day": 99999}'::jsonb) $$, 'P0001', 'common.invalid_input', 'a huge day is invalid input, not a numeric overflow');
 select throws_ok($$ select public.update_finance_settings('{"ipl_auto_issue": "yes"}'::jsonb) $$, 'P0001', 'common.invalid_input', 'a string is not a boolean');
 select throws_ok($$ select public.update_finance_settings('{"ipl_auto_issue": 2}'::jsonb) $$, 'P0001', 'common.invalid_input', 'a number is not a boolean');
-select public.update_finance_settings('{"ipl_issue_day": 8, "ipl_due_day": 10}'::jsonb);
-select throws_ok(
-  $$ select public.update_finance_settings('{"ipl_issue_day": 20}'::jsonb) $$,
-  'P0001', 'finance.issue_day_after_due_day', 'an issue day after the saved due day is rejected'
-);
-select throws_ok(
-  $$ select public.update_finance_settings('{"ipl_due_day": 5}'::jsonb) $$,
-  'P0001', 'finance.issue_day_after_due_day', 'lowering the due day below the issue day is rejected'
-);
-select throws_ok(
-  $$ select public.update_finance_settings('{"ipl_issue_day": 12, "ipl_due_day": 10}'::jsonb) $$,
-  'P0001', 'finance.issue_day_after_due_day', 'both changed together are checked against each other'
+-- The issue day may come after the due day: bills are then issued for the next month (open on the 26th, due on the 1st)
+select lives_ok(
+  $$ select public.update_finance_settings('{"ipl_issue_day": 26, "ipl_due_day": 1}'::jsonb) $$,
+  'an issue day after the due day is accepted'
 );
 select is(
-  (select ipl_issue_day::int || '/' || ipl_due_day::int from public.estate_settings where estate_id = current_setting('test.estate')::uuid),
-  '8/10',
-  'a rejected change leaves the schedule as it was'
+  (select ipl_issue_day::int || '/' || ipl_due_day::int || '/' || ipl_auto_issue::text from public.estate_settings where estate_id = current_setting('test.estate')::uuid),
+  '26/1/true',
+  'and saved as given'
+);
+select lives_ok(
+  $$ select public.update_finance_settings('{"ipl_due_day": 5}'::jsonb) $$,
+  'lowering the due day below the issue day is accepted'
 );
 select lives_ok(
   $$ select public.update_finance_settings('{"ipl_issue_day": 20, "ipl_auto_issue": false}'::jsonb) $$,
-  'with automatic issuing off the issue day is not checked against the due day'
+  'automatic issuing can be switched off and on again with any days'
 );
-select throws_ok(
+select lives_ok(
   $$ select public.update_finance_settings('{"ipl_auto_issue": true}'::jsonb) $$,
-  'P0001', 'finance.issue_day_after_due_day', 'turning it back on re-checks the saved days'
+  'turning it back on needs no re-check of the days'
 );
 select tests.clear_auth();
 
@@ -147,12 +143,58 @@ select is(
   'the default day 1 behaves as before'
 );
 
--- The rule also holds for a direct table update (super_admin may update estate_settings without the RPC)
-select throws_ok(
-  $$ update public.estate_settings set ipl_issue_day = 20, ipl_auto_issue = true, ipl_due_day = 10
-     where estate_id = '00000000-0000-0000-0000-000000000001' $$,
-  '23514', null, 'the table itself refuses an issue day after the due day while auto-issue is on'
+-- Issue day after the due day: the bills are for next month and fall due on its due day
+update public.estate_settings set ipl_issue_day = 26, ipl_due_day = 1, ipl_auto_issue = true
+where estate_id = current_setting('test.estate')::uuid;
+select is(
+  private.run_auto_issue_for_estate(current_setting('test.estate')::uuid, '2031-07-25'),
+  0,
+  'before the 26th nothing is issued'
 );
+select is(
+  private.run_auto_issue_for_estate(current_setting('test.estate')::uuid, '2031-07-26'),
+  60,
+  'on the 26th the bills of the NEXT month are issued'
+);
+select is(
+  (select count(*)::int from public.bills where period = '2031-08-01' and due_date = '2031-08-01'
+     and estate_id = current_setting('test.estate')::uuid),
+  60,
+  'they are for August and fall due on August 1st'
+);
+select is(
+  (select count(*)::int from public.bills where period = '2031-07-01' and estate_id = current_setting('test.estate')::uuid),
+  0,
+  'and nothing was issued for July'
+);
+select is(
+  private.run_auto_issue_for_estate(current_setting('test.estate')::uuid, '2031-07-26'),
+  0,
+  'a second run on the 26th issues nothing more'
+);
+select is(
+  private.run_auto_issue_for_estate(current_setting('test.estate')::uuid, '2031-12-26'),
+  60,
+  'in December it reaches over the year end into January'
+);
+select is(
+  (select count(*)::int from public.bills where period = '2032-01-01' and estate_id = current_setting('test.estate')::uuid),
+  60,
+  'the bills are for January of the next year'
+);
+-- Same day as the due day, or before it: the month of the issue day
+update public.estate_settings set ipl_issue_day = 10, ipl_due_day = 10 where estate_id = current_setting('test.estate')::uuid;
+select is(
+  private.run_auto_issue_for_estate(current_setting('test.estate')::uuid, '2031-09-10'),
+  60,
+  'issue day equal to the due day issues the same month'
+);
+select is(
+  (select count(*)::int from public.bills where period = '2031-09-01' and estate_id = current_setting('test.estate')::uuid),
+  60,
+  'for September'
+);
+update public.estate_settings set ipl_issue_day = 1, ipl_due_day = 10, ipl_auto_issue = true where estate_id = current_setting('test.estate')::uuid;
 
 -- An estate without a settings row keeps issuing on day 1, as before this change
 delete from public.estate_settings where estate_id = '100a0000-0000-4000-8000-000000000001';

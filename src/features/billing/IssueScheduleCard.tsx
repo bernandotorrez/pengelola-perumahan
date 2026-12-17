@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { getFinanceSettings, updateFinanceSettings } from '@/features/finance/api';
 import { toAppError } from '@/lib/errors';
 import { hasIplBillsForPeriod } from './api';
-import { formatIssuePreview, formatMonthYear, todayInJakarta } from './issueSchedule';
+import { candidatePeriod, formatIssuePreview, formatMonthYear, todayInJakarta } from './issueSchedule';
 
 const DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
 
@@ -18,14 +18,6 @@ export function IssueScheduleCard() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const settingsQuery = useQuery({ queryKey: ['finance', 'settings'], queryFn: getFinanceSettings });
-  // "Today" and the month come from Jakarta, the same calendar the daily job uses.
-  const today = todayInJakarta();
-  const thisPeriod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
-  const issuedQuery = useQuery({
-    queryKey: ['billing', 'ipl-issued', thisPeriod],
-    queryFn: () => hasIplBillsForPeriod(thisPeriod),
-  });
-  const thisMonthIssued = issuedQuery.data;
   const [dayDraft, setDayDraft] = useState<string | null>(null);
   const [autoDraft, setAutoDraft] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
@@ -34,9 +26,19 @@ export function IssueScheduleCard() {
   const day = dayDraft ?? String(settings?.ipl_issue_day ?? 1);
   const auto = autoDraft ?? settings?.ipl_auto_issue ?? true;
   const dueDay = settings?.ipl_due_day ?? 10;
-  const tooLate = auto && Number(day) > dueDay;
-  // Auto-issue is on but this month's day has passed without bills: the daily job will not catch up.
-  const missedThisMonth = auto && !tooLate && thisMonthIssued === false && Number(day) <= today.getDate();
+
+  // "Today" and the month come from Jakarta, the same calendar the daily job uses. The month to look for is the
+  // one the run on this month's issue day would bill: next month when the issue day is after the due day.
+  const today = todayInJakarta();
+  const period = candidatePeriod(today, Number(day), dueDay);
+  const periodStart = `${period.getFullYear()}-${String(period.getMonth() + 1).padStart(2, '0')}-01`;
+  const issuedQuery = useQuery({
+    queryKey: ['billing', 'ipl-issued', periodStart],
+    queryFn: () => hasIplBillsForPeriod(periodStart),
+  });
+  const periodIssued = issuedQuery.data;
+  // Auto-issue is on but this month's day has passed without those bills: the daily job will not catch up.
+  const missedThisMonth = auto && periodIssued === false && Number(day) <= today.getDate();
 
   async function handleSave() {
     setSaving(true);
@@ -91,13 +93,9 @@ export function IssueScheduleCard() {
         <p className="text-sm text-text-muted">
           Penerbitan otomatis mati. Terbitkan manual dengan tombol di bawah.
         </p>
-      ) : tooLate ? (
-        <p className="text-sm font-medium text-danger-text" role="alert">
-          Tanggal terbit tidak boleh melewati tanggal jatuh tempo (tanggal {dueDay}).
-        </p>
       ) : missedThisMonth ? (
         <p className="text-sm font-medium text-warning-text" role="status">
-          Tagihan {formatMonthYear(today)} belum terbit dan tanggal {day} sudah lewat. Terbitkan
+          Tagihan {formatMonthYear(period)} belum terbit dan tanggal {day} sudah lewat. Terbitkan
           sendiri dengan tombol di bawah; penerbitan otomatis berikutnya bulan depan.
         </p>
       ) : (
@@ -106,11 +104,11 @@ export function IssueScheduleCard() {
             today,
             issueDay: Number(day),
             dueDay,
-            thisMonthIssued: thisMonthIssued === true,
+            thisMonthIssued: periodIssued === true,
           })}
         </p>
       )}
-      <Button type="button" size="sm" loading={saving} disabled={tooLate} onClick={() => void handleSave()}>
+      <Button type="button" size="sm" loading={saving} onClick={() => void handleSave()}>
         Simpan Jadwal
       </Button>
     </section>

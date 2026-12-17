@@ -50,6 +50,11 @@ beforeEach(() => {
   });
   vi.spyOn(api, 'listEstateProfiles').mockResolvedValue([{ id: 'u-sari', full_name: 'Sari' }]);
   vi.spyOn(api, 'listRoleScopes').mockResolvedValue([]);
+  vi.spyOn(api, 'listRoleHolders').mockResolvedValue([
+    { userId: 'u-budi', name: 'Budi', role: 'ketua_rw', rt: null, viaEstateRoleId: null },
+    { userId: 'u-sari', name: 'Sari', role: 'bendahara', rt: null, viaEstateRoleId: 'r-bend' },
+    { userId: 'u-adi', name: 'Adi', role: 'ketua_rt', rt: 'RT 02', viaEstateRoleId: null },
+  ]);
   vi.spyOn(api, 'listStaffRoles').mockResolvedValue([
     {
       id: 'ur-1',
@@ -70,12 +75,13 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('RoleManagementPage', () => {
-  it('opens on the existing assignment screen with four tabs', async () => {
+  it('opens on the existing assignment screen with five tabs', async () => {
     renderWithRouter(<RoleManagementPage />);
     expect(await screen.findByRole('heading', { name: 'Manajemen peran', level: 1 })).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Bagian Peran & Akses' });
     expect(within(tabs).getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Penugasan',
+      'Struktur & jabatan',
       'Peran kustom',
       'Akses menu',
       'Matriks bawaan',
@@ -83,6 +89,17 @@ describe('RoleManagementPage', () => {
     expect(within(tabs).getByRole('tab', { name: 'Penugasan' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('region', { name: 'Peran akun terdaftar' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Undang staf non-warga' })).toBeInTheDocument();
+  });
+
+  it('shows who holds each role, including the ones that come from a custom role', async () => {
+    renderWithRouter(<RoleManagementPage />);
+    const card = await screen.findByRole('region', { name: 'Siapa memegang peran apa' });
+    const ketua = (await within(card).findByText('Ketua Paguyuban')).closest('li');
+    expect(ketua).not.toBeNull();
+    expect(within(ketua as HTMLElement).getByText('Budi')).toBeInTheDocument();
+    expect(within(card).getByText(/Sari/)).toHaveTextContent('via Wakil Bendahara');
+    expect(within(card).getByText(/Adi/)).toHaveTextContent('RT 02');
+    expect(within(card).getAllByText('Belum ada yang memegang peran ini.').length).toBeGreaterThan(0);
   });
 
   it('marks roles managed by a custom role and blocks their direct revoke', async () => {
@@ -122,7 +139,7 @@ describe('RoleManagementPage', () => {
     const roles = await screen.findByRole('region', { name: 'Daftar peran bawaan' });
     for (const name of [
       'Admin Sistem',
-      'Ketua RW',
+      'Ketua Paguyuban',
       'Ketua RT',
       'Bendahara',
       'Sekretaris',

@@ -68,7 +68,9 @@ export function CashTransactionsPage() {
   const queryClient = useQueryClient();
   const estateId = claims?.estate_id ?? '';
   const canEdit = hasAnyRole(claims, ['bendahara', 'super_admin']);
-  const canApprove = hasAnyRole(claims, ['ketua_rw', 'super_admin']);
+  // Who really may approve is set by the approval matrix and checked on the server; this only hides the buttons
+  // from roles that can never be approvers.
+  const canApprove = hasAnyRole(claims, ['ketua_rw', 'sekretaris', 'bendahara', 'super_admin']);
 
   const [accFilter, setAccFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
