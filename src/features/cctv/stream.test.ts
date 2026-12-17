@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isLocalNetworkHost, parseStreamInput, streamFrameSandbox, streamSourceUrl, streamUrl, type StreamAddress,
+  effectiveStreamMode, isLocalNetworkHost, parseStreamInput, streamFrameSandbox, streamSourceUrl, streamUrl,
+  type StreamAddress,
 } from './stream';
 
 const none: StreamAddress = {
@@ -51,6 +52,21 @@ describe('streamUrl', () => {
     expect(streamUrl(embed({ stream_host: '' }))).toBeNull();
     expect(streamUrl({ ...none, stream_host: 'cctv.contoh.id' })).toBeNull();
     expect(streamUrl(gateway({ stream_host: 'gw.contoh.id', stream_gateway: 'go2rtc' }))).toBeNull();
+  });
+});
+
+describe('an HLS playlist saved as an embedded page', () => {
+  const legacy = embed({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' });
+
+  it('is played as HLS, since a frame pointed at it would only try to download the file', () => {
+    expect(effectiveStreamMode(legacy)).toBe('hls');
+    expect(streamUrl(legacy)).toBe('/player.html?src=' + encodeURIComponent('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8'));
+    expect(streamSourceUrl(legacy)).toBe('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8');
+  });
+
+  it('leaves a real embedded page alone', () => {
+    expect(effectiveStreamMode(embed({ stream_host: 'cctv.contoh.id', stream_path: '/embed.html?src=a.m3u8' }))).toBe('embed');
+    expect(effectiveStreamMode(none)).toBeNull();
   });
 });
 
@@ -119,6 +135,16 @@ describe('parseStreamInput', () => {
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', port: 'abc' })).toMatchObject({ ok: false, errors: { stream_port: 'port' } });
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', path: 'tanpa-garis' })).toMatchObject({ ok: false, errors: { stream_path: 'path' } });
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', path: '/a b' })).toMatchObject({ ok: false, errors: { stream_path: 'path' } });
+  });
+
+  it('embed: a playlist address is kept as an HLS stream instead of an embedded page', () => {
+    expect(parseStreamInput({ ...blank, mode: 'embed', host: 'https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8' })).toEqual({
+      ok: true,
+      value: hls({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' }),
+    });
+    expect(parseStreamInput({ ...blank, mode: 'embed', host: 'siaran.contoh.id', path: '/live/a.m3u8?token=1' })).toMatchObject({
+      ok: false, errors: { stream_path: 'hls_path' },
+    });
   });
 
   it('hls: needs a path ending in .m3u8 with no query, and splits a pasted address', () => {

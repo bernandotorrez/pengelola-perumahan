@@ -87,6 +87,19 @@ describe('CameraForm live view', () => {
     });
   });
 
+  it('keeps a playlist pasted under Embed as an HLS stream, and says so', async () => {
+    const user = userEvent.setup();
+    const onSave = renderForm();
+    await user.type(name(), 'Siaran');
+    await user.selectOptions(mode(), 'embed');
+    await user.type(screen.getByLabelText(/Alamat halaman/), 'https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8');
+    expect(screen.getByText(/akan disimpan dan diputar sebagai HLS langsung/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ stream_mode: 'hls', stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' }),
+    );
+  });
+
   describe('hls', () => {
     it('asks for host, port and a path ending in .m3u8 and shows the stream address', async () => {
       const user = userEvent.setup();

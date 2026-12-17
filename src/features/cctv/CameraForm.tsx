@@ -40,12 +40,12 @@ export function CameraForm({
   const [streamPath, setStreamPath] = useState(camera?.stream_path ?? '');
   const [gatewayKind, setGatewayKind] = useState(camera?.stream_gateway ?? 'go2rtc');
   const [streamName, setStreamName] = useState(camera?.stream_name ?? '');
-  const streamPreview = (() => {
-    const parsed = parseStreamInput({
-      mode: streamMode, host: streamHost, port: streamPort, path: streamPath, gateway: gatewayKind, name: streamName,
-    });
-    return parsed.ok ? streamSourceUrl(parsed.value) : null;
-  })();
+  const parsedStream = parseStreamInput({
+    mode: streamMode, host: streamHost, port: streamPort, path: streamPath, gateway: gatewayKind, name: streamName,
+  });
+  const streamPreview = parsedStream.ok ? streamSourceUrl(parsedStream.value) : null;
+  // An embedded page that is really an HLS playlist is kept as HLS; say so instead of surprising the admin.
+  const becomesHls = parsedStream.ok && streamMode === 'embed' && parsedStream.value.stream_mode === 'hls';
   const streamIsLocal = Boolean(streamPreview) && isLocalNetworkHost(
     (() => {
       try {
@@ -258,6 +258,7 @@ export function CameraForm({
                   {streamPreview}
                 </p>
               )}
+              {becomesHls && <Alert variant="info" title={t('cctv.stream_becomes_hls')} />}
               {streamIsLocal && <Alert variant="warning" title={t('cctv.stream_local_warning')} />}
             </>
           )}

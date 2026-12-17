@@ -84,6 +84,20 @@ describe('CameraDirectoryPage live view', () => {
     expect(screen.queryByRole('button', { name: /Perbesar/ })).not.toBeInTheDocument();
   });
 
+  it('plays a playlist that was saved as an embedded page through the player, not in a frame of its own', async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.listCameras).mockResolvedValue([
+      { ...base, id: 'c-5', name: 'Terlanjur Embed', stream_mode: 'embed', stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' },
+    ] as never);
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Perbesar Terlanjur Embed' }));
+    const dialog = await screen.findByRole('dialog');
+    const frame = within(dialog).getByTitle('Tayangan langsung Terlanjur Embed');
+    expect(frame).toHaveAttribute('src', '/player.html?src=' + encodeURIComponent('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8'));
+    expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
+    expect(within(dialog).queryByRole('link', { name: 'Buka di tab baru' })).not.toBeInTheDocument();
+  });
+
   it('loads nothing until a preview scrolls into view', async () => {
     vi.mocked(api.listCameras).mockResolvedValue([embedCam(1)] as never);
     renderPage();

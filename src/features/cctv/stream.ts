@@ -29,14 +29,24 @@ const NONE: StreamAddress = {
 
 const HLS_PATH = /^\/[^?#]*\.m3u8$/i;
 
+/**
+ * How the address is really shown. A frame pointed at a .m3u8 playlist only tries to download it, so an address
+ * saved as an embedded page that is in fact an HLS playlist is played as HLS.
+ */
+export function effectiveStreamMode(address: StreamAddress): string | null {
+  if (address.stream_mode === 'embed' && address.stream_path && HLS_PATH.test(address.stream_path)) return 'hls';
+  return address.stream_mode;
+}
+
 /** The address the camera itself is read from (what an admin typed), for showing back to them. */
 export function streamSourceUrl(address: StreamAddress): string | null {
   const host = address.stream_host?.trim();
   if (!host) return null;
   const port = address.stream_port && address.stream_port !== 443 ? `:${address.stream_port}` : '';
   const base = `https://${host}${port}`;
-  if (address.stream_mode === 'embed') return `${base}${address.stream_path || '/'}`;
-  if (address.stream_mode === 'hls') return address.stream_path && HLS_PATH.test(address.stream_path) ? `${base}${address.stream_path}` : null;
+  const mode = effectiveStreamMode(address);
+  if (mode === 'embed') return `${base}${address.stream_path || '/'}`;
+  if (mode === 'hls') return address.stream_path && HLS_PATH.test(address.stream_path) ? `${base}${address.stream_path}` : null;
   if (address.stream_mode === 'gateway' && address.stream_name) {
     const name = encodeURIComponent(address.stream_name);
     if (address.stream_gateway === 'go2rtc') return `${base}/stream.html?src=${name}`;
@@ -49,7 +59,7 @@ export function streamSourceUrl(address: StreamAddress): string | null {
 export function streamUrl(address: StreamAddress): string | null {
   const source = streamSourceUrl(address);
   if (!source) return null;
-  return address.stream_mode === 'hls' ? `/player.html?src=${encodeURIComponent(source)}` : source;
+  return effectiveStreamMode(address) === 'hls' ? `/player.html?src=${encodeURIComponent(source)}` : source;
 }
 
 /**
@@ -121,12 +131,15 @@ export function parseStreamInput(input: {
   }
 
   if (mode === 'embed' || mode === 'hls') {
+    // A playlist is not a page to frame: saved as an embed it would only be downloaded. It is kept as HLS.
+    const isPlaylist = /\.m3u8(?:[?#]|$)/i.test(path);
+    const kind: StreamMode = mode === 'embed' && isPlaylist ? 'hls' : mode;
     if (path && (!PATH.test(path) || path.length > STREAM_PATH_MAX)) errors.stream_path = 'path';
-    else if (mode === 'hls' && !HLS_PATH.test(path)) errors.stream_path = 'hls_path';
+    else if (kind === 'hls' && !HLS_PATH.test(path)) errors.stream_path = 'hls_path';
     if (Object.keys(errors).length > 0) return { ok: false, errors };
     return {
       ok: true,
-      value: { ...NONE, stream_mode: mode, stream_host: host, stream_port: portNumber, stream_path: path || null },
+      value: { ...NONE, stream_mode: kind, stream_host: host, stream_port: portNumber, stream_path: path || null },
     };
   }
 

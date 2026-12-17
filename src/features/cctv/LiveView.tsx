@@ -10,7 +10,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { acquireSlot, holdsSlot, releaseSlot, slotVersion, subscribeSlots } from './liveSlots';
-import { streamFrameSandbox, streamUrl, type StreamAddress } from './stream';
+import { effectiveStreamMode, streamFrameSandbox, streamUrl, type StreamAddress } from './stream';
 
 /** What the HLS player tells the page around it (src/player/main.ts). */
 export const PLAYER_MESSAGE = 'satupagar-cctv';
@@ -108,10 +108,10 @@ export function LiveViewDialog({
           <DialogDescription>{t('cctv.live_blank_hint')}</DialogDescription>
         </DialogHeader>
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <LiveFrame name={camera.name} url={url} mode={camera.stream_mode} onStatus={setStatus} />
+          <LiveFrame name={camera.name} url={url} mode={effectiveStreamMode(camera)} onStatus={setStatus} />
         </div>
-        {showStatus && <StatusLine status={status} mode={camera.stream_mode} />}
-        {camera.stream_mode !== 'hls' && (
+        {showStatus && <StatusLine status={status} mode={effectiveStreamMode(camera)} />}
+        {effectiveStreamMode(camera) !== 'hls' && (
           <Button asChild variant="outline" className="w-fit">
             <a href={url} target="_blank" rel="noopener noreferrer">{t('cctv.live_open_tab')}</a>
           </Button>
@@ -185,7 +185,7 @@ export function LivePreviewTile({ camera }: { camera: StreamAddress & { name: st
   return (
     <div ref={box} data-live-preview={camera.name} className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
       {playing ? (
-        <LiveFrame name={camera.name} url={url} mode={camera.stream_mode} />
+        <LiveFrame name={camera.name} url={url} mode={effectiveStreamMode(camera)} />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-sm text-white">
           {expired && <span>{t('cctv.preview_stopped')}</span>}
