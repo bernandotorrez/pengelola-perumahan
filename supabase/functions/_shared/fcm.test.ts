@@ -90,12 +90,13 @@ describe('FCM helpers', () => {
       title: 'Judul',
       body: 'Isi',
       notificationId: 'n1',
+      category: 'billing',
       link: '/tagihan',
     });
     expect(normal.message.webpush.headers.Urgency).toBe('normal');
     // The click target travels in `data` and the service worker opens it. FCM rejects a webpush
     // `fcm_options.link` that is not an absolute https URL, so a relative path must never go there.
-    expect(normal.message.data).toEqual({ notification_id: 'n1', link: '/tagihan' });
+    expect(normal.message.data).toEqual({ notification_id: 'n1', category: 'billing', link: '/tagihan' });
     expect(normal.message.webpush).not.toHaveProperty('fcm_options');
     const urgent = buildFcmBody({
       token: 't',

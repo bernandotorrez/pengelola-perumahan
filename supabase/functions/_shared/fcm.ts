@@ -15,6 +15,7 @@ export interface PushMessage {
   /** In-app path or URL opened when the notification is tapped. */
   link?: string | null;
   notificationId: string;
+  category?: string;
   /** `high` is for emergencies; everything else is normal priority. */
   priority?: string | null;
 }
@@ -127,8 +128,9 @@ export function buildFcmBody(message: PushMessage) {
       // used: FCM only accepts an absolute https URL there, and ours are in-app paths.
       data: {
         notification_id: message.notificationId,
+        ...(message.category ? { category: message.category } : {}),
         ...(message.link ? { link: message.link } : {}),
-        ...(message.priority === 'critical' ? { priority: 'critical' } : {}),
+        ...(urgent ? { priority: message.priority } : {}),
       },
       webpush: {
         headers: { Urgency: urgent ? 'high' : 'normal', TTL: urgent ? '120' : '86400' },

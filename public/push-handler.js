@@ -1,7 +1,7 @@
 // Web push handlers for the SatuPagar service worker. Loaded by the Workbox-generated worker through
 // `importScripts` (vite.config.ts), so the app keeps a single service worker. It only reacts to `push`
 // events, which exist only for browsers that registered an FCM token (see src/features/push).
-/* global self */
+/* global self, MessageChannel, setTimeout */
 (function (scope) {
   'use strict';
 
@@ -28,20 +28,49 @@
       link: safeLink(data.link || (raw.fcmOptions && raw.fcmOptions.link)),
       tag: data.notification_id ? String(data.notification_id) : undefined,
       critical: data.priority === 'critical',
+      category: data.category,
+      urgent: data.priority === 'critical' || data.priority === 'high',
     };
+  }
+
+  // Ask just one visible app window. Keep the device alert if audio is locked or the app is stale.
+  async function playInApp(payload) {
+    if (!['billing', 'announcement', 'approval', 'panic'].includes(payload.category)) return false;
+    const windows = await scope.clients.matchAll({ type: 'window' });
+    const target = windows.find((client) => client.visibilityState === 'visible' && client.focused);
+    if (!target) return false;
+
+    const channel = new MessageChannel();
+    const deadline = Date.now() + 300;
+    try {
+      const response = new Promise((resolve) => {
+        channel.port1.onmessage = (event) => resolve(event.data === true);
+        setTimeout(() => resolve(false), 300);
+      });
+      target.postMessage({
+        type: 'satupagar-push-sound',
+        category: payload.category,
+        urgent: payload.urgent,
+        deadline,
+      }, [channel.port2]);
+      return await response;
+    } finally {
+      channel.port1.close();
+    }
   }
 
   scope.addEventListener('push', function (event) {
     var payload = readPayload(event);
     if (!payload) return;
     event.waitUntil(
-      scope.registration.showNotification(payload.title, {
+      playInApp(payload).catch(() => false).then((played) => scope.registration.showNotification(payload.title, {
+        ...(played ? { silent: true } : {}),
         body: payload.body,
         icon: '/icons/icon-192.png',
         tag: payload.tag,
         requireInteraction: payload.critical,
         data: { link: payload.link },
-      }),
+      })),
     );
   });
 
