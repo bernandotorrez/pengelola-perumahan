@@ -222,7 +222,9 @@ begin
   for v_label in
     select u.label from public.units u
     join public.households h on h.unit_id = u.id and h.status = 'verified'
-    where u.estate_id = v_estate order by u.label
+    -- Only the units this script created (their id is derived from the label). A unit someone added to the estate
+    -- later, through the app or an import, has another id and must be left alone.
+    where u.estate_id = v_estate and u.id = pg_temp.demo_kir2_id('unit-' || u.label) order by u.label
   loop
     v_n := v_n + 1;
     v_unit := pg_temp.demo_kir2_id('unit-' || v_label);
@@ -241,7 +243,12 @@ begin
       values (v_bill, v_estate, v_unit, v_rt_id, v_block, 'ipl', v_period, 'IPL ' || to_char(v_period, 'YYYY-MM'),
               150000, v_period + 9, v_status,
               case when v_status = 'paid' then least(v_period + 5, current_date)::timestamptz end)
-      on conflict (id) do nothing;
+      on conflict do nothing;
+      -- The unit already has an IPL bill for this month that this script did not create (issued through the app, for
+      -- example): leave that bill and everything around it alone.
+      if not exists (select 1 from public.bills where id = v_bill) then
+        continue;
+      end if;
 
       if v_status in ('paid', 'pending_verification') then
         v_pay := pg_temp.demo_kir2_id('pay-' || v_label || '-' || v_period);

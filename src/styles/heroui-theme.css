@@ -174,6 +174,30 @@
       box-shadow 150ms ease-out;
   }
 
+  /*
+   * Native date and time inputs size themselves from their inner value, which on iOS Safari and some mobile
+   * browsers is wider than a narrow card: the field then pokes out of its container. Let them shrink to the
+   * container, drop the platform look that fixes their width, and left-align the value (iOS centres it).
+   */
+  .sp-field[type='date'],
+  .sp-field[type='datetime-local'],
+  .sp-field[type='time'],
+  .sp-field[type='month'] {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .sp-field[type='date']::-webkit-date-and-time-value,
+  .sp-field[type='datetime-local']::-webkit-date-and-time-value,
+  .sp-field[type='time']::-webkit-date-and-time-value,
+  .sp-field[type='month']::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+  }
+
   .sp-field::placeholder {
     color: var(--wk-text-subtle);
   }

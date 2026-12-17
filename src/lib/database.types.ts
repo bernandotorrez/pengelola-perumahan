@@ -545,14 +545,14 @@ isOneToOne: false
                   ]
                 },"cctv_cameras": {
                   Row: {
-                    "app_link": string | null,"block_id": string | null,"channel_no": number | null,"created_at": string,"device_serial": string | null,"estate_id": string,"id": string,"is_active": boolean,"location_text": string | null,"name": string,"sort_order": number,"stream_url": string | null,"thumbnail_path": string | null,"updated_at": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string | null
+                    "app_link": string | null,"block_id": string | null,"channel_no": number | null,"created_at": string,"device_serial": string | null,"estate_id": string,"id": string,"is_active": boolean,"location_text": string | null,"name": string,"sort_order": number,"stream_gateway": string | null,"stream_host": string | null,"stream_mode": string | null,"stream_name": string | null,"stream_path": string | null,"stream_port": number | null,"stream_url": string | null,"thumbnail_path": string | null,"updated_at": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name": string,"sort_order"?: number,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
+                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name": string,"sort_order"?: number,"stream_gateway"?: string | null,"stream_host"?: string | null,"stream_mode"?: string | null,"stream_name"?: string | null,"stream_path"?: string | null,"stream_port"?: number | null,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
                   }
                   Update: {
-                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name"?: string,"sort_order"?: number,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
+                    "app_link"?: string | null,"block_id"?: string | null,"channel_no"?: number | null,"created_at"?: string,"device_serial"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"location_text"?: string | null,"name"?: string,"sort_order"?: number,"stream_gateway"?: string | null,"stream_host"?: string | null,"stream_mode"?: string | null,"stream_name"?: string | null,"stream_path"?: string | null,"stream_port"?: number | null,"stream_url"?: string | null,"thumbnail_path"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["camera_visibility"],"web_link"?: string | null
                   }
                   Relationships: [
                     {
@@ -2736,6 +2736,9 @@ isOneToOne: false
               "end_at": string,"quantity_used": number,"start_at": string
             }[]
                            },
+"get_asset_loan_approvals":
+{ Args: { "p_loan_ids": (string)[] }; Returns: Json
+                           },
 "get_audit_filter_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2899,12 +2902,12 @@ isOneToOne: false
                            },
 "list_cameras":
 { Args: Record<PropertyKey, never>; Returns: {
-              "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
+              "app_link": string,"block_code": string,"channel_no": number,"id": string,"location_text": string,"name": string,"stream_gateway": string,"stream_host": string,"stream_mode": string,"stream_name": string,"stream_path": string,"stream_port": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
             }[]
                            },
 "list_cameras_for_admin":
 { Args: Record<PropertyKey, never>; Returns: {
-              "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
+              "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"stream_gateway": string,"stream_host": string,"stream_mode": string,"stream_name": string,"stream_path": string,"stream_port": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
             }[]
                            },
 "list_document_years":

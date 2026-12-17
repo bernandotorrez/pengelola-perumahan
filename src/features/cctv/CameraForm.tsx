@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { CameraBlock, CameraDraft, ManagedCamera } from './api';
 import { safeCameraUrl } from './hik-connect';
+import { isLocalNetworkHost, parseStreamInput, streamUrl, type StreamError, type StreamField } from './stream';
 
 type FormErrors = Partial<Record<keyof CameraDraft, string>>;
 
@@ -31,6 +32,27 @@ export function CameraForm({
 }) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<FormErrors>({});
+  const [streamMode, setStreamMode] = useState(camera?.stream_mode ?? '');
+  const [streamHost, setStreamHost] = useState(camera?.stream_host ?? '');
+  const [streamPort, setStreamPort] = useState(camera?.stream_port ? String(camera.stream_port) : '');
+  const [streamPath, setStreamPath] = useState(camera?.stream_path ?? '');
+  const [gatewayKind, setGatewayKind] = useState(camera?.stream_gateway ?? 'go2rtc');
+  const [streamName, setStreamName] = useState(camera?.stream_name ?? '');
+  const streamPreview = (() => {
+    const parsed = parseStreamInput({
+      mode: streamMode, host: streamHost, port: streamPort, path: streamPath, gateway: gatewayKind, name: streamName,
+    });
+    return parsed.ok ? streamUrl(parsed.value) : null;
+  })();
+  const streamIsLocal = Boolean(streamPreview) && isLocalNetworkHost(
+    (() => {
+      try {
+        return new URL(streamPreview ?? '').hostname;
+      } catch {
+        return '';
+      }
+    })(),
+  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +64,10 @@ export function CameraForm({
     const sortOrder = Number(value('sort_order'));
     const appLink = safeCameraUrl(value('app_link'), true);
     const webLink = safeCameraUrl(value('web_link'));
+    const stream = parseStreamInput({
+      mode: value('stream_mode'), host: value('stream_host'), port: value('stream_port'), path: value('stream_path'),
+      gateway: value('stream_gateway'), name: value('stream_name'),
+    });
     const nextErrors: FormErrors = {};
 
     if (!name) nextErrors.name = t('cctv.error_name');
@@ -53,6 +79,22 @@ export function CameraForm({
     }
     if (value('app_link') && !appLink) nextErrors.app_link = t('cctv.error_app_link');
     if (value('web_link') && !webLink) nextErrors.web_link = t('cctv.error_web_link');
+    if (!stream.ok) {
+      const messages: Record<StreamError, string> = {
+        mode: t('cctv.error_stream_mode'),
+        gateway: t('cctv.error_stream_gateway'),
+        name: t('cctv.error_stream_name'),
+        name_required: t('cctv.error_stream_name_required'),
+        https_only: t('cctv.error_stream_https'),
+        host: t('cctv.error_stream_host'),
+        host_required: t('cctv.error_stream_host_required'),
+        port: t('cctv.error_stream_port'),
+        path: t('cctv.error_stream_path'),
+      };
+      for (const [field, code] of Object.entries(stream.errors)) {
+        nextErrors[field as StreamField] = messages[code];
+      }
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -63,7 +105,9 @@ export function CameraForm({
       }
       return;
     }
+    if (!stream.ok) return;
     onSave({
+      ...stream.value,
       name,
       location_text: value('location_text') || null,
       block_id: value('block_id') || null,
@@ -120,6 +164,95 @@ export function CameraForm({
         <FormField label={t('cctv.web_link')} error={errors.web_link} hint={t('cctv.web_link_hint')}>
           <Input name="web_link" type="url" autoComplete="off" defaultValue={camera?.web_link ?? ''} />
         </FormField>
+        <fieldset className="space-y-3 rounded-xl border border-divider p-3">
+          <legend className="px-1 text-sm font-semibold">{t('cctv.stream_title')}</legend>
+          <FormField label={t('cctv.stream_mode')} error={errors.stream_mode}>
+            <select
+              className={selectClass}
+              name="stream_mode"
+              value={streamMode}
+              onChange={(event) => setStreamMode(event.target.value)}
+            >
+              <option value="">{t('cctv.stream_mode_none')}</option>
+              <option value="embed">{t('cctv.stream_mode_embed')}</option>
+              <option value="gateway">{t('cctv.stream_mode_gateway')}</option>
+            </select>
+          </FormField>
+          {streamMode === '' && <p className="text-sm text-text-muted">{t('cctv.stream_none_hint')}</p>}
+          {streamMode === 'embed' && <p className="text-sm text-text-muted">{t('cctv.stream_embed_hint')}</p>}
+          {streamMode === 'gateway' && <p className="text-sm text-text-muted">{t('cctv.stream_gateway_hint')}</p>}
+          {streamMode !== '' && (
+            <>
+              {streamMode === 'gateway' && (
+                <FormField label={t('cctv.stream_gateway_kind')} error={errors.stream_gateway}>
+                  <select
+                    className={selectClass}
+                    name="stream_gateway"
+                    value={gatewayKind}
+                    onChange={(event) => setGatewayKind(event.target.value)}
+                  >
+                    <option value="go2rtc">go2rtc</option>
+                    <option value="mediamtx">MediaMTX</option>
+                  </select>
+                </FormField>
+              )}
+              <FormField
+                label={t(streamMode === 'gateway' ? 'cctv.stream_gateway_host' : 'cctv.stream_host')}
+                error={errors.stream_host}
+                hint={t('cctv.stream_host_hint')}
+              >
+                <Input
+                  name="stream_host"
+                  autoComplete="off"
+                  inputMode="url"
+                  placeholder={streamMode === 'gateway' ? 'gateway.contoh.id' : 'cctv.contoh.id'}
+                  value={streamHost}
+                  onChange={(event) => setStreamHost(event.target.value)}
+                />
+              </FormField>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <FormField label={t('cctv.stream_port')} error={errors.stream_port}>
+                  <Input
+                    name="stream_port"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder={streamMode === 'gateway' ? '1984' : '443'}
+                    value={streamPort}
+                    onChange={(event) => setStreamPort(event.target.value)}
+                  />
+                </FormField>
+                {streamMode === 'embed' ? (
+                  <FormField label={t('cctv.stream_path')} error={errors.stream_path} hint={t('cctv.stream_path_hint')}>
+                    <Input
+                      name="stream_path"
+                      autoComplete="off"
+                      placeholder="/embed.html"
+                      value={streamPath}
+                      onChange={(event) => setStreamPath(event.target.value)}
+                    />
+                  </FormField>
+                ) : (
+                  <FormField label={t('cctv.stream_name')} error={errors.stream_name} hint={t('cctv.stream_name_hint')}>
+                    <Input
+                      name="stream_name"
+                      autoComplete="off"
+                      placeholder="gerbang_utama"
+                      value={streamName}
+                      onChange={(event) => setStreamName(event.target.value)}
+                    />
+                  </FormField>
+                )}
+              </div>
+              {streamPreview && (
+                <p className="break-all text-sm" data-testid="stream-preview">
+                  <span className="text-text-muted">{t('cctv.stream_preview')}: </span>
+                  {streamPreview}
+                </p>
+              )}
+              {streamIsLocal && <Alert variant="warning" title={t('cctv.stream_local_warning')} />}
+            </>
+          )}
+        </fieldset>
         <Label className="flex min-h-[44px] w-fit cursor-pointer items-center gap-3">
           <Checkbox name="is_active" defaultChecked={camera?.is_active ?? true} />
           {t('cctv.active')}

@@ -2,6 +2,21 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-07 — Tayangan langsung CCTV lewat iframe HTTPS
+- `2027-01-07 · README.md (D57), 05-security.md (§8 CSP), 04-database-schema.md (§10) · Form CCTV memilih cara tayangan langsung: tanpa, embed HTTPS (host/IP, port, jalur), atau gateway stream go2rtc/MediaMTX (host/IP, port, nama siaran), isian mengikuti pilihan; tombol Lihat langsung membuka halaman itu di iframe terbatas; CSP frame-src menjadi blob: https:; list_cameras dan list_cameras_for_admin mengembalikan kolom stream_*; migration 20270107010100 + tes 114 · Pengurus ingin warga melihat kamera tanpa Hik-Connect, dengan alamat sendiri atau lewat gateway · Claude atas permintaan pengurus.`
+
+## 2027-01-07 — Cara mengulang seed demo staging
+- `2027-01-07 · runbooks/setup-lingkungan.md (E.6) · Skrip baru scripts/reset-demo-kir2.sql mengosongkan perumahan demo-kir2 dan akun @demo-kir2.test (bawaan hanya melaporkan, v_execute=true untuk menghapus; menolak bila ada akun non-demo); menjalankan ulang seed-demo-kir2.sql aman karena idempoten; keduanya diuji di database lokal · Email demo yang sudah ada membuat pengguna ragu cara mengulang dari awal · Claude atas permintaan pengurus.`
+
+## 2027-01-07 — Pemberitahuan pinjaman dan kemajuan persetujuan pada kartu pinjaman
+- `2027-01-07 · 07-api-backend.md · Pengajuan pinjaman aset yang butuh persetujuan tetapi tanpa aturan matriks kini memberi notifikasi (aplikasi + push) ke Ketua, Sekretaris, Admin Sistem, dan PIC aset; sebelumnya hanya penyetuju matriks yang diberi tahu. Keputusan setuju/tolak pinjaman dan pembayaran sudah memberi push ke warga sejak awal. RPC baru get_asset_loan_approvals: tingkat yang selesai, penyetuju berikutnya, dan apakah pemanggil boleh memutuskan; kartu pinjaman menampilkan "Menunggu persetujuan tingkat N", menyembunyikan Setujui/Tolak bagi yang tidak berhak atau sudah menyetujui, dan memuat ulang daftar saat aksi ditolak · Admin menekan Setujui lagi pada kartu yang belum berubah (tingkat 1 selesai, status tetap requested) dan menerima galat · Claude atas laporan pengurus.`
+
+## 2027-01-07 — Batas pengembalian mengikuti lama pinjam maksimal
+- `2027-01-07 · 01-prd.md (tidak berubah) · Formulir pinjam aset warga: kalender Batas pengembalian dibatasi dari Mulai pinjam sampai Mulai pinjam + lama pinjam maksimal aset; tanggal yang terlalu jauh ditarik ke batas, tanggal yang tidak setelah mulai dikosongkan; keterangan di bawah kolom menyebut batasnya. Server sudah menolak melebihi batas (asset.max_days_exceeded) · Sebelumnya warga baru tahu batasnya setelah menekan kirim · Claude atas permintaan pengurus.`
+
+## 2027-01-07 — Kolom tanggal tidak lagi melewati kartunya di layar sempit
+- `2027-01-07 · 03-design-system.md (tidak berubah) · Kolom tanggal dan waktu (date, datetime-local, time, month) memakai aturan lebar yang sama di seluruh aplikasi: boleh menyusut ke wadahnya, rata kiri, tanpa tampilan bawaan platform yang mengunci lebar; formulir pinjam aset memberi min-width 0 pada kolom grid · Di Safari iOS kolom Mulai pinjam dan Batas pengembalian keluar dari kartu · Claude atas laporan pengurus.`
+
 ## 2027-01-06 — Admin Sistem tidak lagi ditawarkan sebagai penyetuju
 - `2027-01-06 · README.md (D52, tidak berubah), 07-api-backend.md · Matriks Persetujuan tidak lagi menampilkan Admin Sistem sebagai pilihan penyetuju; aturan lama yang masih menyebutnya tetap terlihat agar bisa dicabut. Server tidak berubah: Admin Sistem tetap bisa menggantikan penyetuju bila jabatan itu kosong, supaya permintaan tidak macet · Admin Sistem pengatur aturan, bukan jabatan pengurus · Claude atas permintaan pengurus.`
 
