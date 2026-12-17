@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/useAuth';
 import { formatRupiah } from '@/lib/format';
 import { assetSelectClass, type Asset } from './api';
+import { clampReturn, latestReturn } from './loanWindow';
 import { listLoanEvents, requestLoan } from './loan-api';
 
 export function AssetLoanForm({ asset, timezone }: { asset: Asset; timezone: string }) {
@@ -21,6 +22,8 @@ export function AssetLoanForm({ asset, timezone }: { asset: Asset; timezone: str
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [invalid, setInvalid] = useState('');
+  const [fromValue, setFromValue] = useState('');
+  const [untilValue, setUntilValue] = useState('');
   const [min] = useState(() => formatInTimeZone(Date.now() + 60_000, timezone, "yyyy-MM-dd'T'HH:mm"));
 
   const events = useQuery({
@@ -28,6 +31,8 @@ export function AssetLoanForm({ asset, timezone }: { asset: Asset; timezone: str
     queryFn: () => listLoanEvents(asset.estate_id),
     enabled: Boolean(session),
   });
+  // The return date can be at most `max_days` after the start; picking a start narrows the calendar of the return.
+  const latest = latestReturn(fromValue, asset.max_days, timezone);
   const submitLoan = useMutation({
     mutationFn: requestLoan,
     onSuccess: () => {
@@ -96,12 +101,41 @@ export function AssetLoanForm({ asset, timezone }: { asset: Asset; timezone: str
         <FormField label={t('assets.loan_quantity')} required>
           <Input name="quantity" type="number" min={1} max={asset.total_quantity} defaultValue={1} required />
         </FormField>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <FormField label={t('assets.loan_start')} hint={timezone} required>
-            <Input name="from" className="min-w-0" type="datetime-local" min={min} required />
+            <Input
+              name="from"
+              className="min-w-0"
+              type="datetime-local"
+              min={min}
+              required
+              value={fromValue}
+              onChange={(event) => {
+                const next = event.target.value;
+                setFromValue(next);
+                setUntilValue((current) => clampReturn(current, next, asset.max_days, timezone));
+              }}
+            />
           </FormField>
-          <FormField label={t('assets.loan_end')} hint={timezone} required>
-            <Input name="until" className="min-w-0" type="datetime-local" min={min} required />
+          <FormField
+            label={t('assets.loan_end')}
+            hint={
+              latest
+                ? t('assets.loan_end_limit', { count: asset.max_days, timezone })
+                : t('assets.loan_end_pick_start', { count: asset.max_days, timezone })
+            }
+            required
+          >
+            <Input
+              name="until"
+              className="min-w-0"
+              type="datetime-local"
+              min={fromValue || min}
+              max={latest || undefined}
+              required
+              value={untilValue}
+              onChange={(event) => setUntilValue(clampReturn(event.target.value, fromValue, asset.max_days, timezone))}
+            />
           </FormField>
         </div>
         <FormField label={t('assets.purpose')} required>

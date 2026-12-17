@@ -2,6 +2,12 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-07 — Batas pengembalian mengikuti lama pinjam maksimal
+- `2027-01-07 · 01-prd.md (tidak berubah) · Formulir pinjam aset warga: kalender Batas pengembalian dibatasi dari Mulai pinjam sampai Mulai pinjam + lama pinjam maksimal aset; tanggal yang terlalu jauh ditarik ke batas, tanggal yang tidak setelah mulai dikosongkan; keterangan di bawah kolom menyebut batasnya. Server sudah menolak melebihi batas (asset.max_days_exceeded) · Sebelumnya warga baru tahu batasnya setelah menekan kirim · Claude atas permintaan pengurus.`
+
+## 2027-01-07 — Kolom tanggal tidak lagi melewati kartunya di layar sempit
+- `2027-01-07 · 03-design-system.md (tidak berubah) · Kolom tanggal dan waktu (date, datetime-local, time, month) memakai aturan lebar yang sama di seluruh aplikasi: boleh menyusut ke wadahnya, rata kiri, tanpa tampilan bawaan platform yang mengunci lebar; formulir pinjam aset memberi min-width 0 pada kolom grid · Di Safari iOS kolom Mulai pinjam dan Batas pengembalian keluar dari kartu · Claude atas laporan pengurus.`
+
 ## 2027-01-06 — Admin Sistem tidak lagi ditawarkan sebagai penyetuju
 - `2027-01-06 · README.md (D52, tidak berubah), 07-api-backend.md · Matriks Persetujuan tidak lagi menampilkan Admin Sistem sebagai pilihan penyetuju; aturan lama yang masih menyebutnya tetap terlihat agar bisa dicabut. Server tidak berubah: Admin Sistem tetap bisa menggantikan penyetuju bila jabatan itu kosong, supaya permintaan tidak macet · Admin Sistem pengatur aturan, bukan jabatan pengurus · Claude atas permintaan pengurus.`
 

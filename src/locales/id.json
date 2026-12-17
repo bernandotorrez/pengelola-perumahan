@@ -433,6 +433,8 @@
     "loan_sent": "Pengajuan pinjaman dikirim.",
     "invalid_loan_dates": "Pilih waktu mulai setelah sekarang dan waktu pengembalian setelah waktu mulai.",
     "max_loan_days_error": "Aset ini dapat dipinjam paling lama {{count}} hari.",
+    "loan_end_limit": "Paling lambat {{count}} hari setelah mulai pinjam · {{timezone}}",
+    "loan_end_pick_start": "Pilih mulai pinjam dulu. Maksimal {{count}} hari · {{timezone}}",
     "request_error": "Pengajuan gagal dikirim. Periksa isian dan coba lagi.",
     "available_amount": "Tersedia {{count}} unit pada rentang waktu ini. Ubah jumlah atau pilih waktu lain.",
     "events_error": "Daftar kegiatan gagal dimuat.",
