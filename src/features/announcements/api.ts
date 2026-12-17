@@ -47,7 +47,6 @@ export interface SaveAnnouncementInput {
   audienceRoles?: AppRole[];
   attachmentPaths: string[];
   isPinned: boolean;
-  sendPush: boolean;
   publishAt?: string | null;
   expiresAt?: string | null;
 }
@@ -65,7 +64,6 @@ export async function saveAnnouncementDraft(input: SaveAnnouncementInput) {
     audience_roles: input.audienceType === 'roles' ? (input.audienceRoles ?? []) : [],
     attachment_paths: input.attachmentPaths,
     is_pinned: input.isPinned,
-    send_push: input.sendPush,
     expires_at: input.expiresAt ?? null,
     status: 'draft',
   });

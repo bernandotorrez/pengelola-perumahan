@@ -335,7 +335,7 @@ Semua RPC `platform_*` menulis `audit_logs` (`rpc:platform_list_estates`, `rpc:p
 | `cash.approval_needed` | payment | ketua_rw | "Pengeluaran {Rp} perlu persetujuan" | `/admin/kas/transaksi` | ya |
 | `panic.alert` | panic | per tahap | "🚨 DARURAT {jenis} — {unit}" | `/security/panic/{id}` atau `/darurat/{id}` | **critical** |
 | `panic.acknowledged` / `.cancelled` / `.resolved` | panic | pengirim + penerima | | | ya |
-| `announcement.published` | announcement | audiens | "{judul}" | `/info/{id}` | jika send_push |
+| `announcement.published` | announcement | audiens | "{judul}" | `/info/{id}` | otomatis saat tayang sesuai preferensi penerima |
 | `visitor.arrived` | visitor | anggota unit | "Tamu Anda {nama} sudah masuk ({jam})" | `/tamu` | ya |
 | `visitor.awaiting` | visitor | anggota unit | "Ada tamu: {nama}. Izinkan masuk?" (aksi Izinkan/Tolak) | `/tamu/{log}` | high |
 | `report.status_changed` | report | pelapor | "Laporan Anda: {status}" | `/lapor/{id}` | ya |

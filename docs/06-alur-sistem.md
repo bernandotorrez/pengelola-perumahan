@@ -333,7 +333,7 @@ flowchart TD
 ## 10. Pengumuman (F08)
 ```mermaid
 flowchart LR
-  A[Draft] -->|Terbitkan sekarang| C[published → notifikasi in-app ke audiens<br/>+ push jika send_push / emergency]
+  A[Draft] -->|Terbitkan sekarang| C[published → notifikasi in-app ke audiens<br/>+ push otomatis sesuai preferensi penerima]
   A -->|Jadwalkan| B[scheduled] -->|cron tiap menit publish_due_announcements| C
   C -->|expires_at lewat / manual| D[archived]
 ```
