@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"approval_rules": {
                   Row: {
-                    "amount_from": number,"amount_to": number | null,"approver_role": Database["public"]['Enums']["app_role"] | null,"created_at": string,"estate_id": string,"id": string,"level": number,"subject": string
+                    "amount_from": number,"amount_to": number | null,"approver_estate_role_id": string | null,"approver_role": Database["public"]['Enums']["app_role"] | null,"created_at": string,"estate_id": string,"id": string,"level": number,"subject": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_from": number,"amount_to"?: number | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"created_at"?: string,"estate_id": string,"id"?: string,"level": number,"subject": string
+                    "amount_from": number,"amount_to"?: number | null,"approver_estate_role_id"?: string | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"created_at"?: string,"estate_id": string,"id"?: string,"level": number,"subject": string
                   }
                   Update: {
-                    "amount_from"?: number,"amount_to"?: number | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"level"?: number,"subject"?: string
+                    "amount_from"?: number,"amount_to"?: number | null,"approver_estate_role_id"?: string | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"level"?: number,"subject"?: string
                   }
                   Relationships: [
                     {
@@ -141,18 +141,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "estates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_rules_estate_role_fk"
+      columns: ["approver_estate_role_id","estate_id"]
+isOneToOne: false
+      referencedRelation: "estate_roles"
+      referencedColumns: ["id","estate_id"]
     }
                   ]
                 },"approval_steps": {
                   Row: {
-                    "approver_role": Database["public"]['Enums']["app_role"],"decided_at": string,"decided_by": string,"decision": string,"estate_id": string,"id": string,"level": number,"reason": string | null,"ref_id": string,"ref_table": string,"subject": string
+                    "approver_estate_role_id": string | null,"approver_role": Database["public"]['Enums']["app_role"] | null,"decided_at": string,"decided_by": string,"decision": string,"estate_id": string,"id": string,"level": number,"reason": string | null,"ref_id": string,"ref_table": string,"subject": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approver_role": Database["public"]['Enums']["app_role"],"decided_at"?: string,"decided_by": string,"decision": string,"estate_id": string,"id"?: string,"level": number,"reason"?: string | null,"ref_id": string,"ref_table": string,"subject": string
+                    "approver_estate_role_id"?: string | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"decided_at"?: string,"decided_by": string,"decision": string,"estate_id": string,"id"?: string,"level": number,"reason"?: string | null,"ref_id": string,"ref_table": string,"subject": string
                   }
                   Update: {
-                    "approver_role"?: Database["public"]['Enums']["app_role"],"decided_at"?: string,"decided_by"?: string,"decision"?: string,"estate_id"?: string,"id"?: string,"level"?: number,"reason"?: string | null,"ref_id"?: string,"ref_table"?: string,"subject"?: string
+                    "approver_estate_role_id"?: string | null,"approver_role"?: Database["public"]['Enums']["app_role"] | null,"decided_at"?: string,"decided_by"?: string,"decision"?: string,"estate_id"?: string,"id"?: string,"level"?: number,"reason"?: string | null,"ref_id"?: string,"ref_table"?: string,"subject"?: string
                   }
                   Relationships: [
                     {
@@ -755,14 +761,14 @@ isOneToOne: false
                   ]
                 },"estate_settings": {
                   Row: {
-                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Update: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Relationships: [
                     {
@@ -2794,6 +2800,9 @@ isOneToOne: false
 "get_resident_directory_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_role_labels":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_security_attendance_summary":
 { Args: { "p_month": string }; Returns: {
               "absent_count": number,"completed_count": number,"full_name": string,"late_count": number,"shift_count": number,"user_id": string
@@ -3197,6 +3206,9 @@ isOneToOne: false
                            },
 "set_resident_identity":
 { Args: { "p_nik": string,"p_resident_id": string }; Returns: string
+                           },
+"set_role_labels":
+{ Args: { "p_labels": Json }; Returns: undefined
                            },
 "set_rt_active":
 { Args: { "p_active": boolean,"p_rt_id": string }; Returns: undefined

@@ -21,7 +21,6 @@ import {
   listPendingApprovals,
   type PendingApproval,
 } from './api';
-import { ROLE_LABEL } from './matrix';
 
 /** What waits for approval and is not a cash expense, a waiver or an asset loan (those have their own screens). */
 export function ApprovalQueuePage() {
@@ -81,8 +80,8 @@ export function ApprovalQueuePage() {
                     Diajukan {item.requested_by_name} · {formatDateTime(item.created_at)} · <Money amount={item.amount} />
                   </p>
                   <p className="font-medium text-text">
-                    {item.next_role
-                      ? `Menunggu tingkat ${item.level_done + 1}: ${ROLE_LABEL[item.next_role]}`
+                    {item.next_approvers.length > 0
+                      ? `Menunggu tingkat ${item.level_done + 1}: ${item.next_approvers.map((a) => a.name).join(' atau ')}`
                       : 'Menunggu persetujuan'}
                   </p>
                   <div className="flex flex-wrap gap-2">

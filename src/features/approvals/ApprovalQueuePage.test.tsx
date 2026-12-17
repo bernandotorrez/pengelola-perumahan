@@ -19,7 +19,7 @@ const item = (over: Record<string, unknown> = {}) => ({
   detail: '60 rumah, Rp 100.000 per rumah',
   amount: 6_000_000,
   level_done: 0,
-  next_role: 'ketua_rw',
+  next_approvers: [{ ref: 'ketua_rw', name: 'Ketua Paguyuban' }, { ref: 'custom:w1', name: 'Wakil Ketua' }],
   requested_by_name: 'Pak Hendra Bendahara',
   created_at: '2026-12-29T03:00:00Z',
   can_decide: true,
@@ -47,7 +47,7 @@ describe('ApprovalQueuePage', () => {
     expect(await screen.findByText('Terbitkan iuran HUT RI')).toBeInTheDocument();
     expect(screen.getByText('60 rumah, Rp 100.000 per rumah')).toBeInTheDocument();
     expect(screen.getByText(/Diajukan Pak Hendra Bendahara/)).toBeInTheDocument();
-    expect(screen.getByText('Menunggu tingkat 1: Ketua RW')).toBeInTheDocument();
+    expect(screen.getByText('Menunggu tingkat 1: Ketua Paguyuban atau Wakil Ketua')).toBeInTheDocument();
   });
 
   it('approves only after a confirmation', async () => {

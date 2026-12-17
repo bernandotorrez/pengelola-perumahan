@@ -1632,10 +1632,13 @@
     },
     "access": {
       "title": "Akses menu per peran",
-      "description": "Sembunyikan halaman admin dari peran tertentu di perumahan ini. Hanya bisa mengurangi, tidak bisa menambah akses di luar bawaan.",
+      "description": "Atur menu admin mana yang tampil untuk tiap peran di perumahan ini. Tabel ini hanya bisa menyembunyikan halaman dari peran yang memang berhak membukanya; tabel ini tidak bisa memberi akses baru.",
       "alert_title": "Ini hanya menyembunyikan menu dan halaman",
       "alert_body": "Pembatasan ini hanya mengatur tampilan menu dan akses ke halaman. Data tetap dilindungi hak akses di server, bukan oleh pengaturan ini, jadi peran yang halamannya disembunyikan masih dapat memakai peran sistemnya. Untuk benar-benar mencabut kemampuan, cabut peran atau ubah paket peran kustom.",
-      "legend": "Centang berarti peran dapat membuka halaman. Kotak redup tanpa centang berarti peran itu memang tidak punya akses bawaan, dan tidak bisa ditambah di sini.",
+      "legend": "Cara membaca: kotak bercentang = peran dapat membuka halaman; kotak kosong yang bisa diklik = halaman disembunyikan dari peran itu; kotak redup = peran itu memang tidak berhak atas halaman tersebut (aturan sistem), dan tidak bisa dicentang di sini.",
+      "grant_title": "Ingin peran lain bisa membuka halaman yang kotaknya redup?",
+      "grant_body": "Hak membuka dan mengubah data diatur oleh peran sistem di server, bukan oleh tabel ini. Caranya: buat peran kustom di tab Peran Kustom yang berisi peran sistem yang berhak atas halaman itu, lalu tetapkan ke orangnya. Contoh: agar seorang pengurus dapat mengatur Tarif IPL, buat peran kustom berisi peran Bendahara dan tetapkan kepadanya. Perlu diingat, peran kustom membawa semua hak peran sistem di dalamnya, bukan hanya satu halaman; setelah itu Anda dapat menyembunyikan halaman lain yang tidak diperlukan lewat tabel ini.",
+      "cell_locked": "{{role}} tidak berhak atas {{page}} (aturan sistem). Untuk memberi akses, buat peran kustom berisi peran sistem yang berhak.",
       "locked_title": "Admin Sistem",
       "locked_body": "Selalu penuh: Admin Sistem selalu dapat membuka semua halaman dan tidak bisa dibatasi. Halaman Dasbor dan Peran & Akses juga tidak bisa disembunyikan dari siapa pun yang berhak.",
       "roles_title": "Kembalikan ke bawaan",
@@ -3606,7 +3609,8 @@
     "invalid_role": "Peran itu tidak boleh menjadi penyetuju. Pilih Ketua RW, Sekretaris, Bendahara, atau Super Admin.",
     "role_unfilled": "Peran itu belum dipegang siapa pun di perumahan ini, jadi permintaan tidak akan pernah disetujui. Tetapkan dulu pemegang perannya di Manajemen Peran.",
     "same_person": "Orang yang sama tidak boleh menyetujui dua tingkat pada satu permintaan.",
-    "request_pending": "Permintaan ini sedang menunggu persetujuan dan tidak dapat diubah atau diajukan lagi."
+    "request_pending": "Permintaan ini sedang menunggu persetujuan dan tidak dapat diubah atau diajukan lagi.",
+    "label_taken": "Nama itu sudah dipakai peran lain atau peran kustom. Pilih nama yang berbeda."
   },
   "rt": {
     "has_households": "RT ini masih memiliki keluarga aktif. Pindahkan atau tutup data keluarganya dulu.",

@@ -1,5 +1,6 @@
 import { formatRupiah } from '@/lib/format';
-import type { ApprovalRange, ApprovalSubject, ApproverRole } from './api';
+import type { EstateRole } from '@/features/rbac/api';
+import type { ApprovalRange, ApprovalRangeInput, ApprovalSubject, ApproverRole } from './api';
 
 export const SUBJECTS: Array<{ id: ApprovalSubject; title: string; hint: string; hasAmount: boolean }> = [
   { id: 'cash_expense', title: 'Pengeluaran kas', hint: 'Menurut nominal pengeluaran.', hasAmount: true },
@@ -19,25 +20,48 @@ export const SUBJECTS: Array<{ id: ApprovalSubject; title: string; hint: string;
   },
 ];
 
-export const ROLE_LABEL: Record<ApproverRole, string> = {
-  ketua_rw: 'Ketua RW',
-  sekretaris: 'Sekretaris',
-  bendahara: 'Bendahara',
-  super_admin: 'Super Admin',
-};
-export const APPROVER_ROLES = Object.keys(ROLE_LABEL) as ApproverRole[];
+/** System roles that can approve; the estate's own names for them come from the role labels. */
+export const APPROVER_ROLES: ApproverRole[] = ['ketua_rw', 'sekretaris', 'bendahara', 'super_admin'];
 
 /** Loans are decided on the asset loan screen, which the treasurer cannot open. */
 export function rolesFor(subject: ApprovalSubject): ApproverRole[] {
   return subject === 'asset_loan' ? APPROVER_ROLES.filter((r) => r !== 'bendahara') : APPROVER_ROLES;
 }
 
-/** "Rp 0 – Rp 1.999.999: tanpa persetujuan" / "mulai Rp 10.000.000: Ketua RW, lalu Super Admin". */
-export function describeRange(range: ApprovalRange, hasAmount: boolean): string {
+/** A custom role can approve only if its bundle holds a role that opens the screens involved. */
+export function customRoleCanApprove(subject: ApprovalSubject, role: Pick<EstateRole, 'baseRoles'>): boolean {
+  const needed: string[] = subject === 'asset_loan' ? ['ketua_rw', 'sekretaris'] : ['ketua_rw', 'sekretaris', 'bendahara'];
+  return role.baseRoles.some((r) => needed.includes(r));
+}
+
+export interface ApproverOption {
+  ref: string;
+  name: string;
+}
+
+export function approverOptions(
+  subject: ApprovalSubject,
+  roleName: (role: ApproverRole) => string,
+  customRoles: EstateRole[],
+): ApproverOption[] {
+  return [
+    ...rolesFor(subject).map((role) => ({ ref: role, name: roleName(role) })),
+    ...customRoles
+      .filter((r) => customRoleCanApprove(subject, r))
+      .map((r) => ({ ref: `custom:${r.id}`, name: r.name })),
+  ];
+}
+
+/** "Rp 0 – Rp 1.999.999: tanpa persetujuan" / "Mulai Rp 10.000.000: disetujui Ketua RW atau Wakil, lalu Admin Sistem". */
+export function describeRange(
+  range: { amount_from: number; amount_to: number | null; levels: string[][] },
+  hasAmount: boolean,
+  nameOf: (ref: string) => string,
+): string {
   const who =
     range.levels.length === 0
       ? 'tanpa persetujuan'
-      : `disetujui ${range.levels.map((r) => ROLE_LABEL[r]).join(', lalu ')}`;
+      : `disetujui ${range.levels.map((refs) => refs.map(nameOf).join(' atau ')).join(', lalu ')}`;
   if (!hasAmount) return who.charAt(0).toUpperCase() + who.slice(1);
   const span =
     range.amount_to === null
@@ -49,18 +73,22 @@ export function describeRange(range: ApprovalRange, hasAmount: boolean): string 
 /** A draft row: the upper bound is edited, the lower bound follows from the row above. */
 export interface DraftRange {
   to: number | null;
-  levels: ApproverRole[];
+  levels: string[][];
 }
 
 export function toDraft(ranges: ApprovalRange[]): DraftRange[] {
-  return ranges.map((r) => ({ to: r.amount_to, levels: [...r.levels] }));
+  return ranges.map((r) => ({ to: r.amount_to, levels: r.levels.map((refs) => refs.map((a) => a.ref)) }));
 }
 
-export function toRanges(draft: DraftRange[]): ApprovalRange[] {
+export function toRanges(draft: DraftRange[]): ApprovalRangeInput[] {
   let from = 0;
   return draft.map((row, i) => {
     const isLast = i === draft.length - 1;
-    const range: ApprovalRange = { amount_from: from, amount_to: isLast ? null : row.to, levels: row.levels };
+    const range: ApprovalRangeInput = {
+      amount_from: from,
+      amount_to: isLast ? null : row.to,
+      levels: row.levels.filter((refs) => refs.length > 0),
+    };
     from = (row.to ?? from) + 1;
     return range;
   });

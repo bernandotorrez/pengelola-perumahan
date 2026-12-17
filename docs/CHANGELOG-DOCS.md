@@ -2,6 +2,15 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-04 — Penjelasan matriks akses menu diperjelas
+- `2027-01-04 · 05-security.md (§3.5, tidak berubah) · Tanpa migration: halaman Peran & Akses menjelaskan cara membaca tabel (bercentang, kosong, redup), mengapa tabel hanya bisa menyembunyikan halaman, dan cara memberi akses lewat peran kustom, dengan contoh Tarif IPL; sel redup memuat keterangan alasan · Admin mengira tabel bisa menambah akses dan tidak tahu mengapa sel redup tidak bisa dicentang · Claude atas permintaan pengurus.`
+
+## 2027-01-03 — Halaman Security dirapikan
+- `2027-01-03 · 03-design-system.md (tidak berubah) · Tanpa migration: beranda Security memakai satu tombol utama (Scan QR Tamu) dan kotak aksi berukuran sama dengan ikon (Tamu Tanpa QR, Kurir / Ojek Online, Tamu di dalam, Jadwal Security, Lapor Kerusakan); halaman Scan, Tamu di dalam, dan Tamu Tanpa QR memakai tombol selebar penuh dengan target sentuh besar · Tombol di beranda Security berbeda lebar dan saling menempel · Claude atas permintaan pengurus.`
+
+## 2027-01-02 — Nama jabatan per perumahan dan penyetuju dari peran kustom (D53)
+- `2027-01-02 · README.md (D53), 07-api-backend.md · Migration 20270102010100: `estate_settings.role_labels`, RPC `get_role_labels` / `set_role_labels`; `approval_rules` dan `approval_steps` dapat merujuk peran kustom (`approver_estate_role_id`); satu tingkat boleh berisi beberapa penyetuju; `private.approval_chain` / `approval_next_level` / `approval_notify_level` / `holds_approver` menggantikan pemeriksaan satu peran, dan seluruh alur (pengeluaran, pembebasan, pinjam aset, batal kuitansi, terbit iuran) memakainya · Struktur paguyuban (Ketua, Wakil, Bendahara, Sekretaris, seksi) tidak sama dengan RW/RT · Claude atas permintaan pengurus.`
+
 ## 2027-01-01 — Kolom ambang persetujuan pengeluaran dicabut dari Kas & Rekening
 - `2027-01-01 · 01-prd.md (BR02.6), README.md (D52) · Tanpa migration: kolom "Ambang persetujuan pengeluaran Ketua RW" di Kas & Rekening diganti tautan ke Matriks Persetujuan. Nilai `estate_settings.expense_approval_threshold` tetap tersimpan dan dipakai sebagai aturan bawaan sampai pengeluaran diatur di matriks; menyimpan pengaturan keuangan tidak lagi mengirim nilai itu · Dua tempat untuk satu aturan membingungkan, matriks sudah lebih lengkap · Claude atas permintaan pengurus.`
 
