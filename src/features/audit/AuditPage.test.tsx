@@ -108,7 +108,7 @@ describe('AuditPage', () => {
   it('does not query anything for other roles', async () => {
     auth.roles = ['sekretaris'];
     renderPage();
-    expect(await screen.findByText('Halaman ini khusus Admin Sistem dan Ketua RW')).toBeInTheDocument();
+    expect(await screen.findByText('Halaman ini khusus Admin Sistem dan Ketua')).toBeInTheDocument();
     expect(api.listAuditLogs).not.toHaveBeenCalled();
     expect(api.listSecurityAlerts).not.toHaveBeenCalled();
   });

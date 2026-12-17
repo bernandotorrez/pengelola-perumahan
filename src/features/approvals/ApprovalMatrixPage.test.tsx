@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithRouter } from '@/test/renderWithRouter';
 import { ApprovalMatrixPage } from './ApprovalMatrixPage';
 import * as api from './api';
 
@@ -43,12 +43,7 @@ const matrix = () => ({
 });
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={client}>
-      <ApprovalMatrixPage />
-    </QueryClientProvider>,
-  );
+  renderWithRouter(<ApprovalMatrixPage />);
 }
 
 const group = (name: string) => screen.getByRole('group', { name });
@@ -84,6 +79,41 @@ describe('ApprovalMatrixPage', () => {
       { amount_from: 2_000_000, amount_to: null, levels: [['ketua_rw'], ['super_admin']] },
     ]);
     expect(toast.success).toHaveBeenCalled();
+  });
+
+  it('chains as many levels as the estate wants, offering a new empty level after each one', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Pengeluaran kas');
+    const l = (n: number) => group(`Pengeluaran kas rentang 2 tingkat ${n}${n === 1 ? '' : ' (opsional)'}`);
+    expect(screen.queryByRole('group', { name: 'Pengeluaran kas rentang 2 tingkat 3 (opsional)' })).not.toBeInTheDocument();
+    await user.click(within(l(2)).getByLabelText('Sekretaris'));
+    await user.click(within(l(3)).getByLabelText('Wakil Ketua'));
+    expect(screen.queryByRole('group', { name: 'Pengeluaran kas rentang 2 tingkat 5 (opsional)' })).not.toBeInTheDocument();
+    await user.click(within(l(4)).getByLabelText('Admin Sistem'));
+    // an approver already on another level cannot be picked again
+    expect(within(l(4)).getByLabelText('Ketua RW')).toBeDisabled();
+    expect(
+      screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW, lalu Sekretaris, lalu Wakil Ketua, lalu Admin Sistem/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simpan matriks Pengeluaran kas' }));
+    await waitFor(() => expect(api.setApprovalRules).toHaveBeenCalledTimes(1));
+    expect(api.setApprovalRules).toHaveBeenCalledWith('cash_expense', [
+      { amount_from: 0, amount_to: 1_999_999, levels: [] },
+      { amount_from: 2_000_000, amount_to: null, levels: [['ketua_rw'], ['sekretaris'], ['custom:w1'], ['super_admin']] },
+    ]);
+  });
+
+  it('moves later levels up when a middle level is emptied', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Pengeluaran kas');
+    const l = (n: number) => group(`Pengeluaran kas rentang 2 tingkat ${n}${n === 1 ? '' : ' (opsional)'}`);
+    await user.click(within(l(2)).getByLabelText('Sekretaris'));
+    await user.click(within(l(3)).getByLabelText('Admin Sistem'));
+    await user.click(within(l(2)).getByLabelText('Sekretaris'));
+    expect(screen.getByText(/Mulai Rp\s*2\.000\.000: disetujui Ketua RW, lalu Admin Sistem/)).toBeInTheDocument();
+    expect(within(l(2)).getByLabelText('Admin Sistem')).toBeChecked();
   });
 
   it('lets one level name several approvers, including a custom role (any of them may approve)', async () => {
@@ -171,32 +201,6 @@ describe('ApprovalMatrixPage', () => {
     await waitFor(() => expect(api.resetApprovalRules).toHaveBeenCalledWith('cash_expense'));
   });
 
-  it('renames roles for the estate, sending an empty value for the ones left at their default', async () => {
-    const user = userEvent.setup();
-    renderPage();
-    const field = await screen.findByLabelText('Nama untuk Ketua RW');
-    await user.clear(field);
-    await user.type(field, 'Ketua Paguyuban');
-    await user.click(screen.getByRole('button', { name: 'Simpan nama jabatan' }));
-    await waitFor(() => expect(api.setRoleLabels).toHaveBeenCalledTimes(1));
-    expect(api.setRoleLabels).toHaveBeenCalledWith({
-      ketua_rw: 'Ketua Paguyuban',
-      ketua_rt: '',
-      bendahara: '',
-      sekretaris: '',
-      koordinator_security: '',
-      security: '',
-    });
-  });
-
-  it('shows a clear message when two roles would read the same', async () => {
-    vi.mocked(api.setRoleLabels).mockRejectedValueOnce({ code: 'P0001', message: 'approval.label_taken' });
-    const user = userEvent.setup();
-    renderPage();
-    await screen.findByLabelText('Nama untuk Ketua RW');
-    await user.click(screen.getByRole('button', { name: 'Simpan nama jabatan' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('sudah dipakai')));
-  });
 
   it('is read-only for everyone but the Super Admin', async () => {
     auth.roles = ['ketua_rw'];

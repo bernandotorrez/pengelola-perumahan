@@ -166,7 +166,7 @@
   "audit": {
     "title": "Log Audit",
     "subtitle": "Jejak perubahan data penting dan peringatan keamanan.",
-    "forbidden_title": "Halaman ini khusus Admin Sistem dan Ketua RW",
+    "forbidden_title": "Halaman ini khusus Admin Sistem dan Ketua",
     "forbidden_description": "Log audit memuat jejak perubahan data sensitif sehingga akses dibatasi.",
     "unknown_actor": "Sistem",
     "load_failed": "Log audit gagal dimuat",
@@ -1516,6 +1516,7 @@
     "tabs": {
       "label": "Bagian Peran & Akses",
       "assignments": "Penugasan",
+      "structure": "Struktur & jabatan",
       "custom": "Peran kustom",
       "access": "Akses menu",
       "defaults": "Matriks bawaan"
@@ -2085,7 +2086,7 @@
       "pengurus": {
         "label": "Pengurus",
         "title": "Administrasi yang tertata",
-        "text": "Ketua RW, ketua RT, bendahara, dan sekretaris bekerja dari data yang sama.",
+        "text": "Ketua paguyuban, ketua RT, bendahara, dan sekretaris bekerja dari data yang sama.",
         "points": [
           "Verifikasi warga baru dan pembayaran masuk",
           "Kas, laporan bulanan, dan dasbor kepatuhan",
@@ -2136,7 +2137,7 @@
         },
         "who": {
           "q": "Siapa saja yang bisa memakai aplikasi ini?",
-          "a": "Warga, pengurus (ketua RW, ketua RT, bendahara, sekretaris), dan petugas security. Masing-masing melihat menu sesuai perannya."
+          "a": "Warga, pengurus (ketua paguyuban, ketua RT, bendahara, sekretaris), dan petugas security. Masing-masing melihat menu sesuai perannya."
         },
         "accounts": {
           "q": "Apakah semua anggota keluarga harus punya akun?",
@@ -3425,7 +3426,7 @@
     "bank_saved": "Rekening disimpan.",
     "invalid_bank_account": "Isi bank, nomor rekening (5-30 angka), dan nama pemilik dengan benar.",
     "contracts": "Kontrak",
-    "contracts_hint": "Sekretaris dan Ketua RW diingatkan sebelum kontrak berakhir.",
+    "contracts_hint": "Sekretaris dan Ketua diingatkan sebelum kontrak berakhir.",
     "contracts_empty": "Belum ada kontrak",
     "add_contract": "Tambah kontrak",
     "edit_contract": "Ubah kontrak",
@@ -3605,8 +3606,8 @@
     "unit_added": "Rumah berhasil ditambahkan."
   },
   "approval": {
-    "invalid_ranges": "Rentang nominal tidak valid: harus mulai dari Rp 0, bersambung tanpa celah atau tumpang tindih, berakhir tanpa batas, dan maksimal dua tingkat dengan peran berbeda.",
-    "invalid_role": "Peran itu tidak boleh menjadi penyetuju. Pilih Ketua RW, Sekretaris, Bendahara, atau Super Admin.",
+    "invalid_ranges": "Rentang nominal tidak valid: harus mulai dari Rp 0, bersambung tanpa celah atau tumpang tindih, berakhir tanpa batas, dan paling banyak delapan tingkat, dengan penyetuju berbeda di setiap tingkat.",
+    "invalid_role": "Peran itu tidak boleh menjadi penyetuju. Pilih Ketua, Sekretaris, Bendahara, atau Super Admin.",
     "role_unfilled": "Peran itu belum dipegang siapa pun di perumahan ini, jadi permintaan tidak akan pernah disetujui. Tetapkan dulu pemegang perannya di Manajemen Peran.",
     "same_person": "Orang yang sama tidak boleh menyetujui dua tingkat pada satu permintaan.",
     "request_pending": "Permintaan ini sedang menunggu persetujuan dan tidak dapat diubah atau diajukan lagi.",

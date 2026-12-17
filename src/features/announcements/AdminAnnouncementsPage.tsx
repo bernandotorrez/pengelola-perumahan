@@ -501,7 +501,7 @@ export function AdminAnnouncementsPage() {
                             );
                           }}
                         />
-                        <span>{r.label}</span>
+                        <span>{t(`enums.app_role.${r.value}`, r.label)}</span>
                       </label>
                     );
                   })}

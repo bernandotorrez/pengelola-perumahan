@@ -163,7 +163,7 @@ export function AdminBillsPage() {
     try {
       if (reasonAction.type === 'waive') {
         await requestBillWaiver(reasonAction.bill.id, reasonText);
-        toast.success('Pengajuan pembebasan dikirim ke Ketua RW.');
+        toast.success('Pengajuan pembebasan dikirim untuk disetujui.');
       } else if (reasonAction.type === 'cancel') {
         await cancelBill(reasonAction.bill.id, reasonText);
         toast.success('Tagihan dibatalkan.');

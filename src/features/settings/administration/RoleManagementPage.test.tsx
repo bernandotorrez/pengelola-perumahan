@@ -70,12 +70,13 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('RoleManagementPage', () => {
-  it('opens on the existing assignment screen with four tabs', async () => {
+  it('opens on the existing assignment screen with five tabs', async () => {
     renderWithRouter(<RoleManagementPage />);
     expect(await screen.findByRole('heading', { name: 'Manajemen peran', level: 1 })).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Bagian Peran & Akses' });
     expect(within(tabs).getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Penugasan',
+      'Struktur & jabatan',
       'Peran kustom',
       'Akses menu',
       'Matriks bawaan',

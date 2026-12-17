@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -9,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
 import { MoneyInput } from '@/components/ui/money-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
@@ -19,10 +19,8 @@ import { formatRupiah } from '@/lib/format';
 import { hasRole } from '@/lib/permissions';
 import {
   getApprovalMatrix,
-  getRoleLabels,
   resetApprovalRules,
   setApprovalRules,
-  setRoleLabels,
   type ApprovalMatrixSubject,
   type ApproverRole,
 } from './api';
@@ -37,6 +35,9 @@ import {
 } from './matrix';
 
 type SubjectMeta = (typeof SUBJECTS)[number];
+
+/** Mirrors private.approval_max_levels() in the database. */
+const MAX_LEVELS = 8;
 
 function LevelPicker({
   label,
@@ -116,7 +117,7 @@ function SubjectCard({
     setDraft((prev) => prev.map((row, i) => (i === index ? { ...row, ...change } : row)));
   }
 
-  function toggle(index: number, level: 0 | 1, ref: string, checked: boolean) {
+  function toggle(index: number, level: number, ref: string, checked: boolean) {
     setDraft((prev) =>
       prev.map((row, i) => {
         if (i !== index) return row;
@@ -124,10 +125,9 @@ function SubjectCard({
         while (levels.length <= level) levels.push([]);
         const refs = levels[level] ?? [];
         levels[level] = checked ? [...refs.filter((r) => r !== ref), ref] : refs.filter((r) => r !== ref);
-        // No first-level approver means nobody at all; an emptied last level is dropped.
+        // No first-level approver means nobody at all; an emptied level is dropped and the later ones move up.
         if ((levels[0] ?? []).length === 0) return { ...row, levels: [] };
-        if ((levels[1] ?? []).length === 0) levels.splice(1);
-        return { ...row, levels };
+        return { ...row, levels: levels.filter((l) => l.length > 0) };
       }),
     );
   }
@@ -206,8 +206,9 @@ function SubjectCard({
               const range = ranges[i];
               const isLast = i === draft.length - 1;
               const n = i + 1;
-              const level1 = row.levels[0] ?? [];
-              const level2 = row.levels[1] ?? [];
+              const filled = row.levels.filter((refs) => refs.length > 0).length;
+              // One picker per filled level, plus one empty picker to add the next level.
+              const pickers = Math.min(Math.max(filled + 1, 1), MAX_LEVELS);
               return (
                 <li key={i} className="space-y-3 rounded-xl border border-divider p-3">
                   {meta.hasAmount ? (
@@ -228,27 +229,31 @@ function SubjectCard({
                       )}
                     </div>
                   ) : null}
-                  <LevelPicker
-                    label={`${meta.title} rentang ${n} tingkat 1`}
-                    idPrefix={`${meta.id}-${n}-l1`}
-                    options={options}
-                    selected={level1}
-                    blocked={level2}
-                    onToggle={(ref, checked) => toggle(i, 0, ref, checked)}
-                  />
-                  <p className="-mt-1 text-xs text-text-muted">
-                    Kosongkan semua pilihan bila tidak perlu persetujuan. Bila memilih lebih dari satu, salah satunya cukup.
-                  </p>
-                  {level1.length > 0 ? (
-                    <LevelPicker
-                      label={`${meta.title} rentang ${n} tingkat 2 (opsional)`}
-                      idPrefix={`${meta.id}-${n}-l2`}
-                      options={options}
-                      selected={level2}
-                      blocked={level1}
-                      onToggle={(ref, checked) => toggle(i, 1, ref, checked)}
-                    />
-                  ) : null}
+                  {Array.from({ length: filled === 0 ? 1 : pickers }, (_, level) => {
+                    const others = row.levels.flatMap((refs, k) => (k === level ? [] : refs));
+                    return (
+                      <div key={level} className="space-y-1">
+                        <LevelPicker
+                          label={`${meta.title} rentang ${n} tingkat ${level + 1}${level === 0 ? '' : ' (opsional)'}`}
+                          idPrefix={`${meta.id}-${n}-l${level + 1}`}
+                          options={options}
+                          selected={row.levels[level] ?? []}
+                          blocked={others}
+                          onToggle={(ref, checked) => toggle(i, level, ref, checked)}
+                        />
+                        {level === 0 ? (
+                          <p className="text-xs text-text-muted">
+                            Kosongkan semua pilihan bila tidak perlu persetujuan. Bila memilih lebih dari satu, salah satunya cukup.
+                          </p>
+                        ) : null}
+                        {level === filled && filled > 0 && filled < MAX_LEVELS ? (
+                          <p className="text-xs text-text-muted">
+                            Pilih penyetuju untuk menambah tingkat {level + 1}. Setiap penyetuju hanya boleh muncul di satu tingkat.
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </li>
               );
             })}
@@ -318,74 +323,6 @@ function SubjectCard({
   );
 }
 
-const RENAMEABLE: Array<{ role: string; fallback: string }> = [
-  { role: 'ketua_rw', fallback: 'Ketua RW' },
-  { role: 'ketua_rt', fallback: 'Ketua RT' },
-  { role: 'bendahara', fallback: 'Bendahara' },
-  { role: 'sekretaris', fallback: 'Sekretaris' },
-  { role: 'koordinator_security', fallback: 'Koordinator Security' },
-  { role: 'security', fallback: 'Security' },
-];
-
-/** How this estate calls its roles ("Ketua RW" → "Ketua Paguyuban"). Only the name changes, not the access. */
-function RoleNamesCard() {
-  const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const labelsQuery = useQuery({ queryKey: ['approvals', 'role-labels'], queryFn: getRoleLabels });
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
-  const current = labelsQuery.data ?? {};
-
-  async function handleSave() {
-    setSaving(true);
-    try {
-      const changed: Record<string, string> = {};
-      for (const { role, fallback } of RENAMEABLE) {
-        const value = (draft[role] ?? current[role] ?? fallback).trim();
-        // The default name means "no override".
-        changed[role] = value === fallback ? '' : value;
-      }
-      await setRoleLabels(changed);
-      toast.success('Nama jabatan disimpan.');
-      setDraft({});
-      await queryClient.invalidateQueries({ queryKey: ['approvals'] });
-    } catch (err: unknown) {
-      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Nama jabatan</CardTitle>
-        <p className="text-sm text-text-muted">
-          Ubah nama peran sesuai perumahan Anda, misalnya &ldquo;Ketua RW&rdquo; menjadi &ldquo;Ketua Paguyuban&rdquo;. Hanya nama
-          yang berganti; hak akses peran tetap sama. Jabatan lain, seperti Wakil Ketua, dibuat di Manajemen Peran sebagai peran kustom.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {RENAMEABLE.map(({ role, fallback }) => (
-            <FormField key={role} label={`Peran sistem: ${fallback}`}>
-              <Input
-                aria-label={`Nama untuk ${fallback}`}
-                value={draft[role] ?? current[role] ?? fallback}
-                onChange={(e) => setDraft((prev) => ({ ...prev, [role]: e.target.value }))}
-                maxLength={40}
-              />
-            </FormField>
-          ))}
-        </div>
-        <Button type="button" size="sm" loading={saving} onClick={() => void handleSave()}>
-          Simpan nama jabatan
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
 export function ApprovalMatrixPage() {
   const { claims } = useAuth();
   const canEdit = hasRole(claims, 'super_admin');
@@ -406,7 +343,15 @@ export function ApprovalMatrixPage() {
       {canEdit ? null : (
         <Alert variant="info" title="Hanya Super Admin yang dapat mengubah matriks. Anda dapat melihat aturan yang berlaku." />
       )}
-      {canEdit ? <RoleNamesCard /> : null}
+      {canEdit ? (
+        <Alert variant="info" title="Nama jabatan diatur di Peran & Akses">
+          Mengganti &ldquo;Ketua RW&rdquo; menjadi &ldquo;Ketua Paguyuban&rdquo; dan menyiapkan struktur pengurus paguyuban dilakukan di{' '}
+          <Link to="/admin/pengaturan/peran" className="font-semibold underline">
+            Pengaturan → Peran & Akses → Struktur & Jabatan
+          </Link>
+          .
+        </Alert>
+      ) : null}
       {matrixQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : matrixQuery.isError || !matrixQuery.data ? (

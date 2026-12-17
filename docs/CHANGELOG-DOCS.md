@@ -2,6 +2,12 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-04 — Matriks Persetujuan: banyak tingkat
+- `2027-01-04 · README.md (D55), 07-api-backend.md · Batas dua tingkat dicabut: satu rentang bisa sampai delapan tingkat, penyetuju berbeda di tiap tingkat; editor menampilkan tingkat baru setelah tingkat sebelumnya terisi; migration 20270104010100 + tes 112 · Perumahan butuh rantai persetujuan lebih dari dua orang · Claude atas permintaan pengurus.`
+
+## 2027-01-04 — Struktur paguyuban sekali klik
+- `2027-01-04 · README.md (D54) · Tab Struktur & jabatan di Peran & Akses: tombol menampilkan Ketua RW sebagai Ketua Paguyuban dan membuat peran kustom Wakil Ketua Paguyuban, Wakil Bendahara, Wakil Sekretaris, Seksi Keamanan; isian nama jabatan pindah dari halaman matriks persetujuan; teks tetap Ketua RW diganti nama dinamis atau kata netral · Perumahan paguyuban tidak memakai RW · Claude atas permintaan pengurus.`
+
 ## 2027-01-04 — Penjelasan matriks akses menu diperjelas
 - `2027-01-04 · 05-security.md (§3.5, tidak berubah) · Tanpa migration: halaman Peran & Akses menjelaskan cara membaca tabel (bercentang, kosong, redup), mengapa tabel hanya bisa menyembunyikan halaman, dan cara memberi akses lewat peran kustom, dengan contoh Tarif IPL; sel redup memuat keterangan alasan · Admin mengira tabel bisa menambah akses dan tidak tahu mengapa sel redup tidak bisa dicentang · Claude atas permintaan pengurus.`
 

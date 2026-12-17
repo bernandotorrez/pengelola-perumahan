@@ -54,9 +54,11 @@ const REPORT_TITLES: Record<ReportKind, string> = {
 function FinanceReportPdfDocument({
   data,
   kind,
+  chairTitle,
 }: {
   data: FinanceReportData;
   kind: ReportKind;
+  chairTitle: string;
 }) {
   return (
     <Document title={`${REPORT_TITLES[kind]} — ${data.meta.period}`}>
@@ -189,7 +191,7 @@ function FinanceReportPdfDocument({
             <Text style={styles.sigLine}>{data.meta.treasurer_name}</Text>
           </View>
           <View style={styles.sigBox}>
-            <Text>Mengetahui Ketua RW,</Text>
+            <Text>Mengetahui {chairTitle},</Text>
             <Text style={styles.sigLine}>{data.meta.rw_chair_name}</Text>
           </View>
         </View>
@@ -201,6 +203,8 @@ function FinanceReportPdfDocument({
 export async function generateFinanceReportPdfBlob(
   data: FinanceReportData,
   kind: ReportKind,
+  /** The estate's own name for the head role, e.g. "Ketua Paguyuban". */
+  chairTitle = 'Ketua RW',
 ): Promise<Blob> {
-  return pdf(<FinanceReportPdfDocument data={data} kind={kind} />).toBlob();
+  return pdf(<FinanceReportPdfDocument data={data} kind={kind} chairTitle={chairTitle} />).toBlob();
 }
