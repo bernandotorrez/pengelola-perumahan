@@ -1,6 +1,6 @@
 begin;
 set search_path = public, extensions;
-select plan(13);
+select plan(16);
 
 -- warga C-12 ...111 (RT 03), ketua_rw ...102; estate kir2.
 do $$
@@ -78,6 +78,22 @@ select is(
   (select count(*)::int from public.create_advance_bills(current_setting('test.unit')::uuid, 1)),
   1,
   'a month can be added again after its advance bill was cancelled'
+);
+
+-- Once the month is issued by the treasurer, the advance bill is the treasurer's bill
+select tests.clear_auth();
+select period as adv_period, id as adv_id from public.bills
+  where unit_id = current_setting('test.unit')::uuid and is_advance and status = 'unpaid' order by period limit 1 \gset
+select ok((select count(*) from public.generate_monthly_bills('00000000-0000-0000-0000-000000000001', :'adv_period'::date)) is not null, 'the month is issued');
+select is(
+  (select is_advance::text || '/' || description from public.bills where id = :'adv_id'),
+  'false/IPL ' || to_char(:'adv_period'::date, 'MM/YYYY'),
+  'the resident''s advance bill for that month becomes the issued bill, without the advance label'
+);
+select tests.authenticate_as(current_setting('test.warga')::uuid, 'aal1');
+select throws_ok(
+  format($$select public.cancel_advance_bill(%L)$$, :'adv_id'),
+  'P0001', 'common.invalid_input', 'and the resident can no longer cancel it'
 );
 
 select tests.clear_auth();

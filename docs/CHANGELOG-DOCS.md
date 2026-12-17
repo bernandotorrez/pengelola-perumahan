@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-31 — Tagihan di muka diambil alih saat bulannya diterbitkan (revisi D51)
+- `2026-12-31 · README.md (D51) · Migration 20261231010100: `generate_monthly_bills` mengubah tagihan di muka warga untuk bulan yang diterbitkan menjadi tagihan terbitan (bukan lagi `is_advance`) · Warga hanya boleh membatalkan tagihan yang ia tambahkan sendiri; tanpa ini warga bisa menambahkan bulan lebih awal lalu menghapusnya setelah Bendahara menerbitkan bulan itu · Claude atas permintaan pengurus.`
+
 ## 2026-12-30 — Matriks Persetujuan (D52)
 - `2026-12-30 · README.md (D52), 01-prd.md (BR02.6), 07-api-backend.md, docs/superpowers/specs/2026-12-29-approval-matrix-design.md · Migration 20261230010100–010500: tabel `approval_rules`, `approval_steps`, `approval_requests`; fungsi `private.approval_chain` / `approval_next_level`; RPC `get_approval_matrix`, `set_approval_rules`, `reset_approval_rules`, `decide_approval_request`, `cancel_approval_request`, `list_pending_approvals`; pengeluaran kas, pembebasan tagihan, dan peminjaman aset memakai matriks (`approval_level`), pembatalan kuitansi dan penerbitan iuran lewat permintaan persetujuan; halaman Matriks Persetujuan dan Persetujuan · Pengurus ingin mengatur sendiri persetujuan menurut proses dan nominal; bawaan sama dengan perilaku lama · Claude atas permintaan pengurus.`
 
