@@ -222,7 +222,9 @@ begin
   for v_label in
     select u.label from public.units u
     join public.households h on h.unit_id = u.id and h.status = 'verified'
-    where u.estate_id = v_estate order by u.label
+    -- Only the units this script created (their id is derived from the label). A unit someone added to the estate
+    -- later, through the app or an import, has another id and must be left alone.
+    where u.estate_id = v_estate and u.id = pg_temp.demo_kir2_id('unit-' || u.label) order by u.label
   loop
     v_n := v_n + 1;
     v_unit := pg_temp.demo_kir2_id('unit-' || v_label);
