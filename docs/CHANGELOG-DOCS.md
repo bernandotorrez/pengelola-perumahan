@@ -2,6 +2,18 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-30 — Matriks Persetujuan (D52)
+- `2026-12-30 · README.md (D52), 01-prd.md (BR02.6), 07-api-backend.md, docs/superpowers/specs/2026-12-29-approval-matrix-design.md · Migration 20261230010100–010500: tabel `approval_rules`, `approval_steps`, `approval_requests`; fungsi `private.approval_chain` / `approval_next_level`; RPC `get_approval_matrix`, `set_approval_rules`, `reset_approval_rules`, `decide_approval_request`, `cancel_approval_request`, `list_pending_approvals`; pengeluaran kas, pembebasan tagihan, dan peminjaman aset memakai matriks (`approval_level`), pembatalan kuitansi dan penerbitan iuran lewat permintaan persetujuan; halaman Matriks Persetujuan dan Persetujuan · Pengurus ingin mengatur sendiri persetujuan menurut proses dan nominal; bawaan sama dengan perilaku lama · Claude atas permintaan pengurus.`
+
+## 2026-12-29 — Warga dapat menghapus tagihan di muka (D51)
+- `2026-12-29 · README.md (D51), 07-api-backend.md · Migration 20261229010100: kolom `bills.is_advance` (isi ulang untuk tagihan "(Bayar di Muka)" yang ada), `create_advance_bills` menandainya, RPC `cancel_advance_bill`; tombol "Hapus" di layar bayar dan daftar tagihan warga untuk tagihan di muka yang belum dibayar · Tagihan di muka yang tidak jadi dibayar menumpuk di beranda · Claude atas permintaan pengurus.`
+
+## 2026-12-28 — Iuran insidental: draf, terbitkan, dan kartu di beranda warga (D50)
+- `2026-12-28 · README.md (D50), 07-api-backend.md (RPC levy) · Migration 20261228010100: RPC `update_levy` dan `archive_levy` (hanya draf), `publish_levy` dengan teks notifikasi baru, `UPDATE` langsung `levies` dicabut; halaman Iuran Insidental menyimpan draf, mengubah, membuang, dan menerbitkan dengan konfirmasi jumlah rumah dan total; beranda warga menampilkan iuran insidental yang belum dibayar · Pengurus ingin memeriksa dulu sebelum menerbitkan dan ingin warga melihat iuran di beranda · Claude atas permintaan pengurus.`
+
+## 2026-12-28 — Menu "Tipe Iuran" diganti "Iuran Insidental"
+- `2026-12-28 · README.md (D39), 03-design-system.md, 05-security.md (matriks menu) · Nama menu `/admin/iuran` kini sama dengan judul halamannya, "Iuran Insidental"; "Tipe Iuran" membingungkan karena dikira jenis iuran IPL · Pengurus · Claude atas permintaan pengurus.`
+
 ## 2026-12-27 — Tagihan baru terlihat di tiga tempat; perapian tampilan mobile
 - `2026-12-27 · 01-prd.md (BR12.2 notifikasi), 07-api-backend.md (`generate_monthly_bills`) · Migration 20261227010100: notifikasi tagihan baru (aplikasi dan push) berjudul "Tagihan IPL {Bulan Tahun} sudah dibuka" dengan isi nominal dan tanggal jatuh tempo; nominal selalu berformat titik. Dashboard warga menampilkan tagihan yang harus dibayar: tagihan belum bayar tertua lebih dulu, termasuk tagihan bulan depan yang dibuka lebih awal ("Tagihan Januari 2027 sudah dibuka untuk dibayar."). Tampilan mobile: baris komponen tarif IPL dan baris kategori kas tidak lagi menjepit kolom nama; dua kolom bulan di dialog pengecualian bertumpuk di HP; sakelar pintasan keyboard disembunyikan di HP · Warga perlu tahu tagihan sudah dibuka (push, daftar notifikasi, dan beranda), dan beberapa formulir dempet di layar 375px · Claude atas permintaan pengurus.`
 

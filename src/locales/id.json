@@ -1018,6 +1018,12 @@
     "ipl": "IPL {{period}}",
     "due": "Jatuh tempo {{date}}",
     "openedAhead": "Tagihan {{period}} sudah dibuka untuk dibayar.",
+    "levy": {
+      "title": "Iuran insidental",
+      "opened": "Iuran ini sudah dibuka untuk dibayar.",
+      "pay": "Bayar",
+      "payNamed": "Bayar {{name}}"
+    },
     "pay": "Bayar sekarang",
     "seeBills": "Lihat tagihan",
     "noCurrentBill": "Belum ada tagihan IPL untuk bulan ini.",
@@ -2259,8 +2265,10 @@
       "rates": "Tarif IPL",
       "exemptions": "Pengecualian Rumah",
       "ai_check": "Pengecekan AI",
+      "approval_matrix": "Matriks Persetujuan",
+      "approvals": "Persetujuan",
       "component_report": "Laporan Komponen",
-      "levy_types": "Tipe Iuran",
+      "levy_types": "Iuran Insidental",
       "cash_accounts": "Kas & Rekening",
       "assets": "Aset & Peminjaman",
       "facilities": "Fasilitas",
@@ -3592,6 +3600,13 @@
     "invalid_unit_number": "Gunakan 1–4 angka, boleh diikuti satu huruf. Jika menyertakan kode blok, gunakan kode blok yang dipilih.",
     "occupancy": "Status Hunian",
     "unit_added": "Rumah berhasil ditambahkan."
+  },
+  "approval": {
+    "invalid_ranges": "Rentang nominal tidak valid: harus mulai dari Rp 0, bersambung tanpa celah atau tumpang tindih, berakhir tanpa batas, dan maksimal dua tingkat dengan peran berbeda.",
+    "invalid_role": "Peran itu tidak boleh menjadi penyetuju. Pilih Ketua RW, Sekretaris, Bendahara, atau Super Admin.",
+    "role_unfilled": "Peran itu belum dipegang siapa pun di perumahan ini, jadi permintaan tidak akan pernah disetujui. Tetapkan dulu pemegang perannya di Manajemen Peran.",
+    "same_person": "Orang yang sama tidak boleh menyetujui dua tingkat pada satu permintaan.",
+    "request_pending": "Permintaan ini sedang menunggu persetujuan dan tidak dapat diubah atau diajukan lagi."
   },
   "rt": {
     "has_households": "RT ini masih memiliki keluarga aktif. Pindahkan atau tutup data keluarganya dulu.",

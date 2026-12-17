@@ -84,7 +84,14 @@ Perubahan pada RPC lama (kontrak tetap): `grant_role` di atas baris yang dihasil
 | `approve_waiver` / `reject_waiver` | `p_bill_id, p_note` | void | ketua_rw fresh, aal2 | → `waived` / kembali `unpaid` |
 | `apply_unit_credits` (internal + bendahara) | `p_unit_id?` | int | cron setelah generate tagihan | pakai saldo deposit untuk tagihan terlama yang `unpaid`; buat payment `method='credit'` approved + kuitansi + reklasifikasi kas (`06` §2 *Pencatatan kas*) |
 | `cancel_bill` | `p_bill_id, p_reason` | void | bendahara fresh | hanya `unpaid` |
-| `create_levy` / `publish_levy` | data levy | id | bendahara | publish → bills `levy` untuk unit audiens |
+| `get_approval_matrix` | — | jsonb per proses `{is_default, ranges[]}` | board | aturan yang berlaku (tersimpan atau bawaan) |
+| `set_approval_rules` / `reset_approval_rules` | proses, rentang `[{amount_from, amount_to, levels[]}]` | void | super_admin fresh, aal2 | rentang bersambung dari 0, terakhir terbuka, maks. 2 tingkat berperan beda, peran harus dipegang seseorang; audit + notifikasi Ketua RW; galat `approval.invalid_ranges`, `approval.invalid_role`, `approval.role_unfilled` |
+| `decide_approval_request` / `cancel_approval_request` / `list_pending_approvals` | id, `approve`/`reject`, alasan | void / jsonb | penyetuju tingkat berikutnya (peran atau super_admin, bukan pemohon, bukan penyetuju tingkat sebelumnya) | untuk pembatalan kuitansi dan penerbitan iuran; `void_receipt` mengembalikan `voided` atau `pending_approval`, `publish_levy` mengembalikan -1 bila menunggu persetujuan |
+| `cancel_advance_bill` | `p_bill_id` | void | penghuni/pemilik rumah | hanya tagihan `is_advance` berstatus `unpaid`; dibatalkan dengan alasan "Dibatalkan oleh warga" (`billing.bill_not_payable` bila sedang diverifikasi, `common.invalid_input` bila bukan tagihan di muka) |
+| `create_levy` | nama, keterangan, nominal, jatuh tempo, RT sasaran (kosong = semua), rekening | id | bendahara/super_admin fresh, aal2 | membuat **draf**; tidak ada tagihan |
+| `update_levy` | `p_levy_id` + data yang sama | void | idem | hanya draf; `common.invalid_input` bila sudah terbit/dibuang |
+| `archive_levy` | `p_levy_id` | void | idem | membuang draf (status `archived`, tidak dihapus) |
+| `publish_levy` | `p_levy_id` | int jumlah rumah | idem | draf → `published`; bills `levy` untuk rumah `is_billable` di RT sasaran; notifikasi "Iuran {nama} sudah dibuka" (aplikasi + push). `UPDATE` langsung tabel `levies` dicabut |
 | `void_receipt` | `p_receipt_id, p_reason` | void | bendahara + ketua_rw fresh | membatalkan payment → bills `unpaid`, cash tx void |
 | `record_cash_transaction` | `p_cash_account_id, p_category_id, p_direction, p_amount, p_trx_date, p_description, p_attachment_paths, p_vendor_id?, p_ticket_id?` | id | bendahara fresh, aal2 | out ≥ threshold → `pending_approval` + notif ketua_rw |
 | `approve_cash_transaction` / `reject_cash_transaction` | `p_id, p_note` | void | ketua_rw fresh, aal2 | |

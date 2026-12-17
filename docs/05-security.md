@@ -203,7 +203,7 @@ $$ select exists (select 1 from public.user_roles
 | Data Warga | `/admin/warga` | ✓ | ✓ | ✓ | — | ✓ | — |
 | RT, Blok & Rumah | `/admin/struktur` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Tarif IPL | `/admin/tagihan/tarif` | ✓ | — | — | ✓ | — | — |
-| Tipe Iuran | `/admin/iuran` | ✓ | — | ✓ | ✓ | — | — |
+| Iuran Insidental | `/admin/iuran` | ✓ | — | ✓ | ✓ | — | — |
 | Kas & Rekening | `/admin/kas` | ✓ | ✓ | — | ✓ | ✓ | — |
 | Aset & Peminjaman | `/admin/aset` | ✓ | ✓ | ✓ | — | ✓ | — |
 | Fasilitas | `/admin/fasilitas` | ✓ | ✓ | — | — | ✓ | — |
@@ -211,6 +211,8 @@ $$ select exists (select 1 from public.user_roles
 | Verifikasi KK | `/admin/warga/verifikasi` | ✓ | ✓ | ✓ | — | ✓ | — |
 | Statistik Warga | `/admin/statistik` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Verifikasi Pembayaran | `/admin/tagihan/verifikasi` | ✓ | ✓ | — | ✓ | — | — |
+| Persetujuan | `/admin/persetujuan` | ✓ | ✓ | — | ✓ | ✓ | — |
+| Matriks Persetujuan | `/admin/pengaturan/persetujuan` | ✓ (ubah) | ✓ (baca) | — | ✓ (baca) | ✓ (baca) | — |
 | Tagihan IPL | `/admin/tagihan` | ✓ | ✓ | ✓ | ✓ | — | — |
 | Transaksi Kas | `/admin/kas/transaksi` | ✓ | ✓ | — | ✓ | ✓ | — |
 | Laporan Keuangan | `/admin/kas/laporan` | ✓ | ✓ | — | ✓ | ✓ | — |

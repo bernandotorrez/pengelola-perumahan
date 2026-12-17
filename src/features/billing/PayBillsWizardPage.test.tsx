@@ -166,6 +166,31 @@ describe('PayBillsWizardPage', () => {
     expect(billingApi.submitPayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 150000 }));
   });
 
+  it('lets the resident remove an advance bill they added but have not paid', async () => {
+    vi.mocked(billingApi.listUnitBills).mockResolvedValueOnce([
+      {
+        id: 'bill-adv',
+        estate_id: 'est-1',
+        unit_id: 'unit-c12',
+        bill_type: 'ipl',
+        period: '2027-01-01',
+        description: 'IPL 01/2027 (Bayar di Muka)',
+        amount: 150000,
+        due_date: '2027-01-10',
+        status: 'unpaid',
+        is_advance: true,
+      },
+    ] as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('IPL 01/2027 (Bayar di Muka)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hapus tagihan IPL 01/2027 (Bayar di Muka)' })).toBeInTheDocument();
+  });
+
   it('explains when no advance bill was needed', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

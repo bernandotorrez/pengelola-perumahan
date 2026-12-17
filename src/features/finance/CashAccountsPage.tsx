@@ -324,7 +324,7 @@ export function CashAccountsPage() {
 
               <FormField
                 label="Ambang persetujuan pengeluaran Ketua RW"
-                hint="Pengeluaran di atas atau sama dengan nominal ini perlu persetujuan Ketua RW."
+                hint="Pengeluaran di atas atau sama dengan nominal ini perlu persetujuan Ketua RW. Dipakai selama Matriks Persetujuan belum diatur; aturan bertingkat ada di Pengaturan → Matriks Persetujuan."
               >
                 <MoneyInput value={threshold} onValueChange={setThresholdDraft} />
               </FormField>

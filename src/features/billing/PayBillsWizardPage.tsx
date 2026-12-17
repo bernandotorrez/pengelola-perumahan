@@ -26,6 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDate, formatRupiah } from '@/lib/format';
+import { CancelAdvanceBillButton } from './CancelAdvanceBillButton';
 import {
   createAdvanceBills,
   getPaymentSettings,
@@ -340,6 +341,7 @@ export function PayBillsWizardPage() {
                         <Money amount={bill.amount} />
                       </span>
                       <StatusBadge domain="bill" value={bill.status} />
+                      <CancelAdvanceBillButton bill={bill} />
                     </div>
                   </div>
                 );

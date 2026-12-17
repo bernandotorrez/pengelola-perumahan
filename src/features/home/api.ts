@@ -26,6 +26,21 @@ export async function getHomeIdentity(estateId: string, userId: string, unitIds:
   return { name: profile.data.full_name, unit: units.data?.[0] };
 }
 
+/** Incidental levies (HUT RI, Maulid, a gate repair) this house still has to pay, oldest due date first. */
+export async function getOpenLevyBills(estateId: string, unitId: string) {
+  const { data, error } = await supabase
+    .from('bills')
+    .select('id, description, amount, due_date')
+    .eq('estate_id', estateId)
+    .eq('unit_id', unitId)
+    .eq('bill_type', 'levy')
+    .eq('status', 'unpaid')
+    .order('due_date', { ascending: true })
+    .limit(5);
+  if (error) throw error;
+  return data ?? [];
+}
+
 /** The IPL bill to show on the home card: see pickIplToPay. */
 export async function getCurrentIpl(estateId: string, unitId: string, period: string) {
   const { data, error } = await supabase

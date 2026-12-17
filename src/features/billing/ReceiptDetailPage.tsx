@@ -101,8 +101,12 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
     if (!receipt || !voidReason.trim()) return;
     setVoiding(true);
     try {
-      await voidReceipt(receipt.id, voidReason);
-      toast.success('Kuitansi berhasil dibatalkan (void).');
+      const outcome = await voidReceipt(receipt.id, voidReason);
+      toast.success(
+        outcome === 'pending_approval'
+          ? 'Pembatalan dikirim untuk persetujuan. Kuitansi baru dibatalkan setelah disetujui; lihat di menu Persetujuan.'
+          : 'Kuitansi berhasil dibatalkan (void).',
+      );
       setVoidOpen(false);
       setVoidReason('');
       await queryClient.invalidateQueries({ queryKey: ['billing'] });

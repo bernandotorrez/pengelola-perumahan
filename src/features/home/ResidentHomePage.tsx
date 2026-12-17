@@ -23,7 +23,7 @@ import { filterNav, hasBoardWorkspace, RESIDENT_NAV } from '@/components/layout/
 import { useAuth } from '@/features/auth/useAuth';
 import { MyMeetingActions } from '@/features/meetings/MyMeetingActions';
 import { formatDate, formatPeriod, formatRupiah } from '@/lib/format';
-import { getCurrentIpl, getHomeIdentity, getOnDutySecurity } from './api';
+import { getCurrentIpl, getHomeIdentity, getOnDutySecurity, getOpenLevyBills } from './api';
 import { ResidentAgenda } from './ResidentAgenda';
 import { ResidentAnnouncementsWidget } from './ResidentAnnouncementsWidget';
 import { ResidentQuickAccess } from './ResidentQuickAccess';
@@ -120,6 +120,11 @@ export function ResidentHomePage() {
     queryFn: () => getCurrentIpl(estateId, unitId, period),
   });
   const showBills = Boolean(unitId) && reachable.has('/tagihan');
+  const openLevies = useQuery({
+    queryKey: ['home', 'levies', estateId, userId, unitId],
+    enabled: Boolean(estateId && showBills),
+    queryFn: () => getOpenLevyBills(estateId, unitId),
+  });
   const snapshot = useQuery({
     queryKey: ['home', 'bill-snapshot', estateId, userId, unitId, period],
     enabled: Boolean(estateId && showBills),
@@ -276,6 +281,48 @@ export function ResidentHomePage() {
           </CardContent>
         </Card>
       )}
+
+      {!staffWithoutHome && openLevies.data && openLevies.data.length > 0 ? (
+        <section aria-labelledby="home-levies" className="space-y-3">
+          <h2 id="home-levies" className="sr-only">
+            {t('home.levy.title')}
+          </h2>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t('home.levy.title')}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {openLevies.data.map((levy) => (
+                <div
+                  key={levy.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-3 last:border-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-text">{levy.description}</p>
+                    <p className="text-sm text-text-muted">{t('home.levy.opened')}</p>
+                    <p className="text-sm text-text-muted">
+                      {t('home.due', { date: formatDate(levy.due_date) })}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="num text-lg font-bold text-text">
+                      <Money amount={levy.amount} />
+                    </span>
+                    <Button asChild size="sm">
+                      <Link
+                        to="/tagihan/bayar"
+                        aria-label={t('home.levy.payNamed', { name: levy.description })}
+                      >
+                        {t('home.levy.pay')}
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+      ) : null}
 
       {showSummary ? (
         <section aria-labelledby="home-summary" className="space-y-3">
