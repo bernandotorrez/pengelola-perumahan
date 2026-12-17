@@ -98,6 +98,9 @@ importers:
       firebase:
         specifier: ^13.5.0
         version: 13.5.0(@types/react@19.3.3)(react@19.3.1)
+      hls.js:
+        specifier: ^1.7.5
+        version: 1.7.5
       i18next:
         specifier: ^27.2.11
         version: 27.2.11(typescript@5.9.3)
@@ -3712,6 +3715,9 @@ packages:
 
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
+
+  hls.js@1.7.5:
+    resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -9390,6 +9396,8 @@ snapshots:
   hermes-parser@0.25.1:
     dependencies:
       hermes-estree: 0.25.1
+
+  hls.js@1.7.5: {}
 
   hookified@1.15.1: {}
 

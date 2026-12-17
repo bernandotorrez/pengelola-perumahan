@@ -1,10 +1,11 @@
-export type StreamMode = 'embed' | 'gateway';
+export type StreamMode = 'embed' | 'gateway' | 'hls';
 export type GatewayKind = 'go2rtc' | 'mediamtx';
 
 /**
  * The address of a camera's live page, kept in parts and always read as https. Two ways to get one:
  *  - embed:   host, port and path of a page that is made to be framed;
- *  - gateway: host and port of a stream gateway (go2rtc or MediaMTX) plus the name of the stream on it.
+ *  - gateway: host and port of a stream gateway (go2rtc or MediaMTX) plus the name of the stream on it;
+ *  - hls:     host, port and path of a direct HLS stream (.m3u8), played by the app's own player page (player.html).
  */
 export interface StreamAddress {
   stream_mode: string | null;
@@ -26,18 +27,47 @@ const NONE: StreamAddress = {
   stream_mode: null, stream_host: null, stream_port: null, stream_path: null, stream_gateway: null, stream_name: null,
 };
 
-export function streamUrl(address: StreamAddress): string | null {
+const HLS_PATH = /^\/[^?#]*\.m3u8$/i;
+
+/**
+ * How the address is really shown. A frame pointed at a .m3u8 playlist only tries to download it, so an address
+ * saved as an embedded page that is in fact an HLS playlist is played as HLS.
+ */
+export function effectiveStreamMode(address: StreamAddress): string | null {
+  if (address.stream_mode === 'embed' && address.stream_path && HLS_PATH.test(address.stream_path)) return 'hls';
+  return address.stream_mode;
+}
+
+/** The address the camera itself is read from (what an admin typed), for showing back to them. */
+export function streamSourceUrl(address: StreamAddress): string | null {
   const host = address.stream_host?.trim();
   if (!host) return null;
   const port = address.stream_port && address.stream_port !== 443 ? `:${address.stream_port}` : '';
   const base = `https://${host}${port}`;
-  if (address.stream_mode === 'embed') return `${base}${address.stream_path || '/'}`;
+  const mode = effectiveStreamMode(address);
+  if (mode === 'embed') return `${base}${address.stream_path || '/'}`;
+  if (mode === 'hls') return address.stream_path && HLS_PATH.test(address.stream_path) ? `${base}${address.stream_path}` : null;
   if (address.stream_mode === 'gateway' && address.stream_name) {
     const name = encodeURIComponent(address.stream_name);
     if (address.stream_gateway === 'go2rtc') return `${base}/stream.html?src=${name}`;
     if (address.stream_gateway === 'mediamtx') return `${base}/${name}/`;
   }
   return null;
+}
+
+/** What the frame opens: the source itself, except for HLS, which goes through the app's own player page. */
+export function streamUrl(address: StreamAddress): string | null {
+  const source = streamSourceUrl(address);
+  if (!source) return null;
+  return effectiveStreamMode(address) === 'hls' ? `/player.html?src=${encodeURIComponent(source)}` : source;
+}
+
+/**
+ * Sandbox for the frame. Pages from other sites get their own origin; the HLS player is served from the app's origin,
+ * so it is kept in an opaque origin and cannot read the app's session or storage.
+ */
+export function streamFrameSandbox(mode: string | null): string {
+  return mode === 'hls' ? 'allow-scripts' : 'allow-scripts allow-same-origin allow-popups';
 }
 
 /** An address only the perumahan's own network can reach: residents outside it will see nothing. */
@@ -52,7 +82,7 @@ export function isLocalNetworkHost(host: string): boolean {
 
 export type StreamField = 'stream_mode' | 'stream_host' | 'stream_port' | 'stream_path' | 'stream_gateway' | 'stream_name';
 export type StreamError =
-  | 'mode' | 'https_only' | 'host' | 'host_required' | 'port' | 'path' | 'gateway' | 'name' | 'name_required';
+  | 'mode' | 'https_only' | 'host' | 'host_required' | 'port' | 'path' | 'hls_path' | 'gateway' | 'name' | 'name_required';
 export type StreamParse =
   | { ok: true; value: StreamAddress }
   | { ok: false; errors: Partial<Record<StreamField, StreamError>> };
@@ -65,12 +95,14 @@ export function parseStreamInput(input: {
   mode: string; host: string; port: string; path: string; gateway: string; name: string;
 }): StreamParse {
   if (!input.mode) return { ok: true, value: NONE };
-  if (input.mode !== 'embed' && input.mode !== 'gateway') return { ok: false, errors: { stream_mode: 'mode' } };
+  if (input.mode !== 'embed' && input.mode !== 'gateway' && input.mode !== 'hls') {
+    return { ok: false, errors: { stream_mode: 'mode' } };
+  }
   const mode: StreamMode = input.mode;
 
   let host = input.host.trim();
   let port = input.port.trim();
-  let path = mode === 'embed' ? input.path.trim() : '';
+  let path = mode === 'gateway' ? '' : input.path.trim();
 
   if (/^http:\/\//i.test(host)) return { ok: false, errors: { stream_host: 'https_only' } };
   if (/^https:\/\//i.test(host)) {
@@ -83,7 +115,7 @@ export function parseStreamInput(input: {
     if (url.username || url.password) return { ok: false, errors: { stream_host: 'host' } };
     host = url.hostname;
     if (url.port && !port) port = url.port;
-    if (mode === 'embed') {
+    if (mode !== 'gateway') {
       const rest = `${url.pathname === '/' && !url.search ? '' : url.pathname}${url.search}`;
       if (rest && !path) path = rest;
     }
@@ -98,12 +130,16 @@ export function parseStreamInput(input: {
     if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) errors.stream_port = 'port';
   }
 
-  if (mode === 'embed') {
+  if (mode === 'embed' || mode === 'hls') {
+    // A playlist is not a page to frame: saved as an embed it would only be downloaded. It is kept as HLS.
+    const isPlaylist = /\.m3u8(?:[?#]|$)/i.test(path);
+    const kind: StreamMode = mode === 'embed' && isPlaylist ? 'hls' : mode;
     if (path && (!PATH.test(path) || path.length > STREAM_PATH_MAX)) errors.stream_path = 'path';
+    else if (kind === 'hls' && !HLS_PATH.test(path)) errors.stream_path = 'hls_path';
     if (Object.keys(errors).length > 0) return { ok: false, errors };
     return {
       ok: true,
-      value: { ...NONE, stream_mode: 'embed', stream_host: host, stream_port: portNumber, stream_path: path || null },
+      value: { ...NONE, stream_mode: kind, stream_host: host, stream_port: portNumber, stream_path: path || null },
     };
   }
 

@@ -9,7 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { CameraBlock, CameraDraft, ManagedCamera } from './api';
 import { safeCameraUrl } from './hik-connect';
-import { isLocalNetworkHost, parseStreamInput, streamUrl, type StreamError, type StreamField } from './stream';
+import {
+  isLocalNetworkHost, parseStreamInput, streamSourceUrl, type StreamError, type StreamField,
+} from './stream';
 
 type FormErrors = Partial<Record<keyof CameraDraft, string>>;
 
@@ -38,12 +40,12 @@ export function CameraForm({
   const [streamPath, setStreamPath] = useState(camera?.stream_path ?? '');
   const [gatewayKind, setGatewayKind] = useState(camera?.stream_gateway ?? 'go2rtc');
   const [streamName, setStreamName] = useState(camera?.stream_name ?? '');
-  const streamPreview = (() => {
-    const parsed = parseStreamInput({
-      mode: streamMode, host: streamHost, port: streamPort, path: streamPath, gateway: gatewayKind, name: streamName,
-    });
-    return parsed.ok ? streamUrl(parsed.value) : null;
-  })();
+  const parsedStream = parseStreamInput({
+    mode: streamMode, host: streamHost, port: streamPort, path: streamPath, gateway: gatewayKind, name: streamName,
+  });
+  const streamPreview = parsedStream.ok ? streamSourceUrl(parsedStream.value) : null;
+  // An embedded page that is really an HLS playlist is kept as HLS; say so instead of surprising the admin.
+  const becomesHls = parsedStream.ok && streamMode === 'embed' && parsedStream.value.stream_mode === 'hls';
   const streamIsLocal = Boolean(streamPreview) && isLocalNetworkHost(
     (() => {
       try {
@@ -82,6 +84,7 @@ export function CameraForm({
     if (!stream.ok) {
       const messages: Record<StreamError, string> = {
         mode: t('cctv.error_stream_mode'),
+        hls_path: t('cctv.error_stream_hls_path'),
         gateway: t('cctv.error_stream_gateway'),
         name: t('cctv.error_stream_name'),
         name_required: t('cctv.error_stream_name_required'),
@@ -175,11 +178,13 @@ export function CameraForm({
             >
               <option value="">{t('cctv.stream_mode_none')}</option>
               <option value="embed">{t('cctv.stream_mode_embed')}</option>
+              <option value="hls">{t('cctv.stream_mode_hls')}</option>
               <option value="gateway">{t('cctv.stream_mode_gateway')}</option>
             </select>
           </FormField>
           {streamMode === '' && <p className="text-sm text-text-muted">{t('cctv.stream_none_hint')}</p>}
           {streamMode === 'embed' && <p className="text-sm text-text-muted">{t('cctv.stream_embed_hint')}</p>}
+          {streamMode === 'hls' && <p className="text-sm text-text-muted">{t('cctv.stream_hls_hint')}</p>}
           {streamMode === 'gateway' && <p className="text-sm text-text-muted">{t('cctv.stream_gateway_hint')}</p>}
           {streamMode !== '' && (
             <>
@@ -197,7 +202,7 @@ export function CameraForm({
                 </FormField>
               )}
               <FormField
-                label={t(streamMode === 'gateway' ? 'cctv.stream_gateway_host' : 'cctv.stream_host')}
+                label={t(streamMode === 'gateway' ? 'cctv.stream_gateway_host' : streamMode === 'hls' ? 'cctv.stream_hls_host' : 'cctv.stream_host')}
                 error={errors.stream_host}
                 hint={t('cctv.stream_host_hint')}
               >
@@ -205,7 +210,7 @@ export function CameraForm({
                   name="stream_host"
                   autoComplete="off"
                   inputMode="url"
-                  placeholder={streamMode === 'gateway' ? 'gateway.contoh.id' : 'cctv.contoh.id'}
+                  placeholder={streamMode === 'gateway' ? 'gateway.contoh.id' : streamMode === 'hls' ? 'siaran.contoh.id' : 'cctv.contoh.id'}
                   value={streamHost}
                   onChange={(event) => setStreamHost(event.target.value)}
                 />
@@ -221,12 +226,16 @@ export function CameraForm({
                     onChange={(event) => setStreamPort(event.target.value)}
                   />
                 </FormField>
-                {streamMode === 'embed' ? (
-                  <FormField label={t('cctv.stream_path')} error={errors.stream_path} hint={t('cctv.stream_path_hint')}>
+                {streamMode !== 'gateway' ? (
+                  <FormField
+                    label={t(streamMode === 'hls' ? 'cctv.stream_hls_path' : 'cctv.stream_path')}
+                    error={errors.stream_path}
+                    hint={t(streamMode === 'hls' ? 'cctv.stream_hls_path_hint' : 'cctv.stream_path_hint')}
+                  >
                     <Input
                       name="stream_path"
                       autoComplete="off"
-                      placeholder="/embed.html"
+                      placeholder={streamMode === 'hls' ? '/streams/kamera.m3u8' : '/embed.html'}
                       value={streamPath}
                       onChange={(event) => setStreamPath(event.target.value)}
                     />
@@ -249,6 +258,7 @@ export function CameraForm({
                   {streamPreview}
                 </p>
               )}
+              {becomesHls && <Alert variant="info" title={t('cctv.stream_becomes_hls')} />}
               {streamIsLocal && <Alert variant="warning" title={t('cctv.stream_local_warning')} />}
             </>
           )}

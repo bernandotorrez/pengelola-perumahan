@@ -45,7 +45,7 @@ export async function getOpenLevyBills(estateId: string, unitId: string) {
 export async function getCurrentIpl(estateId: string, unitId: string, period: string) {
   const { data, error } = await supabase
     .from('bills')
-    .select('amount, due_date, status, period')
+    .select('amount, due_date, status, period, is_advance')
     .eq('estate_id', estateId)
     .eq('unit_id', unitId)
     .eq('bill_type', 'ipl')

@@ -2,6 +2,24 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-17 — Status persetujuan di kartu iuran insidental
+- `07-api-backend.md` · RPC `list_admin_levies` menampilkan tingkat, nama, dan jabatan penyetuju di kartu agar bendahara dapat memantau pengajuan. Setelah persetujuan terakhir, tagihan terbit dan push masuk antrean warga. Codex atas permintaan pengurus.
+
+## 2027-01-09 — Pemutar HLS: bawaan Safari lebih dulu, kode galat singkat
+- `2027-01-09 · README.md (D58, tidak berubah) · Pemutar memakai pemutaran HLS bawaan browser bila ada (Safari dan iPhone, tanpa MediaSource dan tanpa syarat CORS pada siaran) dan hls.js hanya untuk browser yang tidak bisa (Firefox, sebagian Chrome); saat gagal, pemutar dan status "Uji tayangan" menampilkan kode singkat (mis. manifestLoadError, media-4) agar kegagalan di HP bisa dijelaskan · Siaran belum tentu tayang di PWA iPhone dan penyebabnya tidak terlihat · Claude atas laporan pengurus.`
+
+## 2027-01-09 — Alamat .m3u8 yang tersimpan sebagai embed diputar sebagai HLS
+- `2027-01-09 · README.md (D58, tidak berubah) · Alamat berakhir .m3u8 yang disimpan sebagai Embed HTTPS tidak lagi dibuka di iframe (browser hanya mencoba mengunduhnya dan sandbox memblokirnya: "Download … was blocked because the triggering iframe has the sandbox flag set"); tampilan memutarnya lewat pemutar HLS, dan form menyimpannya sebagai HLS langsung dengan pemberitahuan; embed dengan .m3u8 berparameter ditolak · Pengurus memilih Embed untuk link HLS · Claude atas laporan pengurus.`
+
+## 2027-01-09 — Tagihan IPL bulan yang sudah diterbitkan tidak bisa dihapus warga
+- `2027-01-09 · README.md (D51, tidak berubah) · Migration 20270109010100: tagihan bertanda "bayar di muka" yang bulannya sudah diterbitkan (rumah lain memegang tagihan bendahara untuk periode yang sama) diubah menjadi tagihan biasa, dan cancel_advance_bill menolak tagihan bulan yang sudah diterbitkan (billing.month_issued); kartu beranda mendahulukan tagihan terbitan bendahara dan menyebut tagihan awal dengan jujur ("tagihan bayar di muka yang Anda tambahkan sendiri") alih-alih "sudah dibuka" · Warga bisa menghapus tagihan IPL bulanan yang sebenarnya sudah ditetapkan · Claude atas laporan pengurus.`
+
+## 2027-01-08 — Pratinjau CCTV ringan, uji tayangan untuk admin, panduan Hik-Connect dihapus
+- `2027-01-08 · README.md (D59) · Kartu kamera warga memuat pratinjau langsung yang hanya diputar saat terlihat, maksimal 2 sekaligus, berhenti setelah 3 menit atau saat tab tersembunyi, tidak otomatis saat hemat data; tombol Perbesar; kolom Tayangan langsung dan tombol Uji tayangan dengan status (pemutar HLS melapor lewat postMessage) di menu CCTV admin; panduan Hik-Connect dihapus dari halaman warga · Warga ingin langsung melihat kamera tanpa membebani perangkat; admin perlu tahu tayangan berhasil atau tidak · Claude atas permintaan pengurus.`
+
+## 2027-01-08 — Tayangan CCTV: mode HLS langsung
+- `2027-01-08 · README.md (D58), 02-arsitektur.md (§3 hls.js), 05-security.md (§8) · Pilihan ketiga di form CCTV: HLS langsung (.m3u8) yang diputar di player.html (hls.js) dalam iframe sandbox tanpa allow-same-origin; CSP khusus /player.html; migration 20270108010100 + tes 115; diuji memutar alamat HLS publik di browser · Banyak kamera publik hanya menyediakan alamat .m3u8 · Claude atas permintaan pengurus.`
+
 ## 2027-01-07 — Tayangan langsung CCTV lewat iframe HTTPS
 - `2027-01-07 · README.md (D57), 05-security.md (§8 CSP), 04-database-schema.md (§10) · Form CCTV memilih cara tayangan langsung: tanpa, embed HTTPS (host/IP, port, jalur), atau gateway stream go2rtc/MediaMTX (host/IP, port, nama siaran), isian mengikuti pilihan; tombol Lihat langsung membuka halaman itu di iframe terbatas; CSP frame-src menjadi blob: https:; list_cameras dan list_cameras_for_admin mengembalikan kolom stream_*; migration 20270107010100 + tes 114 · Pengurus ingin warga melihat kamera tanpa Hik-Connect, dengan alamat sendiri atau lewat gateway · Claude atas permintaan pengurus.`
 

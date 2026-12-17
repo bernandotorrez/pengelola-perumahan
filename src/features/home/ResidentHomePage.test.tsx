@@ -227,6 +227,20 @@ describe('ResidentHomePage', () => {
     expect(screen.getByRole('link', { name: 'Bayar sekarang' })).toHaveAttribute('href', '/tagihan/bayar');
   });
 
+  it('calls a bill the resident added early what it is, not an opened bill', async () => {
+    mocks.getCurrentIpl.mockResolvedValue({
+      amount: 150_000,
+      due_date: '2099-01-10',
+      status: 'unpaid',
+      period: '2099-01-01',
+      is_advance: true,
+    });
+    renderPage();
+    expect(await screen.findByText('IPL Januari 2099')).toBeInTheDocument();
+    expect(screen.queryByText('Tagihan Januari 2099 sudah dibuka untuk dibayar.')).not.toBeInTheDocument();
+    expect(screen.getByText('Ini tagihan bayar di muka yang Anda tambahkan sendiri.')).toBeInTheDocument();
+  });
+
   it('does not announce a bill of the current or an earlier month as newly opened', async () => {
     mocks.getCurrentIpl.mockResolvedValue({
       amount: 150_000,

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isLocalNetworkHost, parseStreamInput, streamUrl, type StreamAddress } from './stream';
+import {
+  effectiveStreamMode, isLocalNetworkHost, parseStreamInput, streamFrameSandbox, streamSourceUrl, streamUrl,
+  type StreamAddress,
+} from './stream';
 
 const none: StreamAddress = {
   stream_mode: null, stream_host: null, stream_port: null, stream_path: null, stream_gateway: null, stream_name: null,
 };
 const embed = (over: Partial<StreamAddress>): StreamAddress => ({ ...none, stream_mode: 'embed', ...over });
+const hls = (over: Partial<StreamAddress>): StreamAddress => ({ ...none, stream_mode: 'hls', ...over });
 const gateway = (over: Partial<StreamAddress>): StreamAddress => ({ ...none, stream_mode: 'gateway', ...over });
 
 describe('streamUrl', () => {
@@ -31,11 +35,53 @@ describe('streamUrl', () => {
     );
   });
 
+  it('hls: opens the app\'s own player page with the stream address as its source', () => {
+    const address = hls({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/806970033882204083458834.m3u8' });
+    expect(streamUrl(address)).toBe(
+      '/player.html?src=https%3A%2F%2Fpub2.hk-opt.com%2FLiveApp%2Fstreams%2F806970033882204083458834.m3u8',
+    );
+    expect(streamSourceUrl(address)).toBe('https://pub2.hk-opt.com/LiveApp/streams/806970033882204083458834.m3u8');
+  });
+
+  it('hls: is null without a path', () => {
+    expect(streamUrl(hls({ stream_host: 'pub2.hk-opt.com' }))).toBeNull();
+  });
+
   it('is null without a mode or a host, or for a gateway without a name', () => {
     expect(streamUrl(none)).toBeNull();
     expect(streamUrl(embed({ stream_host: '' }))).toBeNull();
     expect(streamUrl({ ...none, stream_host: 'cctv.contoh.id' })).toBeNull();
     expect(streamUrl(gateway({ stream_host: 'gw.contoh.id', stream_gateway: 'go2rtc' }))).toBeNull();
+  });
+});
+
+describe('an HLS playlist saved as an embedded page', () => {
+  const legacy = embed({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' });
+
+  it('is played as HLS, since a frame pointed at it would only try to download the file', () => {
+    expect(effectiveStreamMode(legacy)).toBe('hls');
+    expect(streamUrl(legacy)).toBe('/player.html?src=' + encodeURIComponent('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8'));
+    expect(streamSourceUrl(legacy)).toBe('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8');
+  });
+
+  it('leaves a real embedded page alone', () => {
+    expect(effectiveStreamMode(embed({ stream_host: 'cctv.contoh.id', stream_path: '/embed.html?src=a.m3u8' }))).toBe('embed');
+    expect(effectiveStreamMode(none)).toBeNull();
+  });
+});
+
+describe('streamFrameSandbox', () => {
+  it('gives an embedded page or gateway player its own origin but no way to navigate the app', () => {
+    for (const mode of ['embed', 'gateway']) {
+      const value = streamFrameSandbox(mode);
+      expect(value).toContain('allow-scripts');
+      expect(value).toContain('allow-same-origin');
+      expect(value).not.toContain('allow-top-navigation');
+    }
+  });
+
+  it('keeps the HLS player, which is served from the app\'s own origin, in an opaque origin', () => {
+    expect(streamFrameSandbox('hls')).toBe('allow-scripts');
   });
 });
 
@@ -89,6 +135,31 @@ describe('parseStreamInput', () => {
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', port: 'abc' })).toMatchObject({ ok: false, errors: { stream_port: 'port' } });
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', path: 'tanpa-garis' })).toMatchObject({ ok: false, errors: { stream_path: 'path' } });
     expect(parseStreamInput({ ...blank, mode: 'embed', host: 'cctv.contoh.id', path: '/a b' })).toMatchObject({ ok: false, errors: { stream_path: 'path' } });
+  });
+
+  it('embed: a playlist address is kept as an HLS stream instead of an embedded page', () => {
+    expect(parseStreamInput({ ...blank, mode: 'embed', host: 'https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8' })).toEqual({
+      ok: true,
+      value: hls({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' }),
+    });
+    expect(parseStreamInput({ ...blank, mode: 'embed', host: 'siaran.contoh.id', path: '/live/a.m3u8?token=1' })).toMatchObject({
+      ok: false, errors: { stream_path: 'hls_path' },
+    });
+  });
+
+  it('hls: needs a path ending in .m3u8 with no query, and splits a pasted address', () => {
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8' })).toEqual({
+      ok: true,
+      value: hls({ stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' }),
+    });
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'siaran.contoh.id', port: '8443', path: '/live/Cam-1.M3U8' })).toEqual({
+      ok: true,
+      value: hls({ stream_host: 'siaran.contoh.id', stream_port: 8443, stream_path: '/live/Cam-1.M3U8' }),
+    });
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'siaran.contoh.id' })).toMatchObject({ ok: false, errors: { stream_path: 'hls_path' } });
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'siaran.contoh.id', path: '/live/index.html' })).toMatchObject({ ok: false, errors: { stream_path: 'hls_path' } });
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'https://siaran.contoh.id/a.m3u8?token=rahasia' })).toMatchObject({ ok: false, errors: { stream_path: 'hls_path' } });
+    expect(parseStreamInput({ ...blank, mode: 'hls', host: 'http://siaran.contoh.id/a.m3u8' })).toMatchObject({ ok: false, errors: { stream_host: 'https_only' } });
   });
 
   it('a chosen mode needs a host', () => {

@@ -87,6 +87,62 @@ describe('CameraForm live view', () => {
     });
   });
 
+  it('keeps a playlist pasted under Embed as an HLS stream, and says so', async () => {
+    const user = userEvent.setup();
+    const onSave = renderForm();
+    await user.type(name(), 'Siaran');
+    await user.selectOptions(mode(), 'embed');
+    await user.type(screen.getByLabelText(/Alamat halaman/), 'https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8');
+    expect(screen.getByText(/akan disimpan dan diputar sebagai HLS langsung/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ stream_mode: 'hls', stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/8069.m3u8' }),
+    );
+  });
+
+  describe('hls', () => {
+    it('asks for host, port and a path ending in .m3u8 and shows the stream address', async () => {
+      const user = userEvent.setup();
+      const onSave = renderForm();
+      await user.type(name(), 'Siaran');
+      await user.selectOptions(mode(), 'hls');
+      expect(screen.queryByLabelText('Nama siaran')).not.toBeInTheDocument();
+      await user.type(screen.getByLabelText(/Alamat siaran/), 'pub2.hk-opt.com');
+      await user.type(screen.getByLabelText(/^Jalur siaran/), '/LiveApp/streams/8069.m3u8');
+      expect(screen.getByTestId('stream-preview')).toHaveTextContent('https://pub2.hk-opt.com/LiveApp/streams/8069.m3u8');
+      await user.click(screen.getByRole('button', { name: 'Simpan' }));
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stream_mode: 'hls', stream_host: 'pub2.hk-opt.com', stream_port: null,
+          stream_path: '/LiveApp/streams/8069.m3u8', stream_gateway: null, stream_name: null,
+        }),
+      );
+    });
+
+    it('splits the whole pasted link into host and path', async () => {
+      const user = userEvent.setup();
+      const onSave = renderForm();
+      await user.type(name(), 'Siaran');
+      await user.selectOptions(mode(), 'hls');
+      await user.type(screen.getByLabelText(/Alamat siaran/), 'https://pub2.hk-opt.com/LiveApp/streams/806970033882204083458834.m3u8');
+      await user.click(screen.getByRole('button', { name: 'Simpan' }));
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ stream_mode: 'hls', stream_host: 'pub2.hk-opt.com', stream_path: '/LiveApp/streams/806970033882204083458834.m3u8' }),
+      );
+    });
+
+    it('refuses a link that is not a playlist or that carries a token', async () => {
+      const user = userEvent.setup();
+      const onSave = renderForm();
+      await user.type(name(), 'Siaran');
+      await user.selectOptions(mode(), 'hls');
+      await user.type(screen.getByLabelText(/Alamat siaran/), 'https://pub2.hk-opt.com/live/a.m3u8?token=rahasia');
+      await user.click(screen.getByRole('button', { name: 'Simpan' }));
+      expect(await screen.findByText(/harus berakhir .m3u8 dan tanpa parameter/)).toBeInTheDocument();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+  });
+
   describe('gateway', () => {
     it('asks for the gateway kind, address, port and stream name instead of a path', async () => {
       const user = userEvent.setup();

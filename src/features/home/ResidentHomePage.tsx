@@ -220,7 +220,9 @@ export function ResidentHomePage() {
                   </p>
                   <StatusBadge domain="bill" value={bill.status} />
                 </div>
-                {bill.status === 'unpaid' && bill.period && bill.period > period ? (
+                {bill.status === 'unpaid' && bill.is_advance ? (
+                  <p className="text-sm font-semibold">{t('home.advanceNote')}</p>
+                ) : bill.status === 'unpaid' && bill.period && bill.period > period ? (
                   <p className="text-sm font-semibold">
                     {t('home.openedAhead', { period: formatPeriod(bill.period) })}
                   </p>

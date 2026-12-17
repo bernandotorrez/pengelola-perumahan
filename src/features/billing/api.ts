@@ -310,13 +310,10 @@ export async function verifyReceiptPublic(code: string): Promise<PublicReceiptVe
   return data as unknown as PublicReceiptVerifyResult;
 }
 
-export type LevyRow = Database['public']['Tables']['levies']['Row'];
+export type LevyRow = Database['public']['Functions']['list_admin_levies']['Returns'][number];
 
 export async function listLevies(): Promise<LevyRow[]> {
-  const { data, error } = await supabase
-    .from('levies')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const { data, error } = await supabase.rpc('list_admin_levies');
   if (error) throw error;
   return data ?? [];
 }
