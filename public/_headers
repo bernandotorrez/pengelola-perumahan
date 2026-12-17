@@ -9,3 +9,13 @@
   Cache-Control: no-store
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
+
+# The CCTV HLS player (player.html). It is framed by the app inside a sandbox without its own origin and plays a
+# stream from any https host, so it needs a looser policy than the app itself. The app's policy is detached for
+# this one page; nothing of the app runs here.
+/player.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https:; media-src blob: https:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

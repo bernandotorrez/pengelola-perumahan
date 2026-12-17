@@ -2,6 +2,12 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-08 — Pratinjau CCTV ringan, uji tayangan untuk admin, panduan Hik-Connect dihapus
+- `2027-01-08 · README.md (D59) · Kartu kamera warga memuat pratinjau langsung yang hanya diputar saat terlihat, maksimal 2 sekaligus, berhenti setelah 3 menit atau saat tab tersembunyi, tidak otomatis saat hemat data; tombol Perbesar; kolom Tayangan langsung dan tombol Uji tayangan dengan status (pemutar HLS melapor lewat postMessage) di menu CCTV admin; panduan Hik-Connect dihapus dari halaman warga · Warga ingin langsung melihat kamera tanpa membebani perangkat; admin perlu tahu tayangan berhasil atau tidak · Claude atas permintaan pengurus.`
+
+## 2027-01-08 — Tayangan CCTV: mode HLS langsung
+- `2027-01-08 · README.md (D58), 02-arsitektur.md (§3 hls.js), 05-security.md (§8) · Pilihan ketiga di form CCTV: HLS langsung (.m3u8) yang diputar di player.html (hls.js) dalam iframe sandbox tanpa allow-same-origin; CSP khusus /player.html; migration 20270108010100 + tes 115; diuji memutar alamat HLS publik di browser · Banyak kamera publik hanya menyediakan alamat .m3u8 · Claude atas permintaan pengurus.`
+
 ## 2027-01-07 — Tayangan langsung CCTV lewat iframe HTTPS
 - `2027-01-07 · README.md (D57), 05-security.md (§8 CSP), 04-database-schema.md (§10) · Form CCTV memilih cara tayangan langsung: tanpa, embed HTTPS (host/IP, port, jalur), atau gateway stream go2rtc/MediaMTX (host/IP, port, nama siaran), isian mengikuti pilihan; tombol Lihat langsung membuka halaman itu di iframe terbatas; CSP frame-src menjadi blob: https:; list_cameras dan list_cameras_for_admin mengembalikan kolom stream_*; migration 20270107010100 + tes 114 · Pengurus ingin warga melihat kamera tanpa Hik-Connect, dengan alamat sendiri atau lewat gateway · Claude atas permintaan pengurus.`
 

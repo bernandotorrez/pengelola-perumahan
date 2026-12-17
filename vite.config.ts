@@ -97,7 +97,9 @@ export default defineConfig({
         importScripts: ['push-handler.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/rest\//, /^\/auth\//, /^\/functions\//],
+        // player.html is the CCTV HLS player: a page of its own with its own security headers, never the app shell.
+        globIgnores: ['player.html'],
+        navigateFallbackDenylist: [/^\/api\//, /^\/rest\//, /^\/auth\//, /^\/functions\//, /^\/player\.html/],
         runtimeCaching: [
           {
             urlPattern: /\/storage\/v1\/object\/(?:sign|public)\/media\//i,
@@ -129,6 +131,10 @@ export default defineConfig({
   ],
   build: {
     rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        player: resolve(import.meta.dirname, 'player.html'),
+      },
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/@supabase/')) return 'vendor-supabase';

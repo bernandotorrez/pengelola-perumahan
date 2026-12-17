@@ -29,6 +29,8 @@ import {
   type ManagedCamera,
 } from './api';
 import { CameraForm } from './CameraForm';
+import { LiveViewDialog } from './LiveView';
+import { streamUrl } from './stream';
 
 export function AdminCamerasPage() {
   const { t } = useTranslation();
@@ -144,6 +146,7 @@ export function AdminCamerasPage() {
                     <th scope="col">{t('cctv.col_location')}</th>
                     <th scope="col">{t('cctv.col_visibility')}</th>
                     <th scope="col">{t('cctv.col_status')}</th>
+                    <th scope="col">{t('cctv.col_live')}</th>
                     {canManage && <th scope="col">{t('cctv.col_actions')}</th>}
                   </tr>
                 </thead>
@@ -161,6 +164,13 @@ export function AdminCamerasPage() {
                       <td data-label={t('cctv.col_visibility')}>{t(`cctv.${camera.visibility}`)}</td>
                       <td data-label={t('cctv.col_status')}>
                         {t(camera.is_active ? 'cctv.active' : 'cctv.inactive')}
+                      </td>
+                      <td data-label={t('cctv.col_live')}>
+                        {streamUrl(camera) ? (
+                          <LiveViewDialog camera={camera} label={t('cctv.test_live')} variant="outline" showStatus />
+                        ) : (
+                          <span className="text-text-muted">{t('cctv.no_live')}</span>
+                        )}
                       </td>
                       {canManage && (
                         <td data-label={t('cctv.col_actions')}>

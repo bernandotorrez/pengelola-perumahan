@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { Camera } from '@/components/icons';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -17,10 +16,9 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/features/auth/useAuth';
 import { listCameras, type DirectoryCamera } from './api';
-import { HIK_CONNECT_STORES, hikConnectHref, safeCameraUrl } from './hik-connect';
+import { hikConnectHref, safeCameraUrl } from './hik-connect';
+import { LivePreviewTile, LiveViewDialog } from './LiveView';
 import { streamUrl } from './stream';
-
-const GUIDE_KEY = 'wk.cctv.guide';
 
 export function CameraDirectoryPage() {
   const { t } = useTranslation();
@@ -34,7 +32,6 @@ export function CameraDirectoryPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('cctv.directory')} backTo="/" />
-      <HikConnectGuide />
       {cameras.isPending ? (
         <p role="status">{t('common.loading')}</p>
       ) : cameras.isError ? (
@@ -56,57 +53,6 @@ export function CameraDirectoryPage() {
   );
 }
 
-function HikConnectGuide() {
-  const { t } = useTranslation();
-  const [initiallyOpen] = useState(() => {
-    try {
-      return localStorage.getItem(GUIDE_KEY) !== 'read';
-    } catch {
-      return true;
-    }
-  });
-
-  function markGuideRead() {
-    try {
-      localStorage.setItem(GUIDE_KEY, 'read');
-    } catch {
-      // The guide remains available when browser storage is disabled.
-    }
-  }
-
-  return (
-    <details
-      open={initiallyOpen}
-      onToggle={(event) => {
-        if (!event.currentTarget.open) markGuideRead();
-      }}
-      className="rounded-2xl border border-divider bg-surface"
-    >
-      <summary className="sp-focus min-h-[44px] cursor-pointer rounded-2xl px-4 py-3 font-semibold">
-        {t('cctv.guide_title')}
-      </summary>
-      <div className="space-y-3 px-4 pb-4 text-sm">
-        <ol className="list-decimal space-y-1 pl-5">
-          <li>{t('cctv.guide_install')}</li>
-          <li>{t('cctv.guide_sign_in')}</li>
-          <li>{t('cctv.guide_select')}</li>
-        </ol>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <a href={HIK_CONNECT_STORES.android}>{t('cctv.google_play')}</a>
-          </Button>
-          <Button asChild variant="outline">
-            <a href={HIK_CONNECT_STORES.ios}>{t('cctv.app_store')}</a>
-          </Button>
-          <Button asChild variant="ghost">
-            <a href={HIK_CONNECT_STORES.official}>{t('cctv.official_site')}</a>
-          </Button>
-        </div>
-      </div>
-    </details>
-  );
-}
-
 function CameraCard({ camera }: { camera: DirectoryCamera }) {
   const { t } = useTranslation();
   const place = [
@@ -124,7 +70,8 @@ function CameraCard({ camera }: { camera: DirectoryCamera }) {
         {place && <CardDescription>{place}</CardDescription>}
         {camera.visibility === 'internal' && <CardDescription>{t('cctv.internal')}</CardDescription>}
       </div>
-      {liveUrl && <LiveViewDialog name={camera.name} url={liveUrl} />}
+      {liveUrl && <LivePreviewTile camera={camera} />}
+      {liveUrl && <LiveViewDialog camera={camera} label={t('cctv.watch_live')} />}
       <Dialog>
         <DialogTrigger asChild>
           <Button variant="outline" aria-label={t('cctv.open_named', { name: camera.name })}>
@@ -153,40 +100,5 @@ function CameraCard({ camera }: { camera: DirectoryCamera }) {
         </DialogContent>
       </Dialog>
     </Card>
-  );
-}
-
-/**
- * The camera's own HTTPS page inside a sandboxed frame. The frame is only created while the dialog is open, so a
- * list of cameras loads nothing from outside. It gets no referrer and may run its own scripts, never ours.
- */
-function LiveViewDialog({ name, url }: { name: string; url: string }) {
-  const { t } = useTranslation();
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button aria-label={t('cctv.watch_live_named', { name })}>{t('cctv.watch_live')}</Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-3xl">
-        <DialogHeader>
-          <DialogTitle className="break-words">{name}</DialogTitle>
-          <DialogDescription>{t('cctv.live_blank_hint')}</DialogDescription>
-        </DialogHeader>
-        <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <iframe
-            src={url}
-            title={t('cctv.live_frame_title', { name })}
-            className="size-full border-0"
-            sandbox="allow-scripts allow-same-origin allow-popups"
-            referrerPolicy="no-referrer"
-            allow="fullscreen"
-            allowFullScreen
-          />
-        </div>
-        <Button asChild variant="outline" className="w-fit">
-          <a href={url} target="_blank" rel="noopener noreferrer">{t('cctv.live_open_tab')}</a>
-        </Button>
-      </DialogContent>
-    </Dialog>
   );
 }
