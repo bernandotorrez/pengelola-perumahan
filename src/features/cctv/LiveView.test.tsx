@@ -10,9 +10,9 @@ const hlsCamera = {
 };
 const embedCamera = { ...hlsCamera, name: 'Embed', stream_mode: 'embed', stream_path: '/embed.html' };
 
-function fromPlayer(frame: HTMLIFrameElement, status: string, type = PLAYER_MESSAGE) {
+function fromPlayer(frame: HTMLIFrameElement, status: string, type = PLAYER_MESSAGE, detail?: string) {
   act(() => {
-    window.dispatchEvent(new MessageEvent('message', { data: { type, status }, source: frame.contentWindow }));
+    window.dispatchEvent(new MessageEvent('message', { data: { type, status, detail }, source: frame.contentWindow }));
   });
 }
 
@@ -28,6 +28,18 @@ describe('LiveViewDialog status (admin check)', () => {
     expect(within(dialog).getByRole('status')).toHaveTextContent('Berhasil: siaran tayang.');
     fromPlayer(frame, 'error');
     expect(within(dialog).getByRole('status')).toHaveTextContent('Gagal: siaran tidak bisa diputar');
+  });
+
+  it('shows the short failure code the player sends, so a failure on a phone can be described', async () => {
+    const user = userEvent.setup();
+    render(<LiveViewDialog camera={hlsCamera} label="Uji tayangan" showStatus />);
+    await user.click(screen.getByRole('button', { name: 'Uji tayangan Siaran HLS' }));
+    const dialog = await screen.findByRole('dialog');
+    const frame = within(dialog).getByTitle('Tayangan langsung Siaran HLS') as HTMLIFrameElement;
+    fromPlayer(frame, 'error', PLAYER_MESSAGE, 'manifestLoadError');
+    expect(within(dialog).getByRole('status')).toHaveTextContent('(manifestLoadError)');
+    fromPlayer(frame, 'error', PLAYER_MESSAGE, '<script>alert(1)</script>');
+    expect(within(dialog).getByRole('status')).not.toHaveTextContent('script');
   });
 
   it('ignores messages that do not come from its own frame or are not the player\'s', async () => {

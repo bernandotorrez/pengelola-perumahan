@@ -1,4 +1,5 @@
 import Hls from 'hls.js';
+import { choosePlayback, errorDetail } from './playback';
 import { parsePlayerSource } from './source';
 
 /**
@@ -8,9 +9,9 @@ import { parsePlayerSource } from './source';
 const video = document.getElementById('cam');
 const message = document.getElementById('msg');
 
-/** Tells the app around this page how the stream is doing; it carries no address or other data. */
-function report(status: 'loading' | 'playing' | 'error') {
-  window.parent.postMessage({ type: 'satupagar-cctv', status }, '*');
+/** Tells the app around this page how the stream is doing; it carries no address, only a short failure code. */
+function report(status: 'loading' | 'playing' | 'error', detail?: string) {
+  window.parent.postMessage({ type: 'satupagar-cctv', status, detail: errorDetail(detail) }, '*');
 }
 
 function show(text: string) {
@@ -29,31 +30,37 @@ function start() {
   const source = parsePlayerSource(window.location.search);
   if (!source) {
     show('Alamat siaran tidak valid.');
-    report('error');
+    report('error', 'bad-source');
     return;
   }
-  const failed = () => {
-    show('Siaran tidak bisa diputar. Mungkin sedang tidak aktif atau tidak mengizinkan penayangan.');
-    report('error');
+  const failed = (detail: string) => {
+    const code = errorDetail(detail);
+    show(`Siaran tidak bisa diputar. Mungkin sedang tidak aktif atau tidak mengizinkan penayangan.${code ? ` (${code})` : ''}`);
+    report('error', detail);
   };
   video.addEventListener('playing', () => report('playing'), { once: true });
 
-  if (Hls.isSupported()) {
-    const hls = new Hls({ lowLatencyMode: true });
+  const way = choosePlayback({
+    native: video.canPlayType('application/vnd.apple.mpegurl') !== '',
+    hlsJs: Hls.isSupported(),
+  });
+  if (way === 'native') {
+    video.src = source;
+    video.addEventListener('error', () => failed(`media-${video.error?.code ?? 0}`), { once: true });
+  } else if (way === 'hlsjs') {
+    // No web worker: its inline blob worker is blocked by this page's policy and the fallback differs per browser.
+    const hls = new Hls({ lowLatencyMode: true, enableWorker: false });
     hls.on(Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) {
         hls.destroy();
-        failed();
+        failed(data.details);
       }
     });
     hls.loadSource(source);
     hls.attachMedia(video);
-  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    // Safari and iOS play HLS themselves.
-    video.src = source;
-    video.addEventListener('error', failed, { once: true });
   } else {
-    failed();
+    failed('unsupported');
+    return;
   }
   void video.play().catch(() => undefined);
 }

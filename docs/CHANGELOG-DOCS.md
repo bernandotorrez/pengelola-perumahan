@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-09 — Pemutar HLS: bawaan Safari lebih dulu, kode galat singkat
+- `2027-01-09 · README.md (D58, tidak berubah) · Pemutar memakai pemutaran HLS bawaan browser bila ada (Safari dan iPhone, tanpa MediaSource dan tanpa syarat CORS pada siaran) dan hls.js hanya untuk browser yang tidak bisa (Firefox, sebagian Chrome); saat gagal, pemutar dan status "Uji tayangan" menampilkan kode singkat (mis. manifestLoadError, media-4) agar kegagalan di HP bisa dijelaskan · Siaran belum tentu tayang di PWA iPhone dan penyebabnya tidak terlihat · Claude atas laporan pengurus.`
+
 ## 2027-01-09 — Alamat .m3u8 yang tersimpan sebagai embed diputar sebagai HLS
 - `2027-01-09 · README.md (D58, tidak berubah) · Alamat berakhir .m3u8 yang disimpan sebagai Embed HTTPS tidak lagi dibuka di iframe (browser hanya mencoba mengunduhnya dan sandbox memblokirnya: "Download … was blocked because the triggering iframe has the sandbox flag set"); tampilan memutarnya lewat pemutar HLS, dan form menyimpannya sebagai HLS langsung dengan pemberitahuan; embed dengan .m3u8 berparameter ditolak · Pengurus memilih Embed untuk link HLS · Claude atas laporan pengurus.`
 

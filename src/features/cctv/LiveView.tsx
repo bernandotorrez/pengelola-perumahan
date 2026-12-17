@@ -32,7 +32,7 @@ export function LiveFrame({
   name: string;
   url: string;
   mode: string | null;
-  onStatus?: (status: LiveStatus) => void;
+  onStatus?: (status: LiveStatus, detail?: string) => void;
 }) {
   const { t } = useTranslation();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -43,9 +43,9 @@ export function LiveFrame({
       if (event.source !== frame.current?.contentWindow) return;
       const data: unknown = event.data;
       if (typeof data !== 'object' || data === null) return;
-      const { type, status } = data as { type?: unknown; status?: unknown };
+      const { type, status, detail } = data as { type?: unknown; status?: unknown; detail?: unknown };
       if (type === PLAYER_MESSAGE && (status === 'loading' || status === 'playing' || status === 'error')) {
-        onStatus?.(status);
+        onStatus?.(status, typeof detail === 'string' && /^[A-Za-z0-9._-]{1,40}$/.test(detail) ? detail : undefined);
       }
     }
     window.addEventListener('message', onMessage);
@@ -69,13 +69,14 @@ export function LiveFrame({
   );
 }
 
-function StatusLine({ status, mode }: { status: LiveStatus; mode: string | null }) {
+function StatusLine({ status, mode, detail }: { status: LiveStatus; mode: string | null; detail?: string }) {
   const { t } = useTranslation();
   const tone = status === 'playing' ? 'text-success-text' : status === 'error' ? 'text-danger-text' : 'text-text-muted';
   const key = status === 'loaded' && mode === 'hls' ? 'loading' : status;
   return (
     <p role="status" className={`text-sm font-medium ${tone}`}>
       {t(`cctv.live_status_${key}`)}
+      {status === 'error' && detail ? ` (${detail})` : ''}
     </p>
   );
 }
@@ -94,11 +95,16 @@ export function LiveViewDialog({
 }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<LiveStatus>('loading');
+  const [detail, setDetail] = useState<string | undefined>();
   const url = streamUrl(camera);
   if (!url) return null;
+  const onStatus = (next: LiveStatus, why?: string) => {
+    setStatus(next);
+    setDetail(why);
+  };
 
   return (
-    <Dialog onOpenChange={(open) => open && setStatus('loading')}>
+    <Dialog onOpenChange={(open) => open && onStatus('loading')}>
       <DialogTrigger asChild>
         <Button variant={variant} aria-label={`${label} ${camera.name}`}>{label}</Button>
       </DialogTrigger>
@@ -108,9 +114,9 @@ export function LiveViewDialog({
           <DialogDescription>{t('cctv.live_blank_hint')}</DialogDescription>
         </DialogHeader>
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <LiveFrame name={camera.name} url={url} mode={effectiveStreamMode(camera)} onStatus={setStatus} />
+          <LiveFrame name={camera.name} url={url} mode={effectiveStreamMode(camera)} onStatus={onStatus} />
         </div>
-        {showStatus && <StatusLine status={status} mode={effectiveStreamMode(camera)} />}
+        {showStatus && <StatusLine status={status} mode={effectiveStreamMode(camera)} detail={detail} />}
         {effectiveStreamMode(camera) !== 'hls' && (
           <Button asChild variant="outline" className="w-fit">
             <a href={url} target="_blank" rel="noopener noreferrer">{t('cctv.live_open_tab')}</a>
