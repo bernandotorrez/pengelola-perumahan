@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-07 — Cara mengulang seed demo staging
+- `2027-01-07 · runbooks/setup-lingkungan.md (E.6) · Skrip baru scripts/reset-demo-kir2.sql mengosongkan perumahan demo-kir2 dan akun @demo-kir2.test (bawaan hanya melaporkan, v_execute=true untuk menghapus; menolak bila ada akun non-demo); menjalankan ulang seed-demo-kir2.sql aman karena idempoten; keduanya diuji di database lokal · Email demo yang sudah ada membuat pengguna ragu cara mengulang dari awal · Claude atas permintaan pengurus.`
+
 ## 2027-01-07 — Pemberitahuan pinjaman dan kemajuan persetujuan pada kartu pinjaman
 - `2027-01-07 · 07-api-backend.md · Pengajuan pinjaman aset yang butuh persetujuan tetapi tanpa aturan matriks kini memberi notifikasi (aplikasi + push) ke Ketua, Sekretaris, Admin Sistem, dan PIC aset; sebelumnya hanya penyetuju matriks yang diberi tahu. Keputusan setuju/tolak pinjaman dan pembayaran sudah memberi push ke warga sejak awal. RPC baru get_asset_loan_approvals: tingkat yang selesai, penyetuju berikutnya, dan apakah pemanggil boleh memutuskan; kartu pinjaman menampilkan "Menunggu persetujuan tingkat N", menyembunyikan Setujui/Tolak bagi yang tidak berhak atau sudah menyetujui, dan memuat ulang daftar saat aksi ditolak · Admin menekan Setujui lagi pada kartu yang belum berubah (tingkat 1 selesai, status tetap requested) dan menerima galat · Claude atas laporan pengurus.`
 
