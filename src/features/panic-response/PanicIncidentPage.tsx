@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
+import { EmergencyGpsMap } from '@/features/panic/EmergencyGpsMap';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import {
@@ -98,11 +99,6 @@ function PanicIncidentSummary({ incident }: { incident: PanicIncident }) {
             </Button>
           </Fact>
         )}
-        {incident.lat !== null && incident.lng !== null && (
-          <Fact label={t('panicResponder.coordinates')}>
-            {t('panicResponder.coordinates_value', { lat: incident.lat, lng: incident.lng })}
-          </Fact>
-        )}
         {incident.acknowledged_at && (
           <Fact label={t('panicResponder.acknowledged_at')}>{formatDateTime(incident.acknowledged_at)}</Fact>
         )}
@@ -119,6 +115,7 @@ function PanicIncidentSummary({ incident }: { incident: PanicIncident }) {
           <Fact label={t('panicResponder.cancellation_reason')}>{incident.cancel_reason}</Fact>
         )}
       </dl>
+      <EmergencyGpsMap lat={incident.lat} lng={incident.lng} />
       <PanicBlockMap incident={incident} />
     </Card>
   );

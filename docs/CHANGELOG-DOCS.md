@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-18 — Peta GPS dan rute di detail Darurat
+- Stack dan keamanan · Detail kejadian menampilkan peta Leaflet dengan ubin OpenStreetMap saat diminta dan tautan rute Google Maps untuk koordinat yang disediakan server. Hak akses detail mengikuti aturan Darurat.
+
 ## 2026-12-18 — Notifikasi kegiatan baru
 - BR20.4 dan API notifikasi · Kegiatan baru mengirim notifikasi aplikasi dan push kepada warga terverifikasi sesuai audiens dan preferensi. Seri baru mengirim satu pemberitahuan untuk jadwal pertama yang tersedia.
 

@@ -77,6 +77,7 @@ flowchart LR
 | QR buat | `qrcode` | QR tamu |
 | QR scan | `@zxing/browser` (web) / `@capacitor-mlkit/barcode-scanning` (APK) | |
 | Pemutar HLS (CCTV) | `hls.js` (hanya di halaman `player.html`, tidak ada di bundel aplikasi utama) | tayangan langsung `.m3u8`, D58; Chrome dan Firefox tidak memutar HLS sendiri |
+| Peta GPS darurat | Leaflet 1.9 | Dimuat saat membuka peta lokasi. Ubin OpenStreetMap hanya diminta saat pengguna menampilkan peta. |
 | Kompres gambar | `browser-image-compression` | sebelum unggah |
 | i18n | `i18next` + `react-i18next` | `src/locales/id.json` |
 | Notifikasi UI | `sonner` (toast) | `aria-live` bawaan |
