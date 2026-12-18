@@ -63,7 +63,7 @@ export function PollDraftForm({
   const { t } = useTranslation();
   const [id] = useState(() => poll?.id ?? crypto.randomUUID());
   const [draft, setDraft] = useState(() => makeDraft(poll, options, zone, allAllowed));
-  const save = useMutation({ mutationFn: savePoll, onSuccess: onSave });
+  const save = useMutation({ mutationFn: savePoll, onSuccess: onSave, networkMode: 'always' });
   const [validation, setValidation] = useState<PollDraftError['issue']>();
 
   function change<Key extends keyof PollDraft>(key: Key, value: PollDraft[Key]) {
@@ -115,7 +115,7 @@ export function PollDraftForm({
 
   const fieldError = (field: string) =>
     validation?.field === field ? (
-      <p id={'vote-error-' + field} role="alert" className="text-sm text-danger-text">
+      <p id={'vote-error-' + field} className="text-sm text-danger-text">
         {t('voting_admin.' + validation.message)}
       </p>
     ) : null;
@@ -127,20 +127,22 @@ export function PollDraftForm({
   const unavailableMeeting = draft.meeting && !meetings.some((item) => item.id === draft.meeting);
 
   return (
-    <form onSubmit={submit}>
+    <form noValidate onSubmit={submit}>
       <fieldset disabled={save.isPending} className="min-w-0 space-y-5">
-        <label className="block space-y-1 text-sm font-semibold">
-          <span>{t('voting_admin.title')}</span>
-          <Input
-            name="title"
-            required
-            maxLength={160}
-            value={draft.title}
-            onChange={(e) => change('title', e.target.value)}
-            {...errorProps('title')}
-          />
+        <div className="block space-y-1 text-sm font-semibold">
+          <label className="block">
+            <span>{t('voting_admin.title')}</span>
+            <Input
+              name="title"
+              required
+              maxLength={160}
+              value={draft.title}
+              onChange={(e) => change('title', e.target.value)}
+              {...errorProps('title')}
+            />
+          </label>
           {fieldError('title')}
-        </label>
+        </div>
         <label className="block space-y-1 text-sm font-semibold">
           <span>{t('voting_admin.description')}</span>
           <Textarea
@@ -237,20 +239,22 @@ export function PollDraftForm({
           )}
         </fieldset>
         {draft.type === 'multiple_choice' && (
-          <label className="block space-y-1 text-sm font-semibold">
-            <span>{t('voting_admin.maximum')}</span>
-            <Input
-              name="maximum"
-              type="number"
-              required
-              min={1}
-              max={draft.options.length}
-              value={draft.maxChoices}
-              onChange={(e) => change('maxChoices', e.target.value)}
-              {...errorProps('maximum')}
-            />
+          <div className="block space-y-1 text-sm font-semibold">
+            <label className="block">
+              <span>{t('voting_admin.maximum')}</span>
+              <Input
+                name="maximum"
+                type="number"
+                required
+                min={1}
+                max={draft.options.length}
+                value={draft.maxChoices}
+                onChange={(e) => change('maxChoices', e.target.value)}
+                {...errorProps('maximum')}
+              />
+            </label>
             {fieldError('maximum')}
-          </label>
+          </div>
         )}
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-semibold">{t('voting_admin.audience')}</legend>
@@ -295,20 +299,22 @@ export function PollDraftForm({
           {fieldError('audience')}
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1 text-sm font-semibold">
-            <span>{t('voting_admin.quorum')}</span>
-            <Input
-              name="quorum"
-              type="number"
-              required
-              min={0}
-              max={100}
-              value={draft.quorum}
-              onChange={(e) => change('quorum', e.target.value)}
-              {...errorProps('quorum')}
-            />
+          <div className="block space-y-1 text-sm font-semibold">
+            <label className="block">
+              <span>{t('voting_admin.quorum')}</span>
+              <Input
+                name="quorum"
+                type="number"
+                required
+                min={0}
+                max={100}
+                value={draft.quorum}
+                onChange={(e) => change('quorum', e.target.value)}
+                {...errorProps('quorum')}
+              />
+            </label>
             {fieldError('quorum')}
-          </label>
+          </div>
           <label className="block space-y-1 text-sm font-semibold">
             <span>{t('voting_admin.visibility')}</span>
             <select
@@ -328,27 +334,34 @@ export function PollDraftForm({
             {t('voting_admin.schedule', { zone })}
           </legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="min-w-0 space-y-1 text-sm font-semibold">
-              <span>{t('voting_admin.opens')}</span>
-              <Input
-                type="datetime-local"
-                required
-                value={draft.opensAt}
-                onChange={(e) => change('opensAt', e.target.value)}
-              />
-            </label>
-            <label className="min-w-0 space-y-1 text-sm font-semibold">
-              <span>{t('voting_admin.closes')}</span>
-              <Input
-                name="closes"
-                type="datetime-local"
-                required
-                value={draft.closesAt}
-                onChange={(e) => change('closesAt', e.target.value)}
-                {...errorProps('closes')}
-              />
+            <div className="min-w-0 space-y-1 text-sm font-semibold">
+              <label className="block">
+                <span>{t('voting_admin.opens')}</span>
+                <Input
+                  name="opens"
+                  type="datetime-local"
+                  required
+                  value={draft.opensAt}
+                  onChange={(e) => change('opensAt', e.target.value)}
+                  {...errorProps('opens')}
+                />
+              </label>
+              {fieldError('opens')}
+            </div>
+            <div className="min-w-0 space-y-1 text-sm font-semibold">
+              <label className="block">
+                <span>{t('voting_admin.closes')}</span>
+                <Input
+                  name="closes"
+                  type="datetime-local"
+                  required
+                  value={draft.closesAt}
+                  onChange={(e) => change('closesAt', e.target.value)}
+                  {...errorProps('closes')}
+                />
+              </label>
               {fieldError('closes')}
-            </label>
+            </div>
           </div>
           <label className="inline-flex min-h-11 items-center gap-2 text-sm">
             <input
@@ -384,6 +397,11 @@ export function PollDraftForm({
           )}
         </label>
       </fieldset>
+      {validation && (
+        <p role="alert" className="mt-4 text-sm text-danger-text">
+          {t('voting_admin.' + validation.message)}
+        </p>
+      )}
       {save.isError && (
         <Alert
           className="mt-4"

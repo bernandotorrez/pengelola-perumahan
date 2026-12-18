@@ -131,6 +131,25 @@ describe('AdminVotingPage', () => {
     });
   });
 
+  it('shows why opening a scheduled draft is unavailable before its start', async () => {
+    vi.mocked(adminApi.listAdminPolls).mockResolvedValue({
+      hasMore: false,
+      polls: [poll({
+        status: 'draft',
+        auto_open: false,
+        opens_at: new Date(Date.now() + 3_600_000).toISOString(),
+        closes_at: new Date(Date.now() + 7_200_000).toISOString(),
+      })],
+    });
+    renderWithRouter(<AdminVotingPage />);
+
+    const open = await screen.findByRole('button', { name: 'Buka voting' });
+    expect(open).toBeDisabled();
+    await expect.poll(() => open).toHaveAccessibleDescription(
+      /Dibuka manual.*Tombol Buka voting aktif mulai/,
+    );
+  });
+
   it('creates a draft with trimmed options and the selected audience', async () => {
     const user = userEvent.setup();
     vi.mocked(adminApi.listAdminPolls).mockResolvedValue({ hasMore: false, polls: [] });
@@ -176,6 +195,22 @@ describe('AdminVotingPage', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Masukkan 2 sampai 10 opsi yang berbeda.',
     );
+    expect(adminApi.savePoll).not.toHaveBeenCalled();
+  });
+
+  it('explains why an empty draft cannot be saved', async () => {
+    const user = userEvent.setup();
+    vi.mocked(adminApi.listAdminPolls).mockResolvedValue({ hasMore: false, polls: [] });
+    renderWithRouter(<AdminVotingPage />);
+
+    const create = await screen.findByRole('button', { name: 'Buat voting' });
+    await vi.waitFor(() => expect(create).toBeEnabled());
+    await user.click(create);
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(dialog.getByRole('button', { name: 'Simpan draf' }));
+
+    expect(dialog.getByRole('alert')).toHaveTextContent('Judul voting minimal 5 karakter.');
+    expect(dialog.getByLabelText('Judul voting')).toHaveFocus();
     expect(adminApi.savePoll).not.toHaveBeenCalled();
   });
 

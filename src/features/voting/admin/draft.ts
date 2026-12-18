@@ -1,4 +1,4 @@
-import { localToIso } from '@/features/events/calendar';
+import { fromZonedTime } from 'date-fns-tz';
 import type { Poll, SavePollArgs } from './api';
 
 export type PollDraft = {
@@ -18,7 +18,7 @@ export type PollDraft = {
 };
 
 type DraftIssue = {
-  field: 'title' | 'options' | 'maximum' | 'quorum' | 'closes' | 'audience';
+  field: 'title' | 'options' | 'maximum' | 'quorum' | 'opens' | 'closes' | 'audience';
   message: string;
 };
 
@@ -59,9 +59,15 @@ export function preparePollDraft(
   if (draft.audience === 'rts' && !draft.rtIds.length) {
     throw new PollDraftError({ field: 'audience', message: 'audience_required' });
   }
-  const opensAt = localToIso(draft.opensAt, zone);
-  const closesAt = localToIso(draft.closesAt, zone);
-  if (Date.parse(closesAt) <= Math.max(now, Date.parse(opensAt))) {
+  const opensAt = fromZonedTime(draft.opensAt, zone);
+  const closesAt = fromZonedTime(draft.closesAt, zone);
+  if (!Number.isFinite(opensAt.getTime())) {
+    throw new PollDraftError({ field: 'opens', message: 'opens_required' });
+  }
+  if (!Number.isFinite(closesAt.getTime())) {
+    throw new PollDraftError({ field: 'closes', message: 'closes_required' });
+  }
+  if (closesAt.getTime() <= Math.max(now, opensAt.getTime())) {
     throw new PollDraftError({ field: 'closes', message: 'schedule_invalid' });
   }
   return {
@@ -73,8 +79,8 @@ export function preparePollDraft(
     p_max_choices: maxChoices,
     p_audience_rt_ids: draft.audience === 'all' ? [] : draft.rtIds,
     p_quorum_percent: quorum,
-    p_opens_at: opensAt,
-    p_closes_at: closesAt,
+    p_opens_at: opensAt.toISOString(),
+    p_closes_at: closesAt.toISOString(),
     p_results_visibility: draft.visibility,
     p_auto_open: draft.autoOpen,
     p_event_id: draft.meeting || undefined,

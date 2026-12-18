@@ -189,6 +189,12 @@ export function AdminVotingPage() {
               canManage && (owns || hasAnyRole(claims, ['ketua_rw', 'super_admin']));
             const expired = now >= Date.parse(poll.closes_at);
             const begins = now >= Date.parse(poll.opens_at);
+            const draftHint = expired
+              ? 'schedule_passed'
+              : poll.auto_open
+                ? 'auto_open'
+                : 'manual_open';
+            const openHelpId = `voting-open-help-${poll.id}`;
             const audience = poll.audience_rt_ids
               .map((id) => rts.data?.find((rt) => rt.id === id)?.number)
               .filter((number) => number !== undefined)
@@ -248,15 +254,12 @@ export function AdminVotingPage() {
                   )}
                 </dl>
                 {poll.status === 'draft' && (
-                  <p className="text-sm text-text-muted">
-                    {t(
-                      'voting_admin.' +
-                        (expired
-                          ? 'schedule_passed'
-                          : poll.auto_open
-                            ? 'auto_open'
-                            : 'manual_open'),
-                    )}
+                  <p id={openHelpId} className="text-sm text-text-muted">
+                    {t('voting_admin.' + draftHint)}
+                    {canOpen && !begins && format &&
+                      ` ${t('voting_admin.open_available_at', {
+                        time: format.format(new Date(poll.opens_at)),
+                      })}`}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
@@ -269,9 +272,11 @@ export function AdminVotingPage() {
                       {t('voting_admin.edit')}
                     </Button>
                   )}
-                  {poll.status === 'draft' && canOpen && begins && !expired && timezone.data && (
+                  {poll.status === 'draft' && canOpen && (
                     <Button
                       variant="outline"
+                      disabled={!begins || expired || !timezone.data}
+                      aria-describedby={openHelpId}
                       onClick={(event) => openAction(event.currentTarget, { poll, type: 'open' })}
                     >
                       {t('voting_admin.actions.open')}
