@@ -1,5 +1,5 @@
--- Migration 20270110010100: schema for paying an IPL bill in installments (D60,
--- docs/superpowers/plans/2027-01-10-cicilan-ipl.md, T1.33).
+-- Migration 20270114010100: schema for paying an IPL bill in installments (D60,
+-- docs/superpowers/plans/2027-01-10-cicilan-ipl.md, T1.34).
 -- Adds bills.paid_amount, bill_installment_plans and three estate settings. Nothing here changes how a bill is
 -- paid yet: the payment functions arrive in T1.34, and installments stay off until an estate turns them on.
 

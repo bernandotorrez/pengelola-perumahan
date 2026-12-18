@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Belum ada kode atau migration yang dibuat. Langkah berikut: Task 1 (T1.33).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Belum ada kode atau migration yang dibuat. Langkah berikut: Task 1 (T1.34).
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -40,7 +40,7 @@ Bayar lunas sekali (alur sekarang) tetap ada dan menjadi pilihan bawaan. Contoh 
 4. Kas dan kuitansi tetap per pembayaran (satu kuitansi per cicilan). Transaksi kas memakai `pa.amount`, jadi kas bertambah sebesar yang benar-benar diterima, bukan saat lunas.
 5. Uang `bigint` rupiah; tidak ada desimal; tidak ada `DELETE` data keuangan (aturan 6 dan 8).
 
-### 2.3 Tabel & kolom baru (migration `20270110010100_installment_schema.sql`)
+### 2.3 Tabel & kolom baru (migration `20270114010100_installment_schema.sql`)
 
 ```sql
 alter table public.bills
@@ -75,7 +75,7 @@ alter table public.estate_settings
 - `v_unit_ipl_status` mendapat kolom `collected_amount` yang memasukkan `paid_amount` tagihan dicicil (lihat Task 3).
 - Tidak ada tabel jadwal tanggal per cicilan: tidak ada denda dan tidak ada tenggat per cicilan (D13); satu-satunya tenggat tetap `bills.due_date`. Ditandai sebagai pertanyaan terbuka #5.
 
-### 2.4 RPC (migration `20270110020100_installment_rpcs.sql`, semuanya `create or replace`/drop-recreate; migration lama tidak diubah)
+### 2.4 RPC (migration `20270114020100_installment_rpcs.sql`, semuanya `create or replace`/drop-recreate; migration lama tidak diubah)
 
 | RPC | Perubahan |
 |---|---|
@@ -109,19 +109,20 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 ## 3. Constraints global
 
-- Ikuti `AGENTS.md`: satu tugas = satu PR kecil berjudul `[T1.33] …`; tanpa dependensi baru; jangan mengubah migration lama; jangan jalankan migration ke staging/produksi; `pnpm gen:types` setiap migration berubah.
+- Ikuti `AGENTS.md`: satu tugas = satu PR kecil berjudul `[T1.34] …`; tanpa dependensi baru; jangan mengubah migration lama; jangan jalankan migration ke staging/produksi; `pnpm gen:types` setiap migration berubah.
 - 🔒 RLS pada dua objek baru + pgTAP RLS; `service_role` tidak masuk frontend; semua baris `estate_id`; RPC `security definer` + `set search_path = ''` + `revoke … from public, anon`; MFA `aal2` + `has_role_fresh` untuk RPC bendahara (pola yang ada).
+- **Perhatian (setelah rebase 2027-01-13):** `20270112010100_ad_bill_type.sql` (iklan UMKM) sudah mengubah `approve_payment`/`record_cash_payment` untuk tipe tagihan `ad`; cicilan harus menyalin versi dari migration itu, bukan yang lebih lama.
 - Salin definisi **terbaru** fungsi yang diubah (bukan versi pertama): `approve_payment`/`submit_payment` = `…2500/2600`; `waive_bill` = `20261230010300` (+ `20270102010100`); `do_void_receipt` = `20261230010500`; `cancel_advance_bill` = `20270109010100`; `issue_receipt_for_payment` = `20261220010400`; `v_unit_ipl_status` = `20261210003500`.
 - WCAG 2.2 AA: axe 0 pelanggaran serius/kritis; target sentuh ≥ 44px; label eksplisit; pesan galat lewat `errors.*` i18n.
 - Bawaan aman: `installments_enabled = false` → perilaku seluruh perumahan yang ada **identik** dengan sekarang.
 
 ## 4. Tugas
 
-### Task 1 — T1.33 Skema & pengaman (database)
+### Task 1 — T1.34 Skema & pengaman (database)
 
-**Files:** Create `supabase/migrations/20270110010100_installment_schema.sql`, `supabase/tests/122_installment_schema.test.sql`; Modify `src/lib/database.types.ts`.
+**Files:** Create `supabase/migrations/20270114010100_installment_schema.sql`, `supabase/tests/122_installment_schema.test.sql`; Modify `src/lib/database.types.ts`.
 
-> **Selesai (T1.33)** — `supabase/migrations/20270110010100_installment_schema.sql` + `supabase/tests/122_installment_schema.test.sql` (39 asersi); suite penuh lulus (116 berkas), `pnpm gen:types`, typecheck, dan lint bersih. Dua penyimpangan dari rancangan awal:
+> **Selesai (T1.34)** — `supabase/migrations/20270114010100_installment_schema.sql` + `supabase/tests/122_installment_schema.test.sql` (39 asersi); suite penuh lulus (116 berkas), `pnpm gen:types`, typecheck, dan lint bersih. Dua penyimpangan dari rancangan awal:
 > 1. **Tanpa trigger penjaga tulis `paid_amount`.** `authenticated` memang hanya punya `select` pada `bills` (force RLS), jadi `UPDATE` langsung sudah ditolak `42501`; trigger berbasis flag sesi tidak menambah keamanan dan bisa dipalsukan. Diuji untuk bendahara dan warga.
 > 2. **Trigger penyelaras sementara `private.bills_paid_amount_sync`** (insert/update status): tagihan yang di-insert atau di-set `paid` otomatis `paid_amount = amount`, dan `paid` → `unpaid/pending_verification` mengosongkannya, **hanya bila pernyataan tidak mengisi `paid_amount` sendiri**. Perlu agar fungsi bayar lama (`approve_payment`, `record_cash_payment`, `do_void_receipt`) dan banyak tes lama tetap valid dengan constraint `bills_paid_means_settled` sebelum T1.34 menulis angka eksak. T1.34 boleh mempertahankan atau mencabutnya.
 > Tambahan: `bill_installment_plans.status = 'cancelled'` wajib `cancelled_reason`; `update_finance_settings` memeriksa tipe JSON ketiga kunci baru (bilangan bulat, `installment_min_amount` 0–100.000.000, `installment_max_count` 2–12).
@@ -133,7 +134,7 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 ### Task 2 — T1.34 Logika bayar bertahap (database)
 
-**Files:** Create `supabase/migrations/20270110020100_installment_rpcs.sql`, `supabase/tests/123_installment_payments.test.sql`; Modify `src/lib/database.types.ts`.
+**Files:** Create `supabase/migrations/20270114020100_installment_rpcs.sql`, `supabase/tests/123_installment_payments.test.sql`; Modify `src/lib/database.types.ts`.
 
 - [ ] **Step 1 (RED):** tes pgTAP: skenario **150.000 × 4 cicilan** (lunas tepat di cicilan ke-4, tidak sebelumnya; `paid_amount` 50k→90k→120k→150k; kuitansi 4; kas `ipl` bertambah 150k total); `fixed` 4× atas 150.000 dan 3× atas 100.000 (pembulatan); cicilan di bawah minimum ditolak kecuali penutup; melebihi sisa ditolak; bendahara memindah alokasi ke bulan lain; satu pembayaran dibagi ke dua bulan; kelebihan bayar → `unit_credits`; reject mengembalikan `unpaid` tanpa mengubah `paid_amount`; void kuitansi cicilan ke-2 mengurangi `paid_amount` dan membuka kembali tagihan lunas; pembayaran bersamaan pada tagihan sama (dua sesi) tidak menyebabkan `paid_amount > amount`; `waive/cancel/cancel_advance` ditolak saat `paid_amount > 0`; `installments_enabled = false` menolak cicilan tetapi bayar lunas lama tetap lolos (regresi: tes 020/021/023 tidak diubah); `get_unit_balance` melaporkan sisa; periode tutup buku menolak void.
 - [ ] **Step 2:** jalankan → GAGAL.
@@ -142,7 +143,7 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 ### Task 3 — T1.35 Laporan, kepatuhan, pengingat
 
-**Files:** Create `supabase/migrations/20270110030100_installment_reports.sql`, `supabase/tests/124_installment_reports.test.sql`.
+**Files:** Create `supabase/migrations/20270114030100_installment_reports.sql`, `supabase/tests/124_installment_reports.test.sql`.
 
 - [ ] Tes dulu (RED), lalu: `v_unit_ipl_status.collected_amount` menjumlah `paid_amount` (status tagihan dicicil tetap `unpaid`, KPI "lunas" tidak naik); `get_compliance_dashboard` dan `get_bill_summary` menjumlah **sisa** untuk tunggakan; kartu baru `installment_units` (rumah yang sedang mencicil); pengingat tagihan menyebut sisa, bukan nominal penuh; `list_installment_overview` + RLS (Ketua RT hanya RT-nya); `get_component_report`: tagihan yang sedang dicicil dilaporkan `outstanding` penuh sampai lunas, dan kolom baru `installment_collected` (terima sebagian, dibagi proporsional per komponen, selisih pembulatan ke komponen terbesar) supaya laporan komponen tetap konsisten dengan kas.
 - [ ] Reset + suite penuh + `pnpm gen:types`.
@@ -164,7 +165,7 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 ### Task 6 — T1.38 Dokumen, e2e, aksesibilitas
 
-- [ ] Perbarui `docs/04` §7 (kolom/tabel baru), `05` §4 (RLS), `06` (alur + state machine tagihan: "Dicicil"), `07` (RPC), `01` (user story + AC), `08` (T1.33–T1.38), `README` (D60), `CHANGELOG-DOCS`; i18n; panduan pengguna bila ada.
+- [ ] Perbarui `docs/04` §7 (kolom/tabel baru), `05` §4 (RLS), `06` (alur + state machine tagihan: "Dicicil"), `07` (RPC), `01` (user story + AC), `08` (T1.34–T1.38), `README` (D60), `CHANGELOG-DOCS`; i18n; panduan pengguna bila ada.
 - [ ] e2e Playwright `e2e/installments.spec.ts`: warga mencicil 150.000 dalam 4 kali → bendahara menyetujui tiap cicilan memilih bulan → status Lunas; axe pada tiga layar baru.
 - [ ] Draf D60 (di README §5, kolom Oleh = *Claude*, perlu dicek): "IPL boleh dicicil dalam dua mode; lunas bila total alokasi disetujui = tagihan; 'Dicicil' = `unpaid` + `paid_amount > 0`; bendahara memilih bulan dan nominal; mencabut batasan 'pembayaran sebagian' di D45."
 
