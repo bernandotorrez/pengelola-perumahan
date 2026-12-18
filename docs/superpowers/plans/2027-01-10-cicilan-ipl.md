@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–5 selesai (T1.34–T1.37); berikutnya Task 6 (T1.38).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Semua task selesai (T1.34–T1.38); PR siap ditinjau.
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -193,6 +193,11 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 - [ ] Perbarui `docs/04` §7 (kolom/tabel baru), `05` §4 (RLS), `06` (alur + state machine tagihan: "Dicicil"), `07` (RPC), `01` (user story + AC), `08` (T1.34–T1.38), `README` (D60), `CHANGELOG-DOCS`; i18n; panduan pengguna bila ada.
 - [ ] e2e Playwright `e2e/installments.spec.ts`: warga mencicil 150.000 dalam 4 kali → bendahara menyetujui tiap cicilan memilih bulan → status Lunas; axe pada tiga layar baru.
 - [ ] Draf D60 (di README §5, kolom Oleh = *Claude*, perlu dicek): "IPL boleh dicicil dalam dua mode; lunas bila total alokasi disetujui = tagihan; 'Dicicil' = `unpaid` + `paid_amount > 0`; bendahara memilih bulan dan nominal; mencabut batasan 'pembayaran sebagian' di D45."
+
+> **Selesai (T1.38)** — dokumen `01`, `04`, `05`, `06`, `07`, `08`, README D60, CHANGELOG-DOCS diperbarui; `e2e/installments.spec.ts` lulus di Chromium dan Pixel 7 (bendahara menyalakan cicilan → warga bayar 50.000 dari satu bulan → bendahara menyetujui → halaman Cicilan IPL → tagihan "Dicicil" bagi warga → cicilan dimatikan lagi), `menu-access` dan `billing-payment` tetap hijau. Penyimpangan:
+> 1. e2e memakai satu cicilan fleksibel, bukan 4 kali sampai lunas; alur sampai lunas dan mode "N kali" diuji di pgTAP 123 dan Vitest.
+> 2. Axe berjalan di wizard bayar (picker aktif), halaman Cicilan IPL, dan Tagihan warga. Halaman Tarif dilewati: tabel tarif lama sudah melanggar `scrollable-region-focusable` di ponsel (sudah ada sebelum fitur ini).
+> 3. Panduan pengguna PDF di `docs/` (tidak ada di repo) tidak diubah.
 
 ## 5. Risiko & mitigasi
 

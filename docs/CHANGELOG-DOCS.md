@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-14 — Cicilan IPL (D60, T1.34–T1.38)
+- README D60, PRD BR12.9, `04` §7 (`bills.paid_amount`, `bill_installment_plans`, kolom `estate_settings`), `05` §4, `06` (state tagihan dan aturan alokasi), `07` (RPC), `08` T1.34–T1.38 · Warga boleh mencicil IPL (fleksibel atau N kali) bila perumahan menyalakannya; tagihan lunas saat total alokasi disetujui sama dengan nominal. Ini mencabut aturan "alokasi sebagian tidak didukung" di `06` untuk tagihan IPL. Tidak ada konflik antardokumen.
+
 ## 2027-01-13 — Pengurus mendaftarkan akun warga (D63, T1.33)
 - README D63, PRD F00 (BR00.8–BR00.10), `04` §5, `05` §2 dan T4, `06` §1, `07` §2.1 dan §3, `08` T1.33 · Admin Sistem atau Ketua RT mendaftarkan warga dari `/admin/warga/daftarkan`; akun langsung terverifikasi sebagai kepala KK. Warga mengatur kata sandi sendiri lewat tautan sekali pakai (token sendiri, hash SHA-256, 72 jam, di fragment URL) yang dikirim lewat tombol WhatsApp `wa.me`. Edge Function baru `register-resident` (JWT, aal2) dan `resident-activate` (publik, rate limit). Jalur daftar sendiri tidak berubah.
 - Tidak ada konflik antardokumen. Nomor D62 dipakai rencana iklan UMKM di cabang lain; bila nomor bertabrakan saat digabung, geser D63.
