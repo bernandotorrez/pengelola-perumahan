@@ -128,6 +128,35 @@ describe('ResidentBillsPage & ResidentPaymentHistoryPage', () => {
     expect(billingApi.listBillItems).toHaveBeenCalledWith(['bill-1']);
   });
 
+  it('shows progress, the instalment badge and the remaining balance for a part-paid bill', async () => {
+    vi.mocked(billingApi.getUnitBalance).mockResolvedValueOnce({
+      unit_id: 'unit-c12',
+      unpaid_count: 1,
+      unpaid_total: 30000,
+      pending_total: 0,
+      waiver_pending_total: 0,
+      credit_balance: 0,
+      remaining_total: 30000,
+      installment_bill_count: 1,
+      paid_in_installments_total: 120000,
+    });
+    const [bill] = await billingApi.listUnitBills('unit-c12');
+    vi.mocked(billingApi.listUnitBills).mockResolvedValueOnce([{ ...bill!, paid_amount: 120000 }]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ResidentBillsPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole('progressbar', { name: 'Progres pembayaran' })).toHaveAttribute(
+      'aria-valuenow',
+      '120000',
+    );
+    expect(screen.getAllByText('Dicicil').length).toBeGreaterThan(0);
+    expect(screen.getByText('Sedang Dicicil')).toBeInTheDocument();
+  });
+
   it('cancels a pending payment submission from history', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

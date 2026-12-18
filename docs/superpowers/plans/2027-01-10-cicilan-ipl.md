@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–3 selesai (T1.34, T1.35); berikutnya Task 4 (T1.36).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–4 selesai (T1.34–T1.36); berikutnya Task 5 (T1.37).
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -166,9 +166,14 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 **Files:** Modify `src/features/billing/PayBillsWizardPage.tsx`, `ResidentBillsPage.tsx`, `ResidentPaymentHistoryPage.tsx`, `api.ts`, `src/features/home/*` (kartu sisa), `src/locales/id.json`; Create `InstallmentPicker.tsx`, `InstallmentProgress.tsx` + tes Vitest.
 
-- [ ] Tes komponen dulu: pilihan mode tersembunyi saat `installments_enabled = false`; nominal fixed memakai pembulatan §2.1; validasi minimum dan sisa; teks "sisa setelah ini"; progres `aria`.
-- [ ] Implementasi; `PayBillsWizardPage.test.tsx` dan `ResidentBillsPage.test.tsx` lama tetap hijau.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test`.
+> **Selesai (T1.36)** — `installments.ts`, `InstallmentPicker.tsx`, `InstallmentProgress.tsx` (+ tes), `PayBillsWizardPage`, `ResidentBillsPage`, `api.ts`, `StatusBadge` (`bill.installment` = "Dicicil"), blok i18n `installments`; lint, typecheck, dan 1023 tes Vitest lulus. Penyimpangan dari rancangan:
+> 1. Pilihan cicilan hanya muncul bila tepat **satu** tagihan dipilih dan perumahan menyalakan cicilan; pilih beberapa tagihan = bayar lunas seperti biasa.
+> 2. Mode "N kali" menghitung nominal `floor(sisa / N)` (minimal nominal minimum, maksimal sisa); cicilan terakhir menyesuaikan sisa. Rencana dikirim ke server hanya sebagai catatan.
+> 3. **Belum dikerjakan:** rincian riwayat cicilan per tagihan (tanggal, nominal, kuitansi) dan kartu "Total sisa cicilan" di beranda warga; halaman Tagihan sudah menampilkan kartu "Sedang Dicicil" dan progres. Tombol batalkan rencana (`cancel_installment_plan`) belum ada di UI. Tes e2e/axe ada di Task 6.
+
+- [x] Tes komponen dulu: pilihan mode tersembunyi saat `installments_enabled = false`; nominal fixed memakai pembulatan §2.1; validasi minimum dan sisa; teks "sisa setelah ini"; progres `aria`.
+- [x] Implementasi; `PayBillsWizardPage.test.tsx` dan `ResidentBillsPage.test.tsx` lama tetap hijau.
+- [x] `pnpm lint && pnpm typecheck && pnpm test`.
 
 ### Task 5 — T1.37 UI bendahara & halaman Cicilan IPL
 

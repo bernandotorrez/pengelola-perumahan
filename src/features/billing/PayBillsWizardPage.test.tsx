@@ -206,4 +206,75 @@ describe('PayBillsWizardPage', () => {
       expect.stringContaining('Tidak ada tagihan bulan mendatang yang perlu dibuat'),
     );
   });
+
+  it('does not offer installments while the estate keeps them off', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('IPL 12/2026')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Cicilan fleksibel/ })).not.toBeInTheDocument();
+  });
+
+  it('sends only the chosen part of the bill with its plan when installments are on', async () => {
+    vi.mocked(billingApi.getPaymentSettings).mockResolvedValue({
+      default_payment_cash_account_id: 'acc-bca',
+      unique_code_enabled: false,
+      ipl_due_day: 10,
+      installments_enabled: true,
+      installment_min_amount: 10000,
+      installment_max_count: 12,
+    } as never);
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('IPL 12/2026')).toBeInTheDocument();
+    await user.click(await screen.findByRole('radio', { name: /Cicilan fleksibel/ }));
+    await user.type(screen.getByRole('textbox'), '50000');
+    expect(screen.getByText('Setelah ini sisa Rp 100.000')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+    expect(await screen.findByText('7410889900')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Saya Sudah Transfer' }));
+    await user.upload(
+      screen.getByLabelText('Pilih file'),
+      new File(['%PDF-1.4'], 'bukti.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Kirim Bukti Pembayaran' }));
+    await screen.findByText('Terima Kasih!');
+    expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        amount: 50000,
+        allocations: [{ billId: 'bill-1', amount: 50000 }],
+        plan: { mode: 'flexible', count: undefined },
+      }),
+    );
+  });
+
+  it('blocks the next step while the installment is below the minimum', async () => {
+    vi.mocked(billingApi.getPaymentSettings).mockResolvedValue({
+      default_payment_cash_account_id: 'acc-bca',
+      unique_code_enabled: false,
+      ipl_due_day: 10,
+      installments_enabled: true,
+      installment_min_amount: 10000,
+      installment_max_count: 12,
+    } as never);
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayBillsWizardPage />
+      </QueryClientProvider>,
+    );
+    await user.click(await screen.findByRole('radio', { name: /Cicilan fleksibel/ }));
+    await user.type(screen.getByRole('textbox'), '5000');
+    expect(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' })).toBeDisabled();
+  });
 });

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Clock, CreditCard, History, Receipt, Wallet } from '@/components/icons';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Money } from '@/components/common/Money';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -18,13 +19,16 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRupiah } from '@/lib/format';
 import { BillBreakdown } from './BillBreakdown';
+import { InstallmentProgress } from './InstallmentProgress';
+import { billRemaining } from './installments';
 import { getUnitBalance, listMyBillingUnits, listUnitBills } from './api';
 import { CancelAdvanceBillButton } from './CancelAdvanceBillButton';
 import { useBillItems } from './useBillItems';
 
 export function ResidentBillsPage() {
+  const { t } = useTranslation();
   const { claims } = useAuth();
   const unitsQuery = useQuery({
     queryKey: ['billing', 'my-units'],
@@ -122,6 +126,18 @@ export function ResidentBillsPage() {
               icon={Clock}
               tone="warning"
             />
+            {(balance?.installment_bill_count ?? 0) > 0 ? (
+              <StatCard
+                label={t('installments.statLabel')}
+                value={<Money amount={balance?.remaining_total ?? 0} />}
+                icon={Receipt}
+                tone="warning"
+                hint={t('installments.statHint', {
+                  count: balance?.installment_bill_count ?? 0,
+                  paid: formatRupiah(balance?.paid_in_installments_total ?? 0),
+                })}
+              />
+            ) : null}
             <StatCard
               label="Saldo Deposit Rumah"
               value={<Money amount={balance?.credit_balance ?? 0} />}
@@ -160,12 +176,22 @@ export function ResidentBillsPage() {
                       </p>
                       <p className="text-sm text-text-muted">Jatuh tempo {formatDate(bill.due_date)}</p>
                       <BillBreakdown items={billItems.get(bill.id) ?? []} />
+                      {(bill.paid_amount ?? 0) > 0 && bill.status !== 'paid' ? (
+                        <InstallmentProgress amount={bill.amount} paid={bill.paid_amount} />
+                      ) : null}
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="num text-base font-bold text-text">
-                        <Money amount={bill.amount} />
+                        <Money amount={bill.status === 'paid' ? bill.amount : billRemaining(bill)} />
                       </span>
-                      <StatusBadge domain="bill" value={bill.status} />
+                      <StatusBadge
+                        domain="bill"
+                        value={
+                          (bill.paid_amount ?? 0) > 0 && bill.status === 'unpaid'
+                            ? 'installment'
+                            : bill.status
+                        }
+                      />
                       <CancelAdvanceBillButton bill={bill} />
                     </div>
                   </li>

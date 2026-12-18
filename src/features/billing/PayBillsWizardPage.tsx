@@ -27,6 +27,9 @@ import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { CancelAdvanceBillButton } from './CancelAdvanceBillButton';
+import { InstallmentPicker, FULL_PAYMENT, chosenAmount, type InstallmentChoice } from './InstallmentPicker';
+import { InstallmentProgress } from './InstallmentProgress';
+import { billRemaining, type InstallmentSettings } from './installments';
 import {
   createAdvanceBills,
   getPaymentSettings,
@@ -97,7 +100,22 @@ export function PayBillsWizardPage() {
   const [selectedIdsDraft, setSelectedIdsDraft] = useState<string[] | null>(null);
   const selectedIds = selectedIdsDraft ?? unpaidBills.map((b) => b.id);
   const selectedBills = unpaidBills.filter((b) => selectedIds.includes(b.id));
-  const selectedTotal = selectedBills.reduce((acc, b) => acc + b.amount, 0);
+  const selectedTotal = selectedBills.reduce((acc, b) => acc + billRemaining(b), 0);
+
+  // Installments: one bill at a time, and only where the estate turned them on.
+  const installmentSettings: InstallmentSettings = {
+    enabled: Boolean(settingsQuery.data?.installments_enabled),
+    minAmount: settingsQuery.data?.installment_min_amount ?? 10000,
+    maxCount: settingsQuery.data?.installment_max_count ?? 12,
+  };
+  const [installmentChoice, setInstallmentChoice] = useState<InstallmentChoice>(FULL_PAYMENT);
+  const singleBill = selectedBills.length === 1 ? selectedBills[0] : null;
+  const installmentActive =
+    installmentSettings.enabled && singleBill !== null && installmentChoice.mode !== 'full';
+  const partAmount = singleBill
+    ? chosenAmount(installmentChoice, billRemaining(singleBill), installmentSettings)
+    : null;
+  const payAmount = installmentActive ? (partAmount ?? 0) : selectedTotal;
 
   const destinations = destinationsQuery.data ?? [];
   const defaultDest =
@@ -117,7 +135,7 @@ export function PayBillsWizardPage() {
   // The amount is fixed to the selected bills. A free amount let a resident declare Rp 90.000 for a
   // Rp 150.000 bill, which the AI then called valid and the treasurer could not approve. To pay more, the
   // resident adds advance bills instead.
-  const transferAmount = selectedTotal;
+  const transferAmount = payAmount;
   const [submitting, setSubmitting] = useState(false);
 
   async function handleCopyAccountNumber(accNo: string) {
@@ -196,6 +214,17 @@ export function PayBillsWizardPage() {
         senderBank,
         proofPaths: paths,
         cashAccountId: activeCashAccountId || undefined,
+        allocations:
+          installmentActive && singleBill
+            ? [{ billId: singleBill.id, amount: transferAmount }]
+            : undefined,
+        plan:
+          installmentActive && installmentChoice.mode !== 'full'
+            ? {
+                mode: installmentChoice.mode,
+                count: installmentChoice.mode === 'fixed' ? installmentChoice.count : undefined,
+              }
+            : undefined,
       });
 
       setSentAmount(transferAmount);
@@ -334,13 +363,19 @@ export function PayBillsWizardPage() {
                         <p className="text-sm text-text-muted">
                           Jatuh tempo {formatDate(bill.due_date)}
                         </p>
+                        {(bill.paid_amount ?? 0) > 0 ? (
+                          <InstallmentProgress amount={bill.amount} paid={bill.paid_amount} />
+                        ) : null}
                       </label>
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <span className="num text-base font-bold text-text">
-                        <Money amount={bill.amount} />
+                        <Money amount={billRemaining(bill)} />
                       </span>
-                      <StatusBadge domain="bill" value={bill.status} />
+                      <StatusBadge
+                        domain="bill"
+                        value={(bill.paid_amount ?? 0) > 0 ? 'installment' : bill.status}
+                      />
                       <CancelAdvanceBillButton bill={bill} />
                     </div>
                   </div>
@@ -379,18 +414,29 @@ export function PayBillsWizardPage() {
             </Card>
           ) : null}
 
+          {singleBill ? (
+            <InstallmentPicker
+              remaining={billRemaining(singleBill)}
+              settings={installmentSettings}
+              value={installmentChoice}
+              onChange={setInstallmentChoice}
+            />
+          ) : null}
+
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-4">
               <div>
-                <p className="text-sm text-text-muted">Total tagihan dipilih</p>
+                <p className="text-sm text-text-muted">
+                  {installmentActive ? 'Dibayar sekarang' : 'Total tagihan dipilih'}
+                </p>
                 <p className="num text-2xl font-bold text-text">
-                  <Money amount={selectedTotal} />
+                  <Money amount={payAmount} />
                 </p>
               </div>
               <Button
                 type="button"
                 size="lg"
-                disabled={selectedBills.length === 0}
+                disabled={selectedBills.length === 0 || (installmentActive && partAmount === null)}
                 onClick={() => setStep(2)}
               >
                 Lanjut ke Info Transfer
@@ -406,7 +452,7 @@ export function PayBillsWizardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="num text-3xl font-bold text-text">
-                <Money amount={selectedTotal} />
+                <Money amount={payAmount} />
               </p>
 
               {destinations.length > 1 ? (
@@ -497,7 +543,11 @@ export function PayBillsWizardPage() {
                 <FormField
                   label="Nominal yang ditransfer"
                   required
-                  hint="Sesuai tagihan yang dipilih. Untuk membayar lebih, tambahkan tagihan bulan berikutnya."
+                  hint={
+                    installmentActive
+                      ? t('installments.amountHint')
+                      : 'Sesuai tagihan yang dipilih. Untuk membayar lebih, tambahkan tagihan bulan berikutnya.'
+                  }
                 >
                   <Input readOnly value={formatRupiah(transferAmount)} className="num font-semibold" />
                 </FormField>

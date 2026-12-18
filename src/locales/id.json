@@ -2651,6 +2651,33 @@
   "announcement": {
     "pushOnPublish": "Saat tayang, pengumuman otomatis dikirim ke perangkat penerima yang mengaktifkan notifikasi pengumuman."
   },
+  "installments": {
+    "modeLegend": "Cara membayar",
+    "full": "Bayar lunas",
+    "fullHint": "Bayar seluruh sisa tagihan sekarang.",
+    "flexible": "Cicilan fleksibel",
+    "flexibleHint": "Bayar berapa pun, kapan pun, sampai lunas.",
+    "fixed": "Cicilan beberapa kali",
+    "fixedHint": "Pilih berapa kali membayar; nominal dibagi rata.",
+    "amountLabel": "Nominal cicilan ini",
+    "countLabel": "Jumlah cicilan",
+    "countOption": "{{count}} kali",
+    "quickFull": "Sisa penuh",
+    "quickHalf": "Setengah sisa",
+    "partAmount": "Nominal tiap cicilan {{amount}}. Cicilan terakhir menyesuaikan sisa.",
+    "remainingAfter": "Setelah ini sisa {{amount}}",
+    "settled": "Setelah ini tagihan lunas",
+    "amountHint": "Nominal cicilan yang Anda pilih. Sisa tagihan dibayar pada cicilan berikutnya.",
+    "errors": {
+      "invalid": "Isi nominal cicilan.",
+      "aboveRemaining": "Nominal melebihi sisa tagihan ({{amount}}).",
+      "belowMinimum": "Minimal {{amount}} per cicilan, kecuali melunasi sisa tagihan."
+    },
+    "progressLabel": "Progres pembayaran",
+    "progress": "{{paid}} dari {{total}} · sisa {{remaining}}",
+    "statLabel": "Sedang Dicicil",
+    "statHint": "{{count}} tagihan, sudah dibayar {{paid}}"
+  },
   "billing": {
     "levy": {
       "submitted": "Iuran dikirim untuk persetujuan.",
@@ -2728,7 +2755,8 @@
       "waiver_pending": "Menunggu persetujuan pembebasan",
       "paid": "Lunas",
       "waived": "Dibebaskan",
-      "cancelled": "Dibatalkan"
+      "cancelled": "Dibatalkan",
+      "installment": "Dicicil"
     },
     "payment": {
       "pending": "Sedang diperiksa",

@@ -24,6 +24,9 @@ export interface UnitBalanceSummary {
   pending_total: number;
   waiver_pending_total: number;
   credit_balance: number;
+  remaining_total?: number;
+  installment_bill_count?: number;
+  paid_in_installments_total?: number;
 }
 
 export interface ResidentPaymentItem extends PaymentRow {
@@ -92,7 +95,9 @@ export async function listDestinationCashAccounts() {
 export async function getPaymentSettings() {
   const { data, error } = await supabase
     .from('estate_settings')
-    .select('default_payment_cash_account_id, unique_code_enabled, ipl_due_day')
+    .select(
+      'default_payment_cash_account_id, unique_code_enabled, ipl_due_day, installments_enabled, installment_min_amount, installment_max_count',
+    )
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -138,6 +143,10 @@ export async function submitPayment(input: {
   senderBank?: string;
   proofPaths: string[];
   cashAccountId?: string;
+  /** Amount per bill when paying part of it; without it each bill is paid for what is still owed. */
+  allocations?: Array<{ billId: string; amount: number }>;
+  /** How the resident chose to pay a bill in installments. */
+  plan?: { mode: 'flexible' | 'fixed'; count?: number };
 }): Promise<string> {
   const { data, error } = await supabase.rpc('submit_payment', {
     p_payment_id: input.paymentId,
@@ -148,6 +157,8 @@ export async function submitPayment(input: {
     p_sender_bank: input.senderBank?.trim() || undefined,
     p_proof_paths: input.proofPaths,
     p_cash_account_id: input.cashAccountId || undefined,
+    p_allocations: input.allocations?.map((a) => ({ bill_id: a.billId, amount: a.amount })),
+    p_plan: input.plan,
   });
   if (error) throw error;
   return data;
