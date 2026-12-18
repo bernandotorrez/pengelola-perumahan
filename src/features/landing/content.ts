@@ -1,5 +1,7 @@
 import {
+  Bell,
   BellRing,
+  Camera,
   ChartColumn,
   CheckCheck,
   ClipboardList,
@@ -35,6 +37,9 @@ export const MORE_FEATURES = [
   { key: 'cash', icon: ChartColumn },
   { key: 'compliance', icon: CheckCheck },
   { key: 'announcements', icon: Megaphone },
+  { key: 'push', icon: Bell },
+  { key: 'approvals', icon: ShieldCheck },
+  { key: 'cctv', icon: Camera },
   { key: 'shifts', icon: Clock },
   { key: 'documents', icon: FolderOpen },
   { key: 'aiproof', icon: ShieldCheck },

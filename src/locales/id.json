@@ -1880,7 +1880,7 @@
   "landing": {
     "seo": {
       "title": "SatuPagar: Aplikasi Pengelola Perumahan untuk RW & RT",
-      "description": "Kelola iuran IPL, tamu dengan kode QR, laporan warga, dan tombol darurat dalam satu aplikasi. Rp500.000 per bulan, semua fitur untuk satu perumahan.",
+      "description": "Kelola IPL, tamu dengan QR dan kode 6 digit, darurat dengan peta GPS, serta pengumuman dan kegiatan warga. Rp500.000 per bulan untuk satu perumahan.",
       "imageAlt": "SatuPagar, satu pagar satu kebersamaan"
     },
     "nav": {
@@ -1897,7 +1897,7 @@
     "hero": {
       "eyebrow": "Untuk pengurus RW & RT",
       "title": "Administrasi perumahan yang akhirnya rapi.",
-      "body": "Tagih iuran, catat tamu, terima laporan warga, dan siaga saat darurat. Semuanya dari satu aplikasi di ponsel.",
+      "body": "Terbitkan iuran, bagikan kartu tamu, dan tanggapi darurat dengan peta GPS. Warga bisa menerima tagihan, pengumuman, dan jadwal kegiatan langsung di ponsel.",
       "ctaPrice": "Lihat harga",
       "ctaHow": "Lihat SatuPagar beraksi",
       "or": "atau",
@@ -1917,22 +1917,22 @@
       "billing": {
         "eyebrow": "Iuran dan kas",
         "title": "Tagih iuran tanpa kejar-kejaran",
-        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi sekali, kuitansi terbit otomatis."
+        "text": "Jadwalkan penerbitan IPL dan pantau persetujuan iuran insidental. Warga bisa menerima notifikasi saat tagihan terbit."
       },
       "security": {
         "eyebrow": "Keamanan",
         "title": "Siaga saat darurat",
-        "text": "Satu tekan dari warga memunculkan alarm layar penuh di ponsel petugas security."
+        "text": "Warga mengirim sinyal darurat dengan GPS opsional. Security bisa melihat titik kejadian dan membuka rute di Google Maps."
       },
       "guest": {
         "eyebrow": "Tamu",
-        "title": "Tamu masuk dengan kode QR",
-        "text": "Warga mendaftarkan tamu, security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+        "title": "Tamu masuk dengan QR atau kode 6 digit",
+        "text": "Warga membagikan kartu lewat WhatsApp. Security memindai QR atau mengetik kode 6 digit jika kamera sulit membaca kartu."
       },
       "community": {
         "eyebrow": "Warga dan komunitas",
         "title": "Suara warga terdengar",
-        "text": "Laporan masalah, voting musyawarah, dan pengumuman berjalan di satu tempat."
+        "text": "Kirim pengumuman, lihat kalender kegiatan, dan buka voting sesuai jadwal. Warga bisa menerima notifikasi untuk ketiganya."
       }
     },
     "stats": {
@@ -1958,8 +1958,8 @@
       },
       "guestbook": {
         "from": "Buku tamu kertas",
-        "to": "Tamu cukup tunjukkan kode QR",
-        "text": "Security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+        "to": "Tamu cukup tunjukkan kartu digital",
+        "text": "Security memindai QR atau memasukkan kode 6 digit. Waktu masuk dan keluar tercatat di aplikasi."
       }
     },
     "devices": {
@@ -2036,19 +2036,19 @@
       "more": "Dan masih banyak lagi",
       "panic": {
         "title": "Tombol darurat",
-        "text": "Satu tekan dari warga, dan petugas security menerima alarm layar penuh yang langsung menyebut rumah pengirim."
+        "text": "Warga dapat menyertakan lokasi GPS saat mengirim sinyal. Petugas yang berwenang dapat melihat peta lokasi dan mengetuk Arahkan untuk membuka rute."
       },
       "billing": {
         "title": "Iuran IPL digital",
-        "text": "Warga transfer lalu unggah bukti. Bendahara memverifikasi (bila diaktifkan, AI ikut membaca bukti di belakang layar) dan kuitansi terbit otomatis, tanpa kejar-kejaran lewat chat."
+        "text": "Jadwalkan penerbitan IPL dengan rincian komponen per rumah. Warga mengunggah bukti transfer, lalu kuitansi terbit setelah bendahara menyetujui pembayaran."
       },
       "aiproof": {
         "title": "Bukti transfer dicek AI",
         "text": "Bila diaktifkan pengurus, setiap bukti transfer dibaca AI di belakang layar: benar bukti transfer atau bukan, ada tanda manipulasi atau tidak, nominalnya sama atau tidak. AI hanya memberi tanda; Bendahara tetap menyetujui."
       },
       "guest": {
-        "title": "Tamu dengan kode QR",
-        "text": "Warga mendaftarkan tamu dan membagikan kode. Security memindai di gerbang, riwayat kunjungan tercatat sendiri."
+        "title": "Tamu dengan QR dan kode 6 digit",
+        "text": "Buka kembali QR, kode 6 digit, atau tautan dari detail kartu tamu aktif. Bagikan kartu lewat WhatsApp agar petugas bisa memeriksanya di gerbang."
       },
       "report": {
         "title": "Lapor masalah",
@@ -2056,7 +2056,19 @@
       },
       "vote": {
         "title": "Voting dan musyawarah",
-        "text": "Keputusan bersama diambil lewat aplikasi, tercatat rapi, dan hasilnya terbuka bagi warga."
+        "text": "Buka voting secara manual atau sesuai jadwal. Perwakilan rumah yang berhak memilih bisa menerima notifikasi pembukaan dan hasil. Pilihan tiap rumah dirahasiakan."
+      },
+      "approvals": {
+        "title": "Persetujuan iuran dan kas",
+        "text": "Atur siapa yang menyetujui tiap tingkat. Bendahara bisa melihat siapa yang sedang dimintai persetujuan sebelum iuran diterbitkan."
+      },
+      "cctv": {
+        "title": "Tayangan langsung CCTV",
+        "text": "Lihat pratinjau kamera yang tayangannya sudah disiapkan pengurus. Akses mengikuti pengaturan tiap kamera."
+      },
+      "push": {
+        "title": "Notifikasi di ponsel",
+        "text": "Terima pemberitahuan tagihan, pengumuman, kegiatan, dan voting. Saat aplikasi terbuka, tagihan, pengumuman, persetujuan, dan alarm punya nada berbeda."
       },
       "cash": {
         "title": "Kas dan laporan bendahara",
@@ -2068,7 +2080,7 @@
       },
       "announcements": {
         "title": "Pengumuman dan kegiatan",
-        "text": "Kabar resmi, jadwal rapat, dan acara warga dalam satu kalender."
+        "text": "Kalender langsung menampilkan kegiatan hari ini. Ketuk tanggal untuk memuat kegiatan terbaru. Pengumuman yang tayang dan kegiatan baru dapat dikirim lewat push sesuai audiens."
       },
       "shifts": {
         "title": "Jadwal dan absensi security",
@@ -2086,7 +2098,7 @@
         "panicTitle": "Bantuan darurat",
         "panicHint": "Tekan hanya saat butuh bantuan segera.",
         "panicSentTitle": "Alarm terkirim ke security",
-        "panicSentBody": "Petugas menerima alarm layar penuh dengan nama rumah Anda.",
+        "panicSentBody": "Petugas melihat alamat rumah dan titik GPS jika Anda menyertakannya.",
         "billingTitle": "Tagihan IPL",
         "billingPeriod": "Desember 2026",
         "billingStatus": "Menunggu pembayaran",
@@ -2098,7 +2110,7 @@
         "guestQrLabel": "Contoh kode QR tamu",
         "guestValid": "Berlaku hari ini",
         "guestShare": "Bagikan kode",
-        "guestNote": "Security memindai kode ini di gerbang.",
+        "guestNote": "Petugas memindai QR atau memasukkan kode 6 digit.",
         "reportTitle": "Laporan saya",
         "reportLamp": "Lampu jalan mati",
         "reportDrain": "Selokan tersumbat",
@@ -2153,7 +2165,7 @@
         "text": "Semua urusan rumah tangga di satu aplikasi, tanpa perlu bertanya ke pengurus lewat chat pribadi.",
         "points": [
           "Lihat tagihan dan bayar IPL dengan unggah bukti transfer",
-          "Daftarkan tamu dan bagikan kode QR",
+          "Daftarkan tamu dan bagikan QR, kode 6 digit, atau tautan",
           "Tekan tombol darurat saat butuh bantuan",
           "Lapor masalah, ikut voting, dan baca pengumuman"
         ]
@@ -2165,7 +2177,7 @@
         "points": [
           "Verifikasi warga baru dan pembayaran masuk",
           "Kas, laporan bulanan, dan dasbor kepatuhan",
-          "Kirim pengumuman, atur rapat, kelola dokumen dan vendor",
+          "Atur penerbitan iuran, persetujuan bertingkat, dan jadwal kegiatan",
           "Hak akses per peran, tercatat dalam jejak audit"
         ]
       },
@@ -2174,8 +2186,8 @@
         "title": "Sigap di gerbang",
         "text": "Alat kerja petugas keamanan yang cepat dan jelas, bahkan di layar kecil.",
         "points": [
-          "Terima alarm darurat layar penuh dari warga",
-          "Pindai kode QR tamu dalam hitungan detik",
+          "Terima alarm darurat dan buka rute ke titik GPS",
+          "Periksa kartu tamu dengan QR atau kode 6 digit",
           "Catat tamu manual bila tidak membawa kode",
           "Absensi dan jadwal shift jaga"
         ]
@@ -2193,8 +2205,8 @@
       "included": [
         "Iuran IPL, kas, dan kuitansi",
         "Dasbor kepatuhan pembayaran",
-        "Tombol darurat dan alarm security",
-        "Tamu dengan kode QR",
+        "Darurat dengan peta GPS dan rute Google Maps",
+        "Tamu dengan QR dan kode 6 digit",
         "Lapor masalah dan peminjaman aset",
         "Voting dan musyawarah",
         "Pengumuman, rapat, dan kegiatan",
@@ -2228,7 +2240,7 @@
         },
         "devices": {
           "q": "Bisa dipakai di ponsel apa saja?",
-          "a": "Bisa lewat peramban web di ponsel atau komputer, dan bisa dipasang ke layar utama ponsel seperti aplikasi (PWA). Aplikasi Android (APK) sedang disiapkan. Sampai saat itu, pemberitahuan darurat di web terlihat saat aplikasi sedang terbuka."
+          "a": "Bisa lewat peramban di ponsel atau komputer. Pasang SatuPagar ke layar utama sebagai PWA untuk membuka aplikasi dan menyegarkan data dengan menarik layar ke bawah. Push tersedia pada perangkat yang mendukungnya setelah izin notifikasi diaktifkan."
         }
       }
     },
