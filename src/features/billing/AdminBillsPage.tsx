@@ -38,7 +38,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { listCashAccounts } from '@/features/finance/api';
 import { toAppError } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRupiah } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
@@ -46,12 +46,15 @@ import {
   decideBillWaiver,
   getBillSummary,
   listAdminBillsPage,
+  listOpenBillsForUnit,
   recordCashPayment,
   requestBillWaiver,
   type AdminBillItem,
   type BillStatus,
 } from './api';
 import { BillBreakdown } from './BillBreakdown';
+import { MonthAllocationPicker } from './MonthAllocationPicker';
+import { validateAllocationRows, type AllocationRow } from './installments';
 import { useBillItems } from './useBillItems';
 
 export function AdminBillsPage() {
@@ -102,6 +105,13 @@ export function AdminBillsPage() {
   const [cashAmount, setCashAmount] = useState<number | null>(null);
   const [cashAccountId, setCashAccountId] = useState('');
   const [cashNote, setCashNote] = useState('');
+  const [cashRows, setCashRows] = useState<AllocationRow[]>([]);
+  const openBillsQuery = useQuery({
+    queryKey: ['billing', 'open-bills', cashDialogBill?.unit_id],
+    queryFn: () => listOpenBillsForUnit(cashDialogBill!.unit_id),
+    enabled: Boolean(cashDialogBill),
+  });
+  const cashOpenBills = openBillsQuery.data ?? [];
 
   const [reasonAction, setReasonAction] = useState<{
     type: 'waive' | 'cancel' | 'approve_waiver' | 'reject_waiver';
@@ -127,15 +137,30 @@ export function AdminBillsPage() {
     activeCashAccounts[0]?.id ||
     '';
 
+  const cashRemaining = cashDialogBill ? cashDialogBill.amount - (cashDialogBill.paid_amount ?? 0) : 0;
+  const cashRowsProblem =
+    cashRows.length > 0 && cashAmount
+      ? validateAllocationRows(
+          cashRows,
+          cashOpenBills.map((b) => ({ id: b.id, remaining: b.amount - b.paid_amount })),
+          cashAmount,
+        )
+      : null;
+
   async function handleRecordCash(e: React.FormEvent) {
     e.preventDefault();
     if (!cashDialogBill || !cashAmount || !effectiveCashAccId) return;
+    if (cashRows.length > 0 && cashRowsProblem) return;
     setSaving(true);
     try {
       const rec = await recordCashPayment({
         unitId: cashDialogBill.unit_id,
-        billIds: [cashDialogBill.id],
+        billIds: cashRows.length > 0 ? cashRows.map((r) => r.billId) : [cashDialogBill.id],
         amount: cashAmount,
+        allocations:
+          cashRows.length > 0
+            ? cashRows.map((r) => ({ billId: r.billId, amount: r.amount ?? 0 }))
+            : [{ billId: cashDialogBill.id, amount: Math.min(cashAmount, cashRemaining) }],
         cashAccountId: effectiveCashAccId,
         note: cashNote,
       });
@@ -315,7 +340,8 @@ export function AdminBillsPage() {
                               variant="outline"
                               onClick={() => {
                                 setCashDialogBill(b);
-                                setCashAmount(b.amount);
+                                setCashAmount(b.amount - (b.paid_amount ?? 0));
+                                setCashRows([]);
                               }}
                             >
                               <Banknote className="size-3.5" aria-hidden="true" />
@@ -386,6 +412,39 @@ export function AdminBillsPage() {
             <FormField label="Nominal diterima" required>
               <MoneyInput value={cashAmount} onValueChange={setCashAmount} />
             </FormField>
+            {cashDialogBill ? (
+              <div className="space-y-2">
+                <p className="num text-sm text-text-muted">
+                  {t('installments.admin.cashRemaining', { amount: formatRupiah(cashRemaining) })}
+                </p>
+                {cashRows.length === 0 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setCashRows([
+                        { billId: cashDialogBill.id, amount: Math.min(cashAmount ?? 0, cashRemaining) || null },
+                      ])
+                    }
+                  >
+                    {t('installments.admin.editAllocation')}
+                  </Button>
+                ) : (
+                  <>
+                    <MonthAllocationPicker
+                      rows={cashRows}
+                      bills={cashOpenBills}
+                      paymentAmount={cashAmount ?? 0}
+                      onChange={setCashRows}
+                    />
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setCashRows([])}>
+                      {t('installments.admin.resetAllocation')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            ) : null}
             <FormField label="Masuk ke akun kas" required>
               <Select value={effectiveCashAccId} onValueChange={setCashAccountId}>
                 <SelectTrigger>
@@ -403,7 +462,13 @@ export function AdminBillsPage() {
             <FormField label="Catatan (opsional)">
               <Input value={cashNote} onChange={(e) => setCashNote(e.target.value)} />
             </FormField>
-            <Button type="submit" size="lg" className="w-full" loading={saving}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              loading={saving}
+              disabled={cashRowsProblem !== null}
+            >
               Simpan & Terbitkan Kuitansi
             </Button>
           </form>

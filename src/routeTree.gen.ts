@@ -103,6 +103,7 @@ import { Route as AdminAdminPengaturanPeranRouteImport } from './routes/_admin/a
 import { Route as AdminAdminPengaturanPersetujuanRouteImport } from './routes/_admin/admin/pengaturan/persetujuan'
 import { Route as AdminAdminSecurityJadwalRouteImport } from './routes/_admin/admin/security/jadwal'
 import { Route as AdminAdminTagihanIndexRouteImport } from './routes/_admin/admin/tagihan/index'
+import { Route as AdminAdminTagihanCicilanRouteImport } from './routes/_admin/admin/tagihan/cicilan'
 import { Route as AdminAdminTagihanKomponenRouteImport } from './routes/_admin/admin/tagihan/komponen'
 import { Route as AdminAdminTagihanPengecualianRouteImport } from './routes/_admin/admin/tagihan/pengecualian'
 import { Route as AdminAdminTagihanTarifRouteImport } from './routes/_admin/admin/tagihan/tarif'
@@ -594,6 +595,12 @@ const AdminAdminTagihanIndexRoute = AdminAdminTagihanIndexRouteImport.update({
   path: '/admin/tagihan/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminTagihanCicilanRoute =
+  AdminAdminTagihanCicilanRouteImport.update({
+    id: '/admin/tagihan/cicilan',
+    path: '/admin/tagihan/cicilan',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminTagihanKomponenRoute =
   AdminAdminTagihanKomponenRouteImport.update({
     id: '/admin/tagihan/komponen',
@@ -770,6 +777,7 @@ export interface FileRoutesByFullPath {
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/pengaturan/persetujuan': typeof AdminAdminPengaturanPersetujuanRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/admin/tagihan/cicilan': typeof AdminAdminTagihanCicilanRoute
   '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
   '/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
@@ -877,6 +885,7 @@ export interface FileRoutesByTo {
   '/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/admin/pengaturan/persetujuan': typeof AdminAdminPengaturanPersetujuanRoute
   '/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/admin/tagihan/cicilan': typeof AdminAdminTagihanCicilanRoute
   '/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
   '/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
@@ -990,6 +999,7 @@ export interface FileRoutesById {
   '/_admin/admin/pengaturan/peran': typeof AdminAdminPengaturanPeranRoute
   '/_admin/admin/pengaturan/persetujuan': typeof AdminAdminPengaturanPersetujuanRoute
   '/_admin/admin/security/jadwal': typeof AdminAdminSecurityJadwalRoute
+  '/_admin/admin/tagihan/cicilan': typeof AdminAdminTagihanCicilanRoute
   '/_admin/admin/tagihan/komponen': typeof AdminAdminTagihanKomponenRoute
   '/_admin/admin/tagihan/pengecualian': typeof AdminAdminTagihanPengecualianRoute
   '/_admin/admin/tagihan/tarif': typeof AdminAdminTagihanTarifRoute
@@ -1101,6 +1111,7 @@ export interface FileRouteTypes {
     | '/admin/pengaturan/peran'
     | '/admin/pengaturan/persetujuan'
     | '/admin/security/jadwal'
+    | '/admin/tagihan/cicilan'
     | '/admin/tagihan/komponen'
     | '/admin/tagihan/pengecualian'
     | '/admin/tagihan/tarif'
@@ -1208,6 +1219,7 @@ export interface FileRouteTypes {
     | '/admin/pengaturan/peran'
     | '/admin/pengaturan/persetujuan'
     | '/admin/security/jadwal'
+    | '/admin/tagihan/cicilan'
     | '/admin/tagihan/komponen'
     | '/admin/tagihan/pengecualian'
     | '/admin/tagihan/tarif'
@@ -1320,6 +1332,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/pengaturan/peran'
     | '/_admin/admin/pengaturan/persetujuan'
     | '/_admin/admin/security/jadwal'
+    | '/_admin/admin/tagihan/cicilan'
     | '/_admin/admin/tagihan/komponen'
     | '/_admin/admin/tagihan/pengecualian'
     | '/_admin/admin/tagihan/tarif'
@@ -2028,6 +2041,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminTagihanIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/tagihan/cicilan': {
+      id: '/_admin/admin/tagihan/cicilan'
+      path: '/admin/tagihan/cicilan'
+      fullPath: '/admin/tagihan/cicilan'
+      preLoaderRoute: typeof AdminAdminTagihanCicilanRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/tagihan/komponen': {
       id: '/_admin/admin/tagihan/komponen'
       path: '/admin/tagihan/komponen'
@@ -2170,6 +2190,7 @@ interface AdminRouteChildren {
   AdminAdminPengaturanPeranRoute: typeof AdminAdminPengaturanPeranRoute
   AdminAdminPengaturanPersetujuanRoute: typeof AdminAdminPengaturanPersetujuanRoute
   AdminAdminSecurityJadwalRoute: typeof AdminAdminSecurityJadwalRoute
+  AdminAdminTagihanCicilanRoute: typeof AdminAdminTagihanCicilanRoute
   AdminAdminTagihanKomponenRoute: typeof AdminAdminTagihanKomponenRoute
   AdminAdminTagihanPengecualianRoute: typeof AdminAdminTagihanPengecualianRoute
   AdminAdminTagihanTarifRoute: typeof AdminAdminTagihanTarifRoute
@@ -2214,6 +2235,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminPengaturanPeranRoute: AdminAdminPengaturanPeranRoute,
   AdminAdminPengaturanPersetujuanRoute: AdminAdminPengaturanPersetujuanRoute,
   AdminAdminSecurityJadwalRoute: AdminAdminSecurityJadwalRoute,
+  AdminAdminTagihanCicilanRoute: AdminAdminTagihanCicilanRoute,
   AdminAdminTagihanKomponenRoute: AdminAdminTagihanKomponenRoute,
   AdminAdminTagihanPengecualianRoute: AdminAdminTagihanPengecualianRoute,
   AdminAdminTagihanTarifRoute: AdminAdminTagihanTarifRoute,

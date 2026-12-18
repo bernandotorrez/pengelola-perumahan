@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
+import { InstallmentSettingsCard } from './InstallmentSettingsCard';
 import { IssueScheduleCard } from './IssueScheduleCard';
 import {
   generateMonthlyBills,
@@ -376,6 +377,7 @@ export function BillingRatesPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <IssueScheduleCard />
+            <InstallmentSettingsCard />
             <p className="text-sm text-text-muted">
               Bila menyala, penerbitan otomatis berjalan pukul 00.05 WIB. Tombol di bawah menerbitkan sekarang bila
               perlu (aman dijalankan berulang / idempoten) dan otomatis memotong saldo deposit rumah.

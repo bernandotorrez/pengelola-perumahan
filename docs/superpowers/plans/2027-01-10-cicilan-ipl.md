@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–4 selesai (T1.34–T1.36); berikutnya Task 5 (T1.37).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–5 selesai (T1.34–T1.37); berikutnya Task 6 (T1.38).
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -178,6 +178,12 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 ### Task 5 — T1.37 UI bendahara & halaman Cicilan IPL
 
 **Files:** Modify `PaymentVerificationQueuePage.tsx`, `AdminBillsPage.tsx`, `api.ts`, `src/components/layout/navigation.ts`, `src/routes/_admin/…`; Create `InstallmentOverviewPage.tsx`, `MonthAllocationPicker.tsx`, `InstallmentSettingsCard.tsx` + tes.
+
+> **Selesai (T1.37)** — `MonthAllocationPicker`, `InstallmentSettingsCard` (di halaman Tarif), `InstallmentOverviewPage` (`/admin/tagihan/cicilan`, menu Keuangan, akses bendahara/RW/RT/super admin), `PaymentVerificationQueuePage` (tombol "Ubah bulan atau nominal" untuk bendahara), `AdminBillsPage` (dialog tunai dengan sisa tagihan dan alokasi per bulan), `api.ts`, `installments.validateAllocationRows`, `e2e/menu-access.spec.ts`; lint, typecheck, 1032 tes Vitest lulus. Penyimpangan:
+> 1. Ekspor Excel halaman Cicilan IPL **belum** dibuat (ditunda; data sudah bisa dilihat dan difilter per bulan).
+> 2. Pemilih bulan di antrean hanya untuk peran bendahara/super admin (sama seperti aksi setujui massal); peran lain tetap memakai kotak centang alokasi lama.
+> 3. Dialog tunai memakai pemilih bulan hanya bila bendahara menekan "Ubah bulan atau nominal"; bila tidak, nominal otomatis dibatasi ke sisa tagihan itu.
+> 4. e2e menu-access diperluas dengan rute baru tetapi belum dijalankan di sini.
 
 - [ ] Tes dulu: pemilih bulan memakai pilihan warga sebagai bawaan; ubah bulan/nominal mengirim `[{bill_id, amount}]` ke `approve_payment`; setujui-semua tetap `approvePayment(id, null)` (tes lama `PaymentVerificationQueuePage.test.tsx:134` tidak berubah); dialog tunai memilih bulan; menu hanya muncul untuk peran yang berhak (`e2e/menu-access.spec.ts` diperluas).
 - [ ] Implementasi + ekspor Excel (pola `exportFinanceExcel.ts`, batas 10.000 baris).

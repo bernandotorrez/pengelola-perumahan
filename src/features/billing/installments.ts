@@ -42,3 +42,43 @@ export function quickAmounts(remaining: number, minAmount: number): { full: numb
   const half = Math.floor(remaining / 2);
   return { full: remaining, half: half >= minAmount && half >= 1 && half < remaining ? half : null };
 }
+
+export interface AllocationRow {
+  billId: string;
+  amount: number | null;
+}
+
+export interface OpenBill {
+  id: string;
+  /** What is still owed on the bill when this payment is not counted. */
+  remaining: number;
+}
+
+export type AllocationProblem =
+  | 'empty'
+  | 'duplicate'
+  | 'invalid_amount'
+  | 'above_remaining'
+  | 'above_payment';
+
+/**
+ * Checks the treasurer's allocation of one payment over months: at least one row, each month once, each amount a
+ * whole number of at least 1 and no more than that month still owes, and in total no more than was paid.
+ */
+export function validateAllocationRows(
+  rows: AllocationRow[],
+  bills: OpenBill[],
+  paymentAmount: number,
+): AllocationProblem | null {
+  if (rows.length === 0) return 'empty';
+  const ids = new Set(rows.map((r) => r.billId));
+  if (ids.size !== rows.length) return 'duplicate';
+  let total = 0;
+  for (const row of rows) {
+    if (row.amount === null || !Number.isInteger(row.amount) || row.amount < 1) return 'invalid_amount';
+    const bill = bills.find((b) => b.id === row.billId);
+    if (!bill || row.amount > bill.remaining) return 'above_remaining';
+    total += row.amount;
+  }
+  return total > paymentAmount ? 'above_payment' : null;
+}

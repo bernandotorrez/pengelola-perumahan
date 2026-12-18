@@ -44,10 +44,13 @@ import { useAuth } from '@/features/auth/useAuth';
 import { AiCheckBadge } from './AiCheckBadge';
 import { AiCheckDetailDialog } from './AiCheckDetailDialog';
 import { withAllocationCheck } from './withAllocationCheck';
+import { MonthAllocationPicker } from './MonthAllocationPicker';
+import { validateAllocationRows, type AllocationRow } from './installments';
 import { proofCheckPollMs, requestProofRecheck } from './aiProofApi';
 import {
   approvePayment,
   createPaymentProofSignedUrl,
+  listOpenBillsForUnit,
   listPendingPaymentsQueue,
   rejectPayment,
 } from './api';
@@ -85,6 +88,8 @@ export function PaymentVerificationQueuePage() {
   const [selectedIdDraft, setSelectedIdDraft] = useState<string | null>(null);
   const [allocMapDraft, setAllocMapDraft] = useState<Record<string, string[]>>({});
   const [shortcutsEnabled, setShortcutsEnabled] = useState(true);
+  // Month-by-month allocation the treasurer typed for a payment, by payment id. Absent = what the resident chose.
+  const [monthRowsDraft, setMonthRowsDraft] = useState<Record<string, AllocationRow[]>>({});
 
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -140,6 +145,22 @@ export function PaymentVerificationQueuePage() {
       .reduce((sum, a) => sum + a.amount, 0);
   }, [activeItem, selectedBillIds]);
 
+  const activeMonthRows = activeItem ? monthRowsDraft[activeItem.id] : undefined;
+  const openBillsQuery = useQuery({
+    queryKey: ['billing', 'open-bills', activeItem?.unit_id],
+    queryFn: () => listOpenBillsForUnit(activeItem!.unit_id),
+    enabled: Boolean(activeItem && activeMonthRows && isTreasurer),
+  });
+  const openBills = openBillsQuery.data ?? [];
+  const monthRowsProblem =
+    activeItem && activeMonthRows
+      ? validateAllocationRows(
+          activeMonthRows,
+          openBills.map((b) => ({ id: b.id, remaining: b.amount - b.paid_amount })),
+          activeItem.amount,
+        )
+      : null;
+
   const firstProofPath = activeItem?.proof_paths[0] ?? '';
 
   useEffect(() => {
@@ -164,7 +185,11 @@ export function PaymentVerificationQueuePage() {
       const hasCustomAlloc = selectedBillIds.length !== activeItem.allocations.length;
       const receipt = await approvePayment(
         activeItem.id,
-        hasCustomAlloc ? selectedBillIds.map((bill_id) => ({ bill_id })) : null,
+        activeMonthRows
+          ? activeMonthRows.map((r) => ({ bill_id: r.billId, amount: r.amount ?? undefined }))
+          : hasCustomAlloc
+            ? selectedBillIds.map((bill_id) => ({ bill_id }))
+            : null,
       );
       toast.success(`Pembayaran disetujui. Kuitansi ${receipt.number} terbit.`);
       await queryClient.invalidateQueries({ queryKey: ['billing'] });
@@ -174,7 +199,7 @@ export function PaymentVerificationQueuePage() {
     } finally {
       setProcessing(false);
     }
-  }, [activeItem, queryClient, selectedBillIds, t]);
+  }, [activeItem, activeMonthRows, queryClient, selectedBillIds, t]);
 
   async function handleRecheck() {
     if (!activeItem) return;
@@ -618,6 +643,50 @@ export function PaymentVerificationQueuePage() {
                       </div>
                     );
                   })}
+                  {isTreasurer ? (
+                    activeMonthRows ? (
+                      <div className="space-y-2 border-t border-divider pt-2">
+                        <MonthAllocationPicker
+                          rows={activeMonthRows}
+                          bills={openBills}
+                          paymentAmount={activeItem.amount}
+                          onChange={(rows) =>
+                            setMonthRowsDraft((prev) => ({ ...prev, [activeItem.id]: rows }))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            setMonthRowsDraft((prev) => {
+                              const next = { ...prev };
+                              delete next[activeItem.id];
+                              return next;
+                            })
+                          }
+                        >
+                          {t('installments.admin.resetAllocation')}
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setMonthRowsDraft((prev) => ({
+                            ...prev,
+                            [activeItem.id]: activeItem.allocations
+                              .filter((a) => selectedBillIds.includes(a.bill_id))
+                              .map((a) => ({ billId: a.bill_id, amount: a.amount })),
+                          }))
+                        }
+                      >
+                        {t('installments.admin.editAllocation')}
+                      </Button>
+                    )
+                  ) : null}
                   {activeItem.amount > allocatedTotal ? (
                     <p className="text-xs text-info-text">
                       Kelebihan <Money amount={activeItem.amount - allocatedTotal} /> akan
@@ -633,6 +702,7 @@ export function PaymentVerificationQueuePage() {
                     variant="primary"
                     className="flex-1"
                     loading={processing}
+                    disabled={monthRowsProblem !== null || (activeMonthRows !== undefined && openBillsQuery.isLoading)}
                     onClick={handleApprove}
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
