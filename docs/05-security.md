@@ -479,7 +479,7 @@ create policy proofs_read on storage.objects for select to authenticated using (
 
 ## 8. Keamanan Aplikasi (Frontend & Edge)
 
-- **Peta GPS darurat** tersedia hanya bila detail kejadian mengembalikan koordinat bagi akun tersebut. Saat pengguna menampilkan peta, Leaflet meminta ubin dari `tile.openstreetmap.org`. Permintaan memuat indeks ubin dan origin aplikasi. Titik GPS digambar di perangkat.
+- **Peta GPS darurat** dimuat saat detail kejadian mengembalikan koordinat bagi akun tersebut. Leaflet meminta ubin dari `tile.openstreetmap.org`. Permintaan memuat indeks ubin dan origin aplikasi. Titik GPS digambar di perangkat.
 - **CSP** (header Cloudflare Pages `_headers`):
   `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org; connect-src 'self' data: https://*.supabase.co wss://*.supabase.co https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://*.sentry.io https://challenges.cloudflare.com; frame-src blob: https:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
   `frame-src https:` ada untuk tayangan langsung CCTV (D57): alamat kamera diatur pengurus dan hanya HTTPS yang bisa disimpan. Bingkai dibuat hanya saat dialog "Lihat langsung" dibuka, dengan `sandbox="allow-scripts allow-same-origin allow-popups"` (tanpa `allow-top-navigation`, jadi halaman kamera tidak dapat mengalihkan aplikasi) dan `referrerpolicy="no-referrer"`. Kata sandi kamera tidak disimpan di alamat; alamat yang memuat `@`, spasi, atau `#` ditolak oleh database.

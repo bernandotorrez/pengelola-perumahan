@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, MapPin } from '@/components/icons';
+import { ExternalLink } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
 export function EmergencyGpsMap({ lat, lng }: { lat: number | null; lng: number | null }) {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
 
   if (lat == null || lng == null) {
     return <p className="text-sm text-text-muted">{t('panicResponder.no_gps')}</p>;
@@ -34,17 +33,13 @@ export function EmergencyGpsMap({ lat, lng }: { lat: number | null; lng: number 
             {t('panicResponder.navigate_to_gps')}
           </a>
         </Button>
-        <Button variant="outline" onClick={() => setVisible(!visible)} aria-expanded={visible}>
-          <MapPin className="size-4" aria-hidden="true" />
-          {t(visible ? 'panicResponder.hide_gps_map' : 'panicResponder.show_gps_map')}
-        </Button>
         <Button asChild variant="outline">
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
             {t('panicResponder.open_gps_map')}
           </a>
         </Button>
       </div>
-      {visible && <GpsTiles key={`${lat},${lng}`} lat={lat} lng={lng} />}
+      <GpsTiles key={`${lat},${lng}`} lat={lat} lng={lng} />
     </section>
   );
 }

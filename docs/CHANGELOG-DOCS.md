@@ -3,6 +3,7 @@
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
 ## 2026-12-18 — Peta GPS dan rute di detail Darurat
+- Peta langsung dimuat saat detail kejadian yang memiliki koordinat GPS dibuka.
 - Stack dan keamanan · Detail kejadian menampilkan peta Leaflet dengan ubin OpenStreetMap saat diminta dan tautan rute Google Maps untuk koordinat yang disediakan server. Hak akses detail mengikuti aturan Darurat.
 
 ## 2026-12-18 — Notifikasi kegiatan baru
