@@ -397,14 +397,14 @@ isOneToOne: false
                   ]
                 },"business_products": {
                   Row: {
-                    "business_id": string,"created_at": string,"estate_id": string,"id": string,"is_available": boolean,"name": string,"photo_path": string | null,"price": number | null,"price_is_starting": boolean,"sort_order": number,"updated_at": string
+                    "business_id": string,"created_at": string,"description": string | null,"estate_id": string,"id": string,"is_available": boolean,"name": string,"photo_path": string | null,"price": number | null,"price_is_starting": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"is_available"?: boolean,"name": string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "business_id": string,"created_at"?: string,"description"?: string | null,"estate_id": string,"id"?: string,"is_available"?: boolean,"name": string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_available"?: boolean,"name"?: string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "business_id"?: string,"created_at"?: string,"description"?: string | null,"estate_id"?: string,"id"?: string,"is_available"?: boolean,"name"?: string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {

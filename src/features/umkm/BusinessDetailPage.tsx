@@ -74,7 +74,7 @@ export function BusinessDetailPage({ businessId }: { businessId: string }) {
               }
             />
           )}
-          <BusinessDetails business={business.data} />
+          <BusinessDetails business={business.data} orderable />
         </>
       ) : (
         <EmptyState title={t('umkm.not_found')} />

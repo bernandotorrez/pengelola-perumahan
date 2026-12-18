@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { formatRupiahInput, parseRupiahInput } from '@/lib/money';
 import type { BusinessPhoto, Product, ProductFields } from './api';
 import { SingleBusinessPhoto } from './BusinessMediaForm';
@@ -21,6 +22,7 @@ export function BusinessProductForm({
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(product?.name ?? '');
+  const [description, setDescription] = useState(product?.description ?? '');
   const [price, setPrice] = useState(formatRupiahInput(product?.price));
   const [starting, setStarting] = useState(product?.price_is_starting ?? false);
   const [available, setAvailable] = useState(product?.is_available ?? true);
@@ -36,6 +38,7 @@ export function BusinessProductForm({
     onSave(
       {
         name: name.trim(),
+        description: description.trim() || null,
         price: amount,
         price_is_starting: starting,
         is_available: available,
@@ -58,6 +61,14 @@ export function BusinessProductForm({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={100}
+          />
+        </FormField>
+        <FormField label={t('umkm.product_description')} hint={t('umkm.product_description_hint')}>
+          <Textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={500}
+            rows={3}
           />
         </FormField>
         <FormField
