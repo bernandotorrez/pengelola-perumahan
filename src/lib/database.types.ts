@@ -2652,6 +2652,9 @@ isOneToOne: false
 "cancel_business_ad":
 { Args: { "p_ad_id": string }; Returns: undefined
                            },
+"cancel_installment_plan":
+{ Args: { "p_bill_id": string,"p_reason"?: string }; Returns: undefined
+                           },
 "cancel_panic":
 { Args: { "p_id": string,"p_reason"?: string }; Returns: undefined
                            },
@@ -3187,7 +3190,7 @@ isOneToOne: false
 { Args: { "p_comment"?: string,"p_rating": number,"p_ticket_id": string,"p_vendor_id": string }; Returns: undefined
                            },
 "record_cash_payment":
-{ Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id": string,"p_note"?: string,"p_unit_id": string }; Returns: {
+{ Args: { "p_allocations"?: Json,"p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id": string,"p_note"?: string,"p_unit_id": string }; Returns: {
               "estate_id": string,
 "id": string,
 "issued_at": string,
@@ -3355,7 +3358,7 @@ isOneToOne: false
 { Args: { "p_kk_number"?: string,"p_members": Json,"p_move_in_date": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_unit_id": string }; Returns: string
                            },
 "submit_payment":
-{ Args: { "p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id"?: string,"p_payment_id": string,"p_proof_paths"?: (string)[],"p_sender_bank"?: string,"p_transfer_date": string,"p_unit_id": string }; Returns: string
+{ Args: { "p_allocations"?: Json,"p_amount": number,"p_bill_ids": (string)[],"p_cash_account_id"?: string,"p_payment_id": string,"p_plan"?: Json,"p_proof_paths"?: (string)[],"p_sender_bank"?: string,"p_transfer_date": string,"p_unit_id": string }; Returns: string
                            },
 "transfer_between_cash_accounts":
 { Args: { "p_amount": number,"p_date": string,"p_from": string,"p_note"?: string,"p_to": string }; Returns: undefined

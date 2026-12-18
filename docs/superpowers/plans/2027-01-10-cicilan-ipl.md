@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Belum ada kode atau migration yang dibuat. Langkah berikut: Task 1 (T1.34).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1 dan Task 2 (T1.34) selesai; berikutnya Task 3 (T1.35).
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -111,7 +111,7 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 - Ikuti `AGENTS.md`: satu tugas = satu PR kecil berjudul `[T1.34] …`; tanpa dependensi baru; jangan mengubah migration lama; jangan jalankan migration ke staging/produksi; `pnpm gen:types` setiap migration berubah.
 - 🔒 RLS pada dua objek baru + pgTAP RLS; `service_role` tidak masuk frontend; semua baris `estate_id`; RPC `security definer` + `set search_path = ''` + `revoke … from public, anon`; MFA `aal2` + `has_role_fresh` untuk RPC bendahara (pola yang ada).
-- **Perhatian (setelah rebase 2027-01-13):** `20270112010100_ad_bill_type.sql` (iklan UMKM) sudah mengubah `approve_payment`/`record_cash_payment` untuk tipe tagihan `ad`; cicilan harus menyalin versi dari migration itu, bukan yang lebih lama.
+- **Setelah rebase 2027-01-13:** `20270112030100_business_ad_rpcs.sql` (iklan UMKM) mendefinisikan ulang `apply_unit_credits`; versi itu yang disalin Task 2 (dengan `bill_type <> 'umkm_ad'`). `approve_payment`/`record_cash_payment` tidak diubah oleh iklan.
 - Salin definisi **terbaru** fungsi yang diubah (bukan versi pertama): `approve_payment`/`submit_payment` = `…2500/2600`; `waive_bill` = `20261230010300` (+ `20270102010100`); `do_void_receipt` = `20261230010500`; `cancel_advance_bill` = `20270109010100`; `issue_receipt_for_payment` = `20261220010400`; `v_unit_ipl_status` = `20261210003500`.
 - WCAG 2.2 AA: axe 0 pelanggaran serius/kritis; target sentuh ≥ 44px; label eksplisit; pesan galat lewat `errors.*` i18n.
 - Bawaan aman: `installments_enabled = false` → perilaku seluruh perumahan yang ada **identik** dengan sekarang.
@@ -136,10 +136,17 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 **Files:** Create `supabase/migrations/20270114020100_installment_rpcs.sql`, `supabase/tests/123_installment_payments.test.sql`; Modify `src/lib/database.types.ts`.
 
-- [ ] **Step 1 (RED):** tes pgTAP: skenario **150.000 × 4 cicilan** (lunas tepat di cicilan ke-4, tidak sebelumnya; `paid_amount` 50k→90k→120k→150k; kuitansi 4; kas `ipl` bertambah 150k total); `fixed` 4× atas 150.000 dan 3× atas 100.000 (pembulatan); cicilan di bawah minimum ditolak kecuali penutup; melebihi sisa ditolak; bendahara memindah alokasi ke bulan lain; satu pembayaran dibagi ke dua bulan; kelebihan bayar → `unit_credits`; reject mengembalikan `unpaid` tanpa mengubah `paid_amount`; void kuitansi cicilan ke-2 mengurangi `paid_amount` dan membuka kembali tagihan lunas; pembayaran bersamaan pada tagihan sama (dua sesi) tidak menyebabkan `paid_amount > amount`; `waive/cancel/cancel_advance` ditolak saat `paid_amount > 0`; `installments_enabled = false` menolak cicilan tetapi bayar lunas lama tetap lolos (regresi: tes 020/021/023 tidak diubah); `get_unit_balance` melaporkan sisa; periode tutup buku menolak void.
-- [ ] **Step 2:** jalankan → GAGAL.
-- [ ] **Step 3:** tulis migration sesuai §2.4 (drop-recreate `submit_payment` dan `record_cash_payment`; `create or replace` sisanya).
-- [ ] **Step 4:** reset + suite penuh PASS + `pnpm gen:types`. Perbarui pemanggil lama di `src/features/billing/api.ts` hanya sebatas agar `pnpm typecheck` lulus.
+> **Selesai (T1.34, Task 2)** — `supabase/migrations/20270114020100_installment_rpcs.sql` + `supabase/tests/123_installment_payments.test.sql` (54 asersi); suite penuh lulus (121 berkas), `pnpm gen:types`, typecheck, lint, dan 1001 tes Vitest bersih. Penyimpangan dari rancangan awal:
+> 1. **Tanda tangan tetap kompatibel.** `submit_payment` dan `record_cash_payment` hanya mendapat parameter baru berakhir default (`p_allocations jsonb`, `p_plan jsonb`); `p_bill_ids` tetap ada. Tanda tangan lama di-drop agar tidak ada overload.
+> 2. **Waive/cancel diblokir lewat trigger** `bills_block_when_installments` (status → `waiver_pending`/`waived`/`cancelled` saat `paid_amount > 0` → `billing.bill_has_installments`), bukan dengan menyalin `waive_bill`, `cancel_bill`, `cancel_advance_bill`; `approve_waiver` ikut terlindungi.
+> 3. **Pembantu `private.apply_bill_allocation`** dipakai `approve_payment`, `record_cash_payment`, dan `apply_unit_credits` (saldo deposit hanya membayar sisa tagihan).
+> 4. **Tidak ada penegakan jadwal `fixed`.** Mode `fixed` hanya mencatat N pada rencana; nominal per cicilan dihitung antarmuka (Task 4). Tagihan kunci per bulan: satu cicilan menunggu verifikasi per tagihan (tagihan `pending_verification` menolak kiriman kedua).
+> 5. `list_installment_overview` ada di Task 3 (bersama laporan), bukan di sini. Tidak diuji: dua sesi bersamaan pada tagihan yang sama (dijaga `for update` dan constraint `paid_amount ≤ amount`).
+
+- [x] **Step 1 (RED):** tes pgTAP: skenario **150.000 × 4 cicilan** (lunas tepat di cicilan ke-4, tidak sebelumnya; `paid_amount` 50k→90k→120k→150k; kuitansi 4; kas `ipl` bertambah 150k total); `fixed` 4× atas 150.000 dan 3× atas 100.000 (pembulatan); cicilan di bawah minimum ditolak kecuali penutup; melebihi sisa ditolak; bendahara memindah alokasi ke bulan lain; satu pembayaran dibagi ke dua bulan; kelebihan bayar → `unit_credits`; reject mengembalikan `unpaid` tanpa mengubah `paid_amount`; void kuitansi cicilan ke-2 mengurangi `paid_amount` dan membuka kembali tagihan lunas; pembayaran bersamaan pada tagihan sama (dua sesi) tidak menyebabkan `paid_amount > amount`; `waive/cancel/cancel_advance` ditolak saat `paid_amount > 0`; `installments_enabled = false` menolak cicilan tetapi bayar lunas lama tetap lolos (regresi: tes 020/021/023 tidak diubah); `get_unit_balance` melaporkan sisa; periode tutup buku menolak void.
+- [x] **Step 2:** jalankan → GAGAL.
+- [x] **Step 3:** tulis migration sesuai §2.4 (drop-recreate `submit_payment` dan `record_cash_payment`; `create or replace` sisanya).
+- [x] **Step 4:** reset + suite penuh PASS + `pnpm gen:types`. Perbarui pemanggil lama di `src/features/billing/api.ts` hanya sebatas agar `pnpm typecheck` lulus.
 
 ### Task 3 — T1.35 Laporan, kepatuhan, pengingat
 
