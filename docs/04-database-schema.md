@@ -166,6 +166,9 @@ create table public.estate_settings (
   ipl_due_day smallint not null default 10 check (ipl_due_day between 1 and 28),
   ipl_issue_day smallint not null default 1 check (ipl_issue_day between 1 and 28), -- tanggal terbit otomatis (D48); > ipl_due_day berarti tagihan bulan berikutnya
   ipl_auto_issue boolean not null default true,
+  installments_enabled boolean not null default false,   -- cicilan IPL (D60)
+  installment_min_amount bigint not null default 10000 check (installment_min_amount >= 1),
+  installment_max_count smallint not null default 12 check (installment_max_count between 2 and 12),
   unique_code_enabled boolean not null default false,
   late_fee_enabled boolean not null default false,
   late_fee_amount bigint not null default 0 check (late_fee_amount >= 0),
@@ -737,6 +740,7 @@ create table public.bills (
   due_date date not null,
   status public.bill_status not null default 'unpaid',
   paid_at timestamptz,
+  paid_amount bigint not null default 0 check (paid_amount between 0 and amount),  -- total alokasi disetujui (D60); lunas bila = amount
   waived_reason text,
   waived_by uuid references auth.users(id),
   waive_approved_by uuid references auth.users(id),
@@ -802,6 +806,21 @@ create table public.payment_allocations (
   unique (payment_id, bill_id)
 );
 create index payment_allocations_bill_idx on public.payment_allocations (bill_id);
+
+create table public.bill_installment_plans (   -- rencana cicilan per tagihan (D60); dicatat, tidak ditegakkan server
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  bill_id uuid not null references public.bills(id),
+  unit_id uuid not null references public.units(id),
+  mode text not null check (mode in ('flexible', 'fixed')),
+  installment_count smallint check (installment_count between 2 and 12),  -- wajib bila fixed
+  status text not null default 'active' check (status in ('active', 'completed', 'cancelled')),
+  cancelled_reason text,
+  created_by uuid references auth.users(id) default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+-- unique (bill_id) where status = 'active'; trigger bills_paid_amount_sync menjaga paid_amount = Σ alokasi disetujui.
 
 create table public.unit_credits (           -- buku saldo deposit per rumah (+ masuk, − dipakai)
   id uuid primary key default gen_random_uuid(),

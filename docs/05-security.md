@@ -313,6 +313,7 @@ Aturan umum:
 | levies | E and (BOARD or status = 'published') | bendahara | bendahara (draft saja) | — |
 | bills | E and (OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(coalesce(period, created_at::date))) or FIN or RT_SCOPE(rt_id)) | RPC/cron | RPC | — |
 | payments | E and (submitted_by = auth.uid() or OWN(unit_id) or (OCC(unit_id) and SINCE_MOVE_IN(created_at::date)) or FIN or RT_SCOPE(rt_id)) | RPC `submit_payment` | RPC `approve_payment`/`reject_payment`/`cancel_payment` | — |
+| bill_installment_plans | sama dengan `bills` (policy `exists` ke tagihan yang terlihat) | RPC `submit_payment` | RPC `cancel_installment_plan`, `approve_payment` (selesai) | — (tanpa policy tulis; hak tabel dicabut) |
 | payment_allocations | lewat join payments (policy `exists` ke payments yang terlihat) | RPC | — | — |
 | unit_credits | E and (MY_UNIT(unit_id) or FIN) | RPC | — | — |
 | number_sequences | — | RPC | RPC | — |

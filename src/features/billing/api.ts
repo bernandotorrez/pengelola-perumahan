@@ -24,6 +24,9 @@ export interface UnitBalanceSummary {
   pending_total: number;
   waiver_pending_total: number;
   credit_balance: number;
+  remaining_total?: number;
+  installment_bill_count?: number;
+  paid_in_installments_total?: number;
 }
 
 export interface ResidentPaymentItem extends PaymentRow {
@@ -92,7 +95,9 @@ export async function listDestinationCashAccounts() {
 export async function getPaymentSettings() {
   const { data, error } = await supabase
     .from('estate_settings')
-    .select('default_payment_cash_account_id, unique_code_enabled, ipl_due_day')
+    .select(
+      'default_payment_cash_account_id, unique_code_enabled, ipl_due_day, installments_enabled, installment_min_amount, installment_max_count',
+    )
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -138,6 +143,10 @@ export async function submitPayment(input: {
   senderBank?: string;
   proofPaths: string[];
   cashAccountId?: string;
+  /** Amount per bill when paying part of it; without it each bill is paid for what is still owed. */
+  allocations?: Array<{ billId: string; amount: number }>;
+  /** How the resident chose to pay a bill in installments. */
+  plan?: { mode: 'flexible' | 'fixed'; count?: number };
 }): Promise<string> {
   const { data, error } = await supabase.rpc('submit_payment', {
     p_payment_id: input.paymentId,
@@ -148,6 +157,8 @@ export async function submitPayment(input: {
     p_sender_bank: input.senderBank?.trim() || undefined,
     p_proof_paths: input.proofPaths,
     p_cash_account_id: input.cashAccountId || undefined,
+    p_allocations: input.allocations?.map((a) => ({ bill_id: a.billId, amount: a.amount })),
+    p_plan: input.plan,
   });
   if (error) throw error;
   return data;
@@ -240,7 +251,7 @@ export async function createPaymentProofSignedUrl(path: string): Promise<string>
 
 export async function approvePayment(
   paymentId: string,
-  allocations?: Array<{ bill_id: string }> | null,
+  allocations?: Array<{ bill_id: string; amount?: number }> | null,
 ): Promise<ReceiptRow> {
   const { data, error } = await supabase.rpc('approve_payment', {
     p_payment_id: paymentId,
@@ -382,6 +393,8 @@ export async function recordCashPayment(input: {
   amount: number;
   cashAccountId: string;
   note?: string;
+  /** Amount per bill when paying part of it; without it each bill is paid for what is still owed. */
+  allocations?: Array<{ billId: string; amount: number }>;
 }): Promise<ReceiptRow> {
   const { data, error } = await supabase.rpc('record_cash_payment', {
     p_unit_id: input.unitId,
@@ -389,6 +402,7 @@ export async function recordCashPayment(input: {
     p_amount: input.amount,
     p_cash_account_id: input.cashAccountId,
     p_note: input.note?.trim() || undefined,
+    p_allocations: input.allocations?.map((a) => ({ bill_id: a.billId, amount: a.amount })),
   });
   if (error) throw error;
   return data as unknown as ReceiptRow;
@@ -645,4 +659,61 @@ export async function getBillSummary(filters: Pick<AdminBillFilters, 'status' | 
   });
   if (error) throw error;
   return data as unknown as BillSummary;
+}
+
+/** Bills of a house that can still take a payment: what is owed on each, for the treasurer's month picker. */
+export interface OpenBillOption {
+  id: string;
+  description: string | null;
+  period: string | null;
+  amount: number;
+  paid_amount: number;
+  status: BillStatus;
+}
+
+export async function listOpenBillsForUnit(unitId: string): Promise<OpenBillOption[]> {
+  const { data, error } = await supabase
+    .from('bills')
+    .select('id, description, period, amount, paid_amount, status')
+    .eq('unit_id', unitId)
+    .in('status', ['unpaid', 'pending_verification'])
+    .order('period', { ascending: true, nullsFirst: false });
+  if (error) throw error;
+  return (data ?? []) as OpenBillOption[];
+}
+
+export interface InstallmentOverviewRow {
+  bill_id: string;
+  unit_id: string;
+  unit_label: string;
+  rt_number: number;
+  period: string | null;
+  amount: number;
+  paid_amount: number;
+  remaining: number;
+  status: BillStatus;
+  installments_paid: number;
+  plan_mode: 'flexible' | 'fixed' | null;
+  plan_count: number | null;
+  parts_left: number | null;
+}
+
+export interface InstallmentOverview {
+  rows: InstallmentOverviewRow[];
+  total_remaining: number;
+  total_bills: number;
+}
+
+export async function listInstallmentOverview(input: {
+  period?: string;
+  cursor?: string;
+  limit?: number;
+}): Promise<InstallmentOverview> {
+  const { data, error } = await supabase.rpc('list_installment_overview', {
+    p_period: input.period || undefined,
+    p_cursor: input.cursor || undefined,
+    p_limit: input.limit ?? 50,
+  });
+  if (error) throw error;
+  return data as unknown as InstallmentOverview;
 }

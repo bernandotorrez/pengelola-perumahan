@@ -73,6 +73,7 @@ const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
   'bill.waiver_pending': { tone: 'warning', icon: Hourglass },
   'bill.waived': { tone: 'info', icon: HandHeart },
   'bill.cancelled': { tone: 'neutral', icon: CircleSlash },
+  'bill.installment': { tone: 'info', icon: Clock },
 
   'payment.pending': { tone: 'warning', icon: Clock },
   'payment.approved': { tone: 'success', icon: CircleCheck },

@@ -96,6 +96,11 @@
 | T1.31 | Produksi: proyek Supabase Pro (Singapore), PITR/backup, domain, SMTP, Vault keys, seed produksi, bootstrap super_admin | T1.* | M | Uji restore backup |
 | T1.32 | UAT & pilot 1 RT: skrip uji, sesi dengan 3 lansia, SUS kuesioner, materi panduan (PDF bergambar + video pendek) | T1.31 | M | SUS ≥ 70 di pilot; temuan kritis diperbaiki |
 | T1.33 | Pengurus mendaftarkan akun warga (D63): `/admin/warga/daftarkan`, RPC `prepare/finish_resident_registration`, `reissue_resident_activation`, Edge Fn `register-resident` + `resident-activate`, halaman `/aktivasi`, tombol WhatsApp `wa.me` | T1.05, T1.29 | M | pgTAP peran/aal2/kedaluwarsa/sekali pakai; token tidak di log/Sentry/cache |
+| T1.34 | Cicilan IPL: skema `bills.paid_amount`, `bill_installment_plans`, pengaturan perumahan (D60) | T1.20 | M | pgTAP 122: RLS, constraint, sinkron paid_amount |
+| T1.35 | Cicilan IPL: RPC (`submit_payment`/`approve_payment`/`record_cash_payment` dengan alokasi, void, saldo) dan laporan (kepatuhan, tunggakan, komponen, `list_installment_overview`) | T1.34 | L | pgTAP 123–124; suite lama tidak berubah |
+| T1.36 | Cicilan IPL: UI warga (pemilih cicilan, progres, badge Dicicil) | T1.35 | M | Vitest; lunas, cicilan, dan minimum tervalidasi |
+| T1.37 | Cicilan IPL: UI bendahara (pemilih bulan, dialog tunai, pengaturan, halaman Cicilan IPL) | T1.35 | M | Vitest; menu-access |
+| T1.38 | Cicilan IPL: dokumen, e2e `installments.spec.ts`, axe | T1.36, T1.37 | S | e2e hijau; axe 0 pelanggaran |
 
 ## 5. Fase 2 — Keamanan
 
@@ -190,7 +195,7 @@ Strategi: **web lebih dulu** (D38); pekerjaan APK/Capacitor menyusul.
 | Fase | Selesai | Belum |
 |---|---|---|
 | 0 Fondasi | T0.01–T0.15 | — |
-| 1 Administrasi inti | T1.01–T1.33 (T1.31 menunggu langkah 👤 produksi, T1.32 menunggu pilot nyata) | — |
+| 1 Administrasi inti | T1.01–T1.38 (T1.31 menunggu langkah 👤 produksi, T1.32 menunggu pilot nyata) | — |
 | 2 Keamanan | T2.01 (spike), T2.04–T2.16 versi web; T2.03 sisi web (registrasi push, service worker, `device_tokens`; mati otomatis tanpa `VITE_FIREBASE_*`) | **T2.02** Capacitor produksi; **T2.03** pengiriman FCM nyata (butuh proyek Firebase 👤); bagian native T2.09 (alarm layar penuh) dan T2.12 (scanner MLKit) |
 | 3 Komunitas | T3.01–T3.10 | — |
 | 4 Operasional & tata kelola | T4.01–T4.07, T4.10 (versi web; lihat catatan) | **T4.08** latihan runbook di staging 👤; **T4.09** audit manual NVDA/TalkBack (bagian otomatis selesai: `docs/a11y-audit.md`, 0 pelanggaran pada 68 rute); sisa T4.07: job purge audit 5 tahun (retensi foto absensi 6 bulan, PDF salinan data, dan batas 5 ekspor/jam sudah ada); T4.06 selesai (login perangkat baru dan ekspor massal sudah ada) |

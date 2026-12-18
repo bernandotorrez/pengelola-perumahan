@@ -108,12 +108,13 @@ stateDiagram-v2
   unpaid --> pending_verification: submit_payment
   pending_verification --> paid: approve_payment
   pending_verification --> unpaid: reject_payment / cancel_payment
-  unpaid --> paid: record_cash_payment / credit / gateway
+  unpaid --> unpaid: approve_payment atau record_cash_payment sebagian (Dicicil, paid_amount naik)
+  unpaid --> paid: record_cash_payment / credit / gateway / cicilan terakhir
   unpaid --> waiver_pending: waive_bill (bendahara, alasan)
   waiver_pending --> waived: approve_waiver (ketua_rw)
   waiver_pending --> unpaid: reject_waiver (ketua_rw)
   unpaid --> cancelled: cancel_bill (bendahara, alasan)
-  paid --> unpaid: void_receipt (bendahara + ketua_rw, alasan)
+  paid --> unpaid: void_receipt (bendahara + ketua_rw, alasan; paid_amount dikurangi)
   paid --> [*]
   waived --> [*]
   cancelled --> [*]
@@ -133,7 +134,8 @@ Pembayaran tunai & gateway lahir langsung `approved`.
 ### Aturan alokasi `approve_payment`
 1. Jika `p_allocations` null: alokasikan `amount` ke tagihan yang terhubung (dari `submit_payment`) urut `period` terlama.
 2. Sisa > 0 → `unit_credits +sisa`.
-3. Kurang → bendahara wajib memberi `p_allocations` eksplisit (tagihan yang tidak teralokasi penuh kembali `unpaid`; alokasi sebagian **tidak** didukung — satu tagihan hanya lunas bila teralokasi penuh).
+3. Kurang → bendahara memberi `p_allocations` eksplisit `[{bill_id, amount?}]`; `amount` boleh lebih kecil dari sisa tagihan (D60): `paid_amount` naik, tagihan tetap `unpaid` (tampil "Dicicil") dan lunas saat `paid_amount = amount`. Alokasi tidak boleh melebihi sisa (`billing.amount_exceeds_remaining`). Tanpa `amount`, dipakai sisa penuh.
+3a. Cicilan (D60): bila `installments_enabled`, warga memilih satu tagihan dan nominal; `submit_payment` menerima `p_allocations` dan `p_plan`. Satu cicilan menunggu verifikasi per tagihan. Kuitansi memuat tiap item dengan `paid_before`, `paid_after`, `remaining`, `installment_no`, dan `is_settled`.
 4. Buat `receipts` (nomor dari `next_number('receipt:YYYY')`) dan transaksi kas sesuai aturan di bawah.
 
 ### Pencatatan kas (D32)
