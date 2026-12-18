@@ -61,28 +61,25 @@ function EventCalendar({
   const [now] = useState(() => new Date().toISOString());
   const today = localDate(now, timezone);
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [day, setDay] = useState<string>();
+  const [day, setDay] = useState<string | undefined>(today);
   const monthName = monthLabel.format(new Date(month + '-01T00:00:00Z'));
-  const monthEvents = useQuery({
-    queryKey: ['events', 'month', estate, timezone, ...authKey, month],
-    queryFn: () =>
-      listEvents(estate, {
-        from: localToIso(month + '-01T00:00', timezone),
-        before: localToIso(shiftMonth(month, 1) + '-01T00:00', timezone),
+  const dayEvents = useQuery({
+    queryKey: ['events', 'day', estate, timezone, ...authKey, day],
+    enabled: Boolean(day),
+    staleTime: 0,
+    queryFn: () => {
+      if (!day) return [];
+      const nextDay = new Date(day + 'T00:00:00Z');
+      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      return listEvents(estate, {
+        from: localToIso(day + 'T00:00', timezone),
+        before: localToIso(nextDay.toISOString().slice(0, 10) + 'T00:00', timezone),
         activeOnly: true,
         limit: 500,
-      }),
-  });
-  const upcoming = useQuery({
-    queryKey: ['events', 'upcoming', estate, now, ...authKey],
-    queryFn: () => listEvents(estate, { from: now, activeOnly: true, limit: 30 }),
+      });
+    },
   });
   const days = calendarDays(month);
-  const eventDays = new Map<string, EventRow[]>();
-  for (const event of monthEvents.data ?? []) {
-    const key = localDate(event.start_at, timezone);
-    eventDays.set(key, [...(eventDays.get(key) ?? []), event]);
-  }
 
   function changeMonth(offset: number) {
     setMonth(shiftMonth(month, offset));
@@ -140,7 +137,6 @@ function EventCalendar({
               {Array.from({ length: days.length / 7 }, (_, week) => (
                 <tr key={days[week * 7]}>
                   {days.slice(week * 7, (week + 1) * 7).map((date) => {
-                    const count = eventDays.get(date)?.length ?? 0;
                     const dateNumber = Number(date.slice(8));
                     if (!date.startsWith(month))
                       return (
@@ -153,19 +149,16 @@ function EventCalendar({
                       <td key={date} className="p-0">
                         <button
                           type="button"
-                          aria-label={t('events.calendar_date', { date: label, count })}
+                          aria-label={label}
                           aria-pressed={day === date}
                           aria-current={today === date ? 'date' : undefined}
                           className="sp-focus relative mx-auto flex min-h-10 w-full max-w-12 flex-col items-center justify-center rounded-md px-0.5 text-sm tabular-nums aria-current:border aria-current:border-action aria-pressed:bg-action aria-pressed:text-on-action"
-                          onClick={() => setDay(day === date ? undefined : date)}
+                          onClick={() => {
+                            if (day === date) void dayEvents.refetch();
+                            else setDay(date);
+                          }}
                         >
                           {dateNumber}
-                          {count > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-1 h-1 w-1 rounded-full bg-current"
-                            />
-                          )}
                         </button>
                       </td>
                     );
@@ -174,43 +167,26 @@ function EventCalendar({
               ))}
             </tbody>
           </table>
-          {monthEvents.isPending && <p role="status">{t('common.loading')}</p>}
-          {monthEvents.isError && (
-            <Alert
-              variant="danger"
-              title={t('events.load_error')}
-              action={
-                <Button variant="outline" onClick={() => void monthEvents.refetch()}>
-                  {t('common.retry')}
-                </Button>
-              }
-            />
-          )}
         </Card>
       </section>
-      <section aria-labelledby="events-upcoming" className="min-w-0 space-y-3">
-        <h2 className="text-lg font-semibold" id="events-upcoming" aria-live="polite">
-          {day ? dateLabel.format(new Date(day + 'T00:00:00Z')) : t('events.upcoming')}
+      <section aria-labelledby="events-selected-day" className="min-w-0 space-y-3">
+        <h2 className="text-lg font-semibold" id="events-selected-day" aria-live="polite">
+          {day ? dateLabel.format(new Date(day + 'T00:00:00Z')) : t('events.choose_date')}
         </h2>
-        {(day ? monthEvents.isPending : upcoming.isPending) && (
-          <p role="status">{t('common.loading')}</p>
-        )}
-        {!day && upcoming.isError && (
+        {day && dayEvents.isFetching && <p role="status">{t('common.loading')}</p>}
+        {day && dayEvents.isError && (
           <Alert
             variant="danger"
             title={t('events.load_error')}
             action={
-              <Button variant="outline" onClick={() => void upcoming.refetch()}>
+              <Button variant="outline" onClick={() => void dayEvents.refetch()}>
                 {t('common.retry')}
               </Button>
             }
           />
         )}
-        {(day ? monthEvents.isSuccess : upcoming.isSuccess) && (
-          <EventList
-            events={day ? (eventDays.get(day) ?? []) : (upcoming.data ?? [])}
-            timezone={timezone}
-          />
+        {day && dayEvents.isSuccess && !dayEvents.isFetching && (
+          <EventList events={dayEvents.data} timezone={timezone} />
         )}
       </section>
     </div>

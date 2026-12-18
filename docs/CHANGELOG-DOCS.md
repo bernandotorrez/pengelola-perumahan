@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-18 — Notifikasi kegiatan baru
+- BR20.4 dan API notifikasi · Kegiatan baru mengirim notifikasi aplikasi dan push kepada warga terverifikasi sesuai audiens dan preferensi. Seri baru mengirim satu pemberitahuan untuk jadwal pertama yang tersedia.
+
 ## 2026-12-18 — Kode manual enam angka
 - BR14.2a, T8a dan API tamu · Atas permintaan pengurus, petugas dapat memeriksa kartu lewat enam angka. Kode manual terpisah dari token QR dan tautan publik.
 

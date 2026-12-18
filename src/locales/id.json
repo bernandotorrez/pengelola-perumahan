@@ -2800,6 +2800,7 @@
     "load_error": "Kegiatan gagal dimuat.",
     "previous_month": "Bulan sebelumnya",
     "next_month": "Bulan berikutnya",
+    "choose_date": "Pilih tanggal untuk melihat kegiatan",
     "calendar_date": "{{date}}, {{count}} kegiatan",
     "admin_heading": "Kelola Kegiatan",
     "history": "Semua jadwal",
