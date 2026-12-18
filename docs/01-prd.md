@@ -110,6 +110,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 **US**
 - Sebagai calon warga, saya mendaftar dengan **kode undangan rumah** agar akun terhubung ke rumah saya.
 - Sebagai kepala KK, saya mengundang anggota keluarga lewat tautan/kode agar mereka punya akun sendiri.
+- Sebagai pengurus (Admin Sistem atau Ketua RT), saya mendaftarkan akun warga yang kesulitan mendaftar sendiri, lalu mengirim tautan atur kata sandi lewat WhatsApp agar warga membuat kata sandinya sendiri.
 - Sebagai pengguna, saya menerima notifikasi (dalam aplikasi; push mulai Fase 2) untuk hal yang relevan.
 
 **BR**
@@ -119,12 +120,17 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR00.4 Undangan anggota: kepala KK membuat undangan untuk `residents` tertentu (yang usia ≥ 13 tahun); tautan berlaku 7 hari, sekali pakai. Anggota yang daftar via undangan anggota **tidak** perlu verifikasi RT lagi.
 - BR00.5 Persetujuan pemrosesan data pribadi (UU PDP) wajib dicentang saat daftar; versi kebijakan & waktu persetujuan disimpan (`profiles.privacy_consent_version`, `privacy_consent_at`).
 - BR00.6 Pengurus & bendahara wajib MFA TOTP sebelum bisa membuka menu pengurus (cek `aal2`).
+- BR00.8 **Pendaftaran oleh pengurus (D63).** Admin Sistem (semua RT) atau Ketua RT (RT-nya), dengan aal2, mengisi rumah, nama kepala KK, email, nomor WhatsApp, dan status hunian. Akun dibuat sebagai kepala KK **terverifikasi** (tanpa verifikasi kedua); rumah yang sudah punya KK aktif ditolak. NIK, No. KK, dan anggota keluarga dilengkapi warga sendiri.
+- BR00.9 Pengurus tidak menetapkan dan tidak melihat kata sandi. Warga mengatur sendiri lewat tautan khusus **sekali pakai, berlaku 72 jam**; pengurus dapat membuat ulang tautan untuk warga yang belum aktif (tautan lama hangus). Tautan dikirim lewat tombol WhatsApp (`wa.me` dengan pesan Indonesia siap kirim: sapaan, nama perumahan, tautan, masa berlaku) atau disalin.
+- BR00.10 Pada halaman aktivasi warga mencentang persetujuan Kebijakan Privasi (BR00.5) sebelum kata sandi disimpan, lalu langsung masuk.
 - BR00.7 Pusat notifikasi: daftar notifikasi, tandai dibaca, preferensi notifikasi per kategori (kecuali **panic** & **tagihan jatuh tempo** yang tidak bisa dimatikan).
 
 **AC**
 - AC00.1 Given kode rumah valid, when pengguna daftar & isi KK, then KK berstatus `pending_verification` dan Ketua RT terkait menerima notifikasi.
 - AC00.2 Given kode salah 5× dalam 15 menit dari IP/akun yang sama, then pendaftaran via kode dikunci 15 menit.
 - AC00.3 Given akun pengurus tanpa MFA, when membuka `/admin/*`, then diarahkan ke layar setup MFA.
+- AC00.5 Given Ketua RT RT-1 mendaftarkan warga di rumah RT-1 dengan aal2, then KK `verified`, warga menjadi kepala KK, pengurus menerima tautan sekali pakai; Ketua RT RT-2, Sekretaris, atau sesi aal1 ditolak.
+- AC00.6 Given tautan aktivasi yang sudah dipakai, kedaluwarsa, atau sudah diganti tautan baru, when warga membukanya, then halaman "Tautan tidak berlaku" tanpa mengubah akun.
 - AC00.4 Given pengguna menghapus akun, then data pribadi dianonimkan sesuai `05-security.md` §9, riwayat keuangan rumah tetap ada.
 
 ### F01 — Data Warga & Keluarga (tanpa unggah KTP/KK) (Fase 1)
@@ -224,7 +230,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 
 **BR**
 - BR06.1 Warga (akun terverifikasi) mendaftarkan usaha: nama, kategori (`makanan_minuman`, `kue_camilan`, `jasa`, `fashion`, `kerajinan`, `kesehatan_kecantikan`, `elektronik_servis`, `les_pendidikan`, `lainnya`), deskripsi, logo/foto (≤ 5), nomor WhatsApp, Instagram (opsional), jam buka, layanan antar (ya/tidak).
-- BR06.2 Produk/menu: nama, harga (Rp, opsional "mulai dari"), foto, tersedia (ya/tidak). Maks 30 produk per usaha.
+- BR06.2 Produk/menu: nama, deskripsi (opsional, maks 500 karakter), harga (Rp, opsional "mulai dari"), foto, tersedia (ya/tidak). Maks 30 produk per usaha. Halaman usaha menampilkan produk satu baris per produk seperti katalog toko (foto, nama, deskripsi, harga, status); produk yang tersedia punya tombol "Pesan via WhatsApp" sendiri dengan teks yang menyebut produk itu (BR06.4). Tetap tanpa keranjang dan pembayaran di aplikasi (D26).
 - BR06.3 Status: `draft` → `menunggu_moderasi` → `aktif`/`ditolak` (alasan) → `nonaktif` (oleh pemilik). Moderator: sekretaris/ketua_rw/super_admin.
 - BR06.4 Tombol "Pesan via WhatsApp" → `https://wa.me/62xxx?text=` dengan teks templat "Halo, saya warga [Blok-No] dari aplikasi SatuPagar, mau tanya ...". Tidak ada transaksi di aplikasi.
 - BR06.5 Direktori hanya terlihat warga perumahan (bukan publik internet).

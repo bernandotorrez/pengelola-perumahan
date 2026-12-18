@@ -2,6 +2,13 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2027-01-13 — Pengurus mendaftarkan akun warga (D63, T1.33)
+- README D63, PRD F00 (BR00.8–BR00.10), `04` §5, `05` §2 dan T4, `06` §1, `07` §2.1 dan §3, `08` T1.33 · Admin Sistem atau Ketua RT mendaftarkan warga dari `/admin/warga/daftarkan`; akun langsung terverifikasi sebagai kepala KK. Warga mengatur kata sandi sendiri lewat tautan sekali pakai (token sendiri, hash SHA-256, 72 jam, di fragment URL) yang dikirim lewat tombol WhatsApp `wa.me`. Edge Function baru `register-resident` (JWT, aal2) dan `resident-activate` (publik, rate limit). Jalur daftar sendiri tidak berubah.
+- Tidak ada konflik antardokumen. Nomor D62 dipakai rencana iklan UMKM di cabang lain; bila nomor bertabrakan saat digabung, geser D63.
+
+## 2027-01-11 — Deskripsi dan baris katalog produk UMKM
+- PRD BR06.2/BR06.4, skema §10, README D61 · Produk punya deskripsi dan tampil satu baris per produk dengan tombol pesan WhatsApp sendiri; tetap tanpa transaksi (D26). Claude atas permintaan pengurus.
+
 ## 2026-12-18 — Peta GPS dan rute di detail Darurat
 - Peta langsung dimuat saat detail kejadian yang memiliki koordinat GPS dibuka.
 - Stack dan keamanan · Detail kejadian menampilkan peta Leaflet dengan ubin OpenStreetMap saat diminta dan tautan rute Google Maps untuk koordinat yang disediakan server. Hak akses detail mengikuti aturan Darurat.

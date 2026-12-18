@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import type { Product } from './api';
-import { BusinessPhotoImage, ProductPrice } from './BusinessDetails';
+import { ProductInfo } from './BusinessDetails';
 import { useBusinessProducts } from './queries';
 
 export function ManagedBusinessProducts({
@@ -56,22 +56,7 @@ export function ManagedBusinessProducts({
         <ul className="divide-y divide-divider">
           {products.data.map((product) => (
             <li key={product.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
-              <div className="flex min-w-0 items-start gap-3">
-                {product.photo_path && (
-                  <BusinessPhotoImage
-                    path={product.photo_path}
-                    alt={t('umkm.product_photo_alt', { name: product.name })}
-                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
-                  />
-                )}
-                <div className="min-w-0 space-y-1 break-words">
-                  <h3 className="font-semibold">{product.name}</h3>
-                  <ProductPrice product={product} />
-                  <p className="text-sm text-text-muted">
-                    {t(product.is_available ? 'umkm.available' : 'umkm.unavailable')}
-                  </p>
-                </div>
-              </div>
+              <ProductInfo product={product} />
               {editable ? (
                 <div className="flex flex-wrap gap-2">
                   <Button

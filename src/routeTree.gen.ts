@@ -13,6 +13,7 @@ import { Route as R403RouteImport } from './routes/403'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SecurityRouteImport } from './routes/_security'
 import { Route as WargaRouteImport } from './routes/_warga'
+import { Route as AktivasiRouteImport } from './routes/aktivasi'
 import { Route as AturSandiRouteImport } from './routes/atur-sandi'
 import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as LupaSandiRouteImport } from './routes/lupa-sandi'
@@ -110,6 +111,7 @@ import { Route as AdminAdminVendorIndexRouteImport } from './routes/_admin/admin
 import { Route as AdminAdminVendorIdRouteImport } from './routes/_admin/admin/vendor/$id'
 import { Route as AdminAdminWargaIndexRouteImport } from './routes/_admin/admin/warga/index'
 import { Route as AdminAdminWargaHouseholdIdRouteImport } from './routes/_admin/admin/warga/$householdId'
+import { Route as AdminAdminWargaDaftarkanRouteImport } from './routes/_admin/admin/warga/daftarkan'
 import { Route as AdminAdminWargaVerifikasiRouteImport } from './routes/_admin/admin/warga/verifikasi'
 import { Route as SecuritySecurityPanicIdRouteImport } from './routes/_security/security/panic/$id'
 import { Route as SecuritySecurityTamuIndexRouteImport } from './routes/_security/security/tamu/index'
@@ -133,6 +135,11 @@ const SecurityRoute = SecurityRouteImport.update({
 } as any)
 const WargaRoute = WargaRouteImport.update({
   id: '/_warga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AktivasiRoute = AktivasiRouteImport.update({
+  id: '/aktivasi',
+  path: '/aktivasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AturSandiRoute = AturSandiRouteImport.update({
@@ -631,6 +638,12 @@ const AdminAdminWargaHouseholdIdRoute =
     path: '/admin/warga/$householdId',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminWargaDaftarkanRoute =
+  AdminAdminWargaDaftarkanRouteImport.update({
+    id: '/admin/warga/daftarkan',
+    path: '/admin/warga/daftarkan',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminWargaVerifikasiRoute =
   AdminAdminWargaVerifikasiRouteImport.update({
     id: '/admin/warga/verifikasi',
@@ -673,6 +686,7 @@ const WargaKeluargaAnggotaIdRoute = WargaKeluargaAnggotaIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/403': typeof R403Route
   '/': typeof WargaIndexRoute
+  '/aktivasi': typeof AktivasiRoute
   '/atur-sandi': typeof AturSandiRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/lupa-sandi': typeof LupaSandiRoute
@@ -762,6 +776,7 @@ export interface FileRoutesByFullPath {
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
+  '/admin/warga/daftarkan': typeof AdminAdminWargaDaftarkanRoute
   '/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/security/panic/$id': typeof SecuritySecurityPanicIdRoute
   '/security/tamu/baru': typeof SecuritySecurityTamuBaruRoute
@@ -780,6 +795,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/403': typeof R403Route
   '/': typeof WargaIndexRoute
+  '/aktivasi': typeof AktivasiRoute
   '/atur-sandi': typeof AturSandiRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/lupa-sandi': typeof LupaSandiRoute
@@ -867,6 +883,7 @@ export interface FileRoutesByTo {
   '/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
+  '/admin/warga/daftarkan': typeof AdminAdminWargaDaftarkanRoute
   '/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/security/panic/$id': typeof SecuritySecurityPanicIdRoute
   '/security/tamu/baru': typeof SecuritySecurityTamuBaruRoute
@@ -888,6 +905,7 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/_security': typeof SecurityRouteWithChildren
   '/_warga': typeof WargaRouteWithChildren
+  '/aktivasi': typeof AktivasiRoute
   '/atur-sandi': typeof AturSandiRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/lupa-sandi': typeof LupaSandiRoute
@@ -978,6 +996,7 @@ export interface FileRoutesById {
   '/_admin/admin/tagihan/verifikasi': typeof AdminAdminTagihanVerifikasiRoute
   '/_admin/admin/vendor/$id': typeof AdminAdminVendorIdRoute
   '/_admin/admin/warga/$householdId': typeof AdminAdminWargaHouseholdIdRoute
+  '/_admin/admin/warga/daftarkan': typeof AdminAdminWargaDaftarkanRoute
   '/_admin/admin/warga/verifikasi': typeof AdminAdminWargaVerifikasiRoute
   '/_security/security/panic/$id': typeof SecuritySecurityPanicIdRoute
   '/_security/security/tamu/baru': typeof SecuritySecurityTamuBaruRoute
@@ -998,6 +1017,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/403'
     | '/'
+    | '/aktivasi'
     | '/atur-sandi'
     | '/kebijakan-privasi'
     | '/lupa-sandi'
@@ -1087,6 +1107,7 @@ export interface FileRouteTypes {
     | '/admin/tagihan/verifikasi'
     | '/admin/vendor/$id'
     | '/admin/warga/$householdId'
+    | '/admin/warga/daftarkan'
     | '/admin/warga/verifikasi'
     | '/security/panic/$id'
     | '/security/tamu/baru'
@@ -1105,6 +1126,7 @@ export interface FileRouteTypes {
   to:
     | '/403'
     | '/'
+    | '/aktivasi'
     | '/atur-sandi'
     | '/kebijakan-privasi'
     | '/lupa-sandi'
@@ -1192,6 +1214,7 @@ export interface FileRouteTypes {
     | '/admin/tagihan/verifikasi'
     | '/admin/vendor/$id'
     | '/admin/warga/$householdId'
+    | '/admin/warga/daftarkan'
     | '/admin/warga/verifikasi'
     | '/security/panic/$id'
     | '/security/tamu/baru'
@@ -1212,6 +1235,7 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/_security'
     | '/_warga'
+    | '/aktivasi'
     | '/atur-sandi'
     | '/kebijakan-privasi'
     | '/lupa-sandi'
@@ -1302,6 +1326,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/tagihan/verifikasi'
     | '/_admin/admin/vendor/$id'
     | '/_admin/admin/warga/$householdId'
+    | '/_admin/admin/warga/daftarkan'
     | '/_admin/admin/warga/verifikasi'
     | '/_security/security/panic/$id'
     | '/_security/security/tamu/baru'
@@ -1323,6 +1348,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   SecurityRoute: typeof SecurityRouteWithChildren
   WargaRoute: typeof WargaRouteWithChildren
+  AktivasiRoute: typeof AktivasiRoute
   AturSandiRoute: typeof AturSandiRoute
   KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   LupaSandiRoute: typeof LupaSandiRoute
@@ -1370,6 +1396,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof WargaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aktivasi': {
+      id: '/aktivasi'
+      path: '/aktivasi'
+      fullPath: '/aktivasi'
+      preLoaderRoute: typeof AktivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/atur-sandi': {
@@ -2051,6 +2084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminWargaHouseholdIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/warga/daftarkan': {
+      id: '/_admin/admin/warga/daftarkan'
+      path: '/admin/warga/daftarkan'
+      fullPath: '/admin/warga/daftarkan'
+      preLoaderRoute: typeof AdminAdminWargaDaftarkanRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/warga/verifikasi': {
       id: '/_admin/admin/warga/verifikasi'
       path: '/admin/warga/verifikasi'
@@ -2136,6 +2176,7 @@ interface AdminRouteChildren {
   AdminAdminTagihanVerifikasiRoute: typeof AdminAdminTagihanVerifikasiRoute
   AdminAdminVendorIdRoute: typeof AdminAdminVendorIdRoute
   AdminAdminWargaHouseholdIdRoute: typeof AdminAdminWargaHouseholdIdRoute
+  AdminAdminWargaDaftarkanRoute: typeof AdminAdminWargaDaftarkanRoute
   AdminAdminWargaVerifikasiRoute: typeof AdminAdminWargaVerifikasiRoute
   AdminAdminKasIndexRoute: typeof AdminAdminKasIndexRoute
   AdminAdminLaporanIndexRoute: typeof AdminAdminLaporanIndexRoute
@@ -2179,6 +2220,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminTagihanVerifikasiRoute: AdminAdminTagihanVerifikasiRoute,
   AdminAdminVendorIdRoute: AdminAdminVendorIdRoute,
   AdminAdminWargaHouseholdIdRoute: AdminAdminWargaHouseholdIdRoute,
+  AdminAdminWargaDaftarkanRoute: AdminAdminWargaDaftarkanRoute,
   AdminAdminWargaVerifikasiRoute: AdminAdminWargaVerifikasiRoute,
   AdminAdminKasIndexRoute: AdminAdminKasIndexRoute,
   AdminAdminLaporanIndexRoute: AdminAdminLaporanIndexRoute,
@@ -2328,6 +2370,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   SecurityRoute: SecurityRouteWithChildren,
   WargaRoute: WargaRouteWithChildren,
+  AktivasiRoute: AktivasiRoute,
   AturSandiRoute: AturSandiRoute,
   KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   LupaSandiRoute: LupaSandiRoute,

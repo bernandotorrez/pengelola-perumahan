@@ -353,17 +353,23 @@ isOneToOne: false
                   ]
                 },"bills": {
                   Row: {
-                    "amount": number,"asset_loan_id": string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason": string | null,"created_at": string,"description": string | null,"due_date": string,"estate_id": string,"id": string,"is_advance": boolean,"levy_id": string | null,"paid_amount": number,"paid_at": string | null,"period": string | null,"rt_id": string,"status": Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at": string,"waive_approved_by": string | null,"waived_by": string | null,"waived_reason": string | null,"waiver_level": number
+                    "ad_id": string | null,"amount": number,"asset_loan_id": string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason": string | null,"created_at": string,"description": string | null,"due_date": string,"estate_id": string,"id": string,"is_advance": boolean,"levy_id": string | null,"paid_amount": number,"paid_at": string | null,"period": string | null,"rt_id": string,"status": Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at": string,"waive_approved_by": string | null,"waived_by": string | null,"waived_reason": string | null,"waiver_level": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"asset_loan_id"?: string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
+                    "ad_id"?: string | null,"amount": number,"asset_loan_id"?: string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
                   }
                   Update: {
-                    "amount"?: number,"asset_loan_id"?: string | null,"bill_type"?: Database["public"]['Enums']["bill_type"],"block_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id"?: string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
+                    "ad_id"?: string | null,"amount"?: number,"asset_loan_id"?: string | null,"bill_type"?: Database["public"]['Enums']["bill_type"],"block_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id"?: string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "bills_ad_id_fkey"
+      columns: ["ad_id"]
+isOneToOne: false
+      referencedRelation: "business_ads"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "bills_asset_loan_fk"
       columns: ["estate_id","asset_loan_id"]
 isOneToOne: false
@@ -427,16 +433,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"business_products": {
+                },"business_ads": {
                   Row: {
-                    "business_id": string,"created_at": string,"estate_id": string,"id": string,"is_available": boolean,"name": string,"photo_path": string | null,"price": number | null,"price_is_starting": boolean,"sort_order": number,"updated_at": string
+                    "bill_id": string | null,"body": string,"business_id": string,"created_at": string,"days": number,"ends_on": string | null,"estate_id": string,"id": string,"image_path": string | null,"owner_id": string,"price_per_day": number,"push_price": number,"pushed_at": string | null,"rejection_reason": string | null,"requested_start": string,"reviewed_at": string | null,"reviewed_by": string | null,"starts_on": string | null,"status": string,"title": string,"total_amount": number | null,"updated_at": string,"with_push": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"created_at"?: string,"estate_id": string,"id"?: string,"is_available"?: boolean,"name": string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "bill_id"?: string | null,"body": string,"business_id": string,"created_at"?: string,"days": number,"ends_on"?: string | null,"estate_id": string,"id"?: string,"image_path"?: string | null,"owner_id": string,"price_per_day"?: number,"push_price"?: number,"pushed_at"?: string | null,"rejection_reason"?: string | null,"requested_start": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"starts_on"?: string | null,"status"?: string,"title": string,"total_amount"?: number | null,"updated_at"?: string,"with_push"?: boolean
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_available"?: boolean,"name"?: string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "bill_id"?: string | null,"body"?: string,"business_id"?: string,"created_at"?: string,"days"?: number,"ends_on"?: string | null,"estate_id"?: string,"id"?: string,"image_path"?: string | null,"owner_id"?: string,"price_per_day"?: number,"push_price"?: number,"pushed_at"?: string | null,"rejection_reason"?: string | null,"requested_start"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"starts_on"?: string | null,"status"?: string,"title"?: string,"total_amount"?: number | null,"updated_at"?: string,"with_push"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_ads_bill_fk"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_ads_estate_id_business_id_fkey"
+      columns: ["estate_id","business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "business_ads_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_products": {
+                  Row: {
+                    "business_id": string,"created_at": string,"description": string | null,"estate_id": string,"id": string,"is_available": boolean,"name": string,"photo_path": string | null,"price": number | null,"price_is_starting": boolean,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"description"?: string | null,"estate_id": string,"id"?: string,"is_available"?: boolean,"name": string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"description"?: string | null,"estate_id"?: string,"id"?: string,"is_available"?: boolean,"name"?: string,"photo_path"?: string | null,"price"?: number | null,"price_is_starting"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -793,14 +831,14 @@ isOneToOne: false
                   ]
                 },"estate_settings": {
                   Row: {
-                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                    "ad_enabled": boolean,"ad_max_concurrent": number,"ad_max_days": number,"ad_min_days": number,"ad_payment_due_days": number,"ad_price_per_day": number,"ad_push_price": number,"default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Update: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Relationships: [
                     {
@@ -2611,6 +2649,9 @@ isOneToOne: false
 "cancel_bill":
 { Args: { "p_bill_id": string,"p_reason": string }; Returns: undefined
                            },
+"cancel_business_ad":
+{ Args: { "p_ad_id": string }; Returns: undefined
+                           },
 "cancel_panic":
 { Args: { "p_id": string,"p_reason"?: string }; Returns: undefined
                            },
@@ -2646,6 +2687,9 @@ isOneToOne: false
 "complete_proof_check":
 { Args: { "p_id": string,"p_reason": string,"p_result": Json,"p_retry_in_minutes"?: number,"p_status": string,"p_usage": Json }; Returns: undefined
                            },
+"consume_resident_activation":
+{ Args: { "p_consent_version": string,"p_ip"?: string,"p_token_hash": string }; Returns: Json
+                           },
 "convert_report_to_ticket":
 { Args: { "p_facility_id"?: string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_report_id": string }; Returns: string
                            },
@@ -2656,7 +2700,8 @@ isOneToOne: false
                            },
 "create_advance_bills":
 { Args: { "p_months": number,"p_unit_id": string }; Returns: {
-              "amount": number,
+              "ad_id": string | null,
+"amount": number,
 "asset_loan_id": string | null,
 "bill_type": Database["public"]['Enums']["bill_type"],
 "block_id": string,
@@ -2731,6 +2776,9 @@ isOneToOne: false
 "extend_poll":
 { Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
                            },
+"finish_resident_registration":
+{ Args: { "p_nonce": string,"p_user_id": string }; Returns: Json
+                           },
 "finish_retired_attendance_photos":
 { Args: { "p_paths": (string)[] }; Returns: undefined
                            },
@@ -2748,6 +2796,12 @@ isOneToOne: false
                            },
 "generate_unit_invite_code":
 { Args: { "p_unit_id": string }; Returns: string
+                           },
+"get_ad_availability":
+{ Args: { "p_days": number,"p_start": string }; Returns: Json
+                           },
+"get_ad_quote":
+{ Args: { "p_days": number,"p_with_push": boolean }; Returns: Json
                            },
 "get_admin_dashboard_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2894,6 +2948,11 @@ isOneToOne: false
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"list_active_ads":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ad_id": string,"body": string,"business_id": string,"business_name": string,"ends_on": string,"image_path": string,"title": string
+            }[]
+                           },
 "list_admin_levies":
 { Args: Record<PropertyKey, never>; Returns: {
               "amount": number,"approval_level": number,"approvers": (string)[],"audience_rt_ids": (string)[],"description": string,"due_date": string,"id": string,"name": string,"status": Database["public"]['Enums']["publish_status"]
@@ -3000,6 +3059,11 @@ isOneToOne: false
 "list_pending_approvals":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"list_pending_resident_activations":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expired": boolean,"expires_at": string,"full_name": string,"phone": string,"unit_label": string,"user_id": string
+            }[]
+                           },
 "list_poll_comments":
 { Args: { "p_after"?: string,"p_after_id"?: string,"p_poll_id": string }; Returns: {
               "author_name": string,"block_code": string,"body": string,"can_edit": boolean,"can_flag": boolean,"can_moderate": boolean,"created_at": string,"flagged": boolean,"hidden": boolean,"id": string,"parent_id": string
@@ -3061,6 +3125,9 @@ isOneToOne: false
 "moderate_business":
 { Args: { "p_business_id": string,"p_decision": Database["public"]['Enums']["business_status"],"p_reason"?: string }; Returns: undefined
                            },
+"moderate_business_ad":
+{ Args: { "p_ad_id": string,"p_approve": boolean,"p_reason"?: string }; Returns: undefined
+                           },
 "move_block_to_rt":
 { Args: { "p_block_id": string,"p_rt_id": string }; Returns: number
                            },
@@ -3071,6 +3138,9 @@ isOneToOne: false
                            },
 "open_poll":
 { Args: { "p_poll_id": string }; Returns: undefined
+                           },
+"peek_resident_activation":
+{ Args: { "p_ip"?: string,"p_token_hash": string }; Returns: Json
                            },
 "platform_create_estate":
 { Args: { "p_city"?: string,"p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: Json
@@ -3088,6 +3158,9 @@ isOneToOne: false
                            },
 "platform_set_estate_active":
 { Args: { "p_active": boolean,"p_estate_id": string }; Returns: Json
+                           },
+"prepare_resident_registration":
+{ Args: { "p_email": string,"p_full_name": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_phone": string,"p_unit_id": string }; Returns: string
                            },
 "prepare_staff_invite":
 { Args: { "p_email": string,"p_full_name": string,"p_phone": string,"p_roles": Json }; Returns: string
@@ -3145,6 +3218,9 @@ isOneToOne: false
 "register_device_token":
 { Args: { "p_app_version"?: string,"p_platform": Database["public"]['Enums']["device_platform"],"p_token": string }; Returns: string
                            },
+"reissue_resident_activation":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
 "reject_cash_transaction":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
@@ -3153,6 +3229,9 @@ isOneToOne: false
                            },
 "reject_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"release_resident_activation":
+{ Args: { "p_token_hash": string }; Returns: undefined
                            },
 "request_asset_loan":
 { Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
@@ -3201,6 +3280,9 @@ isOneToOne: false
                            },
 "rsvp_event":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["rsvp_status"] }; Returns: undefined
+                           },
+"save_business_ad":
+{ Args: { "p_body": string,"p_business_id": string,"p_days": number,"p_id": string,"p_image_path": string,"p_start": string,"p_title": string,"p_with_push": boolean }; Returns: string
                            },
 "save_meeting_minutes":
 { Args: { "p_decisions": Json,"p_event_id": string,"p_present_user_ids": (string)[],"p_summary": string }; Returns: undefined
@@ -3263,6 +3345,9 @@ isOneToOne: false
 "set_vendor_bank_account":
 { Args: { "p_account_holder": string,"p_account_number": string,"p_bank_name": string,"p_vendor_id": string }; Returns: undefined
                            },
+"submit_business_ad":
+{ Args: { "p_ad_id": string }; Returns: undefined
+                           },
 "submit_business_for_review":
 { Args: { "p_business_id": string }; Returns: undefined
                            },
@@ -3280,6 +3365,9 @@ isOneToOne: false
                            },
 "unregister_device_token":
 { Args: { "p_token": string }; Returns: undefined
+                           },
+"update_ad_settings":
+{ Args: { "p_patch": Json }; Returns: undefined
                            },
 "update_document":
 { Args: { "p_access_level": Database["public"]['Enums']["doc_access_level"],"p_access_roles": (Database["public"]['Enums']["app_role"])[],"p_description": string,"p_doc_date": string,"p_document_id": string,"p_folder_id": string,"p_tags": (string)[],"p_title": string }; Returns: undefined
@@ -3361,7 +3449,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "announcement_category": "general"|"finance"|"security"|"event"|"cleanliness"|"emergency"|"other","app_role": "super_admin"|"ketua_rw"|"ketua_rt"|"bendahara"|"sekretaris"|"koordinator_security"|"security","asset_condition": "good"|"fair"|"damaged"|"lost","asset_kind": "item"|"space","audience_type": "all"|"rts"|"blocks"|"roles","bill_status": "unpaid"|"pending_verification"|"waiver_pending"|"paid"|"waived"|"cancelled","bill_type": "ipl"|"levy"|"asset_rental","billing_party": "owner"|"tenant","business_category": "food_beverage"|"snacks_cakes"|"services"|"fashion"|"crafts"|"health_beauty"|"electronics_repair"|"tutoring"|"other","business_status": "draft"|"pending_review"|"active"|"rejected"|"inactive","camera_visibility": "public"|"internal","cash_account_type": "bank"|"cash","cash_direction": "in"|"out","cash_tx_status": "pending_approval"|"posted"|"rejected"|"void","content_visibility": "private"|"public","contract_status": "draft"|"active"|"expired"|"terminated","device_platform": "android"|"web"|"ios_pwa","doc_access_level": "residents"|"board"|"restricted","event_category": "sports"|"gathering"|"religious"|"social"|"community_service"|"celebration"|"education"|"meeting"|"other","event_kind": "board_meeting"|"community_activity","event_status": "scheduled"|"cancelled"|"completed","facility_condition": "good"|"needs_attention"|"broken","facility_type": "park"|"road"|"street_light"|"drainage"|"security_post"|"community_hall"|"field"|"gate"|"water_pump"|"waste_bin"|"other","gender": "male"|"female","host_decision": "approved"|"rejected"|"security_decided","household_occupancy": "owner"|"tenant"|"owner_family"|"other","household_status": "pending_verification"|"verified"|"rejected"|"moved_out","loan_status": "requested"|"approved"|"rejected"|"borrowed"|"returned"|"cancelled"|"overdue","maintenance_interval": "weekly"|"monthly"|"quarterly"|"semiannual"|"yearly","occupancy_status": "owner_occupied"|"rented"|"vacant"|"renovation"|"not_handed_over","panic_stage": "initial"|"neighbors"|"escalation","panic_status": "active"|"acknowledged"|"resolved"|"false_alarm"|"cancelled","panic_type": "general"|"fire"|"crime"|"medical"|"other","payment_method": "transfer"|"cash"|"gateway"|"credit","payment_status": "pending"|"approved"|"rejected"|"cancelled","poll_status": "draft"|"open"|"closed"|"cancelled","poll_type": "single_choice"|"multiple_choice"|"yes_no","publish_status": "draft"|"scheduled"|"published"|"archived","relationship": "head"|"husband"|"wife"|"child"|"child_in_law"|"grandchild"|"parent"|"parent_in_law"|"sibling"|"other_relative"|"domestic_worker"|"other","report_category": "cleanliness"|"security"|"broken_facility"|"street_light"|"drainage"|"public_order"|"noise"|"animal"|"other","report_status": "new"|"in_progress"|"resolved"|"rejected","residency_status": "permanent"|"contract"|"staying_with"|"temporary","results_visibility": "after_close"|"live","rsvp_status": "yes"|"no"|"maybe","series_frequency": "weekly"|"monthly_by_date"|"monthly_by_weekday","shift_status": "scheduled"|"on_duty"|"completed"|"absent"|"cancelled","swap_status": "pending_peer"|"pending_coordinator"|"approved"|"rejected"|"cancelled","ticket_priority": "low"|"medium"|"high"|"urgent","ticket_status": "open"|"scheduled"|"in_progress"|"done"|"cancelled","vendor_category": "cleaning"|"security"|"electrical"|"landscaping"|"building_repair"|"waste_collection"|"water"|"other","vendor_status": "active"|"inactive"|"blocked","visitor_log_status": "awaiting_host"|"checked_in"|"checked_out"|"denied","visitor_pass_status": "active"|"used"|"expired"|"cancelled","visitor_type": "guest"|"family"|"courier"|"ride_hailing"|"worker"|"other","voting_right": "occupant"|"owner"
+            "announcement_category": "general"|"finance"|"security"|"event"|"cleanliness"|"emergency"|"other","app_role": "super_admin"|"ketua_rw"|"ketua_rt"|"bendahara"|"sekretaris"|"koordinator_security"|"security","asset_condition": "good"|"fair"|"damaged"|"lost","asset_kind": "item"|"space","audience_type": "all"|"rts"|"blocks"|"roles","bill_status": "unpaid"|"pending_verification"|"waiver_pending"|"paid"|"waived"|"cancelled","bill_type": "ipl"|"levy"|"asset_rental"|"umkm_ad","billing_party": "owner"|"tenant","business_category": "food_beverage"|"snacks_cakes"|"services"|"fashion"|"crafts"|"health_beauty"|"electronics_repair"|"tutoring"|"other","business_status": "draft"|"pending_review"|"active"|"rejected"|"inactive","camera_visibility": "public"|"internal","cash_account_type": "bank"|"cash","cash_direction": "in"|"out","cash_tx_status": "pending_approval"|"posted"|"rejected"|"void","content_visibility": "private"|"public","contract_status": "draft"|"active"|"expired"|"terminated","device_platform": "android"|"web"|"ios_pwa","doc_access_level": "residents"|"board"|"restricted","event_category": "sports"|"gathering"|"religious"|"social"|"community_service"|"celebration"|"education"|"meeting"|"other","event_kind": "board_meeting"|"community_activity","event_status": "scheduled"|"cancelled"|"completed","facility_condition": "good"|"needs_attention"|"broken","facility_type": "park"|"road"|"street_light"|"drainage"|"security_post"|"community_hall"|"field"|"gate"|"water_pump"|"waste_bin"|"other","gender": "male"|"female","host_decision": "approved"|"rejected"|"security_decided","household_occupancy": "owner"|"tenant"|"owner_family"|"other","household_status": "pending_verification"|"verified"|"rejected"|"moved_out","loan_status": "requested"|"approved"|"rejected"|"borrowed"|"returned"|"cancelled"|"overdue","maintenance_interval": "weekly"|"monthly"|"quarterly"|"semiannual"|"yearly","occupancy_status": "owner_occupied"|"rented"|"vacant"|"renovation"|"not_handed_over","panic_stage": "initial"|"neighbors"|"escalation","panic_status": "active"|"acknowledged"|"resolved"|"false_alarm"|"cancelled","panic_type": "general"|"fire"|"crime"|"medical"|"other","payment_method": "transfer"|"cash"|"gateway"|"credit","payment_status": "pending"|"approved"|"rejected"|"cancelled","poll_status": "draft"|"open"|"closed"|"cancelled","poll_type": "single_choice"|"multiple_choice"|"yes_no","publish_status": "draft"|"scheduled"|"published"|"archived","relationship": "head"|"husband"|"wife"|"child"|"child_in_law"|"grandchild"|"parent"|"parent_in_law"|"sibling"|"other_relative"|"domestic_worker"|"other","report_category": "cleanliness"|"security"|"broken_facility"|"street_light"|"drainage"|"public_order"|"noise"|"animal"|"other","report_status": "new"|"in_progress"|"resolved"|"rejected","residency_status": "permanent"|"contract"|"staying_with"|"temporary","results_visibility": "after_close"|"live","rsvp_status": "yes"|"no"|"maybe","series_frequency": "weekly"|"monthly_by_date"|"monthly_by_weekday","shift_status": "scheduled"|"on_duty"|"completed"|"absent"|"cancelled","swap_status": "pending_peer"|"pending_coordinator"|"approved"|"rejected"|"cancelled","ticket_priority": "low"|"medium"|"high"|"urgent","ticket_status": "open"|"scheduled"|"in_progress"|"done"|"cancelled","vendor_category": "cleaning"|"security"|"electrical"|"landscaping"|"building_repair"|"waste_collection"|"water"|"other","vendor_status": "active"|"inactive"|"blocked","visitor_log_status": "awaiting_host"|"checked_in"|"checked_out"|"denied","visitor_pass_status": "active"|"used"|"expired"|"cancelled","visitor_type": "guest"|"family"|"courier"|"ride_hailing"|"worker"|"other","voting_right": "occupant"|"owner"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -3481,7 +3569,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "announcement_category": ["general", "finance", "security", "event", "cleanliness", "emergency", "other"],"app_role": ["super_admin", "ketua_rw", "ketua_rt", "bendahara", "sekretaris", "koordinator_security", "security"],"asset_condition": ["good", "fair", "damaged", "lost"],"asset_kind": ["item", "space"],"audience_type": ["all", "rts", "blocks", "roles"],"bill_status": ["unpaid", "pending_verification", "waiver_pending", "paid", "waived", "cancelled"],"bill_type": ["ipl", "levy", "asset_rental"],"billing_party": ["owner", "tenant"],"business_category": ["food_beverage", "snacks_cakes", "services", "fashion", "crafts", "health_beauty", "electronics_repair", "tutoring", "other"],"business_status": ["draft", "pending_review", "active", "rejected", "inactive"],"camera_visibility": ["public", "internal"],"cash_account_type": ["bank", "cash"],"cash_direction": ["in", "out"],"cash_tx_status": ["pending_approval", "posted", "rejected", "void"],"content_visibility": ["private", "public"],"contract_status": ["draft", "active", "expired", "terminated"],"device_platform": ["android", "web", "ios_pwa"],"doc_access_level": ["residents", "board", "restricted"],"event_category": ["sports", "gathering", "religious", "social", "community_service", "celebration", "education", "meeting", "other"],"event_kind": ["board_meeting", "community_activity"],"event_status": ["scheduled", "cancelled", "completed"],"facility_condition": ["good", "needs_attention", "broken"],"facility_type": ["park", "road", "street_light", "drainage", "security_post", "community_hall", "field", "gate", "water_pump", "waste_bin", "other"],"gender": ["male", "female"],"host_decision": ["approved", "rejected", "security_decided"],"household_occupancy": ["owner", "tenant", "owner_family", "other"],"household_status": ["pending_verification", "verified", "rejected", "moved_out"],"loan_status": ["requested", "approved", "rejected", "borrowed", "returned", "cancelled", "overdue"],"maintenance_interval": ["weekly", "monthly", "quarterly", "semiannual", "yearly"],"occupancy_status": ["owner_occupied", "rented", "vacant", "renovation", "not_handed_over"],"panic_stage": ["initial", "neighbors", "escalation"],"panic_status": ["active", "acknowledged", "resolved", "false_alarm", "cancelled"],"panic_type": ["general", "fire", "crime", "medical", "other"],"payment_method": ["transfer", "cash", "gateway", "credit"],"payment_status": ["pending", "approved", "rejected", "cancelled"],"poll_status": ["draft", "open", "closed", "cancelled"],"poll_type": ["single_choice", "multiple_choice", "yes_no"],"publish_status": ["draft", "scheduled", "published", "archived"],"relationship": ["head", "husband", "wife", "child", "child_in_law", "grandchild", "parent", "parent_in_law", "sibling", "other_relative", "domestic_worker", "other"],"report_category": ["cleanliness", "security", "broken_facility", "street_light", "drainage", "public_order", "noise", "animal", "other"],"report_status": ["new", "in_progress", "resolved", "rejected"],"residency_status": ["permanent", "contract", "staying_with", "temporary"],"results_visibility": ["after_close", "live"],"rsvp_status": ["yes", "no", "maybe"],"series_frequency": ["weekly", "monthly_by_date", "monthly_by_weekday"],"shift_status": ["scheduled", "on_duty", "completed", "absent", "cancelled"],"swap_status": ["pending_peer", "pending_coordinator", "approved", "rejected", "cancelled"],"ticket_priority": ["low", "medium", "high", "urgent"],"ticket_status": ["open", "scheduled", "in_progress", "done", "cancelled"],"vendor_category": ["cleaning", "security", "electrical", "landscaping", "building_repair", "waste_collection", "water", "other"],"vendor_status": ["active", "inactive", "blocked"],"visitor_log_status": ["awaiting_host", "checked_in", "checked_out", "denied"],"visitor_pass_status": ["active", "used", "expired", "cancelled"],"visitor_type": ["guest", "family", "courier", "ride_hailing", "worker", "other"],"voting_right": ["occupant", "owner"]
+            "announcement_category": ["general", "finance", "security", "event", "cleanliness", "emergency", "other"],"app_role": ["super_admin", "ketua_rw", "ketua_rt", "bendahara", "sekretaris", "koordinator_security", "security"],"asset_condition": ["good", "fair", "damaged", "lost"],"asset_kind": ["item", "space"],"audience_type": ["all", "rts", "blocks", "roles"],"bill_status": ["unpaid", "pending_verification", "waiver_pending", "paid", "waived", "cancelled"],"bill_type": ["ipl", "levy", "asset_rental", "umkm_ad"],"billing_party": ["owner", "tenant"],"business_category": ["food_beverage", "snacks_cakes", "services", "fashion", "crafts", "health_beauty", "electronics_repair", "tutoring", "other"],"business_status": ["draft", "pending_review", "active", "rejected", "inactive"],"camera_visibility": ["public", "internal"],"cash_account_type": ["bank", "cash"],"cash_direction": ["in", "out"],"cash_tx_status": ["pending_approval", "posted", "rejected", "void"],"content_visibility": ["private", "public"],"contract_status": ["draft", "active", "expired", "terminated"],"device_platform": ["android", "web", "ios_pwa"],"doc_access_level": ["residents", "board", "restricted"],"event_category": ["sports", "gathering", "religious", "social", "community_service", "celebration", "education", "meeting", "other"],"event_kind": ["board_meeting", "community_activity"],"event_status": ["scheduled", "cancelled", "completed"],"facility_condition": ["good", "needs_attention", "broken"],"facility_type": ["park", "road", "street_light", "drainage", "security_post", "community_hall", "field", "gate", "water_pump", "waste_bin", "other"],"gender": ["male", "female"],"host_decision": ["approved", "rejected", "security_decided"],"household_occupancy": ["owner", "tenant", "owner_family", "other"],"household_status": ["pending_verification", "verified", "rejected", "moved_out"],"loan_status": ["requested", "approved", "rejected", "borrowed", "returned", "cancelled", "overdue"],"maintenance_interval": ["weekly", "monthly", "quarterly", "semiannual", "yearly"],"occupancy_status": ["owner_occupied", "rented", "vacant", "renovation", "not_handed_over"],"panic_stage": ["initial", "neighbors", "escalation"],"panic_status": ["active", "acknowledged", "resolved", "false_alarm", "cancelled"],"panic_type": ["general", "fire", "crime", "medical", "other"],"payment_method": ["transfer", "cash", "gateway", "credit"],"payment_status": ["pending", "approved", "rejected", "cancelled"],"poll_status": ["draft", "open", "closed", "cancelled"],"poll_type": ["single_choice", "multiple_choice", "yes_no"],"publish_status": ["draft", "scheduled", "published", "archived"],"relationship": ["head", "husband", "wife", "child", "child_in_law", "grandchild", "parent", "parent_in_law", "sibling", "other_relative", "domestic_worker", "other"],"report_category": ["cleanliness", "security", "broken_facility", "street_light", "drainage", "public_order", "noise", "animal", "other"],"report_status": ["new", "in_progress", "resolved", "rejected"],"residency_status": ["permanent", "contract", "staying_with", "temporary"],"results_visibility": ["after_close", "live"],"rsvp_status": ["yes", "no", "maybe"],"series_frequency": ["weekly", "monthly_by_date", "monthly_by_weekday"],"shift_status": ["scheduled", "on_duty", "completed", "absent", "cancelled"],"swap_status": ["pending_peer", "pending_coordinator", "approved", "rejected", "cancelled"],"ticket_priority": ["low", "medium", "high", "urgent"],"ticket_status": ["open", "scheduled", "in_progress", "done", "cancelled"],"vendor_category": ["cleaning", "security", "electrical", "landscaping", "building_repair", "waste_collection", "water", "other"],"vendor_status": ["active", "inactive", "blocked"],"visitor_log_status": ["awaiting_host", "checked_in", "checked_out", "denied"],"visitor_pass_status": ["active", "used", "expired", "cancelled"],"visitor_type": ["guest", "family", "courier", "ride_hailing", "worker", "other"],"voting_right": ["occupant", "owner"]
           }
         }
 } as const

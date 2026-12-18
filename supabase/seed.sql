@@ -222,6 +222,7 @@ begin
     (v_estate_id, 'in', 'transfer_in', 'Transfer Masuk Antar Kas', true, 5),
     (v_estate_id, 'in', 'donation', 'Sumbangan', true, 6),
     (v_estate_id, 'in', 'other_in', 'Pemasukan Lainnya', true, 7),
+    (v_estate_id, 'in', 'umkm_ad', 'Iklan UMKM', true, 8),
     (v_estate_id, 'out', 'unit_deposit_out', 'Pemakaian Deposit Warga (Reklasifikasi)', true, 1),
     (v_estate_id, 'out', 'transfer_out', 'Transfer Keluar Antar Kas', true, 2),
     (v_estate_id, 'out', 'security_salary', 'Gaji Security', true, 3),
