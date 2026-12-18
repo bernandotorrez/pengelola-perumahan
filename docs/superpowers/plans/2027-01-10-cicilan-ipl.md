@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1 dan Task 2 (T1.34) selesai; berikutnya Task 3 (T1.35).
+**Status:** DISETUJUI pemilik produk untuk arti dua mode cicilan (§2.1) dan asumsi §6. Task 1–3 selesai (T1.34, T1.35); berikutnya Task 4 (T1.36).
 
 **Goal:** Warga boleh membayar satu tagihan IPL secara bertahap. Tagihan baru dianggap **lunas** bila jumlah cicilan yang sudah disetujui sama dengan nominal tagihan. Selama belum lunas, sistem menampilkan **sisa hutang** per tagihan dan per rumah. Bendahara memilih cicilan itu untuk **iuran bulan apa** saat memverifikasi bukti transfer atau mencatat pembayaran tunai.
 
@@ -152,8 +152,15 @@ Notifikasi: "Cicilan diterima — sisa Rp X" bila belum lunas; "IPL {bulan} luna
 
 **Files:** Create `supabase/migrations/20270114030100_installment_reports.sql`, `supabase/tests/124_installment_reports.test.sql`.
 
-- [ ] Tes dulu (RED), lalu: `v_unit_ipl_status.collected_amount` menjumlah `paid_amount` (status tagihan dicicil tetap `unpaid`, KPI "lunas" tidak naik); `get_compliance_dashboard` dan `get_bill_summary` menjumlah **sisa** untuk tunggakan; kartu baru `installment_units` (rumah yang sedang mencicil); pengingat tagihan menyebut sisa, bukan nominal penuh; `list_installment_overview` + RLS (Ketua RT hanya RT-nya); `get_component_report`: tagihan yang sedang dicicil dilaporkan `outstanding` penuh sampai lunas, dan kolom baru `installment_collected` (terima sebagian, dibagi proporsional per komponen, selisih pembulatan ke komponen terbesar) supaya laporan komponen tetap konsisten dengan kas.
-- [ ] Reset + suite penuh + `pnpm gen:types`.
+> **Selesai (T1.35)** — `supabase/migrations/20270114030100_installment_reports.sql` + `supabase/tests/124_installment_reports.test.sql` (18 asersi); suite penuh lulus (122 berkas), gen:types, typecheck, lint bersih. Penyimpangan dari rancangan:
+> 1. `v_unit_ipl_status` tetap berstatus `paid` hanya bila semua tagihan lunas; `collected_amount` = `sum(paid_amount)`; dua kolom baru di ujung: `installment_paid_amount`, `has_installment`. Kartu `installment_units` (dan `installment_paid_amount`) ada di `kpi` dashboard.
+> 2. `get_bill_summary` hanya mengubah `unpaid_amount` (= sisa); kunci baru tidak ditambah karena tes lama membandingkan seluruh objek.
+> 3. Pengingat tetap `sebesar Rp …` untuk tagihan penuh; tagihan yang sudah dicicil memakai `dengan sisa Rp …` (nominal = sisa).
+> 4. `get_component_report`: tagihan yang dicicil tetap `outstanding` penuh; kolom baru `installment_collected` dibagi proporsional per komponen, selisih pembulatan ke komponen terbesar.
+> 5. `list_installment_overview(p_period, p_rt_id, p_limit, p_cursor uuid)` mengembalikan `{rows, total_remaining, total_bills}`; baris memuat `parts_left` (hanya mode `fixed`). Ketua RT dibatasi RT-nya; peran lain tanpa hak ditolak `finance.insufficient_permission`.
+
+- [x] Tes dulu (RED), lalu: `v_unit_ipl_status.collected_amount` menjumlah `paid_amount` (status tagihan dicicil tetap `unpaid`, KPI "lunas" tidak naik); `get_compliance_dashboard` dan `get_bill_summary` menjumlah **sisa** untuk tunggakan; kartu baru `installment_units` (rumah yang sedang mencicil); pengingat tagihan menyebut sisa, bukan nominal penuh; `list_installment_overview` + RLS (Ketua RT hanya RT-nya); `get_component_report`: tagihan yang sedang dicicil dilaporkan `outstanding` penuh sampai lunas, dan kolom baru `installment_collected` (terima sebagian, dibagi proporsional per komponen, selisih pembulatan ke komponen terbesar) supaya laporan komponen tetap konsisten dengan kas.
+- [x] Reset + suite penuh + `pnpm gen:types`.
 
 ### Task 4 — T1.36 UI warga
 

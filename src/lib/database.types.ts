@@ -2536,7 +2536,7 @@ isOneToOne: false
                   ]
                 },"v_unit_ipl_status": {
                   Row: {
-                    "amount": number | null,"block_id": string,"collected_amount": number | null,"estate_id": string,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
+                    "amount": number | null,"block_id": string,"collected_amount": number | null,"estate_id": string,"has_installment": boolean | null,"installment_paid_amount": number | null,"period": string | null,"rt_id": string,"status": string | null,"unit_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -3028,6 +3028,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "check_in_at": string,"id": string,"overdue": boolean,"unit_label": string,"visitor_name": string
             }[]
+                           },
+"list_installment_overview":
+{ Args: { "p_cursor"?: string,"p_limit"?: number,"p_period"?: string,"p_rt_id"?: string }; Returns: Json
                            },
 "list_maintenance_assignees":
 { Args: Record<PropertyKey, never>; Returns: {
