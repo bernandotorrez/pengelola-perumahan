@@ -49,6 +49,8 @@ describe('preparePollDraft', () => {
     [{ options: ['Sabtu', ' sabtu '] }, 'options_invalid'],
     [{ maxChoices: '3' }, 'maximum_invalid'],
     [{ quorum: '' }, 'quorum_invalid'],
+    [{ opensAt: '' }, 'opens_required'],
+    [{ closesAt: '' }, 'closes_required'],
     [{ closesAt: '2026-12-12T17:00' }, 'schedule_invalid'],
   ])('rejects invalid draft values %o', (patch, error) => {
     expect(() => preparePollDraft('poll-id', { ...draft, ...patch }, zone, now)).toThrow(error);

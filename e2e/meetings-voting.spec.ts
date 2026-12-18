@@ -51,6 +51,9 @@ test('the secretary drafts a poll and cancels it with a reason', async ({ page }
     await loginWithMfa(page, 'sekretaris@kir2.test', '/admin/voting');
     await page.getByRole('button', { name: 'Buat voting' }).click();
     const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Simpan draf' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText('Judul voting minimal 5 karakter.');
+    await expect(dialog.getByLabel('Judul voting')).toBeFocused();
     await dialog.getByLabel('Judul voting').fill(title);
     await dialog.getByRole('textbox', { name: 'Opsi 1', exact: true }).fill('Sabtu');
     await dialog.getByRole('textbox', { name: 'Opsi 2', exact: true }).fill('Minggu');
