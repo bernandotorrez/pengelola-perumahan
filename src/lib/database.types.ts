@@ -241,6 +241,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"bill_installment_plans": {
+                  Row: {
+                    "bill_id": string,"cancelled_reason": string | null,"created_at": string,"created_by": string | null,"estate_id": string,"id": string,"installment_count": number | null,"mode": string,"status": string,"unit_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bill_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"estate_id": string,"id"?: string,"installment_count"?: number | null,"mode": string,"status"?: string,"unit_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "bill_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"estate_id"?: string,"id"?: string,"installment_count"?: number | null,"mode"?: string,"status"?: string,"unit_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bill_installment_plans_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_installment_plans_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_installment_plans_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"bill_items": {
                   Row: {
                     "amount": number,"bill_id": string,"component_id": string,"created_at": string,"estate_id": string,"id": string,"name": string
@@ -321,14 +353,14 @@ isOneToOne: false
                   ]
                 },"bills": {
                   Row: {
-                    "amount": number,"asset_loan_id": string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason": string | null,"created_at": string,"description": string | null,"due_date": string,"estate_id": string,"id": string,"is_advance": boolean,"levy_id": string | null,"paid_at": string | null,"period": string | null,"rt_id": string,"status": Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at": string,"waive_approved_by": string | null,"waived_by": string | null,"waived_reason": string | null,"waiver_level": number
+                    "amount": number,"asset_loan_id": string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason": string | null,"created_at": string,"description": string | null,"due_date": string,"estate_id": string,"id": string,"is_advance": boolean,"levy_id": string | null,"paid_amount": number,"paid_at": string | null,"period": string | null,"rt_id": string,"status": Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at": string,"waive_approved_by": string | null,"waived_by": string | null,"waived_reason": string | null,"waiver_level": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"asset_loan_id"?: string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_at"?: string | null,"period"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
+                    "amount": number,"asset_loan_id"?: string | null,"bill_type": Database["public"]['Enums']["bill_type"],"block_id": string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date": string,"estate_id": string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id": string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
                   }
                   Update: {
-                    "amount"?: number,"asset_loan_id"?: string | null,"bill_type"?: Database["public"]['Enums']["bill_type"],"block_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_at"?: string | null,"period"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id"?: string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
+                    "amount"?: number,"asset_loan_id"?: string | null,"bill_type"?: Database["public"]['Enums']["bill_type"],"block_id"?: string,"cancelled_reason"?: string | null,"created_at"?: string,"description"?: string | null,"due_date"?: string,"estate_id"?: string,"id"?: string,"is_advance"?: boolean,"levy_id"?: string | null,"paid_amount"?: number,"paid_at"?: string | null,"period"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["bill_status"],"unit_id"?: string,"updated_at"?: string,"waive_approved_by"?: string | null,"waived_by"?: string | null,"waived_reason"?: string | null,"waiver_level"?: number
                   }
                   Relationships: [
                     {
@@ -761,14 +793,14 @@ isOneToOne: false
                   ]
                 },"estate_settings": {
                   Row: {
-                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Update: {
-                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Relationships: [
                     {
@@ -2636,6 +2668,7 @@ isOneToOne: false
 "id": string,
 "is_advance": boolean,
 "levy_id": string | null,
+"paid_amount": number,
 "paid_at": string | null,
 "period": string | null,
 "rt_id": string,
