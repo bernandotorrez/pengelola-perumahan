@@ -9,6 +9,12 @@ import { formatRupiahInput, parseRupiahInput } from '@/lib/money';
 import type { BusinessPhoto, Product, ProductFields } from './api';
 import { SingleBusinessPhoto } from './BusinessMediaForm';
 
+/** Keeps digits only and shows them with thousands separators as the resident types (15000 becomes 15.000). */
+function groupThousands(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 15);
+  return digits ? formatRupiahInput(Number.parseInt(digits, 10)) : '';
+}
+
 export function BusinessProductForm({
   product,
   pending,
@@ -78,7 +84,7 @@ export function BusinessProductForm({
           <Input
             inputMode="numeric"
             value={price}
-            onChange={(event) => setPrice(event.target.value)}
+            onChange={(event) => setPrice(groupThousands(event.target.value))}
             maxLength={28}
           />
         </FormField>

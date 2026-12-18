@@ -13,6 +13,22 @@ function setup(product: Record<string, unknown> | null = null) {
   return onSave;
 }
 
+describe('BusinessProductForm price', () => {
+  it('groups the price in thousands while typing and still saves the plain number', async () => {
+    const user = userEvent.setup();
+    const onSave = setup();
+    await user.type(screen.getByLabelText(/Nama produk/), 'Bolu pandan');
+    const price = screen.getByLabelText('Harga (Rp)');
+    await user.type(price, '1250000');
+    expect(price).toHaveValue('1.250.000');
+    await user.clear(price);
+    await user.type(price, 'ab15x000');
+    expect(price).toHaveValue('15.000');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ price: 15000 }), null);
+  });
+});
+
 describe('BusinessProductForm description', () => {
   it('saves the trimmed description with the product', async () => {
     const user = userEvent.setup();
