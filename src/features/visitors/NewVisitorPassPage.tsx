@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { createVisitorPass, listVisitorUnits } from './api';
-import { VisitorQr } from './VisitorQr';
+import { VisitorCardShare } from './VisitorCardShare';
 
 const visitorTypes = ['guest', 'family', 'courier', 'ride_hailing', 'worker', 'other'] as const;
 const timezone = 'Asia/Jakarta';
@@ -97,28 +96,14 @@ export function NewVisitorPassPage() {
     }
   }
 
-  const cardUrl = card ? new URL(card.url, window.location.origin).href : undefined;
-  const whatsappUrl = cardUrl ? new URL('https://wa.me/') : undefined;
-  if (whatsappUrl && cardUrl) {
-    whatsappUrl.searchParams.set('text', t('visitors.whatsapp_text', { url: cardUrl }));
-  }
-
   return (
     <section className="mx-auto max-w-2xl space-y-4">
       <PageHeader title={t('visitors.new')} backTo="/tamu" />
-      {cardUrl && whatsappUrl && card ? (
+      {card ? (
         <Card>
           <CardContent className="space-y-5 pt-6 text-center">
             <h2 role="status" className="text-xl font-bold">{t('visitors.created')}</h2>
-            <VisitorQr url={cardUrl} download />
-            <div className="flex flex-wrap justify-center gap-3">
-              <Button asChild>
-                <a href={whatsappUrl.href} target="_blank" rel="noopener noreferrer">{t('visitors.whatsapp')}</a>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/g/$token" params={{ token: card.token }}>{t('visitors.open_card')}</Link>
-              </Button>
-            </div>
+            <VisitorCardShare token={card.token} />
           </CardContent>
         </Card>
       ) : !occupiedUnitIds.length ? (

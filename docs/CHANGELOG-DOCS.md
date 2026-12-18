@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-18 — Kode kartu tamu di halaman detail
+- PRD BR14.2, keamanan T8, API tamu · Atas permintaan warga, pembuat bisa menampilkan QR yang sama lewat kode turunan HMAC. Penggantian kode kartu lama perlu konfirmasi karena tautan sebelumnya akan berhenti berlaku.
+
 ## 2026-12-17 — Push pengumuman otomatis
 - PRD BR08.3, alur dan API · Atas permintaan pengurus, pengumuman langsung dan terjadwal mengirim push saat tayang sesuai sasaran dan preferensi penerima. Kolom lama `send_push` diabaikan.
 

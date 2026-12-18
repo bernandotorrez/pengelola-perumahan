@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { usePushSounds } from '@/features/push/usePushSounds';
 import { useCallback } from 'react';
 import { InstallAppPrompt } from '@/components/common/InstallAppPrompt';
 import { PwaUpdatePrompt } from '@/components/common/PwaUpdatePrompt';
@@ -15,6 +16,7 @@ import { queryClient } from './queryClient';
 import { router } from './router';
 
 export function Providers() {
+  usePushSounds();
   const handleAuthChange = useCallback((auth: AuthState) => {
     router.update({
       context: {

@@ -52,13 +52,34 @@ describe('public/push-handler.js', () => {
     });
   });
 
-  it('supports data-only messages, keeps critical alerts on screen and rejects external links', () => {
-    const { event } = pushEvent({ data: { title: 'DARURAT', body: 'Kebakaran', priority: 'critical', link: 'https://evil.test' } });
+  it('supports data-only messages, keeps critical alerts on screen and rejects external links', async () => {
+    const { event, waits } = pushEvent({ data: { title: 'DARURAT', body: 'Kebakaran', priority: 'critical', link: 'https://evil.test' } });
     worker.listeners.get('push')?.(event);
+    await Promise.all(waits);
     expect(worker.scope.registration.showNotification).toHaveBeenCalledWith(
       'DARURAT',
       expect.objectContaining({ requireInteraction: true, data: { link: '/notifikasi' } }),
     );
+  });
+
+  it.each([true, false])('silences system audio only after playback acknowledgement %s', async (played) => {
+    const postMessage = vi.fn((_message: unknown, ports: MessagePort[]) => {
+      ports[0]?.postMessage(played);
+      ports[0]?.close();
+    });
+    worker.scope.clients.matchAll.mockResolvedValue([
+      { visibilityState: 'hidden', focused: false },
+      { visibilityState: 'visible', focused: true, postMessage },
+    ]);
+    const { event, waits } = pushEvent({ data: { title: 'Info', category: 'announcement', priority: 'high' } });
+    worker.listeners.get('push')?.(event);
+    await Promise.all(waits);
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ category: 'announcement', urgent: true }), expect.any(Array),
+    );
+    const options = (worker.scope.registration.showNotification.mock.calls as unknown[][])[0]?.[1];
+    if (played) expect(options).toHaveProperty('silent', true);
+    else expect(options).not.toHaveProperty('silent');
   });
 
   it('ignores empty or malformed pushes', () => {
