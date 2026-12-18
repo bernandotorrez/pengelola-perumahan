@@ -110,3 +110,9 @@ export async function getMyVisitorCode(passId: string, replaceLegacy = false) {
   if (error) throw toAppError(error);
   return createdPassSchema.shape.token.nullable().parse(data);
 }
+
+export async function getManualCode(passId: string) {
+  const { data, error } = await supabase.rpc('get_my_visitor_manual_code', { p_pass_id: passId });
+  if (error) throw toAppError(error);
+  return z.string().regex(/^[0-9]{6}$/).parse(data);
+}

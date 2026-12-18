@@ -2777,6 +2777,9 @@ isOneToOne: false
 "get_my_visitor_code":
 { Args: { "p_pass_id": string,"p_replace_legacy"?: boolean }; Returns: string
                            },
+"get_my_visitor_manual_code":
+{ Args: { "p_pass_id": string }; Returns: string
+                           },
 "get_on_duty_security":
 { Args: Record<PropertyKey, never>; Returns: {
               "end_at": string,"full_name": string,"post_name": string,"start_at": string
@@ -3304,6 +3307,9 @@ isOneToOne: false
                            },
 "visitor_host_decide":
 { Args: { "p_decision": Database["public"]['Enums']["host_decision"],"p_log_id": string }; Returns: undefined
+                           },
+"visitor_manual_entry":
+{ Args: { "p_code": string,"p_confirm_pass_id"?: string }; Returns: Json
                            },
 "visitor_security_decide":
 { Args: { "p_allow": boolean,"p_log_id": string,"p_note": string }; Returns: undefined
