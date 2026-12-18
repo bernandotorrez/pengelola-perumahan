@@ -94,6 +94,7 @@ Deno.serve(async (req: Request) => {
         body: notif.body,
         link: notif.link,
         notificationId: notif.id,
+        category: notif.category,
         priority: notif.priority,
       });
       if (result.ok) {
