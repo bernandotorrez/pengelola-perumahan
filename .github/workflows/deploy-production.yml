@@ -40,7 +40,7 @@ jobs:
       - name: Check that the tag points to main history
         run: git merge-base --is-ancestor HEAD origin/main
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11
           standalone: true
