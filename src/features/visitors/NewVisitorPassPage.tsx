@@ -103,7 +103,7 @@ export function NewVisitorPassPage() {
         <Card>
           <CardContent className="space-y-5 pt-6 text-center">
             <h2 role="status" className="text-xl font-bold">{t('visitors.created')}</h2>
-            <VisitorCardShare token={card.token} />
+            <VisitorCardShare passId={card.pass_id} token={card.token} />
           </CardContent>
         </Card>
       ) : !occupiedUnitIds.length ? (

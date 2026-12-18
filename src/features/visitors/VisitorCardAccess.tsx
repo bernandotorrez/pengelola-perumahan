@@ -43,7 +43,7 @@ export function VisitorCardAccess({ passId, estateId, hostId }: CardAccessProps)
       <Button variant="outline" onClick={() => void code.refetch()}>{t('visitors.retry')}</Button>
     </div>
   );
-  if (code.data) return <VisitorCardShare token={code.data} />;
+  if (code.data) return <VisitorCardShare passId={passId} token={code.data} />;
   return (
     <div className="space-y-3">
       <p>{t('visitors.legacy')}</p>

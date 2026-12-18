@@ -24,7 +24,7 @@ export function VisitorGatePage() {
   const queryClient = useQueryClient();
   const lookup = useMutation({
     mutationFn: async (value: string) => {
-      const token = readVisitorQrToken(value, window.location.origin);
+      const token = /^[0-9]{6}$/.test(value.trim()) ? value.trim() : readVisitorQrToken(value, window.location.origin);
       if (!token) throw new AppError('INVALID_QR', 'visitor_gate.invalid_code');
       return { token, entry: await previewVisitorEntry(token) };
     },
@@ -39,7 +39,7 @@ export function VisitorGatePage() {
   const record = useMutation({
     mutationFn: async ({ token, entry }: NonNullable<typeof lookup.data>) => {
       if (entry.action === 'check_out' && entry.log_id) await checkOutVisitor(entry.log_id);
-      else await checkInVisitor(token);
+      else await checkInVisitor(token, entry.pass_id);
     },
     gcTime: 0,
     onSuccess: (_, result) => {
@@ -78,7 +78,7 @@ export function VisitorGatePage() {
           {scanning && <VisitorQrCamera onRead={onRead} />}
           <form onSubmit={manual} className="space-y-3 rounded-2xl border border-divider p-4">
             <FormField label={t('visitor_gate.code')} hint={t('visitor_gate.code_hint')} required>
-              <Input name="code" autoComplete="off" spellCheck={false} maxLength={512} required />
+              <Input inputMode="numeric" name="code" autoComplete="off" spellCheck={false} maxLength={512} required />
             </FormField>
             <Button type="submit" variant="outline" className="min-h-14 w-full" loading={lookup.isPending} disabled={record.isPending}>
               {t('visitor_gate.lookup')}

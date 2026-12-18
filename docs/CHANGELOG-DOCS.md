@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-18 — Kode manual enam angka
+- BR14.2a, T8a dan API tamu · Atas permintaan pengurus, petugas dapat memeriksa kartu lewat enam angka. Kode manual terpisah dari token QR dan tautan publik.
+
 ## 2026-12-18 — Kode kartu tamu di halaman detail
 - PRD BR14.2, keamanan T8, API tamu · Atas permintaan warga, pembuat bisa menampilkan QR yang sama lewat kode turunan HMAC. Penggantian kode kartu lama perlu konfirmasi karena tautan sebelumnya akan berhenti berlaku.
 

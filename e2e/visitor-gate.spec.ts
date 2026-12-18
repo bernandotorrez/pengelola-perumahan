@@ -21,7 +21,8 @@ test('security checks a visitor in by manual code and records checkout from the 
   const note = href && new URL(href).searchParams.get('text');
   const visitorUrl = note?.match(/https?:\/\/\S+\/g\/[A-Za-z0-9_-]{22}/)?.[0];
   if (!visitorUrl) throw new Error('Visitor card URL is missing');
-  const code = visitorUrl.split('/').at(-1)!;
+  const code = note?.match(/kode ([0-9]{6}) /)?.[1];
+  if (!code) throw new Error('Missing six-digit code');
   await expect(page.getByText(code, { exact: true })).toBeVisible();
   await page.goto('/tamu');
   await page.getByRole('link', { name: `Detail kartu tamu ${visitor}` }).click();
