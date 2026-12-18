@@ -42,6 +42,35 @@ sequenceDiagram
 
 **Undangan anggota:** kepala KK → `create_household_invite(resident_id)` → tautan `/undangan/{token}` dibagikan (WhatsApp) → anggota daftar/login → `accept_household_invite(token)` → `residents.user_id` terisi → anggota langsung aktif (tanpa verifikasi RT).
 
+**Pendaftaran oleh pengurus (D63, T1.33):** jalur kedua menuju akun warga; jalur di atas tidak berubah.
+
+```mermaid
+sequenceDiagram
+  actor P as Admin Sistem / Ketua RT (aal2)
+  participant App
+  participant EF as Edge Fn register-resident
+  participant DB as Postgres
+  actor W as Warga
+  participant EA as Edge Fn resident-activate
+  P->>App: /admin/warga/daftarkan (rumah, nama, email, HP, hunian)
+  App->>EF: POST {unit_id, email, full_name, phone, occupancy}
+  EF->>DB: prepare_resident_registration (peran fresh, RT, aal2, email belum ada) -> nonce
+  EF->>DB: auth.admin.createUser(kata sandi acak dibuang, nonce di metadata)
+  EF->>DB: finish_resident_registration -> KK verified (verify_household), token + hash
+  EF-->>App: {token, expires_at}
+  App->>P: dialog: tautan /aktivasi#t=token + tombol WhatsApp (wa.me)
+  P-->>W: pesan WhatsApp berisi tautan
+  W->>App: buka /aktivasi#t=token (fragment dihapus dari URL)
+  App->>EA: POST {action:check, token}
+  W->>App: kata sandi + persetujuan privasi
+  App->>EA: POST {action:activate, token, password, consent_version}
+  EA->>DB: consume_resident_activation(hash) (sekali pakai, 72 jam)
+  EA->>EA: auth.admin.updateUserById(password)
+  EA-->>App: {email} -> masuk otomatis
+```
+
+Tautan yang hilang atau kedaluwarsa dibuat ulang lewat `reissue_resident_activation` (daftar "Menunggu aktivasi"); tautan lama langsung hangus.
+
 ### State KK
 ```mermaid
 stateDiagram-v2

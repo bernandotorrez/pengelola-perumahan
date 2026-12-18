@@ -31,7 +31,8 @@ export type StatusDomain =
   | 'priority'
   | 'vendor'
   | 'contract'
-  | 'estate';
+  | 'estate'
+  | 'resident_activation';
 
 type Tone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'panic';
 
@@ -56,6 +57,8 @@ const CHIP_COLOR: Record<Tone, 'danger' | 'warning' | 'success' | 'accent' | 'de
 };
 
 const STATUS_MAP: Record<string, { tone: Tone; icon: LucideIcon }> = {
+  'resident_activation.pending': { tone: 'warning', icon: Clock },
+  'resident_activation.expired': { tone: 'danger', icon: CircleAlert },
   'loan.requested': { tone: 'warning', icon: Clock },
   'loan.approved': { tone: 'success', icon: CircleCheck },
   'loan.borrowed': { tone: 'info', icon: Info },
