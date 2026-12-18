@@ -580,8 +580,6 @@
     "open_gps_map": "Buka di Google Maps",
     "navigate_to_gps": "Arahkan",
     "gps_map": "Peta lokasi GPS kejadian",
-    "show_gps_map": "Tampilkan peta",
-    "hide_gps_map": "Sembunyikan peta",
     "gps_map_unavailable": "Peta tidak dapat dimuat. Gunakan koordinat atau buka Google Maps.",
     "zoom_in": "Perbesar peta",
     "zoom_out": "Perkecil peta",

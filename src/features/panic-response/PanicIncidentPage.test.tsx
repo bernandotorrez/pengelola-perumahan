@@ -33,8 +33,9 @@ function renderIncident(lat: number | null, lng: number | null) {
   );
 }
 
-it('opens the reported coordinates in Google Maps without requiring a block plan', () => {
+it('shows the GPS map immediately and links to Google Maps without requiring a block plan', () => {
   renderIncident(0, 106.825);
+  expect(screen.getByRole('region', { name: 'Peta lokasi GPS kejadian' })).toBeVisible();
   const maps = screen.getByRole('link', { name: 'Buka di Google Maps' });
   expect(maps).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=0%2C106.825');
   expect(maps).toHaveAttribute('rel', 'noopener noreferrer');
@@ -47,6 +48,7 @@ it('opens the reported coordinates in Google Maps without requiring a block plan
 
 it('shows the unit as the fallback when coordinates are unavailable', () => {
   renderIncident(null, null);
+  expect(screen.queryByRole('region', { name: 'Peta lokasi GPS kejadian' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Buka di Google Maps' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Arahkan' })).toBeNull();
   expect(screen.getByText(/GPS tidak tersedia/)).toBeVisible();
