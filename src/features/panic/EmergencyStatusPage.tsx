@@ -23,6 +23,7 @@ import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { getEmergencyStatus, updateEmergency, type PanicType } from './api';
+import { EmergencyGpsMap } from './EmergencyGpsMap';
 import { useOnline } from './useOnline';
 
 const categories = [
@@ -214,6 +215,7 @@ export function EmergencyStatusPage({ id }: { id: string }) {
                   {t('residentEmergency.changeType')}
                 </Button>
               ))}
+            <EmergencyGpsMap lat={event.lat} lng={event.lng} />
             {event.can_cancel && (
               <div className="space-y-2 border-t border-divider pt-4">
                 {!event.neighbors_notified_at && cancelSeconds > 0 && (
