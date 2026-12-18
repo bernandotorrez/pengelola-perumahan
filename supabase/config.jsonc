@@ -487,6 +487,16 @@
     "platform-invite-admin": {
       "verify_jwt": true
     },
+    // Board registers a resident account (T1.33): the gateway verifies the JWT; the function and its RPCs
+    // require Admin Sistem or the Ketua RT of the unit, with an aal2 session.
+    "register-resident": {
+      "verify_jwt": true
+    },
+    // Public: a resident sets their own password from the one-time link. Protected by the token (hash only
+    // stored), expiry and a per-IP rate limit inside the database.
+    "resident-activate": {
+      "verify_jwt": false
+    },
     "receipt-verify-public": {
       "verify_jwt": false
     },

@@ -15,7 +15,7 @@ const SECURITY_ROUTES = [
   '/security/perawatan',
 ];
 const ADMIN_ROUTES = [
-  '/admin', '/admin/warga', '/admin/warga/verifikasi', '/admin/struktur', '/admin/statistik',
+  '/admin', '/admin/warga', '/admin/warga/verifikasi', '/admin/warga/daftarkan', '/admin/struktur', '/admin/statistik',
   '/admin/tagihan', '/admin/tagihan/tarif', '/admin/tagihan/pengecualian', '/admin/tagihan/komponen',
   '/admin/tagihan/verifikasi', '/admin/iuran',
   '/admin/kas', '/admin/kas/transaksi', '/admin/kas/laporan', '/admin/kepatuhan',

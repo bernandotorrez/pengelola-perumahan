@@ -43,6 +43,21 @@ describe('sentry PII scrubbing', () => {
     expect(clean.extra).toEqual({ visitor_name: '[Filtered]', visitor_phone: '[Filtered]' });
   });
 
+  it('keeps account activation links out of error reports', () => {
+    const token = 'A'.repeat(43);
+    const event = {
+      type: undefined,
+      message: `Failed at https://kir2.satupagar.web.id/aktivasi#t=${token}`,
+      request: { url: `https://kir2.satupagar.web.id/aktivasi#t=${token}` },
+      breadcrumbs: [{ message: `navigation to /aktivasi#t=${token}` }],
+    } satisfies ErrorEvent;
+
+    const clean = scrubSentryEvent(event);
+    expect(clean.message).toBe('Failed at https://kir2.satupagar.web.id/aktivasi#t=[Filtered]');
+    expect(clean.request?.url).toBe('https://kir2.satupagar.web.id/aktivasi#t=[Filtered]');
+    expect(clean.breadcrumbs?.[0]?.message).toBe('navigation to /aktivasi#t=[Filtered]');
+  });
+
   it('scrubs Sentry user PII, request headers, extras, breadcrumbs, and 16-digit NIKs in errors', () => {
     const event = {
       type: undefined,

@@ -27,6 +27,7 @@ import {
   Tv,
   User,
   UserCheck,
+  UserPlus,
   Users,
   Vote,
   Wallet,
@@ -92,6 +93,7 @@ export const ADMIN_NAV: NavGroup[] = [
     icon: Users,
     items: [
       { to: '/admin/warga/verifikasi', labelKey: 'household_verify', icon: UserCheck },
+      { to: '/admin/warga/daftarkan', labelKey: 'resident_register', icon: UserPlus },
       { to: '/admin/statistik', labelKey: 'statistics', icon: ChartColumn },
     ],
   },
@@ -296,6 +298,7 @@ export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
   '/admin/fasilitas': ['super_admin', 'ketua_rw', 'sekretaris'],
   '/admin/vendor': ['super_admin', 'ketua_rw', 'bendahara', 'sekretaris'],
   '/admin/warga/verifikasi': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/warga/daftarkan': ['super_admin', 'ketua_rt'],
   '/admin/statistik': BOARD,
   '/admin/tagihan/verifikasi': ['super_admin', 'bendahara', 'ketua_rw'],
   '/admin/tagihan': ['super_admin', 'bendahara', 'ketua_rw', 'ketua_rt'],

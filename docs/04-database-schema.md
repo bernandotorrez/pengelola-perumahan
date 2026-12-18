@@ -443,6 +443,23 @@ create index invite_attempts_user_time_idx on public.invite_attempts (user_id, a
 create index invite_attempts_ip_time_idx on public.invite_attempts (ip, attempted_at desc);
 ```
 
+### 5.x Pendaftaran warga oleh pengurus (D63, T1.33)
+Tabel di schema `private` (RLS aktif tanpa policy, hak `anon`/`authenticated` dicabut; diakses hanya lewat fungsi `security definer`):
+```sql
+create table private.resident_registrations_pending (  -- jembatan prepare -> buat akun auth -> finish, kedaluwarsa 10 menit
+  email text primary key, nonce uuid not null unique default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id), unit_id uuid not null references public.units(id),
+  inviter_id uuid not null references auth.users(id), full_name text not null, phone text not null,
+  occupancy public.household_occupancy not null, expires_at timestamptz not null default now() + interval '10 minutes');
+create table private.resident_activations (  -- satu baris per tautan; plaintext token tidak pernah disimpan
+  id uuid primary key default gen_random_uuid(), estate_id uuid not null references public.estates(id),
+  user_id uuid not null references auth.users(id) on delete cascade, unit_id uuid not null references public.units(id),
+  rt_id uuid not null references public.rts(id), token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  created_by uuid references auth.users(id) on delete set null, created_at timestamptz not null default now(),
+  expires_at timestamptz not null, used_at timestamptz, revoked_at timestamptz);
+```
+Akun yang tautannya belum pernah dipakai (`used_at is null` di semua barisnya) disebut *menunggu aktivasi*.
+
 ## 6. Notifikasi, Perangkat, Audit, Sistem
 
 ```sql

@@ -4,11 +4,14 @@ const PII_KEY_PATTERN =
   /^(nik|nik_masked|kk|kk_number|kk_number_masked|phone|no_hp|visitor_name|visitor_phone|vehicle_plate|email|password|kata_sandi|token|secret|authorization|cookie|set-cookie)$/i;
 
 const NIK_OR_KK_INLINE_PATTERN = /\b\d{16}\b/g;
+// Account activation links carry a 43 character token in the fragment: /aktivasi#t=<token>.
+const ACTIVATION_LINK_PATTERN = /(\/aktivasi#t=)[A-Za-z0-9_-]{20,}/g;
 const VISITOR_LINK_PATTERN = /(\/g\/|\/visitor-pass-public\?token=)[A-Za-z0-9_-]{22}/g;
 
 export function scrubPiiString(value: string): string {
   return value
     .replace(VISITOR_LINK_PATTERN, '$1[Filtered]')
+    .replace(ACTIVATION_LINK_PATTERN, '$1[Filtered]')
     .replace(NIK_OR_KK_INLINE_PATTERN, '[NIK_REDACTED]');
 }
 

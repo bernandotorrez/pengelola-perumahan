@@ -2614,6 +2614,9 @@ isOneToOne: false
 "complete_proof_check":
 { Args: { "p_id": string,"p_reason": string,"p_result": Json,"p_retry_in_minutes"?: number,"p_status": string,"p_usage": Json }; Returns: undefined
                            },
+"consume_resident_activation":
+{ Args: { "p_consent_version": string,"p_ip"?: string,"p_token_hash": string }; Returns: Json
+                           },
 "convert_report_to_ticket":
 { Args: { "p_facility_id"?: string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_report_id": string }; Returns: string
                            },
@@ -2697,6 +2700,9 @@ isOneToOne: false
                            },
 "extend_poll":
 { Args: { "p_closes_at": string,"p_poll_id": string }; Returns: undefined
+                           },
+"finish_resident_registration":
+{ Args: { "p_nonce": string,"p_user_id": string }; Returns: Json
                            },
 "finish_retired_attendance_photos":
 { Args: { "p_paths": (string)[] }; Returns: undefined
@@ -2967,6 +2973,11 @@ isOneToOne: false
 "list_pending_approvals":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"list_pending_resident_activations":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expired": boolean,"expires_at": string,"full_name": string,"phone": string,"unit_label": string,"user_id": string
+            }[]
+                           },
 "list_poll_comments":
 { Args: { "p_after"?: string,"p_after_id"?: string,"p_poll_id": string }; Returns: {
               "author_name": string,"block_code": string,"body": string,"can_edit": boolean,"can_flag": boolean,"can_moderate": boolean,"created_at": string,"flagged": boolean,"hidden": boolean,"id": string,"parent_id": string
@@ -3039,6 +3050,9 @@ isOneToOne: false
 "open_poll":
 { Args: { "p_poll_id": string }; Returns: undefined
                            },
+"peek_resident_activation":
+{ Args: { "p_ip"?: string,"p_token_hash": string }; Returns: Json
+                           },
 "platform_create_estate":
 { Args: { "p_city"?: string,"p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: Json
                            },
@@ -3055,6 +3069,9 @@ isOneToOne: false
                            },
 "platform_set_estate_active":
 { Args: { "p_active": boolean,"p_estate_id": string }; Returns: Json
+                           },
+"prepare_resident_registration":
+{ Args: { "p_email": string,"p_full_name": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_phone": string,"p_unit_id": string }; Returns: string
                            },
 "prepare_staff_invite":
 { Args: { "p_email": string,"p_full_name": string,"p_phone": string,"p_roles": Json }; Returns: string
@@ -3112,6 +3129,9 @@ isOneToOne: false
 "register_device_token":
 { Args: { "p_app_version"?: string,"p_platform": Database["public"]['Enums']["device_platform"],"p_token": string }; Returns: string
                            },
+"reissue_resident_activation":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
 "reject_cash_transaction":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
@@ -3120,6 +3140,9 @@ isOneToOne: false
                            },
 "reject_waiver":
 { Args: { "p_bill_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"release_resident_activation":
+{ Args: { "p_token_hash": string }; Returns: undefined
                            },
 "request_asset_loan":
 { Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
