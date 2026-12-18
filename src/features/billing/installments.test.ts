@@ -5,6 +5,8 @@ import {
   checkInstallmentAmount,
   fixedPartAmount,
   quickAmounts,
+  installmentPositions,
+  receiptInstallment,
 } from './installments';
 
 describe('installments helpers', () => {
@@ -79,5 +81,84 @@ describe('validateAllocationRows', () => {
 
   it('refuses to allocate more than was paid', () => {
     expect(validateAllocationRows([{ billId: 'a', amount: 150000 }], bills, 100000)).toBe('above_payment');
+  });
+});
+
+describe('installmentPositions', () => {
+  const amounts = { b1: 150000, b2: 150000 };
+  const pay = (id: string, status: string, at: string) => ({ id, status, created_at: at });
+
+  it('numbers the payments toward a bill in order and tracks what is left', () => {
+    const map = installmentPositions(
+      [pay('p1', 'approved', '2026-12-01'), pay('p2', 'approved', '2026-12-10'), pay('p3', 'pending', '2026-12-18')],
+      [
+        { paymentId: 'p1', billId: 'b1', amount: 50000 },
+        { paymentId: 'p2', billId: 'b1', amount: 50000 },
+        { paymentId: 'p3', billId: 'b1', amount: 50000 },
+      ],
+      amounts,
+    );
+    expect(map.get('p1')).toEqual([{ billId: 'b1', number: 1, remaining: 100000 }]);
+    expect(map.get('p2')).toEqual([{ billId: 'b1', number: 2, remaining: 50000 }]);
+    expect(map.get('p3')).toEqual([{ billId: 'b1', number: 3, remaining: 0 }]);
+  });
+
+  it('ignores rejected and cancelled payments', () => {
+    const map = installmentPositions(
+      [pay('p1', 'rejected', '2026-12-01'), pay('p2', 'approved', '2026-12-10'), pay('p3', 'cancelled', '2026-12-11')],
+      [
+        { paymentId: 'p1', billId: 'b1', amount: 50000 },
+        { paymentId: 'p2', billId: 'b1', amount: 50000 },
+        { paymentId: 'p3', billId: 'b1', amount: 50000 },
+      ],
+      amounts,
+    );
+    expect(map.get('p2')).toEqual([{ billId: 'b1', number: 1, remaining: 100000 }]);
+    expect(map.has('p1')).toBe(false);
+    expect(map.has('p3')).toBe(false);
+  });
+
+  it('shows nothing for a payment that settles a whole bill at once', () => {
+    const map = installmentPositions(
+      [pay('p1', 'approved', '2026-12-01')],
+      [{ paymentId: 'p1', billId: 'b1', amount: 150000 }],
+      amounts,
+    );
+    expect(map.size).toBe(0);
+  });
+
+  it('keeps one payment that covers several bills separate per bill', () => {
+    const map = installmentPositions(
+      [pay('p1', 'approved', '2026-12-01'), pay('p2', 'approved', '2026-12-02')],
+      [
+        { paymentId: 'p1', billId: 'b1', amount: 150000 },
+        { paymentId: 'p1', billId: 'b2', amount: 100000 },
+        { paymentId: 'p2', billId: 'b2', amount: 50000 },
+      ],
+      amounts,
+    );
+    expect(map.get('p1')).toEqual([{ billId: 'b2', number: 1, remaining: 50000 }]);
+    expect(map.get('p2')).toEqual([{ billId: 'b2', number: 2, remaining: 0 }]);
+  });
+});
+
+describe('receiptInstallment', () => {
+  it('describes a part payment', () => {
+    expect(
+      receiptInstallment({ amount: 50000, bill_amount: 150000, installment_no: 1, remaining: 100000, is_settled: false }),
+    ).toEqual({ number: 1, remaining: 100000, settled: false });
+  });
+
+  it('marks the payment that settles the bill', () => {
+    expect(
+      receiptInstallment({ amount: 50000, bill_amount: 150000, installment_no: 3, remaining: 0, is_settled: true }),
+    ).toEqual({ number: 3, remaining: 0, settled: true });
+  });
+
+  it('is empty for a bill paid in one go and for old receipts', () => {
+    expect(
+      receiptInstallment({ amount: 150000, bill_amount: 150000, installment_no: 1, remaining: 0, is_settled: true }),
+    ).toBeNull();
+    expect(receiptInstallment({ amount: 150000 })).toBeNull();
   });
 });

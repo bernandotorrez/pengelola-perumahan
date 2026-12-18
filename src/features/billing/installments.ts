@@ -82,3 +82,80 @@ export function validateAllocationRows(
   }
   return total > paymentAmount ? 'above_payment' : null;
 }
+
+export interface HistoryAllocation {
+  paymentId: string;
+  billId: string;
+  amount: number;
+}
+
+export interface HistoryPayment {
+  id: string;
+  status: string;
+  created_at: string;
+}
+
+export interface InstallmentPosition {
+  billId: string;
+  /** 1 for the first payment toward the bill, 2 for the second, and so on. */
+  number: number;
+  /** What is still owed on the bill once this payment (and the ones before it) count. */
+  remaining: number;
+}
+
+/**
+ * For each allocation of each payment, where it sits in the bill's installments. Rejected and cancelled payments do
+ * not count. Only allocations that are part of a split are returned: a single payment that covers the whole bill is
+ * not an installment.
+ */
+export function installmentPositions(
+  payments: HistoryPayment[],
+  allocations: HistoryAllocation[],
+  billAmounts: Record<string, number>,
+): Map<string, InstallmentPosition[]> {
+  const valid = new Map(
+    payments.filter((p) => p.status === 'approved' || p.status === 'pending').map((p) => [p.id, p]),
+  );
+  const byBill = new Map<string, HistoryAllocation[]>();
+  for (const a of allocations) {
+    if (!valid.has(a.paymentId)) continue;
+    byBill.set(a.billId, [...(byBill.get(a.billId) ?? []), a]);
+  }
+  const result = new Map<string, InstallmentPosition[]>();
+  for (const [billId, list] of byBill) {
+    const total = billAmounts[billId];
+    if (total === undefined) continue;
+    const ordered = [...list].sort((x, y) =>
+      (valid.get(x.paymentId)?.created_at ?? '').localeCompare(valid.get(y.paymentId)?.created_at ?? ''),
+    );
+    if (ordered.length < 2 && (ordered[0]?.amount ?? total) >= total) continue;
+    let paid = 0;
+    ordered.forEach((a, i) => {
+      paid += a.amount;
+      result.set(a.paymentId, [
+        ...(result.get(a.paymentId) ?? []),
+        { billId, number: i + 1, remaining: Math.max(total - paid, 0) },
+      ]);
+    });
+  }
+  return result;
+}
+
+export interface ReceiptInstallment {
+  number: number;
+  remaining: number;
+  settled: boolean;
+}
+
+/** The installment line of a receipt item, or null for a payment that settled the whole bill at once (or an old receipt). */
+export function receiptInstallment(item: {
+  amount: number;
+  bill_amount?: number;
+  installment_no?: number;
+  remaining?: number;
+  is_settled?: boolean;
+}): ReceiptInstallment | null {
+  if (item.installment_no === undefined || item.bill_amount === undefined || item.remaining === undefined) return null;
+  if (item.installment_no < 2 && item.amount >= item.bill_amount) return null;
+  return { number: item.installment_no, remaining: item.remaining, settled: item.is_settled ?? item.remaining <= 0 };
+}

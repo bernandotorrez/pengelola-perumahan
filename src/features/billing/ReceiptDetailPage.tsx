@@ -21,9 +21,10 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatRupiah } from '@/lib/format';
 import { hasAnyRole } from '@/lib/permissions';
 import { BillBreakdown } from './BillBreakdown';
+import { receiptInstallment } from './installments';
 import { getReceiptById, voidReceipt, type ReceiptSnapshotData } from './api';
 
 export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
@@ -199,6 +200,18 @@ export function ReceiptDetailPage({ receiptId }: { receiptId: string }) {
                     <Money amount={item.amount} />
                   </span>
                 </div>
+                {(() => {
+                  const inst = receiptInstallment(item);
+                  return inst ? (
+                    <p className="mt-0.5 text-sm text-text-muted">
+                      <strong className="text-text">{t('installments.historyBadge', { number: inst.number })}</strong>
+                      {' · '}
+                      {inst.settled
+                        ? t('installments.historySettled')
+                        : t('installments.historyRemaining', { amount: formatRupiah(inst.remaining) })}
+                    </p>
+                  ) : null;
+                })()}
                 <BillBreakdown items={item.components ?? []} />
               </div>
             ))}

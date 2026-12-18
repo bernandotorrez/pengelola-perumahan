@@ -4,6 +4,7 @@ import { PdfLogoMark } from '@/components/brand/PdfLogo';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { fitFontSize } from '@/lib/pdfText';
 import type { ReceiptRow, ReceiptSnapshotData } from './api';
+import { receiptInstallment } from './installments';
 
 // A4 content width is 531pt. The number sits at the right of the header, the verification link
 // beside the QR code; each is sized to stay on a single line.
@@ -136,6 +137,19 @@ function ReceiptPdfDocument({
                 <Text>{item.label}</Text>
                 <Text>{formatRupiah(item.amount)}</Text>
               </View>
+              {(() => {
+                const inst = receiptInstallment(item);
+                return inst ? (
+                  <View style={styles.tableRow}>
+                    <Text style={styles.note}>
+                      {'  '}Cicilan ke-{inst.number}
+                    </Text>
+                    <Text style={styles.note}>
+                      {inst.settled ? 'lunas' : `sisa ${formatRupiah(inst.remaining)}`}
+                    </Text>
+                  </View>
+                ) : null;
+              })()}
               {(item.components ?? []).map((component) => (
                 <View key={component.name} style={styles.tableRow}>
                   <Text style={styles.note}>  {component.name}</Text>

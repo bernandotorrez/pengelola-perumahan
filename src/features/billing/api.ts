@@ -1,6 +1,7 @@
 import type { Database } from '@/lib/database.types';
 import { isRangeNotSatisfiable, likePattern, pageRange, type Paged } from '@/lib/pagination';
 import { supabase } from '@/lib/supabase';
+import { installmentPositions, type HistoryAllocation, type InstallmentPosition } from './installments';
 
 export type BillRow = Database['public']['Tables']['bills']['Row'];
 export type BillingRateRow = Database['public']['Tables']['billing_rates']['Row'];
@@ -29,8 +30,14 @@ export interface UnitBalanceSummary {
   paid_in_installments_total?: number;
 }
 
+export interface PaymentInstallment extends InstallmentPosition {
+  /** Month or name of the bill, e.g. "IPL 2026-12". */
+  label: string;
+}
+
 export interface ResidentPaymentItem extends PaymentRow {
   receipt: Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'> | null;
+  installments: PaymentInstallment[];
 }
 
 export async function listMyBillingUnits(): Promise<UnitOption[]> {
@@ -67,11 +74,49 @@ export async function listUnitPayments(unitId: string): Promise<ResidentPaymentI
   type JoinedPayment = PaymentRow & {
     receipts?: Array<Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'>> | Pick<ReceiptRow, 'id' | 'number' | 'public_code' | 'voided_at'> | null;
   };
-  return ((data ?? []) as unknown as JoinedPayment[]).map((row) => {
+  const rows = (data ?? []) as unknown as JoinedPayment[];
+
+  // Where each payment sits in its bill's installments (every payment toward a bill belongs to the same unit).
+  const allocationsByPayment = new Map<string, HistoryAllocation[]>();
+  const billInfo: Record<string, { amount: number; label: string }> = {};
+  if (rows.length > 0) {
+    const { data: allocs, error: allocError } = await supabase
+      .from('payment_allocations')
+      .select('payment_id, bill_id, amount, bills(amount, period, description, bill_type)')
+      .in('payment_id', rows.map((r) => r.id));
+    if (allocError) throw allocError;
+    for (const a of (allocs ?? []) as unknown as Array<{
+      payment_id: string;
+      bill_id: string;
+      amount: number;
+      bills: { amount: number; period: string | null; description: string | null; bill_type: string } | null;
+    }>) {
+      if (!a.bills) continue;
+      billInfo[a.bill_id] = {
+        amount: a.bills.amount,
+        label:
+          a.bills.bill_type === 'ipl' && a.bills.period
+            ? `IPL ${a.bills.period.slice(0, 7)}`
+            : (a.bills.description ?? a.bills.bill_type.toUpperCase()),
+      };
+      allocationsByPayment.set(a.payment_id, [
+        ...(allocationsByPayment.get(a.payment_id) ?? []),
+        { paymentId: a.payment_id, billId: a.bill_id, amount: a.amount },
+      ]);
+    }
+  }
+  const positions = installmentPositions(
+    rows,
+    [...allocationsByPayment.values()].flat(),
+    Object.fromEntries(Object.entries(billInfo).map(([id, b]) => [id, b.amount])),
+  );
+
+  return rows.map((row) => {
     const rec = Array.isArray(row.receipts) ? (row.receipts[0] ?? null) : (row.receipts ?? null);
     return {
       ...row,
       receipt: rec,
+      installments: (positions.get(row.id) ?? []).map((p) => ({ ...p, label: billInfo[p.billId]?.label ?? '' })),
     };
   });
 }
@@ -287,6 +332,11 @@ export interface ReceiptSnapshotData {
     period: string | null;
     label: string;
     amount: number;
+    /** Installment facts, present on receipts issued after installments were introduced. */
+    bill_amount?: number;
+    installment_no?: number;
+    remaining?: number;
+    is_settled?: boolean;
     components?: Array<{ name: string; amount: number }>;
   }>;
 }

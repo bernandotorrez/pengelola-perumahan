@@ -539,27 +539,26 @@ export function PayBillsWizardPage() {
                 />
               </FormField>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FormField
-                  label="Nominal yang ditransfer"
-                  required
-                  hint={
-                    installmentActive
-                      ? t('installments.amountHint')
-                      : 'Sesuai tagihan yang dipilih. Untuk membayar lebih, tambahkan tagihan bulan berikutnya.'
-                  }
-                >
-                  <Input readOnly value={formatRupiah(transferAmount)} className="num font-semibold" />
-                </FormField>
+              <div className="space-y-2">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormField label="Nominal yang ditransfer" required>
+                    <Input readOnly value={formatRupiah(transferAmount)} className="num font-semibold" />
+                  </FormField>
 
-                <FormField label="Tanggal transfer" required>
-                  <Input
-                    type="date"
-                    value={transferDate}
-                    onChange={(e) => setTransferDate(e.target.value)}
-                    required
-                  />
-                </FormField>
+                  <FormField label="Tanggal transfer" required>
+                    <Input
+                      type="date"
+                      value={transferDate}
+                      onChange={(e) => setTransferDate(e.target.value)}
+                      required
+                    />
+                  </FormField>
+                </div>
+                <p className="text-sm text-text-muted">
+                  {installmentActive
+                    ? t('installments.amountHint')
+                    : 'Sesuai tagihan yang dipilih. Untuk membayar lebih, tambahkan tagihan bulan berikutnya.'}
+                </p>
               </div>
 
               <FormField label="Bank / dompet digital pengirim (opsional)">

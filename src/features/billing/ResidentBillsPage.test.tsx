@@ -93,6 +93,7 @@ vi.mock('./api', () => ({
       created_at: '2026-12-08T01:00:00Z',
       updated_at: '2026-12-08T01:00:00Z',
       receipt: null,
+      installments: [],
     },
   ]),
   cancelPendingPayment: vi.fn(async () => undefined),
@@ -169,5 +170,36 @@ describe('ResidentBillsPage & ResidentPaymentHistoryPage', () => {
     const cancelBtn = await screen.findByRole('button', { name: 'Batalkan Kiriman' });
     await user.click(cancelBtn);
     expect(billingApi.cancelPendingPayment).toHaveBeenCalledWith('pay-pending');
+  });
+
+  it('shows which installment a payment was and what is left', async () => {
+    const base = (await billingApi.listUnitPayments('unit-c12'))[0]!;
+    vi.mocked(billingApi.listUnitPayments).mockResolvedValueOnce([
+      {
+        ...base,
+        id: 'pay-2',
+        status: 'approved',
+        amount: 50000,
+        installments: [{ billId: 'bill-1', number: 2, remaining: 50000, label: 'IPL 2026-12' }],
+      },
+      {
+        ...base,
+        id: 'pay-3',
+        status: 'approved',
+        amount: 50000,
+        installments: [{ billId: 'bill-1', number: 3, remaining: 0, label: 'IPL 2026-12' }],
+      },
+    ]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ResidentPaymentHistoryPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Cicilan ke-2')).toBeInTheDocument();
+    expect(screen.getByText(/sisa\s*Rp\s*50\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Cicilan ke-3')).toBeInTheDocument();
+    expect(screen.getByText('lunas')).toBeInTheDocument();
   });
 });

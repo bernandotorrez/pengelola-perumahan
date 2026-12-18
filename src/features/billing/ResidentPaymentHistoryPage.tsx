@@ -10,10 +10,11 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Chip } from '@heroui/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatRupiah } from '@/lib/format';
 import { cancelPendingPayment, listMyBillingUnits, listUnitPayments } from './api';
 
 export function ResidentPaymentHistoryPage() {
@@ -93,6 +94,29 @@ export function ResidentPaymentHistoryPage() {
                   </div>
                   <StatusBadge domain="payment" value={p.status} />
                 </div>
+
+                {(p.installments?.length ?? 0) > 0 ? (
+                  <ul className="space-y-1.5">
+                    {p.installments.map((inst) => (
+                      <li key={inst.billId} className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+                        <span className="text-text">{inst.label}</span>
+                        <Chip
+                          variant="soft"
+                          size="md"
+                          color="accent"
+                          className="min-h-[26px] rounded-full bg-info-soft px-2.5 text-xs font-semibold text-info-text"
+                        >
+                          {t('installments.historyBadge', { number: inst.number })}
+                        </Chip>
+                        <span className="num">
+                          {inst.remaining > 0
+                            ? t('installments.historyRemaining', { amount: formatRupiah(inst.remaining) })
+                            : t('installments.historySettled')}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
 
                 {p.status === 'rejected' && p.rejection_reason ? (
                   <p className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger-text">
