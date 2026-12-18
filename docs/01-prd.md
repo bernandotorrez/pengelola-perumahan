@@ -406,7 +406,7 @@ Penomoran **F01–F20 mengikuti urutan permintaan pengurus**; F00 = fitur lintas
 - BR20.1 Kegiatan = `events` dengan `kind = 'community_activity'`, kategori (`olahraga`, `pertemuan`, `keagamaan`, `sosial`, `kerja_bakti`, `perayaan`, `edukasi`, `lainnya`), judul, deskripsi, lokasi, waktu, poster (gambar), audiens (semua/RT), kuota (opsional), RSVP aktif/tidak.
 - BR20.2 Kegiatan berulang (mis. senam setiap Minggu 06:00): disimpan sebagai seri (`event_series` dengan aturan mingguan/bulanan sederhana) → cron membuat instance 90 hari ke depan.
 - BR20.3 Tampilan: kalender bulanan, daftar "Akan datang", detail; tambahkan ke kalender HP (unduh `.ics`).
-- BR20.4 Pengingat H-1 untuk peserta RSVP "Hadir".
+- BR20.4 Kegiatan baru memberi notifikasi aplikasi dan push kepada warga terverifikasi sesuai audiens dan preferensi push. Seri baru memberi satu pemberitahuan dengan tautan ke jadwal pertama yang tersedia. Pengingat H-1 tetap dikirim ke peserta RSVP "Hadir".
 - BR20.5 Peminjaman aset bisa ditautkan ke kegiatan (mis. tenda untuk 17-an).
 
 ---

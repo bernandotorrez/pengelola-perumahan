@@ -344,6 +344,7 @@ Semua RPC `platform_*` menulis `audit_logs` (`rpc:platform_list_estates`, `rpc:p
 | `report.status_changed` | report | pelapor | "Laporan Anda: {status}" | `/lapor/{id}` | ya |
 | `report.created` | report | ketua_rt / koord. security | "Laporan baru: {judul}" | `/admin/laporan/{id}` | ya |
 | `loan.*` | loan | peminjam / pengurus | disetujui/ditolak/terlambat | `/aset/pinjaman` | ya |
+| `event.created` | event | warga aktif dan terverifikasi pada audiens semua/RT | "Kegiatan warga baru" atau "Kegiatan rutin baru" | `/kegiatan/{id}` | sesuai preferensi |
 | `event.reminder` | event | RSVP hadir / undangan | "Besok: {judul} {jam}" | `/kegiatan/{id}` | ya |
 | `poll.opened` / `.closed` | poll | eligible | "Voting dibuka: {judul}" / "Hasil voting: {judul}" | `/voting/{id}` | ya |
 | `shift.reminder` / `.swap_*` / `.absent` | security | petugas / koordinator | | `/security/jadwal` | ya |
