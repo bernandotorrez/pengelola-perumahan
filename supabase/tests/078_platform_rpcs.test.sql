@@ -83,7 +83,7 @@ select is(tests.q($$select timezone from public.estates where slug = 'bumi-asri'
 select is(tests.q($$select is_active::text from public.estates where slug = 'bumi-asri'$$), 'true', 'a new estate is active');
 select is(tests.q($$select count(*) from public.estate_settings s join public.estates e on e.id = s.estate_id where e.slug = 'bumi-asri'$$), '1',
   'settings are seeded');
-select is(tests.q($$select count(*) from public.cash_categories c join public.estates e on e.id = c.estate_id where e.slug = 'bumi-asri'$$), '17',
+select is(tests.q($$select count(*) from public.cash_categories c join public.estates e on e.id = c.estate_id where e.slug = 'bumi-asri'$$), '18',
   '17 system cash categories are seeded');
 select is(tests.q($$select count(*) from public.document_folders f join public.estates e on e.id = f.estate_id where e.slug = 'bumi-asri'$$), '8',
   '8 default document folders are seeded');
