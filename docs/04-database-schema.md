@@ -1094,6 +1094,7 @@ create table public.business_products (
   estate_id uuid not null references public.estates(id),
   business_id uuid not null references public.businesses(id) on delete cascade,
   name text not null,
+  description text check (description is null or char_length(btrim(description)) between 1 and 500),   -- D61
   price bigint check (price >= 0),
   price_is_starting boolean not null default false,
   photo_path text,
@@ -1105,7 +1106,7 @@ create table public.business_products (
 create index business_products_business_idx on public.business_products (business_id, sort_order);
 ```
 
-FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
+FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog (termasuk deskripsi produk) menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
 
 ## 11. Panic Button
 
@@ -1863,7 +1864,7 @@ where s.status in ('scheduled','on_duty') and now() <@ tstzrange(s.start_at, s.e
 
 ## 21. Data Seed Wajib (production)
 
-1. `estates` KIR 2 + `estate_settings`. Perumahan baru: RPC `platform_create_estate` atau `scripts/seed-estate.sql`; keduanya memanggil `private.seed_estate_defaults(estate_id)` (settings, 17 kategori kas sistem, 8 folder dokumen; trigger `estates` menambah Pos Utama dan shift Pagi/Siang/Malam) sehingga hasilnya identik. Tarif IPL, rekening kas, dan struktur RT/blok/rumah diisi pengurus perumahan itu sendiri.
+1. `estates` KIR 2 + `estate_settings`. Perumahan baru: RPC `platform_create_estate` atau `scripts/seed-estate.sql`; keduanya memanggil `private.seed_estate_defaults(estate_id)` (settings, 18 kategori kas sistem, 8 folder dokumen; trigger `estates` menambah Pos Utama dan shift Pagi/Siang/Malam) sehingga hasilnya identik. Tarif IPL, rekening kas, dan struktur RT/blok/rumah diisi pengurus perumahan itu sendiri.
 2. `rts`, `blocks`, `units` (impor dari CSV pengurus: `rt,block,number,occupancy_status`) melalui menu Struktur & Rumah oleh super_admin dengan MFA.
 3. `cash_categories` default (lihat PRD BR02.2) dengan `code` sistem: in: `ipl`, `levy`, `asset_rental`, `unit_deposit_in` (titipan/kelebihan bayar warga), `transfer_in`, `donation`, `other_in`; out: `unit_deposit_out` (pemakaian titipan, reklasifikasi), `transfer_out`, `security_salary`, `cleaning`, `utilities`, `maintenance`, `events`, `admin`, `social`, `other_out`. Kategori ber-`code` sistem tidak bisa dihapus/diubah warga.
 4. `shift_templates` Pagi/Siang/Malam; `security_posts` Pos Utama.

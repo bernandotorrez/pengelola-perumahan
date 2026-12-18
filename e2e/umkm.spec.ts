@@ -45,6 +45,7 @@ test('resident submits a catalog, receives a moderation decision, and shares the
 
   await page.getByRole('button', { name: 'Tambah produk' }).click();
   await form.getByLabel(/Nama produk/).fill('Nasi uduk');
+  await form.getByLabel('Deskripsi produk').fill('Nasi uduk dengan telur dan sambal kacang.');
   await form.getByLabel('Harga (Rp)').fill('15.000');
   await form.getByLabel('Harga mulai dari').check();
   await form.getByRole('button', { name: 'Simpan', exact: true }).click();
@@ -104,6 +105,13 @@ test('resident submits a catalog, receives a moderation decision, and shares the
 
   await expect(page.getByRole('img', { name: `${name}, foto 1 dari 1` })).toBeVisible();
   await expect(page.getByText(/Mulai dari Rp\s?15\.000/)).toBeVisible();
+  await expect(page.getByText('Nasi uduk dengan telur dan sambal kacang.')).toBeVisible();
+  const productOrder = await page
+    .getByRole('link', { name: 'Pesan Nasi uduk via WhatsApp' })
+    .getAttribute('href');
+  expect(new URL(productOrder!).searchParams.get('text')).toBe(
+    `Halo, saya warga C-12 dari aplikasi SatuPagar, mau pesan Nasi uduk dari ${name}.`,
+  );
   await expect(page.getByText('06.00–12.00')).toBeVisible();
   const whatsapp = await page
     .getByRole('link', { name: 'Pesan via WhatsApp' })

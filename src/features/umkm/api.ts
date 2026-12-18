@@ -8,7 +8,10 @@ export type BusinessFields = Pick<
   Business,
   'name' | 'category' | 'description' | 'whatsapp' | 'instagram' | 'open_hours' | 'delivers'
 >;
-export type ProductFields = Pick<Product, 'name' | 'price' | 'price_is_starting' | 'is_available'>;
+export type ProductFields = Pick<
+  Product,
+  'name' | 'description' | 'price' | 'price_is_starting' | 'is_available'
+>;
 
 const DIRECTORY_PAGE_SIZE = 24;
 const DIRECTORY_FIELDS =
