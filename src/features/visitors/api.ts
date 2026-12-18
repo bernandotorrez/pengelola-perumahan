@@ -68,7 +68,7 @@ export async function listVisitorPasses(estateId: string, cursor: VisitorCursor 
 export async function getVisitorPass(estateId: string, passId: string) {
   const { data, error } = await supabase
     .from('visitor_passes')
-    .select(`${visitorListFields},unit_id,visitor_phone,vehicle_plate,purpose,is_multi_entry`)
+    .select(`${visitorListFields},host_id,unit_id,visitor_phone,vehicle_plate,purpose,is_multi_entry`)
     .eq('estate_id', estateId)
     .eq('id', passId)
     .single();
@@ -100,4 +100,13 @@ export async function getPublicVisitorPass(token: string, signal: AbortSignal) {
     throw new AppError('VISITOR_PUBLIC_FAILED', 'errors.unknown');
   }
   return publicPassSchema.parse(await response.json());
+}
+
+export async function getMyVisitorCode(passId: string, replaceLegacy = false) {
+  const { data, error } = await supabase.rpc('get_my_visitor_code', {
+    p_pass_id: passId,
+    p_replace_legacy: replaceLegacy,
+  });
+  if (error) throw toAppError(error);
+  return createdPassSchema.shape.token.nullable().parse(data);
 }

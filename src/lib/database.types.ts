@@ -2774,6 +2774,9 @@ isOneToOne: false
 "get_my_estate_slug":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_my_visitor_code":
+{ Args: { "p_pass_id": string,"p_replace_legacy"?: boolean }; Returns: string
+                           },
 "get_on_duty_security":
 { Args: Record<PropertyKey, never>; Returns: {
               "end_at": string,"full_name": string,"post_name": string,"start_at": string

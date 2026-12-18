@@ -77,7 +77,7 @@ export function VisitorGatePage() {
           </Button>
           {scanning && <VisitorQrCamera onRead={onRead} />}
           <form onSubmit={manual} className="space-y-3 rounded-2xl border border-divider p-4">
-            <FormField label={t('visitor_gate.code')} required>
+            <FormField label={t('visitor_gate.code')} hint={t('visitor_gate.code_hint')} required>
               <Input name="code" autoComplete="off" spellCheck={false} maxLength={512} required />
             </FormField>
             <Button type="submit" variant="outline" className="min-h-14 w-full" loading={lookup.isPending} disabled={record.isPending}>

@@ -21,12 +21,21 @@ test('security checks a visitor in by manual code and records checkout from the 
   const note = href && new URL(href).searchParams.get('text');
   const visitorUrl = note?.match(/https?:\/\/\S+\/g\/[A-Za-z0-9_-]{22}/)?.[0];
   if (!visitorUrl) throw new Error('Visitor card URL is missing');
+  const code = visitorUrl.split('/').at(-1)!;
+  await expect(page.getByText(code, { exact: true })).toBeVisible();
+  await page.goto('/tamu');
+  await page.getByRole('link', { name: `Detail kartu tamu ${visitor}` }).click();
+  await page.reload();
+  await expect(page.getByRole('img', { name: 'Kode QR kartu tamu' })).toBeVisible();
+  await expect(page.getByText(visitorUrl, { exact: true })).toBeVisible();
+  await expect(page.getByText(code, { exact: true })).toBeVisible();
+  await expectNoA11yViolations(page);
 
   const securityContext = await browser.newContext();
   try {
     const security = await securityContext.newPage();
     await signIn(security, 'security1@kir2.test', '/security/scan');
-    await security.getByLabel('Kode atau tautan kartu tamu').fill(visitorUrl);
+    await security.getByLabel('Kode atau tautan kartu tamu').fill(test.info().project.name === 'pixel-7' ? code : visitorUrl);
     await security.getByRole('button', { name: 'Periksa kartu tamu' }).click();
     await expect(security.getByRole('heading', { name: visitor })).toBeVisible();
     await expect(security.getByText('Rumah tujuan C-12')).toBeVisible();

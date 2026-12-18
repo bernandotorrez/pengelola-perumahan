@@ -13,7 +13,7 @@
 | T5 | Bocornya basis data / backup | NIK, No. KK | Enkripsi kolom (pgcrypto + kunci di Vault), HMAC untuk pencarian, masking |
 | T6 | Manipulasi suara voting / membuka rahasia pilihan | Integritas musyawarah | Pemisahan `poll_voters`/`poll_ballots`, RPC tunggal `cast_vote`, tanpa SELECT ballot |
 | T7 | Alarm panic palsu / spam | Kepercayaan, kelelahan alarm | Tahan 3 s, jendela batal, rate limit 3/jam, pelaporan alarm palsu |
-| T8 | Penyalahgunaan QR tamu (menebak token) | Akses gerbang | Token 128-bit acak, hanya hash disimpan, masa berlaku, sekali pakai |
+| T8 | Penyalahgunaan QR tamu (menebak token) | Akses gerbang | Token pseudorandom 128-bit dari HMAC dengan kunci khusus di Vault dan UUID acak kartu, hanya hash disimpan di kartu, masa berlaku, sekali pakai |
 | T9 | XSS lewat pengumuman/markdown/komentar | Sesi pengguna | `rehype-sanitize`, CSP ketat, tanpa `dangerouslySetInnerHTML` |
 | T10 | Unggahan berbahaya (file berisi skrip, ukuran raksasa) | Storage, pengguna lain | Allowlist MIME + ekstensi, batas ukuran bucket, kompres ulang gambar di klien, unduh via `Content-Disposition: attachment` untuk non-gambar |
 | T11 | Bendahara curang (setujui tanpa uang masuk / hapus transaksi) | Kas | Tidak ada DELETE, void wajib alasan, tutup buku, persetujuan ketua_rw untuk pengeluaran besar & pembebasan tagihan, audit log, laporan terbuka untuk warga |

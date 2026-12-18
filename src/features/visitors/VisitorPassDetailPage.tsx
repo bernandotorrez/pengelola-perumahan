@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
+import { VisitorCardAccess } from './VisitorCardAccess';
 import { cancelVisitorPass, getVisitorPass } from './api';
 
 export function VisitorPassDetailPage({ passId }: { passId: string }) {
@@ -52,6 +53,9 @@ export function VisitorPassDetailPage({ passId }: { passId: string }) {
         <Card>
           <CardContent className="space-y-4 pt-6">
             <h2 className="break-words text-xl font-bold">{card.visitor_name}</h2>
+            {status === 'active' && card.host_id === viewerId && !pass.isError ? (
+              <VisitorCardAccess key={card.id} passId={card.id} estateId={estateId} hostId={card.host_id} />
+            ) : null}
             <dl className="space-y-2">
               <div><dt className="text-sm text-text-muted">{t('visitors.type')}</dt><dd>{t(`visitors.types.${card.visitor_type}`)}</dd></div>
               <div><dt className="text-sm text-text-muted">{t('visitors.status_label')}</dt><dd>{t(`visitors.status.${status}`)}</dd></div>
