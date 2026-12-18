@@ -1077,6 +1077,7 @@ create table public.business_products (
   estate_id uuid not null references public.estates(id),
   business_id uuid not null references public.businesses(id) on delete cascade,
   name text not null,
+  description text check (description is null or char_length(btrim(description)) between 1 and 500),   -- D61
   price bigint check (price >= 0),
   price_is_starting boolean not null default false,
   photo_path text,
@@ -1088,7 +1089,7 @@ create table public.business_products (
 create index business_products_business_idx on public.business_products (business_id, sort_order);
 ```
 
-FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
+FK rumah dan produk mencocokkan `estate_id`. Batas 30 produk dijaga dengan mengunci baris usaha saat menambah produk. Perubahan katalog (termasuk deskripsi produk) menunggu moderasi ulang, sedangkan ketersediaan produk dapat berubah saat usaha aktif.
 
 ## 11. Panic Button
 
