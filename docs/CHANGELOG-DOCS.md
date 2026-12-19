@@ -2,6 +2,9 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-19 — Push Android per kanal (D69, TM1.05)
+- `07` §3 (`send-push`), `supabase/functions/_shared/fcm.ts` · Pesan untuk token `platform='android'` membawa `android.notification.channel_id` per kategori agar HP bergetar sesuai kanal; kategori `panic` dikirim data-only (`type`, `title`, `body`, `event_id`) supaya aplikasi bisa menampilkan alarm layar penuh. Token `web` dan `ios_pwa` tidak berubah. Catatan: `panic-dispatch` di `07` §3 masih rancangan; alarm panic sebenarnya berjalan lewat tabel `notifications` dan `send-push`.
+
 ## 2026-12-19 — Aplikasi mobile Flutter dan Worker Cloudflare (D69)
 - README D69 dan tabel dokumen, folder baru `docs-mobile/`, kode `workers/edge` · Aplikasi Android ditulis dengan Flutter dan memakai backend Supabase yang sama; Worker TypeScript `satupagar-edge` menyajikan konfigurasi aplikasi dan push uji tanpa `service_role`. Pengguna.
 - Konflik: D11 dan `02` §8 (APK Capacitor, kanal tagihan/info tanpa getar) serta `08` T2.02 dan bagian native T2.09/T2.12 kalah oleh D69. `02` §8 dan `08` §5 diberi catatan rujukan ke `docs-mobile/02`, `docs-mobile/09`, dan `docs-mobile/08`; isi lamanya disimpan sebagai riwayat. Rincian di `docs-mobile/CHANGELOG-DOCS.md`.

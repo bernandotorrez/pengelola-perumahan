@@ -7,6 +7,12 @@ interface SendPushPayload {
   since?: string;
 }
 
+/** `notifications.data.event_id` of a panic notification, or null. Only a UUID-shaped string passes. */
+function panicEventId(data: unknown): string | null {
+  const value = (data as { event_id?: unknown } | null)?.event_id;
+  return typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value) ? value : null;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -31,7 +37,7 @@ Deno.serve(async (req: Request) => {
   const payload = (await req.json().catch(() => ({}))) as SendPushPayload;
   let query = admin
     .from('notifications')
-    .select('id, user_id, category, title, body, link, priority')
+    .select('id, user_id, category, title, body, link, priority, data')
     .eq('push_requested', true)
     .is('push_sent_at', null)
     .order('created_at', { ascending: true })
@@ -96,6 +102,8 @@ Deno.serve(async (req: Request) => {
         notificationId: notif.id,
         category: notif.category,
         priority: notif.priority,
+        platform: device.platform,
+        eventId: panicEventId(notif.data),
       });
       if (result.ok) {
         delivered += 1;

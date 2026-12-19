@@ -36,7 +36,7 @@ flowchart LR
     PG[(Postgres<br/>RLS + RPC + trigger)]
     ST[Storage privat]
     RT[Realtime]
-    EF[Edge Functions<br/>send-push, panic-dispatch, ...]
+    EF[Edge Functions<br/>send-push, ...]
     CRON[pg_cron + pg_net]
   end
   FCM[Firebase Cloud Messaging]

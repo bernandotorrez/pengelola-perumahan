@@ -51,7 +51,7 @@ Ukuran: **S** ≤ ½ hari, **M** 1–2 hari, **L** 3–5 hari.
 | TM1.02 | `channels.dart`: buat 4 kanal (`09` §3) saat start; test pola sama dengan `workers/edge/src/channels.ts` | TM0.01 | S | ✅ kode + `channels_contract_test`; tampil di Setelan HP belum diperiksa di perangkat |
 | TM1.03 | `PushService`: izin (setelah penjelasan), `getToken`, `onTokenRefresh` → `register_device_token`; logout → `unregister_device_token` | TM1.01, TM0.09 | M | Baris `device_tokens` platform `android` muncul |
 | TM1.04 | Tampilan & ketukan: `onMessage` (foreground show di kanal sama), `onMessageOpenedApp`, `getInitialMessage`, aksi notifikasi, anti-duplikat `notification_id`, validasi `link` | TM1.03 | M | ACM01.1; link absolut ditolak (unit test) |
-| TM1.05 | Backend: `_shared/fcm.ts` + `send-push` + `panic-dispatch` mengirim `channel_id` dan panic data-only untuk Android (`07` §4) | TM1.02 | M | `fcm.test.ts` diperbarui; web tidak berubah |
+| TM1.05 | Backend: `_shared/fcm.ts` + `send-push` mengirim `channel_id` dan panic data-only untuk Android (`07` §4) | TM1.02 | M | ✅ `fcm.test.ts` (12 test) termasuk kontrak ID dengan Worker; web tidak berubah. Belum dicoba ke HP sungguhan |
 | TM1.06 | Kotak notifikasi (keyset), lonceng + Realtime, tandai dibaca, preferensi per kategori | TM1.03 | M | Kategori wajib tidak bisa dimatikan |
 | TM1.07 | Pengaturan → "Uji notifikasi & getar" per kanal (`POST /v1/push/test`), status kanal Android, tautan ke Setelan | TM1.02, TM0.08 | S | ACM01.2, ACM01.3 |
 

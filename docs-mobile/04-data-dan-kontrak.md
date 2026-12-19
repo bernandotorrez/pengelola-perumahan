@@ -18,10 +18,12 @@ Dokumen induk: [`docs/04-database-schema.md`](../docs/04-database-schema.md) dan
 
 | ID | Perubahan | Di mana | Tugas |
 |---|---|---|---|
-| C1 | Tambah `android.notification.channel_id` pada payload FCM sesuai kategori (`panic`→`panic_v1`, `visitor`/`security`→`security_v1`, `billing`/`payment`→`billing_v1`, lainnya→`general_v1`) | `supabase/functions/_shared/fcm.ts` (`buildFcmBody`) | TM1.05 |
-| C2 | Untuk token `platform='android'` dan kategori `panic`: kirim **data-only** (tanpa blok `notification`; `title`, `body`, `type='panic'`, `event_id`, `unit_label`, `panic_type` di `data`), `android.priority=HIGH`, `ttl=120s`. Token web tetap menerima bentuk lama | `send-push` + `panic-dispatch` (memilih bentuk per `device_tokens.platform`) | TM1.05 |
+| C1 | ✅ Tambah `android.notification.channel_id` pada payload FCM sesuai kategori (`panic`→`panic_v1`, `visitor`/`security`→`security_v1`, `billing`/`payment`→`billing_v1`, lainnya→`general_v1`) | `supabase/functions/_shared/fcm.ts` (`buildAndroidFcmBody`) | TM1.05 |
+| C2 | ✅ Untuk token `platform='android'` dan kategori `panic`: kirim **data-only** (tanpa blok `notification`; `title`, `body`, `type='panic'`, `event_id` di `data`), `android.priority=HIGH`, `ttl=120s`. Token `web`/`ios_pwa` tetap menerima bentuk lama | `send-push` memilih bentuk dari `device_tokens.platform` | TM1.05 |
 | C3 | Isi `app_config` dengan `min_android_version_code` dan `latest_android_version` (seed + migration data, bukan edit migration lama) | migration baru | TM0.07 |
 | C4 | (Opsional) kolom `device_tokens.app_flavor text check (app_flavor in ('staging','prod'))` agar token staging tidak tercampur saat satu Firebase dipakai dua flavor. **Tidak perlu** bila staging dan prod memakai proyek Supabase & Firebase terpisah (disarankan) | — | tidak dijadwalkan |
+
+Alarm panic tidak punya Edge Function sendiri di kode saat ini: `private.dispatch_panic_browser_stage` membuat baris `notifications` (kategori `panic`, prioritas `critical`, `data.event_id`) lalu memanggil `private.request_push_dispatch()`, dan `send-push` mengirimnya segera. Fungsi `panic-dispatch` di `docs/07` adalah rancangan yang belum ada; kontrak di sini tidak bergantung padanya.
 
 Setiap perubahan Supabase mengikuti aturan repo: migration baru (tidak mengedit yang lama), pgTAP bila menyentuh RLS/RPC, tipe di-generate ulang, catatan di `docs/CHANGELOG-DOCS.md`.
 
@@ -74,10 +76,8 @@ Prioritas `high`/`critical` → `android.priority = "HIGH"`, `ttl = "120s"`.
       "category": "panic",
       "channel_id": "panic_v1",
       "priority": "critical",
-      "title": "DARURAT Kebakaran — C-12",
-      "body": "Pak Budi · RT 03 · 14.05",
-      "unit_label": "C-12",
-      "panic_type": "kebakaran",
+      "title": "Sinyal darurat",
+      "body": "Sinyal darurat dari rumah C-12. Buka detail untuk melihat status.",
       "link": "/security/panic/<uuid>"
     },
     "android": { "priority": "HIGH", "ttl": "120s" }

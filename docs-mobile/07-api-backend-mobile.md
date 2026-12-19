@@ -85,17 +85,18 @@ Kanal `panic` dikirim data-only dengan `type = "panic_test"` (judul "UJI ALARM D
 Tambahkan kunci baru ke `lib/l10n/app_id.arb`: `push.no_device`, `push.not_configured`, `push.provider_error`, `common.method_not_allowed`, `common.upstream`, `common.not_configured`, `auth.unauthorized`.
 
 ### 3.4 Yang sengaja **tidak** ada di Worker
-- Pengiriman push sungguhan (tetap `send-push` & `panic-dispatch` di Supabase).
+- Pengiriman push sungguhan (tetap `send-push` di Supabase; alarm panic juga lewat jalur ini).
 - Endpoint yang membaca data pengguna lain atau butuh `service_role`.
 - Webhook payment gateway Fase 5 (butuh `service_role` → tetap Edge Function `payment-webhook`).
 
-## 4. Pengirim push di Supabase (perubahan TM1.05)
+## 4. Pengirim push di Supabase (TM1.05, sudah dikerjakan)
 
 `supabase/functions/_shared/fcm.ts`:
-1. Tambah fungsi `channelForCategory(category)` dengan pemetaan yang sama dengan `workers/edge/src/channels.ts`.
-2. `buildFcmBody(message)` menambah `data.channel_id` dan `android.notification.channel_id` + `sound: "default"`.
-3. `PushMessage` menerima `platform` (`android` | `web` | `ios_pwa`). Untuk `android` + kategori `panic`: tanpa blok `notification`, judul/isi pindah ke `data`, `type: "panic"`, `android.priority: "HIGH"`, `ttl: "120s"`. Web tidak berubah.
-4. `send-push` dan `panic-dispatch` mengambil `device_tokens.platform` bersama token dan meneruskannya.
-5. Test `fcm.test.ts` diperbarui: payload android biasa, android panic data-only, web tetap sama.
+1. `androidChannelForCategory(category)` dan tabel `ANDROID_CHANNELS` (ID, `dataOnly`, `urgent`); `fcm.test.ts` membandingkannya dengan `workers/edge/src/channels.ts` dan gagal bila berbeda.
+2. `PushMessage` menerima `platform` (nilai `device_tokens.platform`) dan `eventId`.
+3. `buildFcmBody` memilih bentuk: `android` → `buildAndroidFcmBody`, selain itu → `buildWebFcmBody` (bentuk lama, tidak berubah).
+4. Bentuk Android: kategori biasa membawa blok `notification` + `android.notification.channel_id` + `data.channel_id`; `panic` data-only (`type`, `title`, `body`, `event_id`) dengan `android.priority = HIGH`, `ttl = 120s`.
 
-Uji: kirim notifikasi kategori `billing` ke HP staging saat aplikasi ditutup → HP bergetar dengan pola `billing_v1`.
+`send-push` membaca `notifications.data` (untuk `event_id`, hanya bila berbentuk UUID) dan meneruskan `device.platform` ke `sendFcmMessage`.
+
+Uji: kirim notifikasi kategori `billing` ke HP staging saat aplikasi ditutup, HP harus bergetar dengan pola `billing_v1`. Belum dicoba di perangkat; yang sudah teruji adalah bentuk payload (Vitest) dan kontrak ID kanal.

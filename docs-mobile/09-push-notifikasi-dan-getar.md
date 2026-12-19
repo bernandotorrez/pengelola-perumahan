@@ -3,7 +3,7 @@
 Jawaban untuk permintaan pengguna: **"saat ada push notif, HP sekalian getar"** — **bisa**, dan dirancang begini:
 
 1. Aplikasi membuat **4 kanal notifikasi** saat pertama dibuka. Setiap kanal punya pola getar sendiri.
-2. Server (Supabase `send-push`, `panic-dispatch`, dan Worker push uji) menyebut kanal di setiap pesan (`android.notification.channel_id`).
+2. Server (Supabase `send-push` dan Worker push uji) menyebut kanal di setiap pesan (`android.notification.channel_id`).
 3. Android yang menampilkan notifikasi dan menggetarkan HP sesuai kanal, **walau aplikasi tertutup**.
 4. Alarm darurat memakai data message: aplikasi sendiri yang menampilkan alarm layar penuh, suara alarm, dan getar **berulang sampai disentuh**.
 

@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  ANDROID_CHANNELS,
+  androidChannelForCategory,
+  buildAndroidFcmBody,
   buildFcmBody,
+  buildWebFcmBody,
   fetchAccessToken,
   parseServiceAccount,
   sendFcmMessage,
@@ -33,7 +39,12 @@ async function makeServiceAccount() {
 }
 
 const fromBase64Url = (part: string): string =>
-  atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '='));
+  atob(
+    part
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .padEnd(Math.ceil(part.length / 4) * 4, '='),
+  );
 
 describe('FCM helpers', () => {
   it('parses a service account and rejects incomplete or invalid JSON', () => {
@@ -85,7 +96,7 @@ describe('FCM helpers', () => {
   });
 
   it('builds a message with urgency by priority and a click link', () => {
-    const normal = buildFcmBody({
+    const normal = buildWebFcmBody({
       token: 't',
       title: 'Judul',
       body: 'Isi',
@@ -96,9 +107,13 @@ describe('FCM helpers', () => {
     expect(normal.message.webpush.headers.Urgency).toBe('normal');
     // The click target travels in `data` and the service worker opens it. FCM rejects a webpush
     // `fcm_options.link` that is not an absolute https URL, so a relative path must never go there.
-    expect(normal.message.data).toEqual({ notification_id: 'n1', category: 'billing', link: '/tagihan' });
+    expect(normal.message.data).toEqual({
+      notification_id: 'n1',
+      category: 'billing',
+      link: '/tagihan',
+    });
     expect(normal.message.webpush).not.toHaveProperty('fcm_options');
-    const urgent = buildFcmBody({
+    const urgent = buildWebFcmBody({
       token: 't',
       title: 'x',
       body: 'y',
@@ -136,5 +151,111 @@ describe('FCM helpers', () => {
       error: 'fcm_400_invalid_argument',
       invalidToken: false,
     });
+  });
+});
+
+describe('Android push for the Flutter app', () => {
+  const base = { token: 't', title: 'Judul', body: 'Isi', notificationId: 'n1' };
+
+  it('sends normal categories as notifications on their channel', () => {
+    const { message } = buildAndroidFcmBody({
+      ...base,
+      title: 'Tagihan IPL terbit',
+      category: 'billing',
+      link: '/tagihan',
+    });
+    expect(message.notification).toEqual({ title: 'Tagihan IPL terbit', body: 'Isi' });
+    expect(message.android).toEqual({
+      priority: 'NORMAL',
+      ttl: '86400s',
+      notification: { channel_id: 'billing_v1', sound: 'default' },
+    });
+    expect(message.data).toEqual({
+      notification_id: 'n1',
+      channel_id: 'billing_v1',
+      category: 'billing',
+      link: '/tagihan',
+    });
+    expect(message).not.toHaveProperty('webpush');
+  });
+
+  it('sends panic data-only and high priority with the event id', () => {
+    const eventId = '123e4567-e89b-12d3-a456-426614174000';
+    const { message } = buildAndroidFcmBody({
+      ...base,
+      title: 'Sinyal darurat',
+      body: 'Dari rumah C-12',
+      category: 'panic',
+      priority: 'critical',
+      link: `/security/panic/${eventId}`,
+      eventId,
+    });
+    expect(message).not.toHaveProperty('notification');
+    expect(message.android).toEqual({ priority: 'HIGH', ttl: '120s' });
+    expect(message.data).toMatchObject({
+      type: 'panic',
+      title: 'Sinyal darurat',
+      body: 'Dari rumah C-12',
+      event_id: eventId,
+      channel_id: 'panic_v1',
+      priority: 'critical',
+    });
+  });
+
+  it('keeps tamu and keamanan urgent without becoming data-only', () => {
+    const { message } = buildAndroidFcmBody({ ...base, category: 'visitor' });
+    expect(message.android).toMatchObject({
+      priority: 'HIGH',
+      ttl: '120s',
+      notification: { channel_id: 'security_v1' },
+    });
+    expect(message.notification).toBeDefined();
+  });
+
+  it('falls back to the general channel for other and missing categories', () => {
+    for (const category of ['announcement', 'event', 'system', '', null, undefined]) {
+      expect(androidChannelForCategory(category).id).toBe('general_v1');
+    }
+  });
+
+  it('is chosen by device platform, and everything else keeps the web shape', () => {
+    const message = { ...base, category: 'billing' };
+    expect(buildFcmBody({ ...message, platform: 'android' })).toEqual(buildAndroidFcmBody(message));
+    for (const platform of ['web', 'ios_pwa', null, undefined]) {
+      expect(buildFcmBody({ ...message, platform })).toEqual(buildWebFcmBody(message));
+    }
+  });
+
+  it('posts the Android body to FCM for an Android device', async () => {
+    const { sa } = await makeServiceAccount();
+    let posted: { message: { data: Record<string, string> } } | null = null;
+    const result = await sendFcmMessage(
+      sa,
+      'tok',
+      { ...base, category: 'payment', platform: 'android' },
+      async (_url, init) => {
+        posted = JSON.parse(String(init?.body));
+        return new Response('{}', { status: 200 });
+      },
+    );
+    expect(result).toEqual({ ok: true });
+    expect(posted!.message.data.channel_id).toBe('billing_v1');
+  });
+
+  // The channel contract exists in three places. Android freezes a channel on the phone, so a
+  // drifting ID means the wrong buzz, or none. mobile/test/channels_contract_test.dart checks the
+  // app against the same worker file.
+  it('uses the same channel IDs as the edge worker', () => {
+    const source = readFileSync(resolve(process.cwd(), 'workers/edge/src/channels.ts'), 'utf8');
+    const worker = [
+      ...source.matchAll(
+        /key: '(\w+)',\s*id: '(\w+)',[\s\S]*?dataOnly: (true|false),\s*urgent: (true|false)/g,
+      ),
+    ].map(([, key, id, dataOnly, urgent]) => [
+      key,
+      { id, dataOnly: dataOnly === 'true', urgent: urgent === 'true' },
+    ]);
+    expect(worker.length).toBe(4);
+    expect(Object.fromEntries(worker)).toEqual(ANDROID_CHANNELS);
   });
 });

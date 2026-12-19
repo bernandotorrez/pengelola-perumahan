@@ -18,11 +18,52 @@ export interface PushMessage {
   category?: string;
   /** `high` is for emergencies; everything else is normal priority. */
   priority?: string | null;
+  /**
+   * `device_tokens.platform` of the target. `android` gets the Flutter app's shape (channel, vibration,
+   * data-only panic alarm); anything else, or no value, keeps the web push shape.
+   */
+  platform?: string | null;
+  /** `panic_events.id` for panic notifications, so the app can open and later cancel the alarm. */
+  eventId?: string | null;
 }
 
-export type SendResult =
-  | { ok: true }
-  | { ok: false; error: string; invalidToken: boolean };
+/**
+ * Android notification channels of the Flutter app. Server copy of the contract in
+ * `workers/edge/src/channels.ts` and `mobile/lib/core/notifications/channels.dart`
+ * (docs-mobile/09-push-notifikasi-dan-getar.md); `fcm.test.ts` fails when the IDs drift.
+ * The phone owns sound and vibration; the server only names the channel.
+ */
+export interface AndroidChannel {
+  id: string;
+  /** Data-only messages carry no `notification` block; the app draws the alarm itself. */
+  dataOnly: boolean;
+  urgent: boolean;
+}
+
+export const ANDROID_CHANNELS = {
+  panic: { id: 'panic_v1', dataOnly: true, urgent: true },
+  security: { id: 'security_v1', dataOnly: false, urgent: true },
+  billing: { id: 'billing_v1', dataOnly: false, urgent: false },
+  general: { id: 'general_v1', dataOnly: false, urgent: false },
+} as const satisfies Record<string, AndroidChannel>;
+
+/** Maps `notifications.category` (docs/04-database-schema.md section 6) to a channel. */
+export function androidChannelForCategory(category: string | null | undefined): AndroidChannel {
+  switch (category) {
+    case 'panic':
+      return ANDROID_CHANNELS.panic;
+    case 'visitor':
+    case 'security':
+      return ANDROID_CHANNELS.security;
+    case 'billing':
+    case 'payment':
+      return ANDROID_CHANNELS.billing;
+    default:
+      return ANDROID_CHANNELS.general;
+  }
+}
+
+export type SendResult = { ok: true } | { ok: false; error: string; invalidToken: boolean };
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -117,7 +158,46 @@ export async function fetchAccessToken(
  */
 const DEAD_TOKEN_STATUSES = new Set(['UNREGISTERED', 'NOT_FOUND']);
 
-export function buildFcmBody(message: PushMessage) {
+/**
+ * Flutter app (Android). Normal channels send a `notification` block plus
+ * `android.notification.channel_id`: Android draws it on that channel and vibrates with the channel's
+ * pattern even when the app is closed. The panic channel is data-only (title and body travel in
+ * `data`) so the app can raise a full-screen, repeating alarm.
+ */
+export function buildAndroidFcmBody(message: PushMessage) {
+  const channel = androidChannelForCategory(message.category);
+  const urgent = channel.urgent || message.priority === 'high' || message.priority === 'critical';
+  const data: Record<string, string> = {
+    notification_id: message.notificationId,
+    channel_id: channel.id,
+    ...(message.category ? { category: message.category } : {}),
+    ...(message.link ? { link: message.link } : {}),
+    ...(message.priority ? { priority: message.priority } : {}),
+    ...(channel.dataOnly
+      ? {
+          type: 'panic',
+          title: message.title,
+          body: message.body,
+          ...(message.eventId ? { event_id: message.eventId } : {}),
+        }
+      : {}),
+  };
+  return {
+    message: {
+      token: message.token,
+      ...(channel.dataOnly ? {} : { notification: { title: message.title, body: message.body } }),
+      data,
+      android: {
+        priority: urgent ? 'HIGH' : 'NORMAL',
+        ttl: urgent ? '120s' : '86400s',
+        ...(channel.dataOnly ? {} : { notification: { channel_id: channel.id, sound: 'default' } }),
+      },
+    },
+  };
+}
+
+/** Browser and installed-PWA push (the original shape). */
+export function buildWebFcmBody(message: PushMessage) {
   const urgent = message.priority === 'high' || message.priority === 'critical';
   return {
     message: {
@@ -138,6 +218,11 @@ export function buildFcmBody(message: PushMessage) {
       android: { priority: urgent ? 'HIGH' : 'NORMAL' },
     },
   };
+}
+
+/** Picks the shape for the target device; unknown platforms keep the web shape. */
+export function buildFcmBody(message: PushMessage) {
+  return message.platform === 'android' ? buildAndroidFcmBody(message) : buildWebFcmBody(message);
 }
 
 export async function sendFcmMessage(

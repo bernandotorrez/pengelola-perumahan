@@ -88,14 +88,14 @@ sequenceDiagram
 sequenceDiagram
   participant W as HP warga
   participant DB as Supabase
-  participant PD as Edge Fn panic-dispatch
+  participant PD as send-push (Edge Fn)
   participant FCM as FCM
   participant S as HP security (terkunci, app mati)
   W->>W: tahan 3 s (getar tiap detik) / ketuk + konfirmasi
   W->>DB: trigger_panic(lat,lng, client_request_id)
   DB-->>W: {id, cancel_window_ends_at, security_phone}
   W->>W: layar status + Realtime panic:{estate_id}
-  DB->>PD: pg_net (tahap initial)
+  DB->>PD: notifications(panic, critical) + request_push_dispatch (pg_net)
   PD->>FCM: data-only, priority HIGH, ttl 120s, type=panic
   FCM->>S: data message
   S->>S: background handler (isolate Dart)<br/>show(panic_v1, fullScreenIntent, FLAG_INSISTENT, USAGE_ALARM)
