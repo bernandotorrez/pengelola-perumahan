@@ -27,13 +27,13 @@ export function PricingSection({ demoHref }: { demoHref: string | null }) {
         </span>
       </div>
 
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-5 p-0">
+      <ul className="m-0 flex list-none flex-wrap justify-center gap-4 p-0">
         {PRICE_TIERS.map((tier, index) => {
           const popular = index === POPULAR_TIER;
           return (
             <li
               key={tier.maxHomes}
-              className={`relative flex flex-col gap-3 rounded-[26px] border-2 bg-white p-6 ${
+              className={`relative flex min-w-0 flex-[1_1_230px] flex-col gap-3 rounded-[26px] border-2 bg-white p-5 sm:max-w-[290px] ${
                 popular ? 'border-accent-600 shadow-[0_16px_36px_rgba(4,58,48,0.14)]' : 'border-neutral-200'
               }`}
             >
@@ -47,8 +47,8 @@ export function PricingSection({ demoHref }: { demoHref: string | null }) {
                   ? t('landing.pricing.tierUpTo', { to: tier.maxHomes })
                   : t('landing.pricing.tierLabel', { from: tierMinHomes(index), to: tier.maxHomes })}
               </h3>
-              <p className="m-0 flex flex-wrap items-baseline gap-1.5">
-                <span className="num text-[clamp(1.875rem,3vw,2.5rem)] leading-none font-extrabold tracking-tight text-neutral-900">
+              <p className="m-0 flex min-w-0 flex-col gap-1">
+                <span className="num text-[clamp(1.5rem,2.1vw,2.125rem)] leading-none font-extrabold tracking-tight whitespace-nowrap text-neutral-900">
                   {formatRupiah(tier.price)}
                 </span>
                 <span className="text-base text-neutral-600">{t('landing.pricing.perMonth')}</span>
