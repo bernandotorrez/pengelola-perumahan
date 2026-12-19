@@ -1,0 +1,49 @@
+name: Mobile
+
+# Flutter app in mobile/ and its Worker contract. Analyze and unit/widget tests only; building the
+# APK/AAB needs the Android SDK, signing keys and per-flavor Firebase config (docs-mobile/10).
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'workers/edge/src/channels.ts'
+      - '.github/workflows/mobile.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'workers/edge/src/channels.ts'
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze
+        run: flutter analyze
+
+      # Includes test/channels_contract_test.dart, which reads ../workers/edge/src/channels.ts.
+      - name: Test
+        run: flutter test

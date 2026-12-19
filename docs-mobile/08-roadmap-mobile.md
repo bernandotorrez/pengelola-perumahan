@@ -13,7 +13,7 @@ Dokumen induk: [`docs/08-roadmap-tasks.md`](../docs/08-roadmap-tasks.md). Tugas 
 | **M4** | Komunitas & pengurus ringan | Laporan, aset, UMKM, voting, CCTV, ringkasan kas, verifikasi bayar & persetujuan | 3 minggu |
 | **M5** | Rilis | Uji perangkat, TalkBack, Play internal → produksi, pilot | 2 minggu |
 
-\* 1 developer + AI Agent; panduan urutan, bukan komitmen. Status awal: **belum ada tugas yang dimulai**; Worker `satupagar-edge` (TM0.06) sudah ditulis dan lulus test, belum di-deploy.
+\* 1 developer + AI Agent; panduan urutan, bukan komitmen. Status 2026-12-19: kerangka `mobile/` sudah ada (TM0.01, TM0.03–TM0.05 sebagian, TM1.02–TM1.04 sebagian; lihat kolom AC) dan Worker `satupagar-edge` (TM0.06) ditulis dan lulus test. Belum ada yang dibangun menjadi APK (mesin pengembangan belum punya JDK dan Android SDK) dan belum ada yang di-deploy.
 
 ## 2. Aturan & Definition of Done mobile
 
@@ -30,11 +30,11 @@ Ukuran: **S** ≤ ½ hari, **M** 1–2 hari, **L** 3–5 hari.
 
 | ID | Tugas | Dep | Ukuran | AC |
 |---|---|---|---|---|
-| TM0.01 | Buat proyek `mobile/` (Flutter stable), lint ketat, struktur folder `02` §5, CI analyze/test | — | M | CI hijau pada PR kosong |
-| TM0.02 | Flavor `staging`/`prod` (`applicationId`, nama, ikon), `--dart-define-from-file`, `google-services.json` per flavor 👤 | TM0.01 | M | Dua APK terpasang berdampingan |
-| TM0.03 | Tema dari token (`03` §1–3), font dibundel, mode gelap, komponen dasar `SPButton`, `SPCard`, `StatusBadge`, `Money`, `DateText` | TM0.01 | L | Golden test terang/gelap; kontras sesuai tabel |
-| TM0.04 | l10n `app_id.arb` (salin kunci yang relevan dari `src/locales/id.json`), format rupiah/tanggal | TM0.01 | M | Unit test format |
-| TM0.05 | Supabase client + secure storage + pemetaan error + router `go_router` dengan guard (sesi, aal2, peran, perumahan nonaktif) | TM0.03 | L | Test redirect per peran |
+| TM0.01 | Buat proyek `mobile/` (Flutter stable), lint ketat, struktur folder `02` §5, CI analyze/test | — | M | ✅ `flutter analyze` 0 isu, 48 test lulus, `.github/workflows/mobile.yml` (belum pernah jalan di GitHub) |
+| TM0.02 | Flavor `staging`/`prod` (`applicationId`, nama, ikon), `--dart-define-from-file`, `google-services.json` per flavor 👤 | TM0.01 | M | Flavor, `applicationId` + `.staging`, nama, dan plugin Google Services bersyarat sudah dikonfigurasi di Gradle, **belum pernah dibangun** (tanpa JDK/SDK). Ikon peluncur per flavor belum |
+| TM0.03 | Tema dari token (`03` §1–3), font dibundel, mode gelap, komponen dasar `SPButton`, `SPCard`, `StatusBadge`, `Money`, `DateText` | TM0.01 | L | Sebagian: token, `ColorScheme` terang/gelap, `StatusColors`, tema tombol/kartu/input sudah ada. Belum: font Plus Jakarta Sans (butuh berkas `.ttf`), komponen `SP*`, golden test |
+| TM0.04 | l10n `app_id.arb` (salin kunci yang relevan dari `src/locales/id.json`), format rupiah/tanggal | TM0.01 | M | ✅ untuk layar yang ada + `format_test`; kunci lain ditambah per fitur |
+| TM0.05 | Supabase client + secure storage + pemetaan error + router `go_router` dengan guard (sesi, aal2, peran, perumahan nonaktif) | TM0.03 | L | Sebagian: client, penyimpanan sesi terenkripsi, pemetaan error, guard (update/pemeliharaan/sesi/perumahan nonaktif) dengan test. Belum: guard aal2 dan menu per peran |
 | TM0.06 | Worker `satupagar-edge` (TypeScript): `/healthz`, `/v1/app/config`, `/v1/push/test` | — | M | ✅ ditulis, 22 test lulus; deploy staging di TM0.08 |
 | TM0.07 | Migration data `app_config` (`min_android_version_code`, `latest_android_version`) | — | S | pgTAP baca `authenticated` |
 | TM0.08 | Deploy Worker staging (KV, secret, domain) sesuai `10-deploy-cloudflare.md` 👤 | TM0.06 | S | `curl /healthz` 200 dari domain staging |
@@ -48,7 +48,7 @@ Ukuran: **S** ≤ ½ hari, **M** 1–2 hari, **L** 3–5 hari.
 | ID | Tugas | Dep | Ukuran | AC |
 |---|---|---|---|---|
 | TM1.01 | Proyek Firebase staging & prod, aplikasi Android terdaftar per flavor, service account FCM terpisah untuk Worker 👤 | TM0.02 | S | `google-services.json` tersedia |
-| TM1.02 | `channels.dart`: buat 4 kanal (`09` §3) saat start; test pola sama dengan `workers/edge/src/channels.ts` | TM0.01 | S | Kanal terlihat di Setelan dengan nama Indonesia |
+| TM1.02 | `channels.dart`: buat 4 kanal (`09` §3) saat start; test pola sama dengan `workers/edge/src/channels.ts` | TM0.01 | S | ✅ kode + `channels_contract_test`; tampil di Setelan HP belum diperiksa di perangkat |
 | TM1.03 | `PushService`: izin (setelah penjelasan), `getToken`, `onTokenRefresh` → `register_device_token`; logout → `unregister_device_token` | TM1.01, TM0.09 | M | Baris `device_tokens` platform `android` muncul |
 | TM1.04 | Tampilan & ketukan: `onMessage` (foreground show di kanal sama), `onMessageOpenedApp`, `getInitialMessage`, aksi notifikasi, anti-duplikat `notification_id`, validasi `link` | TM1.03 | M | ACM01.1; link absolut ditolak (unit test) |
 | TM1.05 | Backend: `_shared/fcm.ts` + `send-push` + `panic-dispatch` mengirim `channel_id` dan panic data-only untuk Android (`07` §4) | TM1.02 | M | `fcm.test.ts` diperbarui; web tidak berubah |

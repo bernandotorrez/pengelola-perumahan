@@ -27,7 +27,7 @@ Harus sama di `workers/edge/src/channels.ts`, `supabase/functions/_shared/fcm.ts
 
 | ID | Nama di Setelan | Importance | Pola getar (ms: diam, getar, diam, getar, …) | Suara | Layar kunci | Kategori `notifications.category` |
 |---|---|---|---|---|---|---|
-| `panic_v1` | Darurat | MAX (5) | `0, 1000, 400, 1000, 400, 1000, 400, 2000` (diulang: FLAG_INSISTENT) | `res/raw/siren.ogg`, `USAGE_ALARM` | publik | `panic` |
+| `panic_v1` | Darurat | MAX (5) | `0, 1000, 400, 1000, 400, 1000, 400, 2000` (diulang: FLAG_INSISTENT) | `res/raw/siren.wav`, `USAGE_ALARM` | publik | `panic` |
 | `security_v1` | Tamu & keamanan | HIGH (4) | `0, 400, 200, 400, 200, 400` | bawaan | privat | `visitor`, `security` |
 | `billing_v1` | Tagihan & pembayaran | HIGH (4) | `0, 300, 150, 300` | bawaan | privat | `billing`, `payment` |
 | `general_v1` | Info & kegiatan | DEFAULT (3) | `0, 250, 150, 250` | bawaan | privat | lainnya (`announcement`, `event`, `report`, `loan`, `poll`, `system`) |
@@ -36,209 +36,23 @@ Importance HIGH menampilkan notifikasi mengambang (heads-up) + bunyi + getar; DE
 
 ## 3. Kode Flutter
 
-> Paket: `firebase_core`, `firebase_messaging`, `flutter_local_notifications`. Nama parameter mengikuti versi paket per Desember 2026; cek changelog paket saat TM1.02 bila ada perubahan API.
+Kode sebenarnya ada di `mobile/lib/core/notifications/` (bukan salinan di dokumen ini, agar tidak berbeda). Paket: `firebase_core`, `firebase_messaging` 17, `flutter_local_notifications` 23 (API bernama: `plugin.show(id:, title:, body:, notificationDetails:)`, `plugin.initialize(settings:)`).
 
-### 3.1 `lib/core/notifications/channels.dart`
+| File | Isi |
+|---|---|
+| `channels.dart` | `SpChannels`: 4 kanal dari tabel §2, `ensureCreated`, `byId` (ID tak dikenal jatuh ke `general_v1`) |
+| `push_service.dart` | `PushService`: init Firebase (gagal-aman bila `google-services.json` tidak ada), buat kanal, tampilkan push saat aplikasi terbuka di kanal yang sama, buka `data.link` yang lolos `safeAppPath`, anti-duplikat `notification_id`, izin notifikasi, `registerToken` / `unregisterToken` |
+| `background_handler.dart` | handler isolat latar belakang: hanya menggambar pesan **data-only** (panic); pesan ber-`notification` digambar Android sendiri di kanalnya |
+| `panic_alarm.dart` | `showPanicAlarm`: kanal `panic_v1`, `USAGE_ALARM`, `FLAG_INSISTENT` (suara dan getar berulang), `fullScreenIntent` hanya di HP akun security, `timeoutAfter` 120 detik; `cancelPanicAlarm`; ID notifikasi dari ID kejadian |
+| `notification_links.dart` | `safeAppPath` (hanya path relatif ke rute dikenal, tolak skema, `//`, `..`, titik/garis miring ter-encode) dan `stableNotificationId` (FNV-1a, sama di semua isolat) |
 
-```dart
-import 'dart:typed_data';
+Hal yang sengaja begitu:
+- **ID notifikasi stabil.** Alarm digambar dari isolat latar belakang dan dibatalkan dari isolat UI; `String.hashCode` tidak dijamin sama di antara keduanya, jadi dipakai FNV-1a.
+- **Peran security dicache** di `SharedPreferences` (`DeviceFlags`) saat masuk, karena handler latar belakang tidak punya sesi Supabase untuk membaca klaim.
+- **Token masih lewat `getToken()`** walau `firebase_messaging` 17 menandainya usang demi pendaftaran lewat Firebase Installation ID. Pendaftaran FID mati secara bawaan dan, bila dinyalakan, mematikan API token; server kita (`send-push`, `device_tokens.token`) mengirim ke token FCM. Pindah ke FID adalah perubahan kontrak backend tersendiri, belum dijadwalkan.
+- **Alarm berhenti** saat notifikasi disentuh (`autoCancel`), saat `cancelPanicAlarm(eventId)` dipanggil (ack/batal/selesai, diisi di TM3.02/TM3.04), atau setelah 120 detik.
 
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-
-/// Contract shared with workers/edge/src/channels.ts and supabase/functions/_shared/fcm.ts.
-/// Android freezes sound and vibration once a channel exists: change a pattern by adding a new
-/// versioned ID, never by editing one.
-class SpChannels {
-  static const version = 1;
-
-  static final panic = AndroidNotificationChannel(
-    'panic_v1',
-    'Darurat',
-    description: 'Alarm darurat dari warga. Berbunyi dan bergetar sampai disentuh.',
-    importance: Importance.max,
-    playSound: true,
-    sound: const RawResourceAndroidNotificationSound('siren'),
-    audioAttributesUsage: AudioAttributesUsage.alarm,
-    enableVibration: true,
-    vibrationPattern: Int64List.fromList([0, 1000, 400, 1000, 400, 1000, 400, 2000]),
-  );
-
-  static final security = AndroidNotificationChannel(
-    'security_v1',
-    'Tamu & keamanan',
-    description: 'Tamu menunggu izin, tamu masuk, info keamanan.',
-    importance: Importance.high,
-    enableVibration: true,
-    vibrationPattern: Int64List.fromList([0, 400, 200, 400, 200, 400]),
-  );
-
-  static final billing = AndroidNotificationChannel(
-    'billing_v1',
-    'Tagihan & pembayaran',
-    description: 'Tagihan terbit, jatuh tempo, status pembayaran.',
-    importance: Importance.high,
-    enableVibration: true,
-    vibrationPattern: Int64List.fromList([0, 300, 150, 300]),
-  );
-
-  static final general = AndroidNotificationChannel(
-    'general_v1',
-    'Info & kegiatan',
-    description: 'Pengumuman, kegiatan, laporan, voting.',
-    importance: Importance.defaultImportance,
-    enableVibration: true,
-    vibrationPattern: Int64List.fromList([0, 250, 150, 250]),
-  );
-
-  static final all = [panic, security, billing, general];
-
-  static AndroidNotificationChannel byId(String? id) =>
-      all.firstWhere((c) => c.id == id, orElse: () => general);
-
-  static Future<void> ensureCreated(FlutterLocalNotificationsPlugin plugin) async {
-    final android = plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (android == null) return;
-    for (final channel in all) {
-      await android.createNotificationChannel(channel); // no-op if it already exists
-    }
-  }
-}
-```
-
-### 3.2 Inisialisasi & izin (`push_service.dart`, ringkas)
-
-```dart
-final notifications = FlutterLocalNotificationsPlugin();
-
-Future<void> initPush() async {
-  await Firebase.initializeApp();
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-  await notifications.initialize(
-    const InitializationSettings(
-      android: AndroidInitializationSettings('ic_stat_satupagar'),
-    ),
-    onDidReceiveNotificationResponse: onNotificationTap,
-    onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationAction,
-  );
-  await SpChannels.ensureCreated(notifications);
-
-  // Foreground: FCM does not draw notification messages while the app is open,
-  // so draw it on the same channel to keep sound and vibration.
-  FirebaseMessaging.onMessage.listen((message) async {
-    if (isPanic(message.data)) return showPanicAlarm(notifications, message.data);
-    final n = message.notification;
-    if (n == null) return;
-    final channel = SpChannels.byId(message.data['channel_id']);
-    await notifications.show(
-      notificationIdFor(message.data),
-      n.title,
-      n.body,
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          channel.id,
-          channel.name,
-          importance: channel.importance,
-          priority: Priority.high,
-          vibrationPattern: channel.vibrationPattern,
-          icon: 'ic_stat_satupagar',
-        ),
-      ),
-      payload: jsonEncode(message.data),
-    );
-  });
-
-  FirebaseMessaging.onMessageOpenedApp.listen((m) => openLink(m.data));
-  final initial = await FirebaseMessaging.instance.getInitialMessage();
-  if (initial != null) openLink(initial.data);
-}
-
-/// Called after an explanation screen, never on first launch.
-Future<bool> requestNotificationPermission() async {
-  final android = notifications.resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>();
-  return await android?.requestNotificationsPermission() ?? false;
-}
-
-Future<void> registerToken(SupabaseClient supabase, String appVersion) async {
-  final token = await FirebaseMessaging.instance.getToken();
-  if (token != null) {
-    await supabase.rpc('register_device_token', params: {
-      'p_token': token,
-      'p_platform': 'android',
-      'p_app_version': appVersion,
-    });
-  }
-  FirebaseMessaging.instance.onTokenRefresh.listen((t) => supabase.rpc(
-        'register_device_token',
-        params: {'p_token': t, 'p_platform': 'android', 'p_app_version': appVersion},
-      ));
-}
-```
-
-`openLink` hanya menerima path relatif yang cocok dengan rute aplikasi (`05-security-mobile.md` TM5).
-
-### 3.3 Background handler & alarm panic
-
-```dart
-@pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Notification messages are already shown by Android on their channel;
-  // only data-only messages (panic) need drawing here.
-  if (message.notification != null || !isPanic(message.data)) return;
-  await Firebase.initializeApp();
-  final plugin = FlutterLocalNotificationsPlugin();
-  await plugin.initialize(const InitializationSettings(
-    android: AndroidInitializationSettings('ic_stat_satupagar'),
-  ));
-  await SpChannels.ensureCreated(plugin);
-  await showPanicAlarm(plugin, message.data);
-}
-
-bool isPanic(Map<String, dynamic> data) =>
-    data['type'] == 'panic' || data['type'] == 'panic_test';
-
-const _flagInsistent = 4; // Notification.FLAG_INSISTENT: repeat sound/vibration until touched
-
-Future<void> showPanicAlarm(
-  FlutterLocalNotificationsPlugin plugin,
-  Map<String, dynamic> data,
-) async {
-  final channel = SpChannels.panic;
-  // Full screen only for security/koordinator accounts (BR07.9); everyone else gets a
-  // heads-up alarm with the same sound and vibration. The role is cached at login.
-  final fullScreen = await isSecurityDevice();
-  await plugin.show(
-    panicNotificationId(data['event_id'] as String?), // stable per event, so cancel/ack can clear it
-    data['title'] as String? ?? 'DARURAT',
-    data['body'] as String? ?? '',
-    NotificationDetails(
-      android: AndroidNotificationDetails(
-        channel.id,
-        channel.name,
-        importance: Importance.max,
-        priority: Priority.max,
-        category: AndroidNotificationCategory.alarm,
-        fullScreenIntent: fullScreen,
-        visibility: NotificationVisibility.public,
-        sound: channel.sound,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        vibrationPattern: channel.vibrationPattern,
-        additionalFlags: Int32List.fromList([_flagInsistent]),
-        ongoing: true,
-        autoCancel: true,
-        timeoutAfter: 120000, // matches the 120 s FCM TTL
-        icon: 'ic_stat_satupagar',
-        color: const Color(0xFFC62828),
-      ),
-    ),
-    payload: jsonEncode(data),
-  );
-}
-```
-
-Alarm berhenti saat: notifikasi disentuh (`autoCancel`), petugas menekan "Saya menuju lokasi" (aplikasi memanggil `plugin.cancel(panicNotificationId(eventId))`), atau event Realtime menunjukkan status bukan `active` lagi.
+Pendaftaran token (`register_device_token`) berjalan di `sessionEffectsProvider` (`mobile/lib/app/providers.dart`) setiap kali pengguna berganti sesi, dan `unregister_device_token` dipanggil sebelum keluar (`auth_repository.dart`).
 
 ### 3.4 Aksi "Izinkan / Tolak" tamu
 
@@ -261,41 +75,16 @@ final res = await http.post(
 // 409 push.no_device, 429 common.rate_limited → pesan l10n
 ```
 
-## 4. `AndroidManifest.xml` (bagian penting)
+## 4. Konfigurasi Android
 
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-<uses-permission android:name="android.permission.VIBRATE" />
-<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+Berkas sebenarnya: `mobile/android/app/src/main/AndroidManifest.xml` dan `mobile/android/app/build.gradle.kts`.
 
-<application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" ...>
-  <!-- Messages without a channel_id fall back to this channel (still vibrates). -->
-  <meta-data
-      android:name="com.google.firebase.messaging.default_notification_channel_id"
-      android:value="general_v1" />
-  <meta-data
-      android:name="com.google.firebase.messaging.default_notification_icon"
-      android:resource="@drawable/ic_stat_satupagar" />
-  <meta-data
-      android:name="com.google.firebase.messaging.default_notification_color"
-      android:resource="@color/notification_accent" />
-
-  <receiver
-      android:exported="false"
-      android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
-
-  <!-- Do NOT set showWhenLocked/turnScreenOn here: that would expose the whole app on a
-       locked phone. MainActivity turns them on only while the alarm screen is shown (§7). -->
-  <activity android:name=".MainActivity" ... />
-</application>
-```
-
-`res/raw/keep.xml` agar R8 tidak membuang suara alarm:
-
-```xml
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/siren" />
-```
+- Izin: `INTERNET`, `POST_NOTIFICATIONS`, `VIBRATE`, `USE_FULL_SCREEN_INTENT`.
+- `meta-data` Firebase: kanal bawaan `general_v1` (pesan tanpa `channel_id` tetap bergetar), ikon status `ic_stat_satupagar`, warna `notification_accent`.
+- `allowBackup=false`, `dataExtractionRules` mengecualikan semuanya, `usesCleartextTraffic=false`.
+- Activity **tidak** memasang `showWhenLocked`/`turnScreenOn`: itu akan membuka seluruh aplikasi di HP terkunci. Hanya layar alarm yang boleh menyalakannya (§7).
+- `res/raw/siren.wav` dibuat oleh `dart run tool/generate_siren.dart` (suara sementara buatan program, 2 detik); `res/raw/keep.xml` mencegah R8 membuangnya. Karena suara kanal dibekukan Android, **tetapkan suara final sebelum rilis pertama** atau siapkan `panic_v2`.
+- Plugin Google Services hanya dipasang bila ada `google-services.json` (per flavor, tidak di-commit). Tanpa itu aplikasi tetap berjalan tanpa push.
 
 ## 5. Payload dari server
 
@@ -315,7 +104,7 @@ Dikerjakan di TM3.02 lewat `MethodChannel('id.satupagar.app/alarm')`:
 | `exitAlarmMode()` | kembalikan keduanya ke `false` saat layar alarm ditutup |
 | `canUseFullScreenIntent()` / `openFullScreenIntentSettings()` | Android 14+: `NotificationManager.canUseFullScreenIntent()`, intent `ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT` (alternatif: `requestFullScreenIntentPermission()` dari plugin) |
 | `isDndAccessGranted()` / `openDndAccessSettings()` | `isNotificationPolicyAccessGranted`, intent `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` |
-| `setPanicBypassDnd()` | bila akses DND diberikan: `channel.setBypassDnd(true)` untuk `panic_v1` lalu `createNotificationChannel` ulang (satu-satunya pengaturan kanal yang boleh diubah aplikasi setelah dibuat dengan izin ini) |
+| `bypassDnd` untuk `panic_v1` | **Belum diputuskan.** `AndroidNotificationChannel` punya `bypassDnd`, tetapi sifat kanal dibekukan saat dibuat, dan efeknya bergantung pada akses Jangan Ganggu. Uji di perangkat (TM3.03) lalu putuskan sebelum rilis pertama; kanal yang sudah terlanjur dibuat tanpa `bypassDnd` butuh ID baru |
 | `isIgnoringBatteryOptimizations()` / `openBatterySettings()` | `PowerManager.isIgnoringBatteryOptimizations`, intent ke pengaturan baterai |
 
 ## 8. Matriks uji perangkat (isi saat TM5.01)

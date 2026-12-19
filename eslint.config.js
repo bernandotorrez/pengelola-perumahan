@@ -16,6 +16,8 @@ export default tseslint.config(
       'src/routeTree.gen.ts',
       'src/lib/database.types.ts',
       'supabase/functions/**',
+      // Flutter app (Dart); its build output contains generated JavaScript.
+      'mobile/**',
     ],
   },
   js.configs.recommended,

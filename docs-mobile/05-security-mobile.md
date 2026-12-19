@@ -30,7 +30,7 @@ Dokumen induk: [`docs/05-security.md`](../docs/05-security.md) — **prioritas t
 
 | Data | Boleh disimpan? | Di mana |
 |---|---|---|
-| Sesi Supabase (access + refresh token) | ya | `flutter_secure_storage` (`encryptedSharedPreferences: true`) |
+| Sesi Supabase (access + refresh token) | ya | `flutter_secure_storage` dengan opsi Android bawaan (AES-GCM, kunci dibungkus Android Keystore); implementasi `SecureLocalStorage` |
 | Tagihan, kuitansi ringkas, pengumuman, kartu tamu QR milik sendiri | ya (cache baca) | drift/SQLite di storage aplikasi; dihapus saat logout |
 | NIK / No. KK | **tidak pernah** | ditampilkan sekali setelah `reveal_resident_identity`, tidak di-cache |
 | Bukti transfer | tidak (kecuali file sementara saat unggah, dihapus setelah selesai) | cache sementara |

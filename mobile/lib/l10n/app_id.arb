@@ -1,0 +1,57 @@
+{
+  "@@locale": "id",
+  "appName": "SatuPagar",
+
+  "authSignIn": "Masuk",
+  "authSignOut": "Keluar",
+  "authEmail": "Email",
+  "authPassword": "Kata sandi",
+  "authForgotPassword": "Lupa kata sandi",
+  "authEmailRequired": "Isi email Anda.",
+  "authPasswordRequired": "Isi kata sandi Anda.",
+  "authInvalidCredentials": "Email atau kata sandi tidak cocok.",
+  "authSigningIn": "Sedang masuk…",
+  "authUnauthorized": "Sesi Anda berakhir. Silakan masuk lagi.",
+
+  "errorsForbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+  "errorsDuplicate": "Data yang sama sudah tercatat.",
+  "errorsNetwork": "Koneksi internet terganggu. Periksa jaringan Anda lalu coba lagi.",
+  "errorsUnknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
+  "errorsNotFound": "Data tidak ditemukan.",
+  "errorsRateLimited": "Terlalu sering. Coba lagi beberapa menit lagi.",
+
+  "startupLoading": "Menyiapkan aplikasi…",
+  "updateRequiredTitle": "Perbarui aplikasi",
+  "updateRequiredBody": "Versi aplikasi ini sudah terlalu lama. Perbarui SatuPagar agar tetap berjalan dengan benar.",
+  "updateRequiredAction": "Buka Play Store",
+  "maintenanceTitle": "Sedang pemeliharaan",
+  "estateInactiveTitle": "Perumahan sedang dinonaktifkan",
+  "estateInactiveBody": "Perumahan Anda sedang dinonaktifkan sementara. Hubungi pengurus untuk informasi lebih lanjut.",
+  "missingConfigTitle": "Aplikasi belum dikonfigurasi",
+  "missingConfigBody": "Alamat server belum diatur untuk versi ini. Jalankan dengan --dart-define-from-file=env/<flavor>.json.",
+
+  "homeTitle": "Beranda",
+  "homeGreeting": "Halo, {name}",
+  "@homeGreeting": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "homeNotificationSettings": "Pengaturan notifikasi",
+
+  "notifSettingsTitle": "Pengaturan notifikasi",
+  "notifPermissionTitle": "Izin notifikasi",
+  "notifPermissionOn": "Notifikasi diizinkan.",
+  "notifPermissionOff": "Notifikasi belum diizinkan. Tagihan, tamu, dan alarm darurat tidak akan sampai ke HP ini.",
+  "notifPermissionRequest": "Izinkan notifikasi",
+  "notifPushUnavailable": "Notifikasi push belum dikonfigurasi di versi aplikasi ini.",
+  "notifTestTitle": "Uji notifikasi dan getar",
+  "notifTestBody": "Kirim satu notifikasi uji ke HP ini. HP seharusnya berbunyi dan bergetar sesuai kanalnya.",
+  "notifTestSending": "Mengirim…",
+  "notifTestSent": "Notifikasi uji dikirim. HP Anda seharusnya berbunyi dan bergetar.",
+  "notifTestNoDevice": "Belum ada perangkat Android yang terdaftar untuk akun ini. Izinkan notifikasi lalu coba lagi.",
+  "notifTestNotConfigured": "Layanan notifikasi uji belum dikonfigurasi di server.",
+  "notifTestProviderError": "Layanan notifikasi sedang bermasalah. Coba lagi nanti.",
+  "notifChannelPanic": "Darurat",
+  "notifChannelSecurity": "Tamu & keamanan",
+  "notifChannelBilling": "Tagihan & pembayaran",
+  "notifChannelGeneral": "Info & kegiatan"
+}

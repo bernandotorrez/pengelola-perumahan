@@ -79,8 +79,8 @@ Yang **tidak** berubah: tabel, RLS, RPC, Edge Functions, cron, Realtime. Yang **
 | State/DI | `flutter_riverpod`, `riverpod_annotation`, `riverpod_generator` (dev) |
 | Routing | `go_router` |
 | Model | `freezed`, `freezed_annotation`, `json_serializable`, `json_annotation`, `build_runner` (dev) |
-| Penyimpanan | `flutter_secure_storage` (sesi), `shared_preferences` (preferensi non-rahasia), `drift` + `sqlite3_flutter_libs` (cache offline) |
-| i18n & format | `flutter_localizations`, `intl` (`id_ID`, `Asia/Jakarta` lewat `timezone`) |
+| Penyimpanan | `flutter_secure_storage` (sesi), `shared_preferences` (preferensi non-rahasia, penanda perangkat security), `drift` + `sqlite3_flutter_libs` (cache offline, belum dipasang: TM2.02) |
+| i18n & format | `flutter_localizations`, `intl` (`id_ID`). Zona waktu: tiga zona Indonesia tanpa DST dipetakan ke offset tetap (`core/format/format.dart`), jadi paket `timezone` tidak dipakai |
 | UI | `lucide_icons_flutter` (ikon Lucide, D37), font Plus Jakarta Sans dibundel sebagai aset (bukan unduh saat jalan) |
 | Kamera & QR | `mobile_scanner` (pindai), `qr_flutter` (tampil QR), `image_picker`, `flutter_image_compress` |
 | Perangkat | `geolocator` (panic & absen), `permission_handler`, `url_launcher` (telepon, WhatsApp), `share_plus`, `package_info_plus`, `local_auth` (opsional), `connectivity_plus` |
@@ -91,6 +91,8 @@ Yang **tidak** berubah: tabel, RLS, RPC, Edge Functions, cron, Realtime. Yang **
 
 Tambah paket di luar daftar = catat alasan di PR (aturan 7 README).
 
+**Sudah terpasang (TM0.01):** `supabase_flutter`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications`, `flutter_riverpod`, `go_router`, `flutter_secure_storage`, `intl`, `flutter_localizations`, `package_info_plus`, `http`, `url_launcher`, `shared_preferences`, dan `mocktail` (dev). Sisanya dipasang saat fitur yang memakainya dikerjakan. Karena itu state memakai provider Riverpod biasa dan model ditulis tangan sampai `freezed`/`build_runner` benar-benar dibutuhkan.
+
 ## 5. Struktur folder
 
 Proyek Flutter di root repo pada folder `mobile/` (monorepo dengan web, Supabase, dan Worker):
@@ -100,7 +102,7 @@ mobile/
 ├─ android/
 │  └─ app/src/main/
 │     ├─ AndroidManifest.xml        # izin, meta default channel, App Links, showWhenLocked
-│     ├─ res/raw/siren.ogg           # suara alarm panic
+│     ├─ res/raw/siren.wav           # suara alarm panic (dibuat tool/generate_siren.dart)
 │     └─ kotlin/id/satupagar/app/    # MainActivity (+ helper native kecil bila perlu, lihat dok 09 §7)
 ├─ assets/fonts/PlusJakartaSans*.ttf
 ├─ lib/

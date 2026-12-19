@@ -46,7 +46,7 @@ Semua aturan `docs/README.md` §3 tetap berlaku (RLS, `estate_id`, NIK lewat RPC
 2. 🔒 **APK tidak pernah menjadi satu-satunya penjaga.** Menyembunyikan tombol di Flutter hanya kenyamanan; otorisasi tetap di RLS/RPC.
 3. 🔒 **NIK/No. KK tidak pernah disimpan di perangkat** (tidak di cache, `shared_preferences`, log, Sentry, atau screenshot: layar pembuka identitas memakai `FLAG_SECURE`).
 4. **Logika bisnis tidak diduplikasi di Dart.** Perhitungan tagihan, alokasi pembayaran, status kepatuhan, penerima panic: panggil RPC. Dart hanya validasi bentuk input (cermin skema zod web).
-5. **Teks UI lewat l10n (`lib/l10n/app_id.arb`)**, kunci mengikuti `src/locales/id.json` web bila maknanya sama. Tanpa emoji di UI; ikon dari set Lucide (sama dengan web, D37).
+5. **Teks UI lewat l10n (`lib/l10n/app_id.arb`)**, pesan yang sama dengan web memakai teks yang sama dengan `src/locales/id.json` (kunci ARB berbentuk camelCase: `auth.sign_in` → `authSignIn`). Tanpa emoji di UI; ikon dari set Lucide (sama dengan web, D37).
 6. **Kanal notifikasi berversi** (`panic_v1`, …). Pola getar/suara tidak boleh diubah di tempat; buat ID baru (lihat dok 09).
 7. **Dependensi Flutter hanya dari daftar `02-arsitektur-mobile.md` §4**; tambahan dicatat alasannya di PR.
 8. **Satu tugas = satu PR kecil**, judul diawali ID tugas mobile, mis. `[TM1.03] Create Android notification channels`.
