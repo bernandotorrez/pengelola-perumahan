@@ -367,6 +367,210 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Info & kegiatan'**
   String get notifChannelGeneral;
+
+  /// No description provided for @navHome.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get navHome;
+
+  /// No description provided for @navBills.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan'**
+  String get navBills;
+
+  /// No description provided for @navMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get navMore;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get commonRetry;
+
+  /// No description provided for @commonLoadMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lebih banyak'**
+  String get commonLoadMore;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat…'**
+  String get commonLoading;
+
+  /// No description provided for @moreTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get moreTitle;
+
+  /// No description provided for @billsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan'**
+  String get billsTitle;
+
+  /// No description provided for @billsLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan gagal dimuat.'**
+  String get billsLoadError;
+
+  /// No description provided for @billsNoUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun Anda belum terhubung ke rumah yang terverifikasi, jadi belum ada tagihan untuk ditampilkan.'**
+  String get billsNoUnit;
+
+  /// No description provided for @billsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tagihan.'**
+  String get billsEmpty;
+
+  /// No description provided for @billsUnitLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Rumah'**
+  String get billsUnitLabel;
+
+  /// No description provided for @billsOutstanding.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dibayar'**
+  String get billsOutstanding;
+
+  /// No description provided for @billsOutstandingCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Tidak ada tagihan} other{{count} tagihan}}'**
+  String billsOutstandingCount(int count);
+
+  /// No description provided for @billsPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu verifikasi'**
+  String get billsPending;
+
+  /// No description provided for @billsCredit.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo deposit'**
+  String get billsCredit;
+
+  /// No description provided for @billsAllPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tagihan sudah lunas.'**
+  String get billsAllPaid;
+
+  /// No description provided for @billIplTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'IPL {period}'**
+  String billIplTitle(String period);
+
+  /// No description provided for @billAdvanceTag.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibayar di muka'**
+  String get billAdvanceTag;
+
+  /// No description provided for @billDueOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Jatuh tempo {date}'**
+  String billDueOn(String date);
+
+  /// No description provided for @billPaidSoFar.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah dibayar {paid} dari {total}'**
+  String billPaidSoFar(String paid, String total);
+
+  /// No description provided for @billTypeLevy.
+  ///
+  /// In id, this message translates to:
+  /// **'Iuran'**
+  String get billTypeLevy;
+
+  /// No description provided for @billTypeAssetRental.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa aset'**
+  String get billTypeAssetRental;
+
+  /// No description provided for @billStatusUnpaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum bayar'**
+  String get billStatusUnpaid;
+
+  /// No description provided for @billStatusPendingVerification.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu verifikasi'**
+  String get billStatusPendingVerification;
+
+  /// No description provided for @billStatusWaiverPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu persetujuan pembebasan'**
+  String get billStatusWaiverPending;
+
+  /// No description provided for @billStatusPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Lunas'**
+  String get billStatusPaid;
+
+  /// No description provided for @billStatusWaived.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibebaskan'**
+  String get billStatusWaived;
+
+  /// No description provided for @billStatusCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibatalkan'**
+  String get billStatusCancelled;
+
+  /// No description provided for @billStatusInstallment.
+  ///
+  /// In id, this message translates to:
+  /// **'Dicicil'**
+  String get billStatusInstallment;
+
+  /// No description provided for @homeBillsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan rumah'**
+  String get homeBillsTitle;
+
+  /// No description provided for @homeNextBill.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan berikutnya'**
+  String get homeNextBill;
+
+  /// No description provided for @homeSeeBills.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua tagihan'**
+  String get homeSeeBills;
+
+  /// No description provided for @homeNoUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun Anda belum terhubung ke rumah yang terverifikasi.'**
+  String get homeNoUnit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -49,9 +49,9 @@ Tanda tangan rilis dibaca dari `android/key.properties` (tidak di-commit; `store
 ```
 lib/
   main_staging.dart, main_prod.dart   entry per flavor
-  app/        bootstrap, router, redirect (aturan navigasi murni), providers, tema
+  app/        bootstrap, router, resident_shell (navigasi bawah), redirect (aturan navigasi murni), providers, tema
   core/       config + Edge client, notifikasi (kanal, push, alarm panic), format, error, sesi
-  features/   auth, home, startup (versi/pemeliharaan), settings
+  features/   auth, home (beranda, Lainnya), billing (tagihan), startup (versi/pemeliharaan), settings
   l10n/       app_id.arb -> AppLocalizations
 test/         unit + widget; channels_contract_test membaca workers/edge/src/channels.ts
 ```

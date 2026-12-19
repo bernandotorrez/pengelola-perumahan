@@ -1,7 +1,6 @@
 {
   "@@locale": "id",
   "appName": "SatuPagar",
-
   "authSignIn": "Masuk",
   "authSignOut": "Keluar",
   "authEmail": "Email",
@@ -12,14 +11,12 @@
   "authInvalidCredentials": "Email atau kata sandi tidak cocok.",
   "authSigningIn": "Sedang masuk…",
   "authUnauthorized": "Sesi Anda berakhir. Silakan masuk lagi.",
-
   "errorsForbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
   "errorsDuplicate": "Data yang sama sudah tercatat.",
   "errorsNetwork": "Koneksi internet terganggu. Periksa jaringan Anda lalu coba lagi.",
   "errorsUnknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
   "errorsNotFound": "Data tidak ditemukan.",
   "errorsRateLimited": "Terlalu sering. Coba lagi beberapa menit lagi.",
-
   "startupLoading": "Menyiapkan aplikasi…",
   "updateRequiredTitle": "Perbarui aplikasi",
   "updateRequiredBody": "Versi aplikasi ini sudah terlalu lama. Perbarui SatuPagar agar tetap berjalan dengan benar.",
@@ -29,14 +26,16 @@
   "estateInactiveBody": "Perumahan Anda sedang dinonaktifkan sementara. Hubungi pengurus untuk informasi lebih lanjut.",
   "missingConfigTitle": "Aplikasi belum dikonfigurasi",
   "missingConfigBody": "Alamat server belum diatur untuk versi ini. Jalankan dengan --dart-define-from-file=env/<flavor>.json.",
-
   "homeTitle": "Beranda",
   "homeGreeting": "Halo, {name}",
   "@homeGreeting": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "homeNotificationSettings": "Pengaturan notifikasi",
-
   "notifSettingsTitle": "Pengaturan notifikasi",
   "notifPermissionTitle": "Izin notifikasi",
   "notifPermissionOn": "Notifikasi diizinkan.",
@@ -53,5 +52,70 @@
   "notifChannelPanic": "Darurat",
   "notifChannelSecurity": "Tamu & keamanan",
   "notifChannelBilling": "Tagihan & pembayaran",
-  "notifChannelGeneral": "Info & kegiatan"
+  "notifChannelGeneral": "Info & kegiatan",
+  "navHome": "Beranda",
+  "navBills": "Tagihan",
+  "navMore": "Lainnya",
+  "commonRetry": "Coba lagi",
+  "commonLoadMore": "Muat lebih banyak",
+  "commonLoading": "Memuat…",
+  "moreTitle": "Lainnya",
+  "billsTitle": "Tagihan",
+  "billsLoadError": "Tagihan gagal dimuat.",
+  "billsNoUnit": "Akun Anda belum terhubung ke rumah yang terverifikasi, jadi belum ada tagihan untuk ditampilkan.",
+  "billsEmpty": "Belum ada tagihan.",
+  "billsUnitLabel": "Rumah",
+  "billsOutstanding": "Belum dibayar",
+  "billsOutstandingCount": "{count, plural, =0{Tidak ada tagihan} other{{count} tagihan}}",
+  "@billsOutstandingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsPending": "Menunggu verifikasi",
+  "billsCredit": "Saldo deposit",
+  "billsAllPaid": "Semua tagihan sudah lunas.",
+  "billIplTitle": "IPL {period}",
+  "@billIplTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "billAdvanceTag": "Dibayar di muka",
+  "billDueOn": "Jatuh tempo {date}",
+  "@billDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billPaidSoFar": "Sudah dibayar {paid} dari {total}",
+  "@billPaidSoFar": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "billTypeLevy": "Iuran",
+  "billTypeAssetRental": "Sewa aset",
+  "billStatusUnpaid": "Belum bayar",
+  "billStatusPendingVerification": "Menunggu verifikasi",
+  "billStatusWaiverPending": "Menunggu persetujuan pembebasan",
+  "billStatusPaid": "Lunas",
+  "billStatusWaived": "Dibebaskan",
+  "billStatusCancelled": "Dibatalkan",
+  "billStatusInstallment": "Dicicil",
+  "homeBillsTitle": "Tagihan rumah",
+  "homeNextBill": "Tagihan berikutnya",
+  "homeSeeBills": "Lihat semua tagihan",
+  "homeNoUnit": "Akun Anda belum terhubung ke rumah yang terverifikasi."
 }

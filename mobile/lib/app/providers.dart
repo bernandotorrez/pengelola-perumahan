@@ -31,6 +31,12 @@ final authRepositoryProvider = Provider<AuthRepository>(
   ),
 );
 
+/// The signed-in user, refreshed on every auth change. Screens read this instead of the client.
+final currentUserProvider = Provider<User?>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(supabaseProvider).auth.currentUser;
+});
+
 final authStateProvider = StreamProvider<AuthState>(
   (ref) => ref.watch(supabaseProvider).auth.onAuthStateChange,
 );

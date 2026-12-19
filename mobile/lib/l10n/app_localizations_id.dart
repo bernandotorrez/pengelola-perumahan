@@ -154,4 +154,121 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notifChannelGeneral => 'Info & kegiatan';
+
+  @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navBills => 'Tagihan';
+
+  @override
+  String get navMore => 'Lainnya';
+
+  @override
+  String get commonRetry => 'Coba lagi';
+
+  @override
+  String get commonLoadMore => 'Muat lebih banyak';
+
+  @override
+  String get commonLoading => 'Memuat…';
+
+  @override
+  String get moreTitle => 'Lainnya';
+
+  @override
+  String get billsTitle => 'Tagihan';
+
+  @override
+  String get billsLoadError => 'Tagihan gagal dimuat.';
+
+  @override
+  String get billsNoUnit =>
+      'Akun Anda belum terhubung ke rumah yang terverifikasi, jadi belum ada tagihan untuk ditampilkan.';
+
+  @override
+  String get billsEmpty => 'Belum ada tagihan.';
+
+  @override
+  String get billsUnitLabel => 'Rumah';
+
+  @override
+  String get billsOutstanding => 'Belum dibayar';
+
+  @override
+  String billsOutstandingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tagihan',
+      zero: 'Tidak ada tagihan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billsPending => 'Menunggu verifikasi';
+
+  @override
+  String get billsCredit => 'Saldo deposit';
+
+  @override
+  String get billsAllPaid => 'Semua tagihan sudah lunas.';
+
+  @override
+  String billIplTitle(String period) {
+    return 'IPL $period';
+  }
+
+  @override
+  String get billAdvanceTag => 'Dibayar di muka';
+
+  @override
+  String billDueOn(String date) {
+    return 'Jatuh tempo $date';
+  }
+
+  @override
+  String billPaidSoFar(String paid, String total) {
+    return 'Sudah dibayar $paid dari $total';
+  }
+
+  @override
+  String get billTypeLevy => 'Iuran';
+
+  @override
+  String get billTypeAssetRental => 'Sewa aset';
+
+  @override
+  String get billStatusUnpaid => 'Belum bayar';
+
+  @override
+  String get billStatusPendingVerification => 'Menunggu verifikasi';
+
+  @override
+  String get billStatusWaiverPending => 'Menunggu persetujuan pembebasan';
+
+  @override
+  String get billStatusPaid => 'Lunas';
+
+  @override
+  String get billStatusWaived => 'Dibebaskan';
+
+  @override
+  String get billStatusCancelled => 'Dibatalkan';
+
+  @override
+  String get billStatusInstallment => 'Dicicil';
+
+  @override
+  String get homeBillsTitle => 'Tagihan rumah';
+
+  @override
+  String get homeNextBill => 'Tagihan berikutnya';
+
+  @override
+  String get homeSeeBills => 'Lihat semua tagihan';
+
+  @override
+  String get homeNoUnit => 'Akun Anda belum terhubung ke rumah yang terverifikasi.';
 }

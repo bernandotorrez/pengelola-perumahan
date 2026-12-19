@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/login_page.dart';
+import '../features/billing/bills_page.dart';
 import '../features/home/home_page.dart';
+import '../features/home/more_page.dart';
 import '../features/settings/notification_settings_page.dart';
 import '../features/startup/startup_pages.dart';
 import 'providers.dart';
 import 'redirect.dart';
+import 'resident_shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -30,7 +33,21 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.loading, builder: (_, _) => const LoadingPage()),
       GoRoute(path: Routes.signIn, builder: (_, _) => const LoginPage()),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
+      // Branch order must match the destinations in resident_shell.dart.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, navigationShell) => ResidentShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.bills, builder: (_, _) => const BillsPage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.more, builder: (_, _) => const MorePage())],
+          ),
+        ],
+      ),
       GoRoute(
         path: Routes.updateRequired,
         builder: (_, _) => const UpdateRequiredPage(),

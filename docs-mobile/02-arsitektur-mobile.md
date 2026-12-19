@@ -91,7 +91,7 @@ Yang **tidak** berubah: tabel, RLS, RPC, Edge Functions, cron, Realtime. Yang **
 
 Tambah paket di luar daftar = catat alasan di PR (aturan 7 README).
 
-**Sudah terpasang (TM0.01):** `supabase_flutter`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications`, `flutter_riverpod`, `go_router`, `flutter_secure_storage`, `intl`, `flutter_localizations`, `package_info_plus`, `http`, `url_launcher`, `shared_preferences`, dan `mocktail` (dev). Sisanya dipasang saat fitur yang memakainya dikerjakan. Karena itu state memakai provider Riverpod biasa dan model ditulis tangan sampai `freezed`/`build_runner` benar-benar dibutuhkan.
+**Sudah terpasang (TM0.01):** `supabase_flutter`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications`, `flutter_riverpod`, `go_router`, `flutter_secure_storage`, `intl`, `flutter_localizations`, `package_info_plus`, `http`, `url_launcher`, `shared_preferences`, `lucide_icons_flutter`, dan `mocktail` (dev). Sisanya dipasang saat fitur yang memakainya dikerjakan. Karena itu state memakai provider Riverpod biasa dan model ditulis tangan sampai `freezed`/`build_runner` benar-benar dibutuhkan.
 
 ## 5. Struktur folder
 

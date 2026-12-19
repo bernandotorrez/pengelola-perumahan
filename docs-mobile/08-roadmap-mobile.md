@@ -59,9 +59,9 @@ Ukuran: **S** ≤ ½ hari, **M** 1–2 hari, **L** 3–5 hari.
 
 | ID | Tugas | Dep | Ukuran | AC |
 |---|---|---|---|---|
-| TM2.01 | Navigasi bawah warga + bilah atas dengan tombol Darurat | TM0.05 | S | Menu mengikuti peran & D43 |
-| TM2.02 | Beranda warga (ringkasan tagihan, security bertugas, pengumuman, kegiatan) + cache offline | TM2.01 | M | NFRM-04 |
-| TM2.03 | Tagihan, riwayat, cicilan (D60), bayar di muka & batal (D51) | TM2.01 | L | Sama dengan aturan web |
+| TM2.01 | Navigasi bawah warga + bilah atas dengan tombol Darurat | TM0.05 | S | Sebagian: navigasi bawah (Beranda, Tagihan, Lainnya) dengan cabang terpisah per tab (`resident_shell.dart`). Belum: tombol Darurat di bilah atas (menunggu TM2.09), menu mengikuti peran dan D43, tab Tamu dan Notifikasi |
+| TM2.02 | Beranda warga (ringkasan tagihan, security bertugas, pengumuman, kegiatan) + cache offline | TM2.01 | M | Sebagian: sapaan, ringkasan saldo rumah, dan tagihan yang harus dibayar lebih dulu (aturan sama dengan web, `pickNextBillToPay`). Belum: security bertugas, pengumuman, kegiatan, cache offline (NFRM-04) |
+| TM2.03 | Tagihan, riwayat, cicilan (D60), bayar di muka & batal (D51) | TM2.01 | L | Sebagian: saldo rumah, daftar tagihan (status + ikon + label, cicilan terlihat, label dibaca sebagai rupiah), muat lebih banyak, pilih rumah, tarik untuk menyegarkan, 20 test. Belum: riwayat pembayaran, memilih cicilan, bayar di muka dan batalkan |
 | TM2.04 | Bayar: rekening sesuai jenis (D66), salin + haptic, foto/galeri + kompres, unggah, `submit_payment` idempoten | TM2.03 | L | Retry memakai `client_request_id` sama |
 | TM2.05 | Kuitansi (tampil + bagikan PDF dari web/Edge) dengan `FLAG_SECURE` di detail | TM2.03 | S | |
 | TM2.06 | Pengumuman & kegiatan (RSVP, klub D67) | TM2.01 | M | |

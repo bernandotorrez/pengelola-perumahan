@@ -5,6 +5,8 @@ abstract final class Routes {
   static const loading = '/memuat';
   static const signIn = '/masuk';
   static const home = '/';
+  static const bills = '/tagihan';
+  static const more = '/lainnya';
   static const updateRequired = '/perbarui';
   static const maintenance = '/pemeliharaan';
   static const estateInactive = '/perumahan-nonaktif';

@@ -34,3 +34,13 @@ String formatDateTime(DateTime instant, {String timezone = 'Asia/Jakarta'}) => D
   'd MMM yyyy, HH.mm',
   'id_ID',
 ).format(toEstateTime(instant, timezone: timezone));
+
+/// `Desember 2026`. For a billing period or any date-only value: the calendar month is shown as
+/// stored, never shifted by a time zone.
+String formatPeriod(DateTime period) => DateFormat('MMMM yyyy', 'id_ID').format(period);
+
+/// A date-only value such as a due date: `10 Des 2026`, never shifted by a time zone.
+String formatDateOnly(DateTime date) => DateFormat('d MMM yyyy', 'id_ID').format(date);
+
+/// How a screen reader should say an amount: `150.000 rupiah`. `Rp` is read letter by letter otherwise.
+String spokenRupiah(int amount) => '${NumberFormat.decimalPattern('id_ID').format(amount)} rupiah';
