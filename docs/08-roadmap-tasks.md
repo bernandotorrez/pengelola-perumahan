@@ -162,6 +162,7 @@
 | T5.03 | Notifikasi WhatsApp (WhatsApp Business API via provider) untuk tagihan & tamu; OTP WhatsApp login | Biaya per pesan |
 | T5.04 | Console multi-perumahan (super-admin platform, onboarding estate baru) | Backend selesai (D41/D42): `platform_admins`, RPC `platform_*`, Edge Function `platform-invite-admin`, subdomain per perumahan, isolasi cron; UI konsol `/platform` dan routing subdomain menyusul. Runbook: `runbooks/setup-lingkungan.md` bagian E |
 | T5.05 | Integrasi gerbang otomatis / ANPR | Studi kelayakan |
+| T5.06 | Batas jumlah rumah per paket harga (D64): `estates.max_homes`, trigger pada `units`, `get_estate_plan`, `platform_set_estate_plan`, kuota di Struktur & Rumah, kolom dan dialog paket di konsol platform | Selesai: tes pgTAP 150 |
 
 ## 9. Matriks Ketergantungan Kritis
 

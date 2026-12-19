@@ -17,6 +17,7 @@ vi.mock('./api', () => ({
   listUnits: vi.fn(),
   listUnitsPage: vi.fn(),
   getUnitCounts: vi.fn(),
+  getEstatePlan: vi.fn(),
   createRt: vi.fn(),
   renameRt: vi.fn(),
   setRtActive: vi.fn(),
@@ -57,6 +58,11 @@ describe('StructurePage block tab: change RT', () => {
       { id: 'blk-a', estate_id: 'est-1', rt_id: 'rt-1', code: 'A', name: null },
     ] as never);
     vi.mocked(api.getUnitCounts).mockResolvedValue({ total: 0, billable: 0 });
+    vi.mocked(api.getEstatePlan).mockResolvedValue({
+      maxHomes: null,
+      unitsCount: 0,
+      nextTier: null,
+    });
     vi.mocked(api.listUnitsPage).mockResolvedValue({ rows: [], total: 0 });
     vi.mocked(api.moveBlockToRt).mockResolvedValue(10);
   });
@@ -67,7 +73,11 @@ describe('StructurePage block tab: change RT', () => {
     await openBlocksTab(user);
     await user.click(await screen.findByRole('button', { name: 'Ubah RT Blok A' }));
     const dialog = await screen.findByRole('dialog', { name: /Ubah RT Blok A/ });
-    expect(within(dialog).getByText(/tagihan, pembayaran, dan laporan yang sudah ada tetap tercatat di RT lama/i)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        /tagihan, pembayaran, dan laporan yang sudah ada tetap tercatat di RT lama/i,
+      ),
+    ).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('combobox', { name: /RT baru/ }));
     // only active RTs other than the current one

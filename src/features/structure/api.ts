@@ -98,6 +98,25 @@ export async function getUnitCounts(): Promise<{ total: number; billable: number
   return { total: all.count ?? 0, billable: billable.count ?? 0 };
 }
 
+export interface EstatePlan {
+  /** Homes the plan allows; null when the estate has no limit. */
+  maxHomes: number | null;
+  unitsCount: number;
+  /** Smallest plan that would hold one more home; null above the largest plan. */
+  nextTier: number | null;
+}
+
+export async function getEstatePlan(): Promise<EstatePlan> {
+  const { data, error } = await supabase.rpc('get_estate_plan');
+  if (error) throw error;
+  const row = (data ?? {}) as Record<string, unknown>;
+  return {
+    maxHomes: typeof row.max_homes === 'number' ? row.max_homes : null,
+    unitsCount: Number(row.units_count ?? 0),
+    nextTier: typeof row.next_tier === 'number' ? row.next_tier : null,
+  };
+}
+
 export async function createUnit(input: {
   estateId: string;
   blockId: string;

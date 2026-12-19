@@ -14,6 +14,8 @@ export interface PlatformEstate {
   createdAt: string;
   unitsCount: number;
   activeHouseholdsCount: number;
+  /** Homes the plan allows; null = no limit. */
+  maxHomes: number | null;
 }
 
 export interface CreatedEstate {
@@ -40,6 +42,7 @@ export async function listPlatformEstates(): Promise<PlatformEstate[]> {
     createdAt: row.created_at,
     unitsCount: Number(row.units_count),
     activeHouseholdsCount: Number(row.active_households_count),
+    maxHomes: row.max_homes ?? null,
   }));
 }
 
@@ -87,6 +90,18 @@ export async function setPlatformEstateActive(estateId: string, active: boolean)
   if (error) throw toPlatformError(error);
 }
 
+export async function setPlatformEstatePlan(
+  estateId: string,
+  maxHomes: number | null,
+): Promise<void> {
+  const { error } = await supabase.rpc('platform_set_estate_plan', {
+    p_estate_id: estateId,
+    // null means "no limit"; the generated type cannot express a nullable argument.
+    p_max_homes: maxHomes as number,
+  });
+  if (error) throw toPlatformError(error);
+}
+
 export interface InviteFirstAdminInput {
   estateId: string;
   email: string;
@@ -99,7 +114,9 @@ export interface InviteFirstAdminResult {
   invited: boolean;
 }
 
-export async function inviteFirstAdmin(input: InviteFirstAdminInput): Promise<InviteFirstAdminResult> {
+export async function inviteFirstAdmin(
+  input: InviteFirstAdminInput,
+): Promise<InviteFirstAdminResult> {
   const { data, error } = await supabase.functions.invoke('platform-invite-admin', {
     body: {
       estate_id: input.estateId,

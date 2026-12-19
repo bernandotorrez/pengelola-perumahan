@@ -863,14 +863,14 @@ isOneToOne: true
                   ]
                 },"estates": {
                   Row: {
-                    "address": string | null,"city": string | null,"created_at": string,"deactivated_at": string | null,"id": string,"is_active": boolean,"logo_path": string | null,"name": string,"short_code": string,"slug": string,"timezone": string,"updated_at": string
+                    "address": string | null,"city": string | null,"created_at": string,"deactivated_at": string | null,"id": string,"is_active": boolean,"logo_path": string | null,"max_homes": number | null,"name": string,"short_code": string,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name": string,"short_code": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"max_homes"?: number | null,"name": string,"short_code": string,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name"?: string,"short_code"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"city"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"max_homes"?: number | null,"name"?: string,"short_code"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -2852,6 +2852,9 @@ isOneToOne: false
               "avatar_path": string,"full_name": string,"user_id": string
             }[]
                            },
+"get_estate_plan":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_estate_public":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -3159,11 +3162,14 @@ isOneToOne: false
                            },
 "platform_list_estates":
 { Args: Record<PropertyKey, never>; Returns: {
-              "active_households_count": number,"city": string,"created_at": string,"id": string,"is_active": boolean,"name": string,"slug": string,"timezone": string,"units_count": number
+              "active_households_count": number,"city": string,"created_at": string,"id": string,"is_active": boolean,"max_homes": number,"name": string,"slug": string,"timezone": string,"units_count": number
             }[]
                            },
 "platform_set_estate_active":
 { Args: { "p_active": boolean,"p_estate_id": string }; Returns: Json
+                           },
+"platform_set_estate_plan":
+{ Args: { "p_estate_id": string,"p_max_homes": number }; Returns: Json
                            },
 "prepare_resident_registration":
 { Args: { "p_email": string,"p_full_name": string,"p_occupancy": Database["public"]['Enums']["household_occupancy"],"p_phone": string,"p_unit_id": string }; Returns: string
