@@ -16,12 +16,14 @@ import {
   Smartphone,
   ShieldCheck,
   Store,
+  UserPlus,
   Users,
   Vote,
+  Wallet,
   type IconComponent,
 } from '@/components/icons';
 
-export { PRICE_PER_HOME, PRICE_PER_MONTH, REFERENCE_HOMES } from './pricing';
+export { HIGHEST_PRICE, MAX_TIER_HOMES, PRICE_TIERS, STARTING_PRICE, tierMinHomes } from './pricing';
 
 export const SHOWCASE_FEATURES = [
   { key: 'panic', icon: BellRing },
@@ -42,6 +44,8 @@ export const MORE_FEATURES = [
   { key: 'cctv', icon: Camera },
   { key: 'shifts', icon: Clock },
   { key: 'documents', icon: FolderOpen },
+  { key: 'installments', icon: Wallet },
+  { key: 'onboarding', icon: UserPlus },
   { key: 'aiproof', icon: ShieldCheck },
   { key: 'assets', icon: Store },
 ] as const satisfies readonly { key: string; icon: IconComponent }[];
@@ -61,7 +65,7 @@ export const SAFETY = [
 export const ROLES = ['warga', 'pengurus', 'security'] as const;
 export type RoleKey = (typeof ROLES)[number];
 
-export const FAQ_KEYS = ['price', 'who', 'accounts', 'privacy', 'finance', 'devices'] as const;
+export const FAQ_KEYS = ['price', 'grow', 'installments', 'who', 'accounts', 'privacy', 'finance', 'devices'] as const;
 
 export const STATS = ['features', 'roles', 'platforms', 'price'] as const;
 

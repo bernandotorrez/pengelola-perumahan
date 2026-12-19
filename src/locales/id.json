@@ -1884,7 +1884,7 @@
   "landing": {
     "seo": {
       "title": "SatuPagar: Aplikasi Pengelola Perumahan untuk RW & RT",
-      "description": "Kelola IPL, tamu dengan QR dan kode 6 digit, darurat dengan peta GPS, serta pengumuman dan kegiatan warga. Rp500.000 per bulan untuk satu perumahan.",
+      "description": "Tagih IPL (bisa dicicil), tamu dengan QR, darurat dengan peta GPS, voting, dan UMKM warga dalam satu aplikasi. Mulai Rp100.000 per bulan, semua fitur.",
       "imageAlt": "SatuPagar, satu pagar satu kebersamaan"
     },
     "nav": {
@@ -1900,9 +1900,9 @@
     },
     "hero": {
       "eyebrow": "Untuk pengurus RW & RT",
-      "title": "Administrasi perumahan yang akhirnya rapi.",
-      "body": "Terbitkan iuran, bagikan kartu tamu, dan tanggapi darurat dengan peta GPS. Warga bisa menerima tagihan, pengumuman, dan jadwal kegiatan langsung di ponsel.",
-      "ctaPrice": "Lihat harga",
+      "title": "Iuran lancar, gerbang aman, warga tenang.",
+      "body": "Tagih IPL yang bisa dicicil, kirim kuitansi otomatis, siagakan tombol darurat dengan peta GPS, dan terima tamu cukup dengan QR. Tanpa grup WhatsApp yang tenggelam, tanpa rekap Excel yang bikin pusing.",
+      "ctaPrice": "Mulai Rp100.000/bulan",
       "ctaHow": "Lihat SatuPagar beraksi",
       "or": "atau",
       "verified": "Pembayaran terverifikasi",
@@ -1910,7 +1910,7 @@
       "points": {
         "platforms": "Bisa dipasang di layar utama ponsel (PWA)",
         "access": "Akses data sesuai peran",
-        "price": "Rp500.000/bulan, semua fitur"
+        "price": "Semua fitur, harga mengikuti jumlah rumah"
       }
     },
     "sample": "Contoh tampilan",
@@ -1920,8 +1920,8 @@
       "more": "Lihat selengkapnya",
       "billing": {
         "eyebrow": "Iuran dan kas",
-        "title": "Tagih iuran tanpa kejar-kejaran",
-        "text": "Jadwalkan penerbitan IPL dan pantau persetujuan iuran insidental. Warga bisa menerima notifikasi saat tagihan terbit."
+        "title": "Iuran masuk tepat waktu, tanpa kejar-kejaran",
+        "text": "Terbitkan IPL otomatis, warga bayar lewat transfer atau cicilan, kuitansi terbit setelah bendahara menyetujui. Pengingat jatuh tempo dikirim ke ponsel warga."
       },
       "security": {
         "eyebrow": "Keamanan",
@@ -1940,12 +1940,24 @@
       }
     },
     "stats": {
-      "title": "Dibangun untuk perumahan nyata",
+      "title": "Satu aplikasi untuk urusan harian perumahan",
       "body": "SatuPagar dirancang untuk kebutuhan sehari-hari pengurus perumahan, dari iuran dan kas sampai keamanan gerbang.",
-      "features": { "value": "20", "label": "fitur dalam satu aplikasi" },
-      "roles": { "value": "3", "label": "peran dengan tampilan sendiri" },
-      "platforms": { "value": "PWA", "label": "bisa dipasang di layar utama ponsel" },
-      "price": { "value": "Rp500.000", "label": "per bulan, semua fitur" }
+      "features": {
+        "value": "20+",
+        "label": "fitur dalam satu aplikasi"
+      },
+      "roles": {
+        "value": "3",
+        "label": "peran dengan tampilan sendiri"
+      },
+      "platforms": {
+        "value": "PWA",
+        "label": "bisa dipasang di layar utama ponsel"
+      },
+      "price": {
+        "value": "Rp100.000",
+        "label": "per bulan untuk perumahan sampai 100 rumah, semua fitur"
+      }
     },
     "pains": {
       "title": "Tiga kebiasaan lama yang bisa pensiun",
@@ -2025,7 +2037,7 @@
       },
       "step2": {
         "title": "Undang warga",
-        "text": "Warga mendaftar dan mengisi data keluarga. Pengurus memverifikasi satu per satu."
+        "text": "Warga mendaftar sendiri, atau pengurus mendaftarkan lalu mengirim tautan aktivasi lewat WhatsApp. Kata sandi selalu dibuat warga sendiri."
       },
       "step3": {
         "title": "Jalankan bersama",
@@ -2044,7 +2056,7 @@
       },
       "billing": {
         "title": "Iuran IPL digital",
-        "text": "Jadwalkan penerbitan IPL dengan rincian komponen per rumah. Warga mengunggah bukti transfer, lalu kuitansi terbit setelah bendahara menyetujui pembayaran."
+        "text": "Jadwalkan penerbitan IPL dengan rincian komponen per rumah. Warga mengunggah bukti transfer atau mencicil, lalu kuitansi terbit setelah bendahara menyetujui pembayaran."
       },
       "aiproof": {
         "title": "Bukti transfer dicek AI",
@@ -2096,7 +2108,7 @@
       },
       "assets": {
         "title": "Aset dan UMKM warga",
-        "text": "Peminjaman aset bersama dan direktori usaha warga sekitar."
+        "text": "Peminjaman aset bersama dan etalase usaha warga, lengkap dengan produk, deskripsi, harga, dan tombol pesan lewat WhatsApp."
       },
       "screen": {
         "panicTitle": "Bantuan darurat",
@@ -2129,6 +2141,14 @@
         "voteDisagree": "Tidak setuju",
         "voteCast": "Berikan suara",
         "voteNote": "Hasil dapat dilihat seluruh warga."
+      },
+      "installments": {
+        "title": "Cicilan IPL fleksibel",
+        "text": "Bila diaktifkan bendahara, warga bisa mencicil: berapa pun nominalnya atau beberapa kali bayar. Tagihan lunas otomatis saat total cicilan sama dengan tagihan, dan sisa selalu terlihat di riwayat dan kuitansi."
+      },
+      "onboarding": {
+        "title": "Daftarkan warga lewat WhatsApp",
+        "text": "Pengurus bisa mendaftarkan warga, lalu mengirim tautan aktivasi lewat tombol WhatsApp. Warga membuat kata sandinya sendiri; pengurus tidak pernah memegangnya."
       }
     },
     "safety": {
@@ -2199,15 +2219,24 @@
     },
     "pricing": {
       "eyebrow": "Harga",
-      "title": "Satu harga, semua fitur.",
-      "body": "Tanpa paket bertingkat. Seluruh fitur aktif untuk semua warga, pengurus, dan security di perumahan Anda.",
-      "badge": "Langganan bulanan",
+      "title": "Bayar sesuai jumlah rumah. Semua fitur sudah termasuk.",
+      "body": "Tidak ada paket lite atau pro. Setiap paket membuka seluruh fitur SatuPagar untuk semua warga, pengurus, dan security di perumahan Anda.",
+      "badge": "Semua fitur sudah termasuk di setiap paket",
       "perMonth": "/ bulan",
-      "note": "Per perumahan, ditagih setiap bulan. Untuk perumahan {{homes}} rumah, itu sekitar {{perHome}} per rumah per bulan.",
-      "cta": "Mulai berlangganan",
-      "includedTitle": "Yang Anda dapatkan",
+      "tierLabel": "{{from}}–{{to}} rumah",
+      "tierUpTo": "Sampai {{to}} rumah",
+      "tierPerHome": "sekitar {{perHome}} per rumah bila terisi penuh",
+      "popular": "Paling sering dipilih",
+      "cta": "Pilih paket ini",
+      "bigger": "Lebih dari {{homes}} rumah?",
+      "biggerBody": "Hubungi kami untuk penawaran khusus perumahan besar. Fitur tetap lengkap.",
+      "biggerCta": "Tanya penawaran",
+      "note": "Harga per perumahan, ditagih setiap bulan. Jumlah rumah bertambah? Cukup naik ke paket berikutnya saat melewati batas.",
+      "includedTitle": "Sudah termasuk di semua paket",
       "included": [
         "Iuran IPL, kas, dan kuitansi",
+        "Cicilan IPL fleksibel",
+        "Bukti transfer dicek AI",
         "Dasbor kepatuhan pembayaran",
         "Darurat dengan peta GPS dan rute Google Maps",
         "Tamu dengan QR dan kode 6 digit",
@@ -2215,7 +2244,8 @@
         "Voting dan musyawarah",
         "Pengumuman, rapat, dan kegiatan",
         "Dokumen, vendor, dan UMKM warga",
-        "Akun warga, pengurus, dan security",
+        "Daftarkan warga lewat WhatsApp",
+        "Akun warga, pengurus, dan security tanpa batas",
         "Web yang bisa dipasang di layar utama (PWA)"
       ]
     },
@@ -2223,8 +2253,16 @@
       "title": "Pertanyaan yang sering muncul",
       "items": {
         "price": {
-          "q": "Apakah harga Rp500.000 per bulan sudah termasuk semua fitur?",
-          "a": "Ya. Satu harga mencakup seluruh fitur untuk satu perumahan, termasuk akun warga, pengurus, dan security."
+          "q": "Berapa harganya, dan apakah sudah termasuk semua fitur?",
+          "a": "Mulai Rp100.000 per bulan untuk perumahan sampai 100 rumah, lalu naik Rp100.000 untuk setiap tambahan 100 rumah sampai 500 rumah. Harga itu sudah termasuk seluruh fitur serta akun warga, pengurus, dan security. Tidak ada fitur yang dijual terpisah."
+        },
+        "grow": {
+          "q": "Bagaimana kalau jumlah rumah kami bertambah?",
+          "a": "Cukup naik ke paket berikutnya saat jumlah rumah melewati batas paket. Perumahan di atas 500 rumah mendapat penawaran khusus lewat WhatsApp."
+        },
+        "installments": {
+          "q": "Apakah warga boleh mencicil IPL?",
+          "a": "Boleh, bila bendahara mengaktifkannya. Warga memilih nominal cicilan sendiri atau membaginya beberapa kali. Tagihan dinyatakan lunas saat total cicilan yang disetujui sama dengan nilai tagihan, dan sisa utangnya tercatat jelas."
         },
         "who": {
           "q": "Siapa saja yang bisa memakai aplikasi ini?",
@@ -2249,10 +2287,10 @@
       }
     },
     "cta": {
-      "title": "Siap merapikan administrasi perumahan Anda?",
-      "body": "Kami bantu siapkan data perumahan, akun pengurus, dan pelatihan singkat. Hubungi kami untuk jadwal demo.",
+      "title": "Bulan depan, iuran perumahan Anda sudah rapi.",
+      "body": "Kami bantu siapkan data perumahan, akun pengurus, dan pelatihan singkat. Mulai dari Rp100.000 per bulan, semua fitur sudah termasuk.",
       "demo": "Minta demo lewat WhatsApp",
-      "priceAgain": "Lihat harga lagi",
+      "priceAgain": "Lihat paket harga",
       "demoMessage": "Halo, saya ingin melihat demo SatuPagar untuk perumahan kami."
     },
     "footer": {

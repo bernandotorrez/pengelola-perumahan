@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import id from '@/locales/id.json';
 import { FAQ_KEYS } from './content';
-import { PRICE_PER_MONTH } from './pricing';
+import { HIGHEST_PRICE, PRICE_TIERS, STARTING_PRICE } from './pricing';
 import {
   buildLandingSeo,
   injectLandingHead,
@@ -37,11 +37,15 @@ describe('buildLandingSeo', () => {
     expect(seo.image).toBe('https://satupagar.web.id/og-image.png');
   });
 
-  it('describes the offer in IDR with the same price the page shows', () => {
-    const app = seo.jsonLd[0] as { offers: { price: string; priceCurrency: string } };
-    expect(app.offers.price).toBe(String(PRICE_PER_MONTH));
+  it('describes the tiered offer in IDR with the same prices the page shows', () => {
+    const app = seo.jsonLd[0] as {
+      offers: { lowPrice: string; highPrice: string; priceCurrency: string; offerCount: number; offers: { price: string }[] };
+    };
+    expect(app.offers.lowPrice).toBe(String(STARTING_PRICE));
+    expect(app.offers.highPrice).toBe(String(HIGHEST_PRICE));
     expect(app.offers.priceCurrency).toBe('IDR');
-    expect(seo.description).toContain('Rp500.000');
+    expect(app.offers.offers.map((o) => o.price)).toEqual(PRICE_TIERS.map((t) => String(t.price)));
+    expect(seo.description).toContain('Rp100.000');
   });
 
   it('turns every FAQ entry into a question and answer', () => {

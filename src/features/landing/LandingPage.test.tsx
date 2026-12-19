@@ -15,15 +15,22 @@ async function renderLanding() {
 describe('LandingPage', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('leads with one h1 and the monthly price', async () => {
+  it('leads with one h1 and the price tiers by number of homes', async () => {
     const h1 = await renderLanding();
-    expect(h1).toHaveTextContent('Administrasi perumahan yang akhirnya rapi.');
+    expect(h1).toHaveTextContent('Iuran lancar, gerbang aman, warga tenang.');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
 
     const pricing = document.getElementById('harga');
     expect(pricing).not.toBeNull();
-    expect(within(pricing as HTMLElement).getByText(/500\.000/)).toBeInTheDocument();
-    expect(within(pricing as HTMLElement).getByText('/ bulan')).toBeInTheDocument();
+    const box = within(pricing as HTMLElement);
+    expect(box.getByText('Sampai 100 rumah')).toBeInTheDocument();
+    expect(box.getByText('101–200 rumah')).toBeInTheDocument();
+    expect(box.getByText('401–500 rumah')).toBeInTheDocument();
+    for (const price of ['100.000', '200.000', '300.000', '400.000', '500.000']) {
+      expect(box.getAllByText(new RegExp(`Rp\\s?${price.replace('.', '\\.')}`)).length).toBeGreaterThan(0);
+    }
+    expect(box.getByText('Semua fitur sudah termasuk di setiap paket')).toBeInTheDocument();
+    expect(box.getByText('Cicilan IPL fleksibel')).toBeInTheDocument();
   });
 
   it('switches the phone screen when another feature is picked', async () => {

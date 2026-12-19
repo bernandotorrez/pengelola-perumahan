@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Check } from '@/components/icons';
 import { formatRupiah } from '@/lib/format';
-import { PRICE_PER_HOME, PRICE_PER_MONTH, REFERENCE_HOMES } from './content';
-import { btnAccentOnDark, container, h2, lead } from './styles';
+import { MAX_TIER_HOMES, PRICE_TIERS, tierMinHomes } from './content';
+import { btnAccent, btnAccentOnDark, container, h2, lead } from './styles';
+
+/** Index of the tier shown as the usual choice (a mid-size estate of 201-300 homes). */
+const POPULAR_TIER = 2;
 
 export function PricingSection({ demoHref }: { demoHref: string | null }) {
   const { t } = useTranslation();
@@ -18,42 +21,74 @@ export function PricingSection({ demoHref }: { demoHref: string | null }) {
           {t('landing.pricing.title')}
         </h2>
         <p className={lead}>{t('landing.pricing.body')}</p>
+        <span className="mt-1 inline-flex items-center gap-2 self-start rounded-full bg-primary-900 px-4 py-2 text-[15px] font-bold text-primary-100">
+          <Check className="text-lg text-[#e3ae42]" />
+          {t('landing.pricing.badge')}
+        </span>
       </div>
 
-      <div className="flex flex-wrap overflow-hidden rounded-[32px] border-2 border-primary-900 bg-white">
-        <div className="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-5 bg-primary-900 px-10 py-12 text-[#ecf2ef]">
-          <span className="self-start rounded-full bg-primary-800 px-3.5 py-1.5 text-sm font-bold text-primary-200">
-            {t('landing.pricing.badge')}
-          </span>
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="num text-[clamp(2.75rem,6.4vw,4.5rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-white">
-              {formatRupiah(PRICE_PER_MONTH)}
-            </span>
-            <span className="text-[22px] text-primary-100">{t('landing.pricing.perMonth')}</span>
-          </div>
-          <p className="m-0 text-base text-primary-100">
-            {t('landing.pricing.note', {
-              homes: REFERENCE_HOMES,
-              perHome: formatRupiah(PRICE_PER_HOME),
-            })}
-          </p>
-          {demoHref ? (
-            <a href={demoHref} className={`${btnAccentOnDark} mt-2 text-lg`}>
-              {t('landing.pricing.cta')}
-            </a>
-          ) : null}
+      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-5 p-0">
+        {PRICE_TIERS.map((tier, index) => {
+          const popular = index === POPULAR_TIER;
+          return (
+            <li
+              key={tier.maxHomes}
+              className={`relative flex flex-col gap-3 rounded-[26px] border-2 bg-white p-6 ${
+                popular ? 'border-accent-600 shadow-[0_16px_36px_rgba(4,58,48,0.14)]' : 'border-neutral-200'
+              }`}
+            >
+              {popular ? (
+                <span className="absolute -top-3.5 left-6 rounded-full bg-accent-600 px-3 py-1 text-xs font-extrabold text-white">
+                  {t('landing.pricing.popular')}
+                </span>
+              ) : null}
+              <h3 className="m-0 text-lg font-extrabold text-primary-900">
+                {index === 0
+                  ? t('landing.pricing.tierUpTo', { to: tier.maxHomes })
+                  : t('landing.pricing.tierLabel', { from: tierMinHomes(index), to: tier.maxHomes })}
+              </h3>
+              <p className="m-0 flex flex-wrap items-baseline gap-1.5">
+                <span className="num text-[clamp(1.875rem,3vw,2.5rem)] leading-none font-extrabold tracking-tight text-neutral-900">
+                  {formatRupiah(tier.price)}
+                </span>
+                <span className="text-base text-neutral-600">{t('landing.pricing.perMonth')}</span>
+              </p>
+              <p className="m-0 text-sm text-neutral-600">
+                {t('landing.pricing.tierPerHome', { perHome: formatRupiah(Math.round(tier.price / tier.maxHomes)) })}
+              </p>
+              {demoHref ? (
+                <a href={demoHref} className={`${btnAccent} mt-auto`}>
+                  {t('landing.pricing.cta')}
+                </a>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-primary-50 px-7 py-5">
+        <div className="flex min-w-0 flex-col gap-1">
+          <b className="text-lg text-primary-900">{t('landing.pricing.bigger', { homes: MAX_TIER_HOMES })}</b>
+          <span className="text-base text-neutral-700">{t('landing.pricing.biggerBody')}</span>
         </div>
-        <div className="flex min-w-0 flex-[1.3_1_420px] flex-col justify-center gap-5 px-10 py-11">
-          <h3 className="m-0 text-lg font-extrabold text-primary-900">{t('landing.pricing.includedTitle')}</h3>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-3.5 p-0">
-            {included.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-base">
-                <Check className="mt-0.5 flex-none text-xl text-primary-600" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {demoHref ? (
+          <a href={demoHref} className={btnAccentOnDark}>
+            {t('landing.pricing.biggerCta')}
+          </a>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-5 rounded-[32px] border-2 border-primary-900 bg-white px-8 py-9">
+        <h3 className="m-0 text-xl font-extrabold text-primary-900">{t('landing.pricing.includedTitle')}</h3>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-x-6 gap-y-3.5 p-0">
+          {included.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 text-base">
+              <Check className="mt-0.5 flex-none text-xl text-primary-600" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 text-sm text-neutral-600">{t('landing.pricing.note')}</p>
       </div>
     </section>
   );

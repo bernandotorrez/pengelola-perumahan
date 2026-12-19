@@ -1,7 +1,7 @@
 // Search and social metadata for the landing page ("/" on the platform host). Pure on purpose: the same builder
 // feeds the browser (useLandingSeo) and the build step that writes the tags into dist/index.html (vite.config.ts),
 // so crawlers that do not run JavaScript, such as link previews, still read the right tags.
-import { PRICE_PER_MONTH } from './pricing';
+import { HIGHEST_PRICE, PRICE_TIERS, STARTING_PRICE } from './pricing';
 
 export const DEFAULT_SITE_ORIGIN = 'https://satupagar.web.id';
 export const LANDING_PATH = '/';
@@ -49,18 +49,26 @@ export function buildLandingSeo(
     inLanguage: 'id',
     image,
     offers: {
-      '@type': 'Offer',
-      price: String(PRICE_PER_MONTH),
+      '@type': 'AggregateOffer',
       priceCurrency: 'IDR',
+      lowPrice: String(STARTING_PRICE),
+      highPrice: String(HIGHEST_PRICE),
+      offerCount: PRICE_TIERS.length,
       availability: 'https://schema.org/InStock',
       url: `${canonical}#harga`,
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price: String(PRICE_PER_MONTH),
+      offers: PRICE_TIERS.map((tier) => ({
+        '@type': 'Offer',
+        price: String(tier.price),
         priceCurrency: 'IDR',
-        billingDuration: 1,
-        unitCode: 'MON',
-      },
+        description: `Sampai ${tier.maxHomes} rumah per bulan, semua fitur`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: String(tier.price),
+          priceCurrency: 'IDR',
+          billingDuration: 1,
+          unitCode: 'MON',
+        },
+      })),
     },
   };
 
