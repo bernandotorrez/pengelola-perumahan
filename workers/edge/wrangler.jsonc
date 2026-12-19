@@ -1,0 +1,43 @@
+// Cloudflare Worker "satupagar-edge": thin API for the Flutter Android app.
+// Runbook: docs-mobile/10-deploy-cloudflare.md. Secrets are never written here:
+//   wrangler secret put SUPABASE_URL
+//   wrangler secret put SUPABASE_ANON_KEY
+//   wrangler secret put FCM_SERVICE_ACCOUNT_JSON
+// (add --env staging for staging). The Supabase service_role key must NOT be set on this worker.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "satupagar-edge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    // Create with: wrangler kv namespace create EDGE_KV  (then paste the id)
+    { "binding": "EDGE_KV", "id": "REPLACE_WITH_PRODUCTION_KV_ID" }
+  ],
+  "vars": {
+    "APP_ENV": "production",
+    "MIN_ANDROID_VERSION_CODE": "1",
+    "LATEST_ANDROID_VERSION_CODE": "1",
+    "LATEST_ANDROID_VERSION_NAME": "1.0.0",
+    "PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=id.satupagar.app",
+    "MAINTENANCE_MESSAGE": ""
+  },
+  // Uncomment once the zone satupagar.web.id is on this Cloudflare account:
+  // "routes": [{ "pattern": "edge.satupagar.web.id", "custom_domain": true }],
+  "env": {
+    // Vars and bindings are not inherited by environments; repeat them here.
+    "staging": {
+      "name": "satupagar-edge-staging",
+      "kv_namespaces": [{ "binding": "EDGE_KV", "id": "REPLACE_WITH_STAGING_KV_ID" }],
+      "vars": {
+        "APP_ENV": "staging",
+        "MIN_ANDROID_VERSION_CODE": "1",
+        "LATEST_ANDROID_VERSION_CODE": "1",
+        "LATEST_ANDROID_VERSION_NAME": "1.0.0-staging",
+        "PLAY_STORE_URL": "",
+        "MAINTENANCE_MESSAGE": ""
+      }
+      // "routes": [{ "pattern": "edge-staging.satupagar.web.id", "custom_domain": true }]
+    }
+  }
+}

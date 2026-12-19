@@ -274,6 +274,8 @@ Akses selalu via **signed URL** (60–300 detik), dibuat setelah RLS lolos. Gamb
 
 ## 8. Capacitor / APK
 
+> **Digantikan D69 untuk APK.** Aplikasi Android sekarang direncanakan dengan Flutter; lihat [`docs-mobile/02-arsitektur-mobile.md`](../docs-mobile/02-arsitektur-mobile.md) dan, untuk kanal notifikasi yang kini semuanya bergetar dengan ID berversi, [`docs-mobile/09-push-notifikasi-dan-getar.md`](../docs-mobile/09-push-notifikasi-dan-getar.md). Isi bagian ini disimpan sebagai riwayat; kebutuhan alarm (full-screen intent, `USAGE_ALARM`, data message prioritas tinggi) tetap berlaku.
+
 - `appId`: `id.satupagar.app` (ganti sesuai domain), `appName`: SatuPagar.
 - Build: `vite build && npx cap sync android` → Android Studio/Gradle `assembleRelease`, signing key disimpan aman (bukan di repo).
 - **Kanal notifikasi Android** (dibuat saat start aplikasi via `@capacitor/push-notifications` `createChannel`):

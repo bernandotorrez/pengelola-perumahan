@@ -2,6 +2,10 @@
 
 Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: tanggal · dokumen · ringkasan · alasan · oleh.
 
+## 2026-12-19 — Aplikasi mobile Flutter dan Worker Cloudflare (D69)
+- README D69 dan tabel dokumen, folder baru `docs-mobile/`, kode `workers/edge` · Aplikasi Android ditulis dengan Flutter dan memakai backend Supabase yang sama; Worker TypeScript `satupagar-edge` menyajikan konfigurasi aplikasi dan push uji tanpa `service_role`. Pengguna.
+- Konflik: D11 dan `02` §8 (APK Capacitor, kanal tagihan/info tanpa getar) serta `08` T2.02 dan bagian native T2.09/T2.12 kalah oleh D69. `02` §8 dan `08` §5 diberi catatan rujukan ke `docs-mobile/02`, `docs-mobile/09`, dan `docs-mobile/08`; isi lamanya disimpan sebagai riwayat. Rincian di `docs-mobile/CHANGELOG-DOCS.md`.
+
 ## 2027-01-14 — Cicilan IPL (D60, T1.34–T1.38)
 - README D60, PRD BR12.9, `04` §7 (`bills.paid_amount`, `bill_installment_plans`, kolom `estate_settings`), `05` §4, `06` (state tagihan dan aturan alokasi), `07` (RPC), `08` T1.34–T1.38 · Warga boleh mencicil IPL (fleksibel atau N kali) bila perumahan menyalakannya; tagihan lunas saat total alokasi disetujui sama dengan nominal. Ini mencabut aturan "alokasi sebagian tidak didukung" di `06` untuk tagihan IPL. Tidak ada konflik antardokumen.
 

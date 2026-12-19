@@ -104,6 +104,8 @@
 
 ## 5. Fase 2 — Keamanan
 
+> **D69:** T2.02 (Capacitor produksi) dan bagian native T2.09/T2.12 digantikan tugas aplikasi Flutter `TM*` di [`docs-mobile/08-roadmap-mobile.md`](../docs-mobile/08-roadmap-mobile.md). Bagian web dari tugas Fase 2 tidak berubah.
+
 | ID | Tugas | Dep | Ukuran | AC |
 |---|---|---|---|---|
 | T2.01 | **Spike** APK: Capacitor Android, FCM, kanal `panic` dengan suara alarm, full-screen intent, uji Android 10/13/14/15, kebijakan Play Store vs sideload → tulis `docs/spikes/T2.01-panic-alarm.md` | T0.13 | M | Keputusan distribusi tercatat |
