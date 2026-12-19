@@ -103,31 +103,62 @@ export function PayBillsWizardPage() {
     [billsQuery.data],
   );
 
-  const destinations = destinationsQuery.data ?? [];
+  const destinations = useMemo(() => destinationsQuery.data ?? [], [destinationsQuery.data]);
   const defaultDest =
     settingsQuery.data?.default_payment_cash_account_id ?? destinations[0]?.id ?? '';
   const destinationByBill = useMemo(
-    () => billDestinationsQuery.data ?? new Map<string, string>(),
+    () => billDestinationsQuery.data ?? new Map<string, string[]>(),
     [billDestinationsQuery.data],
   );
-  const accountOf = (billId: string): string => destinationByBill.get(billId) ?? defaultDest;
+  const allDestinationIds = useMemo(() => destinations.map((d) => d.id), [destinations]);
+  // The accounts a bill may be paid to; a bill the estate gave no rule for accepts any transfer account.
+  const allowedOf = (billId: string): string[] => destinationByBill.get(billId) ?? allDestinationIds;
+  // The accounts that take every one of the bills (the preferred account of the first bill leads).
+  const commonAccounts = (billIds: string[]): string[] => {
+    const [first, ...rest] = billIds;
+    if (first === undefined) return [];
+    return allowedOf(first).filter((id) => rest.every((other) => allowedOf(other).includes(id)));
+  };
 
-  // Unpaid bills grouped by the account they are paid to, the oldest bill's group first. With one account
-  // (the usual case) this is a single group and the page behaves as it always did.
+  // Unpaid bills grouped by the accounts they accept. With one account, or one account that takes both IPL and
+  // incidental levies, nothing needs separating and the page behaves as it always did.
+  const needsSeparation = useMemo(
+    () =>
+      unpaidBills.some((a) =>
+        unpaidBills.some((b) => {
+          const other = destinationByBill.get(b.id) ?? allDestinationIds;
+          return !(destinationByBill.get(a.id) ?? allDestinationIds).some((id) => other.includes(id));
+        }),
+      ),
+    [unpaidBills, destinationByBill, allDestinationIds],
+  );
   const billGroups = useMemo(() => {
-    const groups: Array<{ accountId: string; bills: typeof unpaidBills }> = [];
+    if (!needsSeparation) return [{ key: 'all', accountIds: [] as string[], bills: unpaidBills }];
+    const groups: Array<{ key: string; accountIds: string[]; bills: typeof unpaidBills }> = [];
     for (const bill of unpaidBills) {
-      const accountId = destinationByBill.get(bill.id) ?? defaultDest;
-      const group = groups.find((g) => g.accountId === accountId);
+      const accountIds = destinationByBill.get(bill.id) ?? allDestinationIds;
+      const key = accountIds.join(',');
+      const group = groups.find((g) => g.key === key);
       if (group) group.bills.push(bill);
-      else groups.push({ accountId, bills: [bill] });
+      else groups.push({ key, accountIds, bills: [bill] });
     }
     return groups;
-  }, [unpaidBills, destinationByBill, defaultDest]);
-  const hasSeveralAccounts = billGroups.length > 1;
+  }, [unpaidBills, destinationByBill, allDestinationIds, needsSeparation]);
+
+  // Oldest bill first, then every other bill that can share a transfer with the ones already chosen.
+  const defaultSelectedIds = useMemo(() => {
+    const picked: string[] = [];
+    for (const bill of unpaidBills) {
+      if (commonAccounts([...picked, bill.id]).length > 0 || picked.length === 0) picked.push(bill.id);
+    }
+    return picked;
+    // commonAccounts only reads destinationByBill and allDestinationIds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unpaidBills, destinationByBill, allDestinationIds]);
 
   const [selectedIdsDraft, setSelectedIdsDraft] = useState<string[] | null>(null);
-  const selectedIds = selectedIdsDraft ?? (billGroups[0]?.bills ?? []).map((b) => b.id);
+  const [separatedNotice, setSeparatedNotice] = useState(false);
+  const selectedIds = selectedIdsDraft ?? defaultSelectedIds;
   const selectedBills = unpaidBills.filter((b) => selectedIds.includes(b.id));
   const selectedTotal = selectedBills.reduce((acc, b) => acc + billRemaining(b), 0);
 
@@ -147,10 +178,15 @@ export function PayBillsWizardPage() {
   const payAmount = installmentActive ? (partAmount ?? 0) : selectedTotal;
 
   const [cashAccountDraft, setCashAccountDraft] = useState<string | null>(null);
-  // The account the selected bills are paid to. Bills share one transfer, so they share one account; a bill
-  // the estate never gave an account falls back to the main one, as before.
-  const selectedBillAccount = selectedBills[0] ? (destinationByBill.get(selectedBills[0].id) ?? null) : null;
-  const activeCashAccountId = selectedBillAccount ?? cashAccountDraft ?? defaultDest;
+  // Bills share one transfer, so they share one account: the choices are the accounts every selected bill accepts.
+  const candidateAccountIds = commonAccounts(selectedBills.map((b) => b.id));
+  const candidateAccounts = candidateAccountIds
+    .map((id) => destinations.find((d) => d.id === id))
+    .filter((d): d is NonNullable<typeof d> => d !== undefined);
+  const activeCashAccountId =
+    cashAccountDraft && candidateAccountIds.includes(cashAccountDraft)
+      ? cashAccountDraft
+      : (candidateAccountIds[0] ?? defaultDest);
   const activeDestination =
     destinations.find((d) => d.id === activeCashAccountId) ?? destinations[0] ?? null;
 
@@ -188,9 +224,13 @@ export function PayBillsWizardPage() {
           ? `${created.length} tagihan bulan mendatang ditambahkan.`
           : 'Tidak ada tagihan bulan mendatang yang perlu dibuat: bulan-bulan itu sudah ditagih atau dibebaskan dari semua komponen.',
       );
-      // Advance bills are IPL; with several accounts they may not share the account of the current selection.
+      // Advance bills are IPL: they join the selection only when it is IPL too, or one account takes everything.
       const createdIds = created.map((b) => b.id);
-      setSelectedIdsDraft(hasSeveralAccounts ? createdIds : [...selectedIds, ...createdIds]);
+      setSelectedIdsDraft(
+        needsSeparation && selectedBills.some((b) => b.bill_type !== 'ipl')
+          ? createdIds
+          : [...selectedIds, ...createdIds],
+      );
       await queryClient.invalidateQueries({ queryKey: ['billing', 'unit-bills', activeUnitId] });
       await queryClient.invalidateQueries({ queryKey: ['billing', 'bill-destinations', activeUnitId] });
     } catch (err: unknown) {
@@ -368,27 +408,38 @@ export function PayBillsWizardPage() {
             />
           ) : (
             <div className="space-y-5">
-              {hasSeveralAccounts ? (
+              {needsSeparation ? (
                 <p className="rounded-[12px] border border-divider bg-surface-subtle p-3 text-sm text-text-muted">
-                  Tagihan ini dibayar ke rekening yang berbeda. Satu kali transfer hanya untuk satu rekening,
-                  jadi bayar per kelompok. Memilih tagihan di kelompok lain akan mengganti pilihan Anda.
+                  Iuran IPL dan iuran insidental dibayar ke rekening yang berbeda, jadi tidak bisa digabung dalam
+                  satu pembayaran. Bayar satu jenis dulu, lalu jenis yang lain.
+                </p>
+              ) : null}
+              {separatedNotice ? (
+                <p
+                  role="status"
+                  className="rounded-[12px] border border-warning bg-warning-soft p-3 text-sm text-warning-text"
+                >
+                  Tagihan itu dibayar ke rekening yang berbeda dari pilihan sebelumnya, jadi pilihan Anda diganti.
+                  Selesaikan satu jenis dulu, lalu bayar yang lain.
                 </p>
               ) : null}
               {billGroups.map((group) => {
-                const account = destinations.find((d) => d.id === group.accountId);
+                const accountNames = group.accountIds
+                  .map((id) => destinations.find((d) => d.id === id))
+                  .filter((d): d is NonNullable<typeof d> => d !== undefined);
                 return (
                   <section
-                    key={group.accountId}
-                    aria-label={account ? `Dibayar ke ${account.name}` : 'Tagihan'}
+                    key={group.key}
+                    aria-label={needsSeparation ? `Dibayar ke ${accountNames.map((d) => d.name).join(' atau ')}` : 'Tagihan'}
                     className="space-y-2.5"
                   >
-                    {hasSeveralAccounts ? (
+                    {needsSeparation ? (
                       <h3 className="text-sm font-semibold text-text">
-                        Dibayar ke {account?.name ?? 'rekening pengurus'}
-                        {account?.account_number ? (
+                        Dibayar ke {accountNames.map((d) => d.name).join(' atau ') || 'rekening pengurus'}
+                        {accountNames.length === 1 && accountNames[0]?.account_number ? (
                           <span className="font-normal text-text-muted">
                             {' '}
-                            · {account.bank_name} {account.account_number}
+                            · {accountNames[0].bank_name} {accountNames[0].account_number}
                           </span>
                         ) : null}
                       </h3>
@@ -406,15 +457,19 @@ export function PayBillsWizardPage() {
                               id={checkboxId}
                               checked={checked}
                               onCheckedChange={(next) => {
+                                setSeparatedNotice(false);
                                 if (!next) {
                                   setSelectedIdsDraft(selectedIds.filter((id) => id !== bill.id));
                                   return;
                                 }
-                                // One transfer goes to one account: picking a bill of another account starts a new selection.
-                                const sameAccount = selectedIds.every(
-                                  (id) => accountOf(id) === accountOf(bill.id),
-                                );
-                                setSelectedIdsDraft(sameAccount ? [...selectedIds, bill.id] : [bill.id]);
+                                // One transfer goes to one account: a bill no chosen account can take starts a new selection.
+                                const together = [...selectedIds, bill.id];
+                                if (commonAccounts(together).length > 0) {
+                                  setSelectedIdsDraft(together);
+                                } else {
+                                  setSelectedIdsDraft([bill.id]);
+                                  setSeparatedNotice(true);
+                                }
                               }}
                             />
                             <label htmlFor={checkboxId} className="cursor-pointer">
@@ -519,16 +574,17 @@ export function PayBillsWizardPage() {
                 <Money amount={payAmount} />
               </p>
 
-              {selectedBillAccount === null && destinations.length > 1 ? (
+              {candidateAccountIds.length > 1 ? (
                 <FormField label="Pilih rekening tujuan">
                   <Select value={activeCashAccountId} onValueChange={setCashAccountDraft}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {destinations.map((d) => (
+                      {candidateAccounts.map((d) => (
                         <SelectItem key={d.id} value={d.id}>
                           {d.name}
+                          {d.account_number ? ` · ${d.bank_name ?? ''} ${d.account_number}` : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>

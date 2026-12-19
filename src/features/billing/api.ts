@@ -138,15 +138,17 @@ export async function listDestinationCashAccounts() {
 }
 
 /**
- * Which account each unpaid bill of a house is paid to. IPL and incidental levies can go to different accounts,
- * so the payment page groups the bills by it. A bill without an entry has no configured account.
+ * The accounts each unpaid bill of a house may be paid to, preferred (main) account first. IPL and incidental levies
+ * can be flagged for different accounts, so the payment page offers the accounts that match the selected bills and
+ * only lets bills be paid together when some account takes them all.
  */
-export async function listBillDestinations(unitId: string): Promise<Map<string, string>> {
+export async function listBillDestinations(unitId: string): Promise<Map<string, string[]>> {
   const { data, error } = await supabase.rpc('get_bill_destinations', { p_unit_id: unitId });
   if (error) throw error;
-  const byBill = new Map<string, string>();
+  const byBill = new Map<string, string[]>();
   for (const row of data ?? []) {
-    if (row.cash_account_id) byBill.set(row.bill_id, row.cash_account_id);
+    if (!row.cash_account_id) continue;
+    byBill.set(row.bill_id, [...(byBill.get(row.bill_id) ?? []), row.cash_account_id]);
   }
   return byBill;
 }

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import { PayBillsWizardPage } from './PayBillsWizardPage';
 import * as billingApi from './api';
@@ -71,7 +71,7 @@ vi.mock('./api', () => ({
       is_payment_destination: true,
     },
   ]),
-  listBillDestinations: vi.fn(async () => new Map<string, string>()),
+  listBillDestinations: vi.fn(async () => new Map<string, string[]>()),
   getPaymentSettings: vi.fn(async () => ({
     default_payment_cash_account_id: 'acc-bca',
     unique_code_enabled: false,
@@ -167,7 +167,7 @@ describe('PayBillsWizardPage', () => {
     expect(billingApi.submitPayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 150000 }));
   });
 
-  it('groups bills by the account they are paid to and sends one transfer to one account', async () => {
+  describe('accounts per bill type', () => {
     const bill = (over: Record<string, unknown>) => ({
       estate_id: 'est-1',
       unit_id: 'unit-c12',
@@ -179,46 +179,24 @@ describe('PayBillsWizardPage', () => {
       status: 'unpaid',
       ...over,
     });
-    vi.mocked(billingApi.listUnitBills).mockResolvedValueOnce([
-      bill({ id: 'bill-ipl', bill_type: 'ipl', period: '2026-12-01', description: 'IPL 12/2026', amount: 150000, due_date: '2026-12-10' }),
-      bill({ id: 'bill-levy', bill_type: 'levy', period: null, levy_id: 'levy-1', description: 'Iuran HUT RI', amount: 50000, due_date: '2026-12-17' }),
-    ] as never);
-    vi.mocked(billingApi.listDestinationCashAccounts).mockResolvedValue([
-      { id: 'acc-bca', name: 'BCA Iuran Bulanan', type: 'bank', bank_name: 'BCA', account_number: '7410889900', account_holder: 'Paguyuban', is_payment_destination: true },
-      { id: 'acc-bri', name: 'BRI Insidental', type: 'bank', bank_name: 'BRI', account_number: '1100220033', account_holder: 'Paguyuban', is_payment_destination: true },
-    ] as never);
-    vi.mocked(billingApi.listBillDestinations).mockResolvedValue(
-      new Map([
-        ['bill-ipl', 'acc-bca'],
-        ['bill-levy', 'acc-bri'],
-      ]),
-    );
-    try {
-      const user = userEvent.setup();
+    const iplBill = bill({ id: 'bill-ipl', bill_type: 'ipl', period: '2026-12-01', description: 'IPL 12/2026', amount: 150000, due_date: '2026-12-10' });
+    const levyBill = bill({ id: 'bill-levy', bill_type: 'levy', period: null, levy_id: 'levy-1', description: 'Iuran HUT RI', amount: 50000, due_date: '2026-12-17' });
+    const bca = { id: 'acc-bca', name: 'BCA Iuran Bulanan', type: 'bank', bank_name: 'BCA', account_number: '7410889900', account_holder: 'Paguyuban', is_payment_destination: true };
+    const bri = { id: 'acc-bri', name: 'BRI Insidental', type: 'bank', bank_name: 'BRI', account_number: '1100220033', account_holder: 'Paguyuban', is_payment_destination: true };
+
+    function setup(bills: unknown[], accounts: unknown[], destinations: Array<[string, string[]]>) {
+      vi.mocked(billingApi.listUnitBills).mockResolvedValue(bills as never);
+      vi.mocked(billingApi.listDestinationCashAccounts).mockResolvedValue(accounts as never);
+      vi.mocked(billingApi.listBillDestinations).mockResolvedValue(new Map(destinations));
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       render(
         <QueryClientProvider client={client}>
           <PayBillsWizardPage />
         </QueryClientProvider>,
       );
+    }
 
-      expect(await screen.findByText('Dibayar ke BCA Iuran Bulanan')).toBeInTheDocument();
-      expect(screen.getByText('Dibayar ke BRI Insidental')).toBeInTheDocument();
-      // The oldest bill's group is selected, the other one is not.
-      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).toBeChecked();
-      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).not.toBeChecked();
-
-      // Picking a bill of the other account replaces the selection: one transfer, one account.
-      await user.click(screen.getByRole('checkbox', { name: /Iuran HUT RI/ }));
-      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).not.toBeChecked();
-      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).toBeChecked();
-      expect(screen.getByText('Total tagihan dipilih').parentElement).toHaveTextContent(/Rp\s*50\.000/);
-
-      await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
-      expect(await screen.findByText('1100220033')).toBeInTheDocument();
-      expect(screen.queryByText('7410889900')).not.toBeInTheDocument();
-      expect(screen.queryByText('Pilih rekening tujuan')).not.toBeInTheDocument();
-
+    async function sendProof(user: ReturnType<typeof userEvent.setup>) {
       await user.click(screen.getByRole('button', { name: 'Saya Sudah Transfer' }));
       await user.upload(
         screen.getByLabelText('Pilih file'),
@@ -226,15 +204,76 @@ describe('PayBillsWizardPage', () => {
       );
       await user.click(screen.getByRole('button', { name: 'Kirim Bukti Pembayaran' }));
       await screen.findByText('Terima Kasih!');
-      expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
-        expect.objectContaining({ billIds: ['bill-levy'], cashAccountId: 'acc-bri', amount: 50000 }),
-      );
-    } finally {
+    }
+
+    afterEach(() => {
+      vi.mocked(billingApi.listUnitBills).mockReset();
       vi.mocked(billingApi.listBillDestinations).mockResolvedValue(new Map());
       vi.mocked(billingApi.listDestinationCashAccounts).mockResolvedValue([
         { id: 'acc-bca', name: 'BCA Perumahan KIR 2', type: 'bank', bank_name: 'BCA', account_number: '7410889900', account_holder: 'Paguyuban KIR 2', is_payment_destination: true },
       ] as never);
-    }
+    });
+
+    it('keeps IPL and incidental bills apart when they go to different accounts', async () => {
+      const user = userEvent.setup();
+      setup([iplBill, levyBill], [bca, bri], [['bill-ipl', ['acc-bca']], ['bill-levy', ['acc-bri']]]);
+
+      expect(await screen.findByText(/dibayar ke rekening yang berbeda, jadi tidak bisa digabung/)).toBeInTheDocument();
+      expect(screen.getByText('Dibayar ke BCA Iuran Bulanan', { exact: false })).toBeInTheDocument();
+      expect(screen.getByText('Dibayar ke BRI Insidental', { exact: false })).toBeInTheDocument();
+      // The oldest bill is selected, the other type is not.
+      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).not.toBeChecked();
+
+      // Picking the other type replaces the selection and says why.
+      await user.click(screen.getByRole('checkbox', { name: /Iuran HUT RI/ }));
+      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).toBeChecked();
+      expect(screen.getByRole('status')).toHaveTextContent('pilihan Anda diganti');
+      expect(screen.getByText('Total tagihan dipilih').parentElement).toHaveTextContent(/Rp\s*50\.000/);
+
+      await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+      expect(await screen.findByText('1100220033')).toBeInTheDocument();
+      expect(screen.queryByText('7410889900')).not.toBeInTheDocument();
+      expect(screen.queryByText('Pilih rekening tujuan')).not.toBeInTheDocument();
+
+      await sendProof(user);
+      expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
+        expect.objectContaining({ billIds: ['bill-levy'], cashAccountId: 'acc-bri', amount: 50000 }),
+      );
+    });
+
+    it('lets IPL and incidental bills be paid together when one account takes both', async () => {
+      const user = userEvent.setup();
+      setup([iplBill, levyBill], [bca], [['bill-ipl', ['acc-bca']], ['bill-levy', ['acc-bca']]]);
+
+      await screen.findByText('IPL 12/2026');
+      expect(screen.queryByText(/tidak bisa digabung/)).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).toBeChecked();
+
+      await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+      expect(await screen.findByText('7410889900')).toBeInTheDocument();
+      await sendProof(user);
+      expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
+        expect.objectContaining({ billIds: ['bill-ipl', 'bill-levy'], cashAccountId: 'acc-bca', amount: 200000 }),
+      );
+    });
+
+    it('offers a dropdown when a bill can be paid to several accounts, the preferred one first', async () => {
+      const user = userEvent.setup();
+      setup([levyBill], [bca, bri], [['bill-levy', ['acc-bri', 'acc-bca']]]);
+
+      await screen.findByText('Iuran HUT RI');
+      await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+      expect(await screen.findByText('Pilih rekening tujuan')).toBeInTheDocument();
+      expect(screen.getByText('1100220033')).toBeInTheDocument();
+
+      await sendProof(user);
+      expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
+        expect.objectContaining({ billIds: ['bill-levy'], cashAccountId: 'acc-bri' }),
+      );
+    });
   });
 
   it('lets the resident remove an advance bill they added but have not paid', async () => {

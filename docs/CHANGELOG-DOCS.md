@@ -242,3 +242,4 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 - Rekening tujuan bayar mengikuti jenis iuran (IPL / iuran insidental) — D66; `04` §estate_settings & levies dan `07` `submit_payment` diperbarui.
 - Klub olahraga di kalender kegiatan, push ke anggota — D67; `04` (clubs, club_members, events.club_id) dan `07` (RPC klub) diperbarui.
 - Hapus akun kas hanya bila kosong dan belum dipakai; selain itu dinonaktifkan — D68; `07` diperbarui.
+- D66 diubah: tujuan bayar ditandai per rekening (`for_ipl` / `for_levy`) menggantikan pemetaan di `estate_settings`; `04` §cash_accounts & estate_settings dan `07` `submit_payment` diperbarui.

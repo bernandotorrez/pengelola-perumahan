@@ -18,8 +18,7 @@ insert into public.cash_accounts (id, estate_id, name, type, bank_name, account_
 insert into public.cash_transactions (estate_id, cash_account_id, category_id, direction, amount, trx_date, status, description)
 select :'estate', '16200000-0000-4000-8000-0000000000a3', c.id, 'in', 10000, current_date, 'posted', 'uji'
 from public.cash_categories c where c.estate_id = :'estate' and c.direction = 'in' limit 1;
-update public.estate_settings set levy_payment_cash_account_id = null where estate_id = :'estate';
-update public.estate_settings set ipl_payment_cash_account_id = '16200000-0000-4000-8000-0000000000a4' where estate_id = :'estate';
+update public.estate_settings set default_payment_cash_account_id = '16200000-0000-4000-8000-0000000000a4' where estate_id = :'estate';
 insert into public.levies (estate_id, name, amount, due_date, status, cash_account_id)
 values (:'estate', 'Iuran uji', 10000, '2031-01-01', 'draft', '16200000-0000-4000-8000-0000000000a5');
 
@@ -36,7 +35,7 @@ select throws_ok($t$ select public.delete_cash_account('16200000-0000-4000-8000-
 select throws_ok($t$ select public.delete_cash_account('16200000-0000-4000-8000-0000000000a3') $t$, 'P0001', 'finance.account_has_transactions',
   'an account with any transaction is kept');
 select throws_ok($t$ select public.delete_cash_account('16200000-0000-4000-8000-0000000000a4') $t$, 'P0001', 'finance.account_in_use',
-  'an account named in the settings is kept');
+  'the main account named in the settings is kept');
 select throws_ok($t$ select public.delete_cash_account('16200000-0000-4000-8000-0000000000a5') $t$, 'P0001', 'finance.account_in_use',
   'an account a levy points at is kept');
 select throws_ok($t$ select public.delete_cash_account('00000000-0000-0000-0000-000000000701') $t$, 'P0001', null,

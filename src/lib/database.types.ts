@@ -519,14 +519,14 @@ isOneToOne: false
                   ]
                 },"cash_accounts": {
                   Row: {
-                    "account_holder": string | null,"account_number": string | null,"bank_name": string | null,"created_at": string,"estate_id": string,"id": string,"is_active": boolean,"is_payment_destination": boolean,"name": string,"opening_balance": number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at": string
+                    "account_holder": string | null,"account_number": string | null,"bank_name": string | null,"created_at": string,"estate_id": string,"for_ipl": boolean,"for_levy": boolean,"id": string,"is_active": boolean,"is_payment_destination": boolean,"name": string,"opening_balance": number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id": string,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name": string,"opening_balance"?: number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
+                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id": string,"for_ipl"?: boolean,"for_levy"?: boolean,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name": string,"opening_balance"?: number,"opening_date": string,"type": Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
                   }
                   Update: {
-                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name"?: string,"opening_balance"?: number,"opening_date"?: string,"type"?: Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
+                    "account_holder"?: string | null,"account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"estate_id"?: string,"for_ipl"?: boolean,"for_levy"?: boolean,"id"?: string,"is_active"?: boolean,"is_payment_destination"?: boolean,"name"?: string,"opening_balance"?: number,"opening_date"?: string,"type"?: Database["public"]['Enums']["cash_account_type"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -877,14 +877,14 @@ isOneToOne: false
                   ]
                 },"estate_settings": {
                   Row: {
-                    "ad_enabled": boolean,"ad_max_concurrent": number,"ad_max_days": number,"ad_min_days": number,"ad_payment_due_days": number,"ad_price_per_day": number,"ad_push_price": number,"default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"ipl_payment_cash_account_id": string | null,"late_fee_amount": number,"late_fee_enabled": boolean,"levy_payment_cash_account_id": string | null,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                    "ad_enabled": boolean,"ad_max_concurrent": number,"ad_max_days": number,"ad_min_days": number,"ad_payment_due_days": number,"ad_price_per_day": number,"ad_push_price": number,"default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"ipl_payment_cash_account_id"?: string | null,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"levy_payment_cash_account_id"?: string | null,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Update: {
-                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"ipl_payment_cash_account_id"?: string | null,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"levy_payment_cash_account_id"?: string | null,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Relationships: [
                     {
@@ -905,30 +905,6 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "estates"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "estate_settings_ipl_payment_cash_account_id_fkey"
-      columns: ["ipl_payment_cash_account_id"]
-isOneToOne: false
-      referencedRelation: "cash_accounts"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "estate_settings_ipl_payment_cash_account_id_fkey"
-      columns: ["ipl_payment_cash_account_id"]
-isOneToOne: false
-      referencedRelation: "v_cash_balances"
-      referencedColumns: ["cash_account_id"]
-    },{
-      foreignKeyName: "estate_settings_levy_payment_cash_account_id_fkey"
-      columns: ["levy_payment_cash_account_id"]
-isOneToOne: false
-      referencedRelation: "cash_accounts"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "estate_settings_levy_payment_cash_account_id_fkey"
-      columns: ["levy_payment_cash_account_id"]
-isOneToOne: false
-      referencedRelation: "v_cash_balances"
-      referencedColumns: ["cash_account_id"]
     }
                   ]
                 },"estates": {
@@ -2919,7 +2895,7 @@ isOneToOne: false
                            },
 "get_bill_destinations":
 { Args: { "p_unit_id": string }; Returns: {
-              "bill_id": string,"cash_account_id": string
+              "bill_id": string,"cash_account_id": string,"is_preferred": boolean
             }[]
                            },
 "get_bill_summary":

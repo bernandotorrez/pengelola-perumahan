@@ -180,8 +180,6 @@ create table public.estate_settings (
   security_post_phone text,
   visitor_host_timeout_seconds smallint not null default 180,
   default_payment_cash_account_id uuid, -- FK ditambah setelah cash_accounts dibuat
-  ipl_payment_cash_account_id uuid references public.cash_accounts(id),  -- D66: tujuan bayar IPL (null = ikut default)
-  levy_payment_cash_account_id uuid references public.cash_accounts(id), -- D66: tujuan bayar iuran insidental (null = ikut default)
   privacy_policy_version text not null default '2026-12-v1',
   updated_at timestamptz not null default now()
 );
@@ -606,12 +604,15 @@ create table public.cash_accounts (
   account_number text,
   account_holder text,
   is_payment_destination boolean not null default false, -- ditampilkan ke warga saat bayar
+  for_ipl boolean not null default true,                 -- D66: dipakai untuk iuran IPL
+  for_levy boolean not null default true,                -- D66: dipakai untuk iuran insidental
   opening_balance bigint not null default 0,
   opening_date date not null,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (type = 'cash' or (bank_name is not null and account_number is not null))
+  check (type = 'cash' or (bank_name is not null and account_number is not null)),
+  check (for_ipl or for_levy)
 );
 create index cash_accounts_estate_idx on public.cash_accounts (estate_id);
 alter table public.estate_settings add constraint estate_settings_cash_fk
@@ -718,7 +719,7 @@ create table public.levies (                 -- iuran insidental
   amount bigint not null check (amount > 0),
   due_date date not null,
   audience_rt_ids uuid[],                    -- null = semua RT
-  cash_account_id uuid references public.cash_accounts(id),  -- D66: tujuan bayar iuran ini (null = ikut pengaturan); harus rekening perumahan yang sama
+  cash_account_id uuid references public.cash_accounts(id),  -- D66: tujuan bayar iuran ini (null = ikut flag rekening); harus rekening perumahan yang sama
   status public.publish_status not null default 'draft',
   created_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),

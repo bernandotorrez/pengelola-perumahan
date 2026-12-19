@@ -35,6 +35,8 @@ vi.mock('./api', () => ({
       account_number: '7410889900',
       account_holder: 'Paguyuban KIR 2',
       is_payment_destination: true,
+      for_ipl: true,
+      for_levy: true,
       opening_balance: 25000000,
       opening_date: '2026-01-01',
       is_active: true,
@@ -130,10 +132,8 @@ describe('CashAccountsPage', () => {
     );
   });
 
-  it('shows which account takes IPL and which takes incidental levies, and saves that mapping', async () => {
-    const user = userEvent.setup();
-    vi.mocked(financeApi.updateFinanceSettings).mockClear();
-    const account = (id: string, name: string) => ({
+  it('shows which bill types each account is used for', async () => {
+    const account = (id: string, name: string, forIpl: boolean, forLevy: boolean) => ({
       id,
       estate_id: 'est-1',
       name,
@@ -142,6 +142,8 @@ describe('CashAccountsPage', () => {
       account_number: '123',
       account_holder: 'Paguyuban',
       is_payment_destination: true,
+      for_ipl: forIpl,
+      for_levy: forLevy,
       opening_balance: 0,
       opening_date: '2026-01-01',
       is_active: true,
@@ -149,17 +151,10 @@ describe('CashAccountsPage', () => {
       updated_at: '2026-01-01',
     });
     vi.mocked(financeApi.listCashAccounts).mockResolvedValueOnce([
-      account('acc-ipl', 'Rekening IPL'),
-      account('acc-levy', 'Rekening Insidental'),
+      account('acc-ipl', 'Rekening IPL', true, false),
+      account('acc-levy', 'Rekening Insidental', false, true),
+      account('acc-both', 'Rekening Umum', true, true),
     ] as never);
-    vi.mocked(financeApi.getFinanceSettings).mockResolvedValueOnce({
-      estate_id: 'est-1',
-      ipl_due_day: 10,
-      unique_code_enabled: false,
-      default_payment_cash_account_id: 'acc-ipl',
-      ipl_payment_cash_account_id: null,
-      levy_payment_cash_account_id: 'acc-levy',
-    } as never);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
@@ -168,19 +163,53 @@ describe('CashAccountsPage', () => {
     );
 
     await screen.findByRole('heading', { name: 'Rekening IPL' });
-    // IPL has no account of its own, so it follows the main one; incidental levies have theirs.
-    expect(await screen.findByText('Iuran IPL')).toBeInTheDocument();
-    expect(screen.getByText('Iuran Insidental')).toBeInTheDocument();
-    expect(screen.getByText('Rekening untuk Iuran IPL bulanan')).toBeInTheDocument();
+    const card = (name: string) => screen.getByRole('heading', { name }).closest('[data-slot="card"]') as HTMLElement;
+    expect(within(card('Rekening IPL')).getByText('Iuran IPL')).toBeInTheDocument();
+    expect(within(card('Rekening IPL')).queryByText('Iuran Insidental')).not.toBeInTheDocument();
+    expect(within(card('Rekening Insidental')).getByText('Iuran Insidental')).toBeInTheDocument();
+    expect(within(card('Rekening Insidental')).queryByText('Iuran IPL')).not.toBeInTheDocument();
+    expect(within(card('Rekening Umum')).getByText('Iuran IPL')).toBeInTheDocument();
+    expect(within(card('Rekening Umum')).getByText('Iuran Insidental')).toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }));
-    expect(financeApi.updateFinanceSettings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        default_payment_cash_account_id: 'acc-ipl',
-        ipl_payment_cash_account_id: null,
-        levy_payment_cash_account_id: 'acc-levy',
-      }),
-    );
+  describe('flagging an account for a bill type', () => {
+    beforeEach(() => {
+      vi.mocked(financeApi.saveCashAccount).mockClear();
+      vi.mocked(toast.error).mockClear();
+    });
+
+    async function openEditDialog() {
+      const user = userEvent.setup();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <CashAccountsPage />
+        </QueryClientProvider>,
+      );
+      await screen.findByRole('heading', { name: 'BCA Perumahan KIR 2' });
+      await user.click(screen.getByRole('button', { name: 'Ubah Akun' }));
+      return { user, dialog: await screen.findByRole('dialog') };
+    }
+
+    it('saves an account as used only for incidental levies', async () => {
+      const { user, dialog } = await openEditDialog();
+      await user.click(within(dialog).getByRole('switch', { name: 'Iuran IPL bulanan' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Simpan Akun Kas' }));
+      await waitFor(() =>
+        expect(financeApi.saveCashAccount).toHaveBeenCalledWith(
+          expect.objectContaining({ id: 'acc-bca', forIpl: false, forLevy: true }),
+        ),
+      );
+    });
+
+    it('refuses a transfer account that is used for neither bill type', async () => {
+      const { user, dialog } = await openEditDialog();
+      await user.click(within(dialog).getByRole('switch', { name: 'Iuran IPL bulanan' }));
+      await user.click(within(dialog).getByRole('switch', { name: 'Iuran Insidental' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Simpan Akun Kas' }));
+      expect(financeApi.saveCashAccount).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('minimal satu jenis iuran'));
+    });
   });
 
   describe('deleting an account', () => {

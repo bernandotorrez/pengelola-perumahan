@@ -51,6 +51,8 @@ export async function saveCashAccount(input: {
   accountNumber?: string | null;
   accountHolder?: string | null;
   isPaymentDestination: boolean;
+  forIpl: boolean;
+  forLevy: boolean;
   openingBalance: number;
   openingDate: string;
   isActive: boolean;
@@ -65,6 +67,8 @@ export async function saveCashAccount(input: {
         account_number: input.type === 'bank' ? input.accountNumber?.trim() || null : null,
         account_holder: input.type === 'bank' ? input.accountHolder?.trim() || null : null,
         is_payment_destination: input.isPaymentDestination,
+        for_ipl: input.forIpl,
+        for_levy: input.forLevy,
         is_active: input.isActive,
       })
       .eq('id', input.id);
@@ -80,6 +84,8 @@ export async function saveCashAccount(input: {
     account_number: input.type === 'bank' ? input.accountNumber?.trim() || null : null,
     account_holder: input.type === 'bank' ? input.accountHolder?.trim() || null : null,
     is_payment_destination: input.isPaymentDestination,
+    for_ipl: input.forIpl,
+    for_levy: input.forLevy,
     opening_balance: input.openingBalance,
     opening_date: input.openingDate,
     is_active: input.isActive,
@@ -128,8 +134,6 @@ export async function updateFinanceSettings(patch: {
   late_fee_amount?: number;
   expense_approval_threshold?: number;
   default_payment_cash_account_id?: string | null;
-  ipl_payment_cash_account_id?: string | null;
-  levy_payment_cash_account_id?: string | null;
 }) {
   const { error } = await supabase.rpc('update_finance_settings', {
     p_patch: patch,
