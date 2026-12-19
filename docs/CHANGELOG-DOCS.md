@@ -243,3 +243,4 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 - Klub olahraga di kalender kegiatan, push ke anggota — D67; `04` (clubs, club_members, events.club_id) dan `07` (RPC klub) diperbarui.
 - Hapus akun kas hanya bila kosong dan belum dipakai; selain itu dinonaktifkan — D68; `07` diperbarui.
 - D66 diubah: tujuan bayar ditandai per rekening (`for_ipl` / `for_levy`) menggantikan pemetaan di `estate_settings`; `04` §cash_accounts & estate_settings dan `07` `submit_payment` diperbarui.
+- Keterangan buku kas untuk pembayaran iuran insidental memakai nama iuran ("Pembayaran Iuran Insidental: <nama iuran> rumah A-11"), bukan "LEVY"; berlaku untuk `approve_payment` dan `record_cash_payment`, dan data lama di bulan yang belum ditutup ikut diperbarui.
