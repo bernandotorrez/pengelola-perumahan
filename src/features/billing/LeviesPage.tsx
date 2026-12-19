@@ -345,7 +345,7 @@ export function LeviesPage() {
 
             <FormField
               label="Rekening tujuan bayar"
-              hint="Warga transfer ke rekening ini. Biarkan bila ikut pengaturan rekening Iuran Insidental di Kas & Rekening."
+              hint="Isi bila iuran ini harus masuk ke satu rekening tertentu. Biarkan bila warga boleh memilih rekening yang dipakai untuk Iuran Insidental (diatur di Kas & Rekening)."
             >
               <Select
                 value={cashAccountId || FOLLOW_SETTINGS}
@@ -355,7 +355,7 @@ export function LeviesPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={FOLLOW_SETTINGS}>Ikuti pengaturan Iuran Insidental</SelectItem>
+                  <SelectItem value={FOLLOW_SETTINGS}>Rekening untuk Iuran Insidental</SelectItem>
                   {accounts.map((a) => (
                     <SelectItem key={a.id} value={a.id}>
                       {a.name}
