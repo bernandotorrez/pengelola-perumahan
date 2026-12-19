@@ -48,6 +48,7 @@ import {
   setRtActive,
   createUnit,
   generateUnitInviteCode,
+  getEstatePlan,
   getUnitCounts,
   listBlocks,
   listRts,
@@ -127,7 +128,11 @@ export function StructurePage() {
       }),
     placeholderData: keepPreviousData,
   });
-  const countsQuery = useQuery({ queryKey: ['structure', 'units', 'counts'], queryFn: getUnitCounts });
+  const countsQuery = useQuery({
+    queryKey: ['structure', 'units', 'counts'],
+    queryFn: getUnitCounts,
+  });
+  const planQuery = useQuery({ queryKey: ['structure', 'plan'], queryFn: getEstatePlan });
   const { clampTo } = paging;
   const unitsTotal = unitsQuery.data?.total;
   useEffect(() => {
@@ -143,6 +148,9 @@ export function StructurePage() {
   const blocks = blocksQuery.data ?? [];
   const units = unitsQuery.data?.rows ?? [];
   const unitCounts = countsQuery.data;
+  const plan = planQuery.data;
+  const planFull =
+    plan?.maxHomes != null && (unitCounts?.total ?? plan.unitsCount) >= plan.maxHomes;
 
   const rtById = new Map(rts.map((r) => [r.id, r]));
   const blockById = new Map(blocks.map((b) => [b.id, b]));
@@ -336,9 +344,25 @@ export function StructurePage() {
         }
       />
 
+      {planFull && plan ? (
+        <Alert variant="warning" title={t('plan.full_title', { max: plan.maxHomes })}>
+          {plan.nextTier
+            ? t('plan.full_body', { next: plan.nextTier })
+            : t('plan.full_body_custom')}
+        </Alert>
+      ) : null}
+
       {!isLoading && unitCounts && unitCounts.total > 0 ? (
         <StatGrid>
-          <StatCard label="Total rumah" value={unitCounts.total} icon={Home} />
+          <StatCard
+            label="Total rumah"
+            value={
+              plan?.maxHomes != null ? `${unitCounts.total} / ${plan.maxHomes}` : unitCounts.total
+            }
+            hint={plan?.maxHomes != null ? t('plan.quota_hint') : undefined}
+            icon={Home}
+            tone={planFull ? 'warning' : 'neutral'}
+          />
           <StatCard
             label="Rumah ditagih IPL"
             value={unitCounts.billable}
@@ -891,7 +915,9 @@ export function StructurePage() {
                   </SelectItem>
                   <SelectItem value="rented">{t('enums.occupancy_status.rented')}</SelectItem>
                   <SelectItem value="vacant">{t('enums.occupancy_status.vacant')}</SelectItem>
-                  <SelectItem value="renovation">{t('enums.occupancy_status.renovation')}</SelectItem>
+                  <SelectItem value="renovation">
+                    {t('enums.occupancy_status.renovation')}
+                  </SelectItem>
                   <SelectItem value="not_handed_over">
                     {t('enums.occupancy_status.not_handed_over')}
                   </SelectItem>

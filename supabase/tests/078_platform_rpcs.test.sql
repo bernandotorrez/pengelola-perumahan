@@ -67,8 +67,8 @@ select tests.authenticate_as(current_setting('test.platform')::uuid, 'aal2');
 select is(
   (select array_agg(a order by a) from unnest((select proargnames from pg_proc where oid = 'public.platform_list_estates()'::regprocedure)) a
     where a is not null),
-  array['active_households_count', 'city', 'created_at', 'id', 'is_active', 'name', 'slug', 'timezone', 'units_count'],
-  'platform_list_estates returns identity columns and counts only'
+  array['active_households_count', 'city', 'created_at', 'id', 'is_active', 'max_homes', 'name', 'slug', 'timezone', 'units_count'],
+  'platform_list_estates returns identity columns, counts and the plan limit only'
 );
 select is((select units_count from public.platform_list_estates() where slug = 'terisi-78'), 2::bigint, 'units are counted');
 select is((select active_households_count from public.platform_list_estates() where slug = 'terisi-78'), 1::bigint,

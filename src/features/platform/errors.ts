@@ -11,6 +11,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   'platform.slug_reserved': 'slug_reserved',
   'platform.slug_taken': 'slug_taken',
   'platform.invalid_estate': 'invalid_estate',
+  'platform.plan_below_units': 'plan_below_units',
   'platform.estate_has_admin': 'estate_has_admin',
   'platform.email_exists': 'email_exists',
   'platform.user_in_other_estate': 'email_exists',
@@ -43,7 +44,10 @@ export function toPlatformError(error: unknown): PlatformError {
     const { code, message } = error as { code?: unknown; message?: unknown };
     const text = typeof message === 'string' ? message.trim() : '';
     if (code === '42501') {
-      return new PlatformError(text === 'auth.mfa_required' ? 'auth.mfa_required' : 'common.forbidden', error);
+      return new PlatformError(
+        text === 'auth.mfa_required' ? 'auth.mfa_required' : 'common.forbidden',
+        error,
+      );
     }
     if (text in MESSAGE_KEYS) return new PlatformError(text, error);
     if (/failed to fetch|network/i.test(text)) return new PlatformError('platform.network', error);
@@ -55,7 +59,12 @@ export function toPlatformError(error: unknown): PlatformError {
 export async function toFunctionError(error: unknown): Promise<PlatformError> {
   if (error instanceof FunctionsHttpError) {
     const body: unknown = await error.context.json().catch(() => null);
-    if (typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string') {
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'error' in body &&
+      typeof body.error === 'string'
+    ) {
       return new PlatformError(body.error, error);
     }
     return new PlatformError('platform.invite_failed', error);

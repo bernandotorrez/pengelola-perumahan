@@ -29,6 +29,7 @@ const estateRows = [
     created_at: '2026-01-05T03:00:00Z',
     units_count: 120,
     active_households_count: 98,
+    max_homes: 200,
   },
   {
     id: DEMO_ID,
@@ -40,6 +41,7 @@ const estateRows = [
     created_at: '2026-02-01T03:00:00Z',
     units_count: 0,
     active_households_count: 0,
+    max_homes: null,
   },
 ];
 
@@ -63,6 +65,8 @@ beforeEach(() => {
     if (name === 'platform_set_estate_active') {
       return { data: { id: args?.p_estate_id, is_active: args?.p_active }, error: null };
     }
+    if (name === 'platform_set_estate_plan')
+      return { data: { id: args?.p_estate_id }, error: null };
     if (name === 'platform_create_estate') {
       return {
         data: {
@@ -116,7 +120,9 @@ describe('PlatformEstatesPage list', () => {
     expect(screen.queryByText('Perumahan Demo')).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Cari nama atau slug' }), 'zzz');
-    expect(screen.getByText('Tidak ada perumahan yang cocok dengan pencarian.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Tidak ada perumahan yang cocok dengan pencarian.'),
+    ).toBeInTheDocument();
   });
 
   it('shows an error with retry when the list cannot be loaded', async () => {
@@ -134,19 +140,27 @@ describe('PlatformEstatesPage list', () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Salin tautan Perumahan KIR 2' }));
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^https?:\/\/kir2\.localhost(:\d+)?$/));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Salin tautan Perumahan KIR 2' }),
+    );
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringMatching(/^https?:\/\/kir2\.localhost(:\d+)?$/),
+    );
   });
 });
 
 describe('activate / deactivate', () => {
   it('asks for confirmation with the consequences before deactivating', async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Nonaktifkan Perumahan KIR 2' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Nonaktifkan Perumahan KIR 2' }),
+    );
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Nonaktifkan Perumahan KIR 2?')).toBeInTheDocument();
-    expect(within(dialog).getByText(/kehilangan akses paling lama dalam 1 jam/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/kehilangan akses paling lama dalam 1 jam/),
+    ).toBeInTheDocument();
     expect(rpc).not.toHaveBeenCalledWith('platform_set_estate_active', expect.anything());
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Nonaktifkan' }));
@@ -212,7 +226,9 @@ describe('create estate dialog', () => {
 
     await userEvent.clear(slug);
     await userEvent.type(slug, '-abc');
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Tidak boleh diawali atau diakhiri tanda hubung');
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Tidak boleh diawali atau diakhiri tanda hubung',
+    );
 
     await userEvent.clear(slug);
     await userEvent.type(slug, 'a');
@@ -254,7 +270,9 @@ describe('create estate dialog', () => {
     await userEvent.click(invite);
     const inviteDialog = await screen.findByRole('dialog');
     expect(within(inviteDialog).getByText('Undang Admin Sistem pertama')).toBeInTheDocument();
-    expect(within(inviteDialog).getByText(/Perumahan Asri 1 belum punya Admin Sistem/)).toBeInTheDocument();
+    expect(
+      within(inviteDialog).getByText(/Perumahan Asri 1 belum punya Admin Sistem/),
+    ).toBeInTheDocument();
   });
 
   it('shows a taken slug on the slug field', async () => {
@@ -267,7 +285,9 @@ describe('create estate dialog', () => {
     await userEvent.type(within(dialog).getByLabelText(/Slug \(alamat\)/), 'kir2');
     await userEvent.type(within(dialog).getByLabelText(/Nama perumahan/), 'Perumahan Lain');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Buat perumahan' }));
-    expect(await within(dialog).findByText('Slug sudah dipakai perumahan lain. Pilih slug lain.')).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText('Slug sudah dipakai perumahan lain. Pilih slug lain.'),
+    ).toBeInTheDocument();
   });
 });
 
@@ -308,7 +328,9 @@ describe('invite first admin dialog', () => {
       'href',
       expect.stringMatching(/^https?:\/\/kir2\.localhost(:\d+)?\/masuk$/),
     );
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Selesai' })).toHaveFocus());
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Selesai' })).toHaveFocus(),
+    );
   });
 
   it('says so when an existing account was appointed without a new email', async () => {
@@ -317,7 +339,9 @@ describe('invite first admin dialog', () => {
     await userEvent.type(within(dialog).getByLabelText(/Email/), 'budi@example.com');
     await userEvent.type(within(dialog).getByLabelText(/Nama lengkap/), 'Budi Santoso');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Kirim undangan' }));
-    expect(await within(dialog).findByText(/sudah ada, jadi langsung dijadikan Admin Sistem/)).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(/sudah ada, jadi langsung dijadikan Admin Sistem/),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -334,5 +358,44 @@ describe('invite first admin dialog', () => {
     await userEvent.type(within(dialog).getByLabelText(/Nama lengkap/), 'Budi Santoso');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Kirim undangan' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(expected);
+  });
+
+  it("shows each estate's homes against its plan and saves a new plan", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    expect(await screen.findByText('120 / 200 rumah')).toBeInTheDocument();
+    expect(screen.getByText('Tanpa batas')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Atur paket rumah Perumahan KIR 2' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.selectOptions(within(dialog).getByRole('combobox'), '300');
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan paket' }));
+
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('platform_set_estate_plan', {
+        p_estate_id: KIR2_ID,
+        p_max_homes: 300,
+      }),
+    );
+  });
+
+  it('explains when the plan is smaller than the homes that exist', async () => {
+    const user = userEvent.setup();
+    rpc.mockImplementation(async (name: string) => {
+      if (name === 'platform_list_estates') return { data: estateRows, error: null };
+      if (name === 'platform_set_estate_plan')
+        return { data: null, error: { message: 'platform.plan_below_units', code: 'P0001' } };
+      return { data: null, error: null };
+    });
+    renderPage();
+    await user.click(
+      await screen.findByRole('button', { name: 'Atur paket rumah Perumahan KIR 2' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.selectOptions(within(dialog).getByRole('combobox'), '100');
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan paket' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Paket lebih kecil dari jumlah rumah',
+    );
   });
 });

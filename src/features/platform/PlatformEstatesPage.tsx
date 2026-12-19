@@ -32,6 +32,7 @@ import {
   type PlatformEstate,
 } from './api';
 import { CreateEstateDialog } from './CreateEstateDialog';
+import { EstatePlanDialog } from './EstatePlanDialog';
 import { platformErrorKey, toPlatformError } from './errors';
 import { InviteAdminDialog, type InviteTarget } from './InviteAdminDialog';
 import { estateHomeUrl } from './links';
@@ -55,6 +56,7 @@ export function PlatformEstatesPage() {
   const [creating, setCreating] = useState(false);
   const [inviting, setInviting] = useState<InviteTarget | null>(null);
   const [toggling, setToggling] = useState<PlatformEstate | null>(null);
+  const [planning, setPlanning] = useState<PlatformEstate | null>(null);
 
   const estates = useQuery({ queryKey: platformEstatesKey, queryFn: listPlatformEstates });
   const all = useMemo(() => estates.data ?? [], [estates.data]);
@@ -64,7 +66,9 @@ export function PlatformEstatesPage() {
       setPlatformEstateActive(estate.id, !estate.isActive),
     onSuccess: async (_, { estate }) => {
       await client.invalidateQueries({ queryKey: platformEstatesKey });
-      toast.success(t(estate.isActive ? 'platform.deactivated' : 'platform.activated', { name: estate.name }));
+      toast.success(
+        t(estate.isActive ? 'platform.deactivated' : 'platform.activated', { name: estate.name }),
+      );
     },
     onSettled: () => setToggling(null),
   });
@@ -187,6 +191,7 @@ export function PlatformEstatesPage() {
                       <th scope="col">{t('platform.col_city')}</th>
                       <th scope="col">{t('platform.col_status')}</th>
                       <th scope="col">{t('platform.col_units')}</th>
+                      <th scope="col">{t('platform.col_plan')}</th>
                       <th scope="col">{t('platform.col_households')}</th>
                       <th scope="col">{t('platform.col_created')}</th>
                       <th scope="col">{t('platform.col_actions')}</th>
@@ -211,10 +216,20 @@ export function PlatformEstatesPage() {
                         <td data-label={t('platform.col_units')} className="num">
                           {estate.unitsCount}
                         </td>
+                        <td data-label={t('platform.col_plan')} className="num">
+                          {estate.maxHomes === null
+                            ? t('platform.plan_unlimited')
+                            : t('platform.plan_usage', {
+                                used: estate.unitsCount,
+                                max: estate.maxHomes,
+                              })}
+                        </td>
                         <td data-label={t('platform.col_households')} className="num">
                           {estate.activeHouseholdsCount}
                         </td>
-                        <td data-label={t('platform.col_created')}>{formatDate(estate.createdAt)}</td>
+                        <td data-label={t('platform.col_created')}>
+                          {formatDate(estate.createdAt)}
+                        </td>
                         <td data-label="">
                           <div className="flex flex-wrap justify-end gap-2">
                             <Button
@@ -229,6 +244,14 @@ export function PlatformEstatesPage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              aria-label={t('platform.plan_for', { name: estate.name })}
+                              onClick={() => setPlanning(estate)}
+                            >
+                              {t('platform.plan_edit')}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               aria-label={t('platform.copy_link_for', { name: estate.name })}
                               onClick={() => void copyLink(estate)}
                             >
@@ -239,7 +262,9 @@ export function PlatformEstatesPage() {
                               variant={estate.isActive ? 'outline' : 'secondary'}
                               size="sm"
                               aria-label={t(
-                                estate.isActive ? 'platform.deactivate_for' : 'platform.activate_for',
+                                estate.isActive
+                                  ? 'platform.deactivate_for'
+                                  : 'platform.activate_for',
                                 { name: estate.name },
                               )}
                               onClick={() => {
@@ -270,6 +295,8 @@ export function PlatformEstatesPage() {
           }}
         />
       ) : null}
+
+      {planning ? <EstatePlanDialog estate={planning} onClose={() => setPlanning(null)} /> : null}
 
       {inviting ? <InviteAdminDialog estate={inviting} onClose={() => setInviting(null)} /> : null}
 

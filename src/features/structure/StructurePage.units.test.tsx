@@ -16,6 +16,7 @@ vi.mock('./api', () => ({
   listUnits: vi.fn(),
   listUnitsPage: vi.fn(),
   getUnitCounts: vi.fn(),
+  getEstatePlan: vi.fn(),
   createRt: vi.fn(),
   renameRt: vi.fn(),
   setRtActive: vi.fn(),
@@ -59,6 +60,11 @@ describe('StructurePage house list', () => {
     ] as never);
     vi.mocked(api.listBlocks).mockResolvedValue([] as never);
     vi.mocked(api.getUnitCounts).mockResolvedValue({ total: TOTAL, billable: 20 });
+    vi.mocked(api.getEstatePlan).mockResolvedValue({
+      maxHomes: null,
+      unitsCount: TOTAL,
+      nextTier: null,
+    });
     vi.mocked(api.listUnitsPage).mockImplementation(async ({ page, pageSize }) => {
       const first = (page - 1) * pageSize + 1;
       const last = Math.min(page * pageSize, TOTAL);
@@ -73,7 +79,9 @@ describe('StructurePage house list', () => {
     expect(screen.getByText('U-10')).toBeInTheDocument();
     expect(screen.queryByText('U-11')).not.toBeInTheDocument();
     expect(screen.getByText('Menampilkan 1–10 dari 25')).toBeInTheDocument();
-    expect(api.listUnitsPage).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 10 }));
+    expect(api.listUnitsPage).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1, pageSize: 10 }),
+    );
   });
 
   it('goes to the next page', async () => {
@@ -83,7 +91,9 @@ describe('StructurePage house list', () => {
     await user.click(screen.getByRole('button', { name: 'Berikutnya' }));
     expect(await screen.findByText('U-11')).toBeInTheDocument();
     expect(screen.getByText('Menampilkan 11–20 dari 25')).toBeInTheDocument();
-    expect(api.listUnitsPage).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, pageSize: 10 }));
+    expect(api.listUnitsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 2, pageSize: 10 }),
+    );
   });
 
   it('changes the page size and returns to page 1', async () => {
@@ -94,7 +104,9 @@ describe('StructurePage house list', () => {
     await screen.findByText('U-11');
     await user.selectOptions(screen.getByLabelText('Per halaman'), '25');
     expect(await screen.findByText('U-25')).toBeInTheDocument();
-    expect(api.listUnitsPage).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 25 }));
+    expect(api.listUnitsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, pageSize: 25 }),
+    );
   });
 
   it('searches on the server after a short pause and starts again from page 1', async () => {
@@ -134,5 +146,17 @@ describe('StructurePage house list', () => {
     expect(screen.getByText('Total rumah').parentElement).toHaveTextContent('25');
     expect(screen.getByText('Rumah ditagih IPL').parentElement).toHaveTextContent('20');
     expect(screen.getByRole('tab', { name: 'Rumah (25)' })).toBeInTheDocument();
+  });
+
+  it('shows the plan quota and a warning, without the add button blocked, when the limit is reached', async () => {
+    vi.mocked(api.getEstatePlan).mockResolvedValue({
+      maxHomes: TOTAL,
+      unitsCount: TOTAL,
+      nextTier: 100,
+    });
+    renderPage();
+    expect(await screen.findByText(`${TOTAL} / ${TOTAL}`)).toBeInTheDocument();
+    expect(await screen.findByText(/Batas paket 25 rumah sudah tercapai/)).toBeInTheDocument();
+    expect(screen.getByText(/sampai 100 rumah/)).toBeInTheDocument();
   });
 });
