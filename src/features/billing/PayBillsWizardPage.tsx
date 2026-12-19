@@ -33,6 +33,7 @@ import { billRemaining, type InstallmentSettings } from './installments';
 import {
   createAdvanceBills,
   getPaymentSettings,
+  listBillDestinations,
   listDestinationCashAccounts,
   listMyBillingUnits,
   listUnitBills,
@@ -84,6 +85,11 @@ export function PayBillsWizardPage() {
     queryKey: ['billing', 'destinations'],
     queryFn: listDestinationCashAccounts,
   });
+  const billDestinationsQuery = useQuery({
+    queryKey: ['billing', 'bill-destinations', activeUnitId],
+    queryFn: () => listBillDestinations(activeUnitId),
+    enabled: Boolean(activeUnitId),
+  });
   const settingsQuery = useQuery({
     queryKey: ['billing', 'pay-settings'],
     queryFn: getPaymentSettings,
@@ -97,8 +103,31 @@ export function PayBillsWizardPage() {
     [billsQuery.data],
   );
 
+  const destinations = destinationsQuery.data ?? [];
+  const defaultDest =
+    settingsQuery.data?.default_payment_cash_account_id ?? destinations[0]?.id ?? '';
+  const destinationByBill = useMemo(
+    () => billDestinationsQuery.data ?? new Map<string, string>(),
+    [billDestinationsQuery.data],
+  );
+  const accountOf = (billId: string): string => destinationByBill.get(billId) ?? defaultDest;
+
+  // Unpaid bills grouped by the account they are paid to, the oldest bill's group first. With one account
+  // (the usual case) this is a single group and the page behaves as it always did.
+  const billGroups = useMemo(() => {
+    const groups: Array<{ accountId: string; bills: typeof unpaidBills }> = [];
+    for (const bill of unpaidBills) {
+      const accountId = destinationByBill.get(bill.id) ?? defaultDest;
+      const group = groups.find((g) => g.accountId === accountId);
+      if (group) group.bills.push(bill);
+      else groups.push({ accountId, bills: [bill] });
+    }
+    return groups;
+  }, [unpaidBills, destinationByBill, defaultDest]);
+  const hasSeveralAccounts = billGroups.length > 1;
+
   const [selectedIdsDraft, setSelectedIdsDraft] = useState<string[] | null>(null);
-  const selectedIds = selectedIdsDraft ?? unpaidBills.map((b) => b.id);
+  const selectedIds = selectedIdsDraft ?? (billGroups[0]?.bills ?? []).map((b) => b.id);
   const selectedBills = unpaidBills.filter((b) => selectedIds.includes(b.id));
   const selectedTotal = selectedBills.reduce((acc, b) => acc + billRemaining(b), 0);
 
@@ -117,11 +146,11 @@ export function PayBillsWizardPage() {
     : null;
   const payAmount = installmentActive ? (partAmount ?? 0) : selectedTotal;
 
-  const destinations = destinationsQuery.data ?? [];
-  const defaultDest =
-    settingsQuery.data?.default_payment_cash_account_id ?? destinations[0]?.id ?? '';
   const [cashAccountDraft, setCashAccountDraft] = useState<string | null>(null);
-  const activeCashAccountId = cashAccountDraft ?? defaultDest;
+  // The account the selected bills are paid to. Bills share one transfer, so they share one account; a bill
+  // the estate never gave an account falls back to the main one, as before.
+  const selectedBillAccount = selectedBills[0] ? (destinationByBill.get(selectedBills[0].id) ?? null) : null;
+  const activeCashAccountId = selectedBillAccount ?? cashAccountDraft ?? defaultDest;
   const activeDestination =
     destinations.find((d) => d.id === activeCashAccountId) ?? destinations[0] ?? null;
 
@@ -159,8 +188,11 @@ export function PayBillsWizardPage() {
           ? `${created.length} tagihan bulan mendatang ditambahkan.`
           : 'Tidak ada tagihan bulan mendatang yang perlu dibuat: bulan-bulan itu sudah ditagih atau dibebaskan dari semua komponen.',
       );
-      setSelectedIdsDraft([...selectedIds, ...created.map((b) => b.id)]);
+      // Advance bills are IPL; with several accounts they may not share the account of the current selection.
+      const createdIds = created.map((b) => b.id);
+      setSelectedIdsDraft(hasSeveralAccounts ? createdIds : [...selectedIds, ...createdIds]);
       await queryClient.invalidateQueries({ queryKey: ['billing', 'unit-bills', activeUnitId] });
+      await queryClient.invalidateQueries({ queryKey: ['billing', 'bill-destinations', activeUnitId] });
     } catch (err: unknown) {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
     } finally {
@@ -335,50 +367,82 @@ export function PayBillsWizardPage() {
               description="Semua tagihan saat ini sudah lunas. Anda tetap bisa membayar di muka untuk bulan mendatang."
             />
           ) : (
-            <div className="space-y-2.5">
-              {unpaidBills.map((bill) => {
-                const checked = selectedIds.includes(bill.id);
-                const checkboxId = `bill-select-${bill.id}`;
+            <div className="space-y-5">
+              {hasSeveralAccounts ? (
+                <p className="rounded-[12px] border border-divider bg-surface-subtle p-3 text-sm text-text-muted">
+                  Tagihan ini dibayar ke rekening yang berbeda. Satu kali transfer hanya untuk satu rekening,
+                  jadi bayar per kelompok. Memilih tagihan di kelompok lain akan mengganti pilihan Anda.
+                </p>
+              ) : null}
+              {billGroups.map((group) => {
+                const account = destinations.find((d) => d.id === group.accountId);
                 return (
-                  <div
-                    key={bill.id}
-                    className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-divider bg-surface p-4"
+                  <section
+                    key={group.accountId}
+                    aria-label={account ? `Dibayar ke ${account.name}` : 'Tagihan'}
+                    className="space-y-2.5"
                   >
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        id={checkboxId}
-                        checked={checked}
-                        onCheckedChange={(next) => {
-                          setSelectedIdsDraft(
-                            next
-                              ? [...selectedIds, bill.id]
-                              : selectedIds.filter((id) => id !== bill.id),
-                          );
-                        }}
-                      />
-                      <label htmlFor={checkboxId} className="cursor-pointer">
-                        <p className="text-base font-semibold text-text">
-                          {bill.description || bill.bill_type.toUpperCase()}
-                        </p>
-                        <p className="text-sm text-text-muted">
-                          Jatuh tempo {formatDate(bill.due_date)}
-                        </p>
-                        {(bill.paid_amount ?? 0) > 0 ? (
-                          <InstallmentProgress amount={bill.amount} paid={bill.paid_amount} />
+                    {hasSeveralAccounts ? (
+                      <h3 className="text-sm font-semibold text-text">
+                        Dibayar ke {account?.name ?? 'rekening pengurus'}
+                        {account?.account_number ? (
+                          <span className="font-normal text-text-muted">
+                            {' '}
+                            · {account.bank_name} {account.account_number}
+                          </span>
                         ) : null}
-                      </label>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <span className="num text-base font-bold text-text">
-                        <Money amount={billRemaining(bill)} />
-                      </span>
-                      <StatusBadge
-                        domain="bill"
-                        value={(bill.paid_amount ?? 0) > 0 ? 'installment' : bill.status}
-                      />
-                      <CancelAdvanceBillButton bill={bill} />
-                    </div>
-                  </div>
+                      </h3>
+                    ) : null}
+                    {group.bills.map((bill) => {
+                      const checked = selectedIds.includes(bill.id);
+                      const checkboxId = `bill-select-${bill.id}`;
+                      return (
+                        <div
+                          key={bill.id}
+                          className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-divider bg-surface p-4"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Checkbox
+                              id={checkboxId}
+                              checked={checked}
+                              onCheckedChange={(next) => {
+                                if (!next) {
+                                  setSelectedIdsDraft(selectedIds.filter((id) => id !== bill.id));
+                                  return;
+                                }
+                                // One transfer goes to one account: picking a bill of another account starts a new selection.
+                                const sameAccount = selectedIds.every(
+                                  (id) => accountOf(id) === accountOf(bill.id),
+                                );
+                                setSelectedIdsDraft(sameAccount ? [...selectedIds, bill.id] : [bill.id]);
+                              }}
+                            />
+                            <label htmlFor={checkboxId} className="cursor-pointer">
+                              <p className="text-base font-semibold text-text">
+                                {bill.description || bill.bill_type.toUpperCase()}
+                              </p>
+                              <p className="text-sm text-text-muted">
+                                Jatuh tempo {formatDate(bill.due_date)}
+                              </p>
+                              {(bill.paid_amount ?? 0) > 0 ? (
+                                <InstallmentProgress amount={bill.amount} paid={bill.paid_amount} />
+                              ) : null}
+                            </label>
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
+                            <span className="num text-base font-bold text-text">
+                              <Money amount={billRemaining(bill)} />
+                            </span>
+                            <StatusBadge
+                              domain="bill"
+                              value={(bill.paid_amount ?? 0) > 0 ? 'installment' : bill.status}
+                            />
+                            <CancelAdvanceBillButton bill={bill} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </section>
                 );
               })}
             </div>
@@ -455,7 +519,7 @@ export function PayBillsWizardPage() {
                 <Money amount={payAmount} />
               </p>
 
-              {destinations.length > 1 ? (
+              {selectedBillAccount === null && destinations.length > 1 ? (
                 <FormField label="Pilih rekening tujuan">
                   <Select value={activeCashAccountId} onValueChange={setCashAccountDraft}>
                     <SelectTrigger>

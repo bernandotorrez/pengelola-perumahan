@@ -180,6 +180,8 @@ create table public.estate_settings (
   security_post_phone text,
   visitor_host_timeout_seconds smallint not null default 180,
   default_payment_cash_account_id uuid, -- FK ditambah setelah cash_accounts dibuat
+  ipl_payment_cash_account_id uuid references public.cash_accounts(id),  -- D66: tujuan bayar IPL (null = ikut default)
+  levy_payment_cash_account_id uuid references public.cash_accounts(id), -- D66: tujuan bayar iuran insidental (null = ikut default)
   privacy_policy_version text not null default '2026-12-v1',
   updated_at timestamptz not null default now()
 );
@@ -716,7 +718,7 @@ create table public.levies (                 -- iuran insidental
   amount bigint not null check (amount > 0),
   due_date date not null,
   audience_rt_ids uuid[],                    -- null = semua RT
-  cash_account_id uuid references public.cash_accounts(id),
+  cash_account_id uuid references public.cash_accounts(id),  -- D66: tujuan bayar iuran ini (null = ikut pengaturan); harus rekening perumahan yang sama
   status public.publish_status not null default 'draft',
   created_by uuid references auth.users(id) default auth.uid(),
   created_at timestamptz not null default now(),
@@ -1348,6 +1350,7 @@ create table public.events (
   id uuid primary key default gen_random_uuid(),
   estate_id uuid not null references public.estates(id),
   series_id uuid references public.event_series(id),
+  club_id uuid,                              -- D67: kegiatan milik klub; FK komposit (estate_id, club_id) ke clubs; tidak bisa diganti
   kind public.event_kind not null,
   category public.event_category not null,
   title text not null check (char_length(title) between 3 and 120),
@@ -1388,6 +1391,30 @@ create table public.event_attendees (
   primary key (event_id, user_id)
 );
 create index event_attendees_user_idx on public.event_attendees (user_id);
+
+-- Klub olahraga (D67). Kegiatan klub = events/event_series dengan club_id (audience_type tetap 'all').
+create table public.clubs (
+  id uuid primary key default gen_random_uuid(),
+  estate_id uuid not null references public.estates(id),
+  name text not null check (char_length(btrim(name)) between 3 and 80),
+  sport text check (sport is null or char_length(btrim(sport)) between 2 and 40),
+  description text check (description is null or char_length(description) <= 500),
+  is_active boolean not null default true,
+  created_by uuid references auth.users(id) default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (estate_id, id)
+);
+create unique index clubs_estate_name_uidx on public.clubs (estate_id, lower(btrim(name))) where is_active;
+
+create table public.club_members (
+  club_id uuid not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  estate_id uuid not null references public.estates(id),
+  joined_at timestamptz not null default now(),
+  primary key (club_id, user_id),
+  foreign key (estate_id, club_id) references public.clubs(estate_id, id) on delete cascade
+);
 
 create table public.meeting_minutes (
   event_id uuid primary key references public.events(id),  -- implementasi: FK komposit (estate_id, event_id)

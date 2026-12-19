@@ -46,6 +46,8 @@ import {
   type CashDirection,
 } from './api';
 
+const FOLLOW_MAIN_ACCOUNT = '__main__';
+
 export function CashAccountsPage() {
   const { t } = useTranslation();
   const { claims } = useAuth();
@@ -81,12 +83,17 @@ export function CashAccountsPage() {
 
   const [dueDayDraft, setDueDayDraft] = useState<string | null>(null);
   const [defaultPaymentAccountDraft, setDefaultPaymentAccountDraft] = useState<string | null>(null);
+  const [iplAccountDraft, setIplAccountDraft] = useState<string | null>(null);
+  const [levyAccountDraft, setLevyAccountDraft] = useState<string | null>(null);
   const [uniqueCodeDraft, setUniqueCodeDraft] = useState<boolean | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
   const dueDay = dueDayDraft ?? String(settingsQuery.data?.ipl_due_day ?? 10);
   const defaultPaymentAccountId =
     defaultPaymentAccountDraft ?? settingsQuery.data?.default_payment_cash_account_id ?? '';
+  // '' means "follow the main account": the bill type has no account of its own.
+  const iplAccountId = iplAccountDraft ?? settingsQuery.data?.ipl_payment_cash_account_id ?? '';
+  const levyAccountId = levyAccountDraft ?? settingsQuery.data?.levy_payment_cash_account_id ?? '';
   const uniqueCodeEnabled =
     uniqueCodeDraft ?? (settingsQuery.data?.unique_code_enabled ?? false);
 
@@ -183,10 +190,14 @@ export function CashAccountsPage() {
         ipl_due_day: Number(dueDay),
         unique_code_enabled: uniqueCodeEnabled,
         default_payment_cash_account_id: defaultPaymentAccountId || null,
+        ipl_payment_cash_account_id: iplAccountId || null,
+        levy_payment_cash_account_id: levyAccountId || null,
       });
       toast.success('Pengaturan keuangan disimpan.');
       setDueDayDraft(null);
       setDefaultPaymentAccountDraft(null);
+      setIplAccountDraft(null);
+      setLevyAccountDraft(null);
       setUniqueCodeDraft(null);
       void queryClient.invalidateQueries({ queryKey: ['finance', 'settings'] });
     } catch (err: unknown) {
@@ -202,6 +213,11 @@ export function CashAccountsPage() {
   const accounts = accountsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
   const activeAccounts = accounts.filter((a) => a.is_active);
+  const destinationAccounts = activeAccounts.filter((a) => a.is_payment_destination);
+  // What each account receives, from the saved settings: a bill type without its own account follows the main one.
+  const savedDefaultId = settingsQuery.data?.default_payment_cash_account_id ?? null;
+  const savedIplId = settingsQuery.data?.ipl_payment_cash_account_id ?? savedDefaultId;
+  const savedLevyId = settingsQuery.data?.levy_payment_cash_account_id ?? savedDefaultId;
   const totalBalance = activeAccounts.reduce(
     (sum, a) => sum + (balanceMap.get(a.id) ?? a.opening_balance),
     0,
@@ -274,9 +290,23 @@ export function CashAccountsPage() {
                     <CardTitle className="text-base">{acc.name}</CardTitle>
                   </div>
                   {acc.is_payment_destination ? (
-                    <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-text">
-                      Tujuan Bayar
-                    </span>
+                    <div className="flex flex-wrap justify-end gap-1">
+                      {acc.is_active && acc.id === savedIplId ? (
+                        <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-text">
+                          Iuran IPL
+                        </span>
+                      ) : null}
+                      {acc.is_active && acc.id === savedLevyId ? (
+                        <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-text">
+                          Iuran Insidental
+                        </span>
+                      ) : null}
+                      {acc.id !== savedIplId && acc.id !== savedLevyId ? (
+                        <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-text">
+                          Tujuan Bayar
+                        </span>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               </CardHeader>
@@ -328,7 +358,10 @@ export function CashAccountsPage() {
                 </Link>
               </div>
 
-              <FormField label="Rekening utama pembayaran warga">
+              <FormField
+                label="Rekening utama pembayaran warga"
+                hint="Dipakai untuk jenis iuran yang belum punya rekening sendiri di bawah."
+              >
                 <Select
                   value={defaultPaymentAccountId}
                   onValueChange={setDefaultPaymentAccountDraft}
@@ -344,6 +377,50 @@ export function CashAccountsPage() {
                           {a.name}
                         </SelectItem>
                       ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField
+                label="Rekening untuk Iuran IPL bulanan"
+                hint="Warga yang membayar IPL diarahkan transfer ke rekening ini."
+              >
+                <Select
+                  value={iplAccountId || FOLLOW_MAIN_ACCOUNT}
+                  onValueChange={(v) => setIplAccountDraft(v === FOLLOW_MAIN_ACCOUNT ? '' : v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={FOLLOW_MAIN_ACCOUNT}>Ikuti rekening utama</SelectItem>
+                    {destinationAccounts.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField
+                label="Rekening untuk Iuran Insidental"
+                hint="Bisa diganti per iuran saat membuat iuran insidental."
+              >
+                <Select
+                  value={levyAccountId || FOLLOW_MAIN_ACCOUNT}
+                  onValueChange={(v) => setLevyAccountDraft(v === FOLLOW_MAIN_ACCOUNT ? '' : v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={FOLLOW_MAIN_ACCOUNT}>Ikuti rekening utama</SelectItem>
+                    {destinationAccounts.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </FormField>

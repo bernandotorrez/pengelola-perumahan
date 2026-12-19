@@ -34,6 +34,8 @@ type Props = {
   event?: EventRow;
   series?: EventSeriesRow;
   rts: { id: string; number: number }[];
+  /** Active clubs an activity can be posted to; empty for someone who may not post club activities. */
+  clubs: { id: string; name: string }[];
   mayTargetAll: boolean;
   onSuccess: () => void;
   onClose: () => void;
@@ -50,6 +52,7 @@ export function CommunityEventForm({
   event,
   series,
   rts,
+  clubs,
   mayTargetAll,
   onSuccess,
   onClose,
@@ -58,7 +61,17 @@ export function CommunityEventForm({
   const id = useId();
   const original = event ?? series;
   const [mode, setMode] = useState(series ? 'series' : 'event');
-  const [targetRts, setTargetRts] = useState(!mayTargetAll || original?.audience_type === 'rts');
+  // 'all', 'rts', or 'club:<id>'. An activity keeps the club it was created for.
+  const [audienceChoice, setAudienceChoice] = useState(() =>
+    original?.club_id
+      ? 'club:' + original.club_id
+      : !mayTargetAll || original?.audience_type === 'rts'
+        ? 'rts'
+        : 'all',
+  );
+  const targetRts = audienceChoice === 'rts';
+  const clubId = audienceChoice.startsWith('club:') ? audienceChoice.slice('club:'.length) : null;
+  const clubLocked = Boolean(original?.club_id);
   const [rsvpEnabled, setRsvpEnabled] = useState(original?.rsvp_enabled ?? false);
   const [frequency, setFrequency] = useState<SeriesFrequency>(series?.frequency ?? 'weekly');
   const [poster, setPoster] = useState<File[]>([]);
@@ -83,6 +96,8 @@ export function CommunityEventForm({
         capacity: rsvpEnabled && capacity ? Number(capacity) : null,
         rsvp_enabled: rsvpEnabled,
         poster_path: removePoster ? null : (original?.poster_path ?? null),
+        // The club is chosen once, when the activity is created.
+        ...(!original && clubId ? { club_id: clubId } : {}),
       };
       if (fields.title.length < 3) throw new Error('events.title_short');
       if (mode === 'series') {
@@ -178,8 +193,10 @@ export function CommunityEventForm({
           <select
             id={id + 'category'}
             name="category"
+            // A club's activity starts as sports; switching the audience while creating resets the default.
+            key={original ? 'edit' : clubId ? 'club' : 'plain'}
             className={selectClass}
-            defaultValue={original?.category ?? 'gathering'}
+            defaultValue={original?.category ?? (clubId ? 'sports' : 'gathering')}
           >
             {COMMUNITY_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -350,12 +367,19 @@ export function CommunityEventForm({
           <select
             id={id + 'audience'}
             className={selectClass}
-            value={targetRts ? 'rts' : 'all'}
-            onChange={(e) => setTargetRts(e.target.value === 'rts')}
+            value={audienceChoice}
+            disabled={clubLocked}
+            onChange={(e) => setAudienceChoice(e.target.value)}
           >
             {mayTargetAll && <option value="all">{t('events.audience_all')}</option>}
             <option value="rts">{t('events.audience_rt')}</option>
+            {clubs.map((club) => (
+              <option key={club.id} value={'club:' + club.id}>
+                {t('events.audience_club', { name: club.name })}
+              </option>
+            ))}
           </select>
+          {clubLocked && <p className="text-sm text-text-muted">{t('events.club_locked')}</p>}
         </div>
         {targetRts && (
           <fieldset>
