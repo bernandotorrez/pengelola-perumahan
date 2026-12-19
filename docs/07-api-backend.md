@@ -107,6 +107,7 @@ Perubahan pada RPC lama (kontrak tetap): `grant_role` di atas baris yang dihasil
 | `void_cash_transaction` | `p_id, p_reason` | void | bendahara fresh, aal2 | tidak untuk tx dari payment (pakai void_receipt); periode tertutup ditolak |
 | `transfer_between_cash_accounts` | `p_from, p_to, p_amount, p_date, p_note` | void | bendahara fresh, aal2 | dua transaksi: `out` kategori `transfer_out` di kas asal, `in` kategori `transfer_in` di kas tujuan |
 | `update_finance_settings` | `p_patch jsonb` (ipl_due_day, ipl_issue_day, ipl_auto_issue, unique_code_enabled, late_fee_*, expense_approval_threshold, default_payment_cash_account_id) | void | bendahara fresh, aal2 | kolom lain `estate_settings` hanya super_admin; `ipl_issue_day` 1–28; tanggal terbit boleh melewati `ipl_due_day` (cron lalu menerbitkan bulan berikutnya, D48) |
+| `delete_cash_account` | `p_account_id` | void | bendahara atau super_admin fresh, aal2 | D68: hanya akun kosong dan belum dipakai; galat `finance.account_has_balance`, `finance.account_has_transactions`, `finance.account_in_use`; tercatat di `audit_logs` |
 | `preview_finance_period` / `close_finance_period` | `p_period[, p_document_id]` | jsonb / void | bendahara fresh, aal2 | |
 | `get_cash_summary` | `p_from, p_to, p_cash_account_id?` | jsonb (saldo, in/out per kategori per bulan) | semua warga estate (agregat) | |
 | `get_compliance_dashboard` | `p_period, p_rt_id?, p_block_id?` | jsonb: kpi, trend 12 bln, heatmap block×month, per_rt, per_block | bendahara, ketua_rw, super_admin; ketua_rt (RT) | baca `v_unit_ipl_status` |

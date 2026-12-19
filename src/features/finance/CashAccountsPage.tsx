@@ -12,6 +12,7 @@ import { StatCard, StatGrid } from '@/components/dashboard/StatCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { toAppError } from '@/lib/errors';
 import {
   createCashCategory,
+  deleteCashAccount,
   getFinanceSettings,
   listCashAccounts,
   listCashBalances,
@@ -73,6 +75,9 @@ export function CashAccountsPage() {
   const [accountNumber, setAccountNumber] = useState('');
   const [accountHolder, setAccountHolder] = useState('');
   const [isDest, setIsDest] = useState(false);
+  const [isActiveAcc, setIsActiveAcc] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletingAcc, setDeletingAcc] = useState(false);
   const [openingBalance, setOpeningBalance] = useState<number | null>(0);
   const [openingDate, setOpeningDate] = useState('2026-01-01');
   const [savingAcc, setSavingAcc] = useState(false);
@@ -105,6 +110,7 @@ export function CashAccountsPage() {
     setAccountNumber('');
     setAccountHolder('');
     setIsDest(false);
+    setIsActiveAcc(true);
     setOpeningBalance(0);
     setOpeningDate('2026-01-01');
     setAccountDialogOpen(true);
@@ -118,6 +124,7 @@ export function CashAccountsPage() {
     setAccountNumber(acc.account_number ?? '');
     setAccountHolder(acc.account_holder ?? '');
     setIsDest(acc.is_payment_destination);
+    setIsActiveAcc(acc.is_active);
     setOpeningBalance(acc.opening_balance);
     setOpeningDate(acc.opening_date);
     setAccountDialogOpen(true);
@@ -144,7 +151,7 @@ export function CashAccountsPage() {
         isPaymentDestination: isDest,
         openingBalance: openingBalance ?? 0,
         openingDate,
-        isActive: editingAccount ? editingAccount.is_active : true,
+        isActive: isActiveAcc,
       });
       toast.success(editingAccount ? 'Akun kas diperbarui.' : 'Akun kas baru ditambahkan.');
       setAccountDialogOpen(false);
@@ -153,6 +160,24 @@ export function CashAccountsPage() {
       toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
     } finally {
       setSavingAcc(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!editingAccount) return;
+    setDeletingAcc(true);
+    try {
+      await deleteCashAccount(editingAccount.id);
+      toast.success('Akun kas dihapus.');
+      setConfirmDelete(false);
+      setAccountDialogOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ['finance'] });
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
+    } catch (err: unknown) {
+      setConfirmDelete(false);
+      toast.error(t(toAppError(err).messageKey, t('errors.unknown')));
+    } finally {
+      setDeletingAcc(false);
     }
   }
 
@@ -590,12 +615,49 @@ export function CashAccountsPage() {
               <Switch id="acc-dest" checked={isDest} onCheckedChange={setIsDest} />
             </div>
 
+            {editingAccount ? (
+              <div className="flex items-center justify-between rounded-xl border border-divider px-3 py-2 text-sm">
+                <label htmlFor="acc-active" className="cursor-pointer font-medium">
+                  Akun aktif (matikan bila tidak dipakai lagi tapi punya riwayat)
+                </label>
+                <Switch id="acc-active" checked={isActiveAcc} onCheckedChange={setIsActiveAcc} />
+              </div>
+            ) : null}
+
             <Button type="submit" size="lg" className="w-full" loading={savingAcc}>
               Simpan Akun Kas
             </Button>
+
+            {editingAccount ? (
+              <div className="space-y-2 border-t border-divider pt-3">
+                <p className="text-sm text-text-muted">
+                  Akun hanya bisa dihapus bila saldo awalnya Rp 0 dan belum pernah dipakai: tanpa transaksi, pembayaran
+                  warga, iuran insidental, atau pengaturan rekening. Selain itu, nonaktifkan saja.
+                </p>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="w-full"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Hapus Akun
+                </Button>
+              </div>
+            ) : null}
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Hapus akun kas?"
+        description={`Akun "${editingAccount?.name ?? ''}" akan dihapus permanen dan tidak bisa dikembalikan. Penghapusan ditolak bila akun sudah punya saldo atau riwayat.`}
+        confirmLabel="Hapus"
+        variant="destructive"
+        loading={deletingAcc}
+        onConfirm={() => void handleDeleteAccount()}
+      />
     </div>
   );
 }

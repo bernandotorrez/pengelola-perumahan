@@ -2818,6 +2818,9 @@
   },
   "finance": {
     "insufficient_permission": "Izin keuangan Anda tidak mencukupi.",
+    "account_has_balance": "Akun ini masih punya saldo awal, jadi tidak bisa dihapus. Bila akun ini salah dibuat, ubah saldo awalnya ke Rp 0 dulu; bila tidak dipakai lagi, nonaktifkan saja.",
+    "account_has_transactions": "Akun ini sudah punya riwayat transaksi, jadi tidak bisa dihapus. Nonaktifkan saja agar tidak dipakai lagi.",
+    "account_in_use": "Akun ini masih dipakai: sebagai rekening pembayaran warga di pengaturan, di iuran insidental, atau pada pembayaran warga. Ganti dulu, atau nonaktifkan saja.",
     "period_has_pending": "Masih ada transaksi atau pembayaran menunggu persetujuan di bulan ini.",
     "system_category_protected": "Kategori bawaan sistem tidak dapat diubah atau dihapus.",
     "use_void_receipt": "Transaksi dari pembayaran hanya bisa dibatalkan melalui menu batalkan kuitansi.",

@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CashAccountsPage } from './CashAccountsPage';
 import * as financeApi from './api';
 
@@ -16,6 +17,8 @@ vi.mock('@tanstack/react-router', async () => {
     ),
   };
 });
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ claims: { estate_id: 'est-1', roles: ['bendahara'], rt_scopes: [] } }),
@@ -78,6 +81,7 @@ vi.mock('./api', () => ({
     updated_at: '2026-01-01',
   })),
   saveCashAccount: vi.fn(async () => undefined),
+  deleteCashAccount: vi.fn(async () => undefined),
   createCashCategory: vi.fn(async () => undefined),
   toggleCashCategoryActive: vi.fn(async () => undefined),
   updateFinanceSettings: vi.fn(async () => undefined),
@@ -177,5 +181,62 @@ describe('CashAccountsPage', () => {
         levy_payment_cash_account_id: 'acc-levy',
       }),
     );
+  });
+
+  describe('deleting an account', () => {
+    beforeEach(() => {
+      vi.mocked(financeApi.deleteCashAccount).mockClear();
+      vi.mocked(financeApi.saveCashAccount).mockClear();
+      vi.mocked(toast.success).mockClear();
+      vi.mocked(toast.error).mockClear();
+    });
+
+    async function openEditDialog() {
+      const user = userEvent.setup();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <CashAccountsPage />
+        </QueryClientProvider>,
+      );
+      await screen.findByRole('heading', { name: 'BCA Perumahan KIR 2' });
+      await user.click(screen.getByRole('button', { name: 'Ubah Akun' }));
+      return { user, dialog: await screen.findByRole('dialog') };
+    }
+
+    it('deletes only after the treasurer confirms', async () => {
+      const { user, dialog } = await openEditDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Hapus Akun' }));
+      expect(financeApi.deleteCashAccount).not.toHaveBeenCalled();
+      const confirm = await screen.findByRole('dialog', { name: 'Hapus akun kas?' });
+      await user.click(within(confirm).getByRole('button', { name: 'Hapus' }));
+      await waitFor(() => expect(financeApi.deleteCashAccount).toHaveBeenCalledWith('acc-bca'));
+      expect(toast.success).toHaveBeenCalledWith('Akun kas dihapus.');
+    });
+
+    it('tells why an account with history cannot be deleted', async () => {
+      vi.mocked(financeApi.deleteCashAccount).mockRejectedValueOnce({
+        code: 'P0001',
+        message: 'finance.account_has_transactions',
+      });
+      const { user, dialog } = await openEditDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Hapus Akun' }));
+      await user.click(within(await screen.findByRole('dialog', { name: 'Hapus akun kas?' })).getByRole('button', { name: 'Hapus' }));
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('riwayat transaksi')),
+      );
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('can turn an account off instead', async () => {
+      const { user, dialog } = await openEditDialog();
+      await user.click(within(dialog).getByRole('switch', { name: /Akun aktif/ }));
+      await user.click(within(dialog).getByRole('button', { name: 'Simpan Akun Kas' }));
+      await waitFor(() =>
+        expect(financeApi.saveCashAccount).toHaveBeenCalledWith(
+          expect.objectContaining({ id: 'acc-bca', isActive: false }),
+        ),
+      );
+    });
   });
 });

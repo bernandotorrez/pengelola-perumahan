@@ -2849,6 +2849,9 @@ isOneToOne: false
 "decide_shift_swap":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
+"delete_cash_account":
+{ Args: { "p_account_id": string }; Returns: undefined
+                           },
 "delete_estate_role":
 { Args: { "p_id": string }; Returns: undefined
                            },
