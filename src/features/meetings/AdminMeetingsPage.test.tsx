@@ -57,6 +57,7 @@ function meeting(patch: Partial<EventRow> = {}): EventRow {
     id: 'm-1',
     estate_id: 'e-1',
     series_id: null,
+    club_id: null,
     kind: 'board_meeting',
     category: 'meeting',
     title: 'Rapat bulanan',

@@ -71,6 +71,7 @@ vi.mock('./api', () => ({
       is_payment_destination: true,
     },
   ]),
+  listBillDestinations: vi.fn(async () => new Map<string, string>()),
   getPaymentSettings: vi.fn(async () => ({
     default_payment_cash_account_id: 'acc-bca',
     unique_code_enabled: false,
@@ -164,6 +165,76 @@ describe('PayBillsWizardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Kirim Bukti Pembayaran' }));
     await screen.findByText('Terima Kasih!');
     expect(billingApi.submitPayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 150000 }));
+  });
+
+  it('groups bills by the account they are paid to and sends one transfer to one account', async () => {
+    const bill = (over: Record<string, unknown>) => ({
+      estate_id: 'est-1',
+      unit_id: 'unit-c12',
+      rt_id: 'rt-3',
+      block_id: 'blk-c',
+      asset_loan_id: null,
+      waived_reason: null,
+      paid_amount: 0,
+      status: 'unpaid',
+      ...over,
+    });
+    vi.mocked(billingApi.listUnitBills).mockResolvedValueOnce([
+      bill({ id: 'bill-ipl', bill_type: 'ipl', period: '2026-12-01', description: 'IPL 12/2026', amount: 150000, due_date: '2026-12-10' }),
+      bill({ id: 'bill-levy', bill_type: 'levy', period: null, levy_id: 'levy-1', description: 'Iuran HUT RI', amount: 50000, due_date: '2026-12-17' }),
+    ] as never);
+    vi.mocked(billingApi.listDestinationCashAccounts).mockResolvedValue([
+      { id: 'acc-bca', name: 'BCA Iuran Bulanan', type: 'bank', bank_name: 'BCA', account_number: '7410889900', account_holder: 'Paguyuban', is_payment_destination: true },
+      { id: 'acc-bri', name: 'BRI Insidental', type: 'bank', bank_name: 'BRI', account_number: '1100220033', account_holder: 'Paguyuban', is_payment_destination: true },
+    ] as never);
+    vi.mocked(billingApi.listBillDestinations).mockResolvedValue(
+      new Map([
+        ['bill-ipl', 'acc-bca'],
+        ['bill-levy', 'acc-bri'],
+      ]),
+    );
+    try {
+      const user = userEvent.setup();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <PayBillsWizardPage />
+        </QueryClientProvider>,
+      );
+
+      expect(await screen.findByText('Dibayar ke BCA Iuran Bulanan')).toBeInTheDocument();
+      expect(screen.getByText('Dibayar ke BRI Insidental')).toBeInTheDocument();
+      // The oldest bill's group is selected, the other one is not.
+      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).not.toBeChecked();
+
+      // Picking a bill of the other account replaces the selection: one transfer, one account.
+      await user.click(screen.getByRole('checkbox', { name: /Iuran HUT RI/ }));
+      expect(screen.getByRole('checkbox', { name: /IPL 12\/2026/ })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Iuran HUT RI/ })).toBeChecked();
+      expect(screen.getByText('Total tagihan dipilih').parentElement).toHaveTextContent(/Rp\s*50\.000/);
+
+      await user.click(screen.getByRole('button', { name: 'Lanjut ke Info Transfer' }));
+      expect(await screen.findByText('1100220033')).toBeInTheDocument();
+      expect(screen.queryByText('7410889900')).not.toBeInTheDocument();
+      expect(screen.queryByText('Pilih rekening tujuan')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Saya Sudah Transfer' }));
+      await user.upload(
+        screen.getByLabelText('Pilih file'),
+        new File(['%PDF-1.4'], 'bukti.pdf', { type: 'application/pdf' }),
+      );
+      await user.click(screen.getByRole('button', { name: 'Kirim Bukti Pembayaran' }));
+      await screen.findByText('Terima Kasih!');
+      expect(billingApi.submitPayment).toHaveBeenLastCalledWith(
+        expect.objectContaining({ billIds: ['bill-levy'], cashAccountId: 'acc-bri', amount: 50000 }),
+      );
+    } finally {
+      vi.mocked(billingApi.listBillDestinations).mockResolvedValue(new Map());
+      vi.mocked(billingApi.listDestinationCashAccounts).mockResolvedValue([
+        { id: 'acc-bca', name: 'BCA Perumahan KIR 2', type: 'bank', bank_name: 'BCA', account_number: '7410889900', account_holder: 'Paguyuban KIR 2', is_payment_destination: true },
+      ] as never);
+    }
   });
 
   it('lets the resident remove an advance bill they added but have not paid', async () => {

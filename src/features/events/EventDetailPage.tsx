@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { ClubBadge } from '@/features/clubs/ClubBadge';
 import { MeetingAttachments } from '@/features/meetings/MeetingAttachments';
 import {
   getEvent,
@@ -86,6 +87,7 @@ function EventContent({
   return (
     <div className="space-y-4">
       <PageHeader title={event.title} backTo="/kegiatan" />
+      <ClubBadge clubId={event.club_id} />
       {event.status === 'cancelled' && (
         <Alert variant="danger" title={t('events.cancelled')}>
           {event.cancel_reason === 'series_rescheduled'

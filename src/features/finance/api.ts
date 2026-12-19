@@ -122,6 +122,8 @@ export async function updateFinanceSettings(patch: {
   late_fee_amount?: number;
   expense_approval_threshold?: number;
   default_payment_cash_account_id?: string | null;
+  ipl_payment_cash_account_id?: string | null;
+  levy_payment_cash_account_id?: string | null;
 }) {
   const { error } = await supabase.rpc('update_finance_settings', {
     p_patch: patch,

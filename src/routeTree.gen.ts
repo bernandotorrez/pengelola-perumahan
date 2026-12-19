@@ -46,6 +46,7 @@ import { Route as AdminAdminFasilitasRouteImport } from './routes/_admin/admin/f
 import { Route as AdminAdminIuranRouteImport } from './routes/_admin/admin/iuran'
 import { Route as AdminAdminKegiatanRouteImport } from './routes/_admin/admin/kegiatan'
 import { Route as AdminAdminKepatuhanRouteImport } from './routes/_admin/admin/kepatuhan'
+import { Route as AdminAdminKlubRouteImport } from './routes/_admin/admin/klub'
 import { Route as AdminAdminPanicRouteImport } from './routes/_admin/admin/panic'
 import { Route as AdminAdminPengumumanRouteImport } from './routes/_admin/admin/pengumuman'
 import { Route as AdminAdminPersetujuanRouteImport } from './routes/_admin/admin/persetujuan'
@@ -74,6 +75,7 @@ import { Route as WargaKegiatanIndexRouteImport } from './routes/_warga/kegiatan
 import { Route as WargaKegiatanIdRouteImport } from './routes/_warga/kegiatan/$id'
 import { Route as WargaKeluargaIndexRouteImport } from './routes/_warga/keluarga/index'
 import { Route as WargaKeluargaUndangRouteImport } from './routes/_warga/keluarga/undang'
+import { Route as WargaKlubIndexRouteImport } from './routes/_warga/klub/index'
 import { Route as WargaKuitansiIdRouteImport } from './routes/_warga/kuitansi/$id'
 import { Route as WargaLaporIndexRouteImport } from './routes/_warga/lapor/index'
 import { Route as WargaLaporIdRouteImport } from './routes/_warga/lapor/$id'
@@ -303,6 +305,11 @@ const AdminAdminKepatuhanRoute = AdminAdminKepatuhanRouteImport.update({
   path: '/admin/kepatuhan',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminKlubRoute = AdminAdminKlubRouteImport.update({
+  id: '/admin/klub',
+  path: '/admin/klub',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminPanicRoute = AdminAdminPanicRouteImport.update({
   id: '/admin/panic',
   path: '/admin/panic',
@@ -443,6 +450,11 @@ const WargaKeluargaIndexRoute = WargaKeluargaIndexRouteImport.update({
 const WargaKeluargaUndangRoute = WargaKeluargaUndangRouteImport.update({
   id: '/keluarga/undang',
   path: '/keluarga/undang',
+  getParentRoute: () => WargaRoute,
+} as any)
+const WargaKlubIndexRoute = WargaKlubIndexRouteImport.update({
+  id: '/klub/',
+  path: '/klub/',
   getParentRoute: () => WargaRoute,
 } as any)
 const WargaKuitansiIdRoute = WargaKuitansiIdRouteImport.update({
@@ -724,6 +736,7 @@ export interface FileRoutesByFullPath {
   '/admin/iuran': typeof AdminAdminIuranRoute
   '/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
+  '/admin/klub': typeof AdminAdminKlubRoute
   '/admin/panic': typeof AdminAdminPanicRoute
   '/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/admin/persetujuan': typeof AdminAdminPersetujuanRoute
@@ -764,6 +777,7 @@ export interface FileRoutesByFullPath {
   '/info/': typeof WargaInfoIndexRoute
   '/kegiatan/': typeof WargaKegiatanIndexRoute
   '/keluarga/': typeof WargaKeluargaIndexRoute
+  '/klub/': typeof WargaKlubIndexRoute
   '/lapor/': typeof WargaLaporIndexRoute
   '/tagihan/': typeof WargaTagihanIndexRoute
   '/tamu/': typeof WargaTamuIndexRoute
@@ -832,6 +846,7 @@ export interface FileRoutesByTo {
   '/admin/iuran': typeof AdminAdminIuranRoute
   '/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
+  '/admin/klub': typeof AdminAdminKlubRoute
   '/admin/panic': typeof AdminAdminPanicRoute
   '/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/admin/persetujuan': typeof AdminAdminPersetujuanRoute
@@ -872,6 +887,7 @@ export interface FileRoutesByTo {
   '/info': typeof WargaInfoIndexRoute
   '/kegiatan': typeof WargaKegiatanIndexRoute
   '/keluarga': typeof WargaKeluargaIndexRoute
+  '/klub': typeof WargaKlubIndexRoute
   '/lapor': typeof WargaLaporIndexRoute
   '/tagihan': typeof WargaTagihanIndexRoute
   '/tamu': typeof WargaTamuIndexRoute
@@ -946,6 +962,7 @@ export interface FileRoutesById {
   '/_admin/admin/iuran': typeof AdminAdminIuranRoute
   '/_admin/admin/kegiatan': typeof AdminAdminKegiatanRoute
   '/_admin/admin/kepatuhan': typeof AdminAdminKepatuhanRoute
+  '/_admin/admin/klub': typeof AdminAdminKlubRoute
   '/_admin/admin/panic': typeof AdminAdminPanicRoute
   '/_admin/admin/pengumuman': typeof AdminAdminPengumumanRoute
   '/_admin/admin/persetujuan': typeof AdminAdminPersetujuanRoute
@@ -986,6 +1003,7 @@ export interface FileRoutesById {
   '/_warga/info/': typeof WargaInfoIndexRoute
   '/_warga/kegiatan/': typeof WargaKegiatanIndexRoute
   '/_warga/keluarga/': typeof WargaKeluargaIndexRoute
+  '/_warga/klub/': typeof WargaKlubIndexRoute
   '/_warga/lapor/': typeof WargaLaporIndexRoute
   '/_warga/tagihan/': typeof WargaTagihanIndexRoute
   '/_warga/tamu/': typeof WargaTamuIndexRoute
@@ -1058,6 +1076,7 @@ export interface FileRouteTypes {
     | '/admin/iuran'
     | '/admin/kegiatan'
     | '/admin/kepatuhan'
+    | '/admin/klub'
     | '/admin/panic'
     | '/admin/pengumuman'
     | '/admin/persetujuan'
@@ -1098,6 +1117,7 @@ export interface FileRouteTypes {
     | '/info/'
     | '/kegiatan/'
     | '/keluarga/'
+    | '/klub/'
     | '/lapor/'
     | '/tagihan/'
     | '/tamu/'
@@ -1166,6 +1186,7 @@ export interface FileRouteTypes {
     | '/admin/iuran'
     | '/admin/kegiatan'
     | '/admin/kepatuhan'
+    | '/admin/klub'
     | '/admin/panic'
     | '/admin/pengumuman'
     | '/admin/persetujuan'
@@ -1206,6 +1227,7 @@ export interface FileRouteTypes {
     | '/info'
     | '/kegiatan'
     | '/keluarga'
+    | '/klub'
     | '/lapor'
     | '/tagihan'
     | '/tamu'
@@ -1279,6 +1301,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/iuran'
     | '/_admin/admin/kegiatan'
     | '/_admin/admin/kepatuhan'
+    | '/_admin/admin/klub'
     | '/_admin/admin/panic'
     | '/_admin/admin/pengumuman'
     | '/_admin/admin/persetujuan'
@@ -1319,6 +1342,7 @@ export interface FileRouteTypes {
     | '/_warga/info/'
     | '/_warga/kegiatan/'
     | '/_warga/keluarga/'
+    | '/_warga/klub/'
     | '/_warga/lapor/'
     | '/_warga/tagihan/'
     | '/_warga/tamu/'
@@ -1642,6 +1666,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminKepatuhanRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/klub': {
+      id: '/_admin/admin/klub'
+      path: '/admin/klub'
+      fullPath: '/admin/klub'
+      preLoaderRoute: typeof AdminAdminKlubRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/panic': {
       id: '/_admin/admin/panic'
       path: '/admin/panic'
@@ -1836,6 +1867,13 @@ declare module '@tanstack/react-router' {
       path: '/keluarga/undang'
       fullPath: '/keluarga/undang'
       preLoaderRoute: typeof WargaKeluargaUndangRouteImport
+      parentRoute: typeof WargaRoute
+    }
+    '/_warga/klub/': {
+      id: '/_warga/klub/'
+      path: '/klub'
+      fullPath: '/klub/'
+      preLoaderRoute: typeof WargaKlubIndexRouteImport
       parentRoute: typeof WargaRoute
     }
     '/_warga/kuitansi/$id': {
@@ -2172,6 +2210,7 @@ interface AdminRouteChildren {
   AdminAdminIuranRoute: typeof AdminAdminIuranRoute
   AdminAdminKegiatanRoute: typeof AdminAdminKegiatanRoute
   AdminAdminKepatuhanRoute: typeof AdminAdminKepatuhanRoute
+  AdminAdminKlubRoute: typeof AdminAdminKlubRoute
   AdminAdminPanicRoute: typeof AdminAdminPanicRoute
   AdminAdminPengumumanRoute: typeof AdminAdminPengumumanRoute
   AdminAdminPersetujuanRoute: typeof AdminAdminPersetujuanRoute
@@ -2217,6 +2256,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminIuranRoute: AdminAdminIuranRoute,
   AdminAdminKegiatanRoute: AdminAdminKegiatanRoute,
   AdminAdminKepatuhanRoute: AdminAdminKepatuhanRoute,
+  AdminAdminKlubRoute: AdminAdminKlubRoute,
   AdminAdminPanicRoute: AdminAdminPanicRoute,
   AdminAdminPengumumanRoute: AdminAdminPengumumanRoute,
   AdminAdminPersetujuanRoute: AdminAdminPersetujuanRoute,
@@ -2329,6 +2369,7 @@ interface WargaRouteChildren {
   WargaInfoIndexRoute: typeof WargaInfoIndexRoute
   WargaKegiatanIndexRoute: typeof WargaKegiatanIndexRoute
   WargaKeluargaIndexRoute: typeof WargaKeluargaIndexRoute
+  WargaKlubIndexRoute: typeof WargaKlubIndexRoute
   WargaLaporIndexRoute: typeof WargaLaporIndexRoute
   WargaTagihanIndexRoute: typeof WargaTagihanIndexRoute
   WargaTamuIndexRoute: typeof WargaTamuIndexRoute
@@ -2365,6 +2406,7 @@ const WargaRouteChildren: WargaRouteChildren = {
   WargaInfoIndexRoute: WargaInfoIndexRoute,
   WargaKegiatanIndexRoute: WargaKegiatanIndexRoute,
   WargaKeluargaIndexRoute: WargaKeluargaIndexRoute,
+  WargaKlubIndexRoute: WargaKlubIndexRoute,
   WargaLaporIndexRoute: WargaLaporIndexRoute,
   WargaTagihanIndexRoute: WargaTagihanIndexRoute,
   WargaTamuIndexRoute: WargaTamuIndexRoute,

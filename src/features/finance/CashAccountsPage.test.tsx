@@ -125,4 +125,57 @@ describe('CashAccountsPage', () => {
       'expense_approval_threshold',
     );
   });
+
+  it('shows which account takes IPL and which takes incidental levies, and saves that mapping', async () => {
+    const user = userEvent.setup();
+    vi.mocked(financeApi.updateFinanceSettings).mockClear();
+    const account = (id: string, name: string) => ({
+      id,
+      estate_id: 'est-1',
+      name,
+      type: 'bank',
+      bank_name: 'BCA',
+      account_number: '123',
+      account_holder: 'Paguyuban',
+      is_payment_destination: true,
+      opening_balance: 0,
+      opening_date: '2026-01-01',
+      is_active: true,
+      created_at: '2026-01-01',
+      updated_at: '2026-01-01',
+    });
+    vi.mocked(financeApi.listCashAccounts).mockResolvedValueOnce([
+      account('acc-ipl', 'Rekening IPL'),
+      account('acc-levy', 'Rekening Insidental'),
+    ] as never);
+    vi.mocked(financeApi.getFinanceSettings).mockResolvedValueOnce({
+      estate_id: 'est-1',
+      ipl_due_day: 10,
+      unique_code_enabled: false,
+      default_payment_cash_account_id: 'acc-ipl',
+      ipl_payment_cash_account_id: null,
+      levy_payment_cash_account_id: 'acc-levy',
+    } as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <CashAccountsPage />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByRole('heading', { name: 'Rekening IPL' });
+    // IPL has no account of its own, so it follows the main one; incidental levies have theirs.
+    expect(await screen.findByText('Iuran IPL')).toBeInTheDocument();
+    expect(screen.getByText('Iuran Insidental')).toBeInTheDocument();
+    expect(screen.getByText('Rekening untuk Iuran IPL bulanan')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }));
+    expect(financeApi.updateFinanceSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        default_payment_cash_account_id: 'acc-ipl',
+        ipl_payment_cash_account_id: null,
+        levy_payment_cash_account_id: 'acc-levy',
+      }),
+    );
+  });
 });

@@ -24,6 +24,7 @@ import {
   Siren,
   Store,
   Ticket,
+  Trophy,
   Tv,
   User,
   UserCheck,
@@ -130,6 +131,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { to: '/admin/pengumuman', labelKey: 'announcements', icon: Megaphone },
       { to: '/admin/kegiatan', labelKey: 'events', icon: CalendarDays },
+      { to: '/admin/klub', labelKey: 'clubs', icon: Trophy },
       { to: '/admin/rapat', labelKey: 'meetings', icon: ScrollText },
       { to: '/admin/voting', labelKey: 'voting', icon: Vote },
       { to: '/admin/laporan', labelKey: 'reports', icon: MessageSquareWarning },
@@ -196,6 +198,7 @@ export const RESIDENT_NAV: NavGroup[] = [
     items: [
       { to: '/info', labelKey: 'announcements', icon: Megaphone },
       { to: '/kegiatan', labelKey: 'events', icon: CalendarDays },
+      { to: '/klub', labelKey: 'clubs', icon: Trophy },
       { to: '/voting', labelKey: 'voting', icon: Vote },
       { to: '/dokumen', labelKey: 'documents', icon: FolderOpen },
     ],
@@ -313,6 +316,7 @@ export const ADMIN_ACCESS: Record<string, readonly AppRole[]> = {
   '/admin/cctv': BOARD,
   '/admin/pengumuman': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris', 'koordinator_security'],
   '/admin/kegiatan': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
+  '/admin/klub': ['super_admin', 'ketua_rw', 'sekretaris'],
   '/admin/rapat': BOARD,
   '/admin/voting': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris'],
   '/admin/laporan': ['super_admin', 'ketua_rw', 'ketua_rt', 'sekretaris', 'koordinator_security'],

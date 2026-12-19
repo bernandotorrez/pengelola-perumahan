@@ -33,6 +33,10 @@ vi.mock('./api', () => ({
   publishLevy: vi.fn(async () => 60),
   archiveLevy: vi.fn(async () => undefined),
   countBillableUnits: vi.fn(async () => 60),
+  listDestinationCashAccounts: vi.fn(async () => [
+    { id: 'acc-ipl', name: 'BCA Iuran Bulanan', type: 'bank', is_payment_destination: true },
+    { id: 'acc-levy', name: 'BRI Insidental', type: 'bank', is_payment_destination: true },
+  ]),
 }));
 
 vi.mock('@/lib/supabase', () => ({
@@ -125,6 +129,35 @@ describe('LeviesPage', () => {
       expect.objectContaining({ name: 'Iuran HUT RI 2027', amount: 50000 }),
     );
     expect(billingApi.createLevyDraft).not.toHaveBeenCalled();
+  });
+
+  it('keeps the account a levy was given when the draft is changed, and shows it on the card', async () => {
+    vi.mocked(billingApi.listLevies).mockResolvedValue([
+      levy({ id: 'levy-3', name: 'Iuran Panitia', status: 'draft', cash_account_id: 'acc-levy' }),
+    ] as never);
+    const user = userEvent.setup();
+    renderPage();
+    expect(await screen.findByText('Dibayar ke: BRI Insidental')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ubah Iuran Panitia' }));
+    await user.click(screen.getByRole('button', { name: 'Simpan Draf' }));
+    await waitFor(() => expect(billingApi.updateLevy).toHaveBeenCalledTimes(1));
+    expect(billingApi.updateLevy).toHaveBeenCalledWith(
+      'levy-3',
+      expect.objectContaining({ cashAccountId: 'acc-levy' }),
+    );
+  });
+
+  it('leaves a levy without an account of its own, so it follows the estate setting', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Ubah Iuran HUT RI' }));
+    await user.click(screen.getByRole('button', { name: 'Simpan Draf' }));
+    await waitFor(() => expect(billingApi.updateLevy).toHaveBeenCalledTimes(1));
+    expect(billingApi.updateLevy).toHaveBeenCalledWith(
+      'levy-2',
+      expect.objectContaining({ cashAccountId: '' }),
+    );
+    expect(screen.queryByText(/^Dibayar ke:/)).toBeNull();
   });
 
   it('discards a draft only after confirming', async () => {

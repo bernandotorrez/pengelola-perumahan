@@ -20,6 +20,13 @@ import {
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { MoneyInput } from '@/components/ui/money-input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toAppError } from '@/lib/errors';
@@ -29,11 +36,15 @@ import {
   archiveLevy,
   countBillableUnits,
   createLevyDraft,
+  listDestinationCashAccounts,
   listLevies,
   publishLevy,
   updateLevy,
   type LevyRow,
 } from './api';
+
+/** Select value for "no account of its own": the levy follows the estate's incidental-levy account. */
+const FOLLOW_SETTINGS = '__settings__';
 
 const approverList = new Intl.ListFormat('id-ID', { type: 'disjunction' });
 
@@ -57,6 +68,12 @@ export function LeviesPage() {
     },
   });
 
+  const accountsQuery = useQuery({
+    queryKey: ['billing', 'destinations'],
+    queryFn: listDestinationCashAccounts,
+  });
+  const accounts = accountsQuery.data ?? [];
+
   // The form creates a draft, or changes one when `editing` is set.
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<LevyRow | null>(null);
@@ -65,6 +82,7 @@ export function LeviesPage() {
   const [amount, setAmount] = useState<number | null>(50000);
   const [dueDate, setDueDate] = useState('');
   const [selectedRts, setSelectedRts] = useState<string[]>([]);
+  const [cashAccountId, setCashAccountId] = useState('');
   const [saving, setSaving] = useState(false);
 
   const [toPublish, setToPublish] = useState<LevyRow | null>(null);
@@ -88,6 +106,7 @@ export function LeviesPage() {
     setAmount(50000);
     setDueDate('');
     setSelectedRts([]);
+    setCashAccountId('');
     setOpen(true);
   }
 
@@ -98,6 +117,7 @@ export function LeviesPage() {
     setAmount(levy.amount);
     setDueDate(levy.due_date);
     setSelectedRts(levy.audience_rt_ids ?? []);
+    setCashAccountId(levy.cash_account_id ?? '');
     setOpen(true);
   }
 
@@ -109,7 +129,14 @@ export function LeviesPage() {
     }
     setSaving(true);
     try {
-      const input = { name, description, amount, dueDate, audienceRtIds: selectedRts };
+      const input = {
+        name,
+        description,
+        amount,
+        dueDate,
+        audienceRtIds: selectedRts,
+        cashAccountId,
+      };
       if (editing) await updateLevy(editing.id, input);
       else await createLevyDraft(input);
       toast.success(
@@ -221,6 +248,11 @@ export function LeviesPage() {
                       <span>Jatuh tempo {formatDate(levy.due_date)}</span>
                     </p>
                     <p className="mt-1">Target: {audienceText(levy)}</p>
+                    {levy.cash_account_id ? (
+                      <p className="mt-1">
+                        Dibayar ke: {accounts.find((a) => a.id === levy.cash_account_id)?.name ?? 'rekening khusus'}
+                      </p>
+                    ) : null}
                   </div>
                   <span className="num text-base font-bold text-text">
                     <Money amount={levy.amount} />
@@ -310,6 +342,28 @@ export function LeviesPage() {
                 />
               </FormField>
             </div>
+
+            <FormField
+              label="Rekening tujuan bayar"
+              hint="Warga transfer ke rekening ini. Biarkan bila ikut pengaturan rekening Iuran Insidental di Kas & Rekening."
+            >
+              <Select
+                value={cashAccountId || FOLLOW_SETTINGS}
+                onValueChange={(v) => setCashAccountId(v === FOLLOW_SETTINGS ? '' : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={FOLLOW_SETTINGS}>Ikuti pengaturan Iuran Insidental</SelectItem>
+                  {accounts.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
 
             <div className="space-y-2 rounded-xl border border-divider p-3">
               <p className="text-sm font-medium text-text">

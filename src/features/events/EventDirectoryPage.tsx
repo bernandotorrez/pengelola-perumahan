@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { ClubBadge } from '@/features/clubs/ClubBadge';
 import { getEventTimezone, listEvents, type EventRow } from './api';
 import { calendarDays, localDate, localToIso, shiftMonth } from './calendar';
 
@@ -215,6 +216,7 @@ function EventList({ events, timezone }: { events: EventRow[]; timezone: string 
               {format.format(new Date(event.start_at))}
             </time>
             <h3 className="wrap-break-word font-semibold">{event.title}</h3>
+            <ClubBadge clubId={event.club_id} />
             {event.location && (
               <p className="flex items-start gap-1.5 text-sm text-text-muted">
                 <MapPin size={16} className="mt-0.5 shrink-0" aria-hidden="true" />

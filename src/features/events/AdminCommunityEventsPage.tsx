@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/useAuth';
 import { hasAnyRole, hasRole } from '@/lib/permissions';
+import { ClubBadge, useClubs } from '@/features/clubs/ClubBadge';
 import { CommunityEventForm } from './CommunityEventForm';
 import {
   cancelEvent,
@@ -44,6 +45,7 @@ export function AdminCommunityEventsPage() {
   const mayTargetAll = hasAnyRole(claims, ['sekretaris', 'ketua_rw', 'super_admin']);
   const mayCreate =
     mayTargetAll || (hasRole(claims, 'ketua_rt') && Boolean(claims?.rt_scopes.length));
+  const clubs = useClubs();
   const [editor, setEditor] = useState<Editor>();
   const [cancelling, setCancelling] = useState<{ event?: EventRow; series?: EventSeriesRow }>();
   const [reason, setReason] = useState('');
@@ -180,6 +182,7 @@ export function AdminCommunityEventsPage() {
                         >
                           {event.title}
                         </Link>
+                        <ClubBadge clubId={event.club_id} className="ml-2" />
                       </td>
                       <td data-label={t('events.col_time')}>
                         {format ? (
@@ -246,6 +249,7 @@ export function AdminCommunityEventsPage() {
                     <tr key={row.id}>
                       <td data-label={t('events.col_series')} className="min-w-0">
                         <span className="wrap-anywhere font-semibold">{row.title}</span>
+                        <ClubBadge clubId={row.club_id} className="ml-2" />
                       </td>
                       <td data-label={t('events.col_schedule')} className="text-sm text-text-muted">
                         {t('events.frequency.' + row.frequency)} · {row.start_time.slice(0, 5)}
@@ -301,6 +305,7 @@ export function AdminCommunityEventsPage() {
               event={editor.event}
               series={editor.series}
               rts={rts.data.filter((rt) => mayTargetAll || claims?.rt_scopes.includes(rt.id))}
+              clubs={mayTargetAll ? (clubs.data ?? []).filter((club) => club.is_active) : []}
               mayTargetAll={mayTargetAll}
               onClose={() => setEditor(undefined)}
               onSuccess={() => {

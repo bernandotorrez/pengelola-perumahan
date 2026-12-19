@@ -639,6 +639,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"club_members": {
+                  Row: {
+                    "club_id": string,"estate_id": string,"joined_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"estate_id": string,"joined_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "club_id"?: string,"estate_id"?: string,"joined_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "club_members_estate_id_club_id_fkey"
+      columns: ["estate_id","club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["estate_id","id"]
+    },{
+      foreignKeyName: "club_members_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clubs": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string | null,"estate_id": string,"id": string,"is_active": boolean,"name": string,"sport": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id": string,"id"?: string,"is_active"?: boolean,"name": string,"sport"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"estate_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sport"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clubs_estate_id_fkey"
+      columns: ["estate_id"]
+isOneToOne: false
+      referencedRelation: "estates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"data_export_logs": {
                   Row: {
                     "actor_id": string,"created_at": string,"estate_id": string,"id": number,"kind": string,"row_count": number
@@ -831,14 +877,14 @@ isOneToOne: false
                   ]
                 },"estate_settings": {
                   Row: {
-                    "ad_enabled": boolean,"ad_max_concurrent": number,"ad_max_days": number,"ad_min_days": number,"ad_payment_due_days": number,"ad_price_per_day": number,"ad_push_price": number,"default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"late_fee_amount": number,"late_fee_enabled": boolean,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
+                    "ad_enabled": boolean,"ad_max_concurrent": number,"ad_max_days": number,"ad_min_days": number,"ad_payment_due_days": number,"ad_price_per_day": number,"ad_push_price": number,"default_payment_cash_account_id": string | null,"estate_id": string,"expense_approval_threshold": number,"installment_max_count": number,"installment_min_amount": number,"installments_enabled": boolean,"ipl_auto_issue": boolean,"ipl_due_day": number,"ipl_issue_day": number,"ipl_payment_cash_account_id": string | null,"late_fee_amount": number,"late_fee_enabled": boolean,"levy_payment_cash_account_id": string | null,"panic_escalation_seconds": number,"panic_max_per_hour": number,"panic_neighbor_delay_seconds": number,"privacy_policy_version": string,"role_labels": NonNullable<Json>,"security_post_phone": string | null,"unique_code_enabled": boolean,"updated_at": string,"visitor_host_timeout_seconds": number,"voting_right": Database["public"]['Enums']["voting_right"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id": string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"ipl_payment_cash_account_id"?: string | null,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"levy_payment_cash_account_id"?: string | null,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Update: {
-                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
+                    "ad_enabled"?: boolean,"ad_max_concurrent"?: number,"ad_max_days"?: number,"ad_min_days"?: number,"ad_payment_due_days"?: number,"ad_price_per_day"?: number,"ad_push_price"?: number,"default_payment_cash_account_id"?: string | null,"estate_id"?: string,"expense_approval_threshold"?: number,"installment_max_count"?: number,"installment_min_amount"?: number,"installments_enabled"?: boolean,"ipl_auto_issue"?: boolean,"ipl_due_day"?: number,"ipl_issue_day"?: number,"ipl_payment_cash_account_id"?: string | null,"late_fee_amount"?: number,"late_fee_enabled"?: boolean,"levy_payment_cash_account_id"?: string | null,"panic_escalation_seconds"?: number,"panic_max_per_hour"?: number,"panic_neighbor_delay_seconds"?: number,"privacy_policy_version"?: string,"role_labels"?: NonNullable<Json>,"security_post_phone"?: string | null,"unique_code_enabled"?: boolean,"updated_at"?: string,"visitor_host_timeout_seconds"?: number,"voting_right"?: Database["public"]['Enums']["voting_right"]
                   }
                   Relationships: [
                     {
@@ -859,6 +905,30 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "estates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estate_settings_ipl_payment_cash_account_id_fkey"
+      columns: ["ipl_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estate_settings_ipl_payment_cash_account_id_fkey"
+      columns: ["ipl_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
+    },{
+      foreignKeyName: "estate_settings_levy_payment_cash_account_id_fkey"
+      columns: ["levy_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "cash_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estate_settings_levy_payment_cash_account_id_fkey"
+      columns: ["levy_payment_cash_account_id"]
+isOneToOne: false
+      referencedRelation: "v_cash_balances"
+      referencedColumns: ["cash_account_id"]
     }
                   ]
                 },"estates": {
@@ -903,17 +973,23 @@ isOneToOne: false
                   ]
                 },"event_series": {
                   Row: {
-                    "audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"by_weekday": (number)[] | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"created_at": string,"created_by": string | null,"day_of_month": number | null,"description_md": string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until": string | null,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"start_time": string,"starts_on": string,"title": string,"until_date": string | null,"updated_at": string,"week_of_month": number | null
+                    "audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"by_weekday": (number)[] | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"club_id": string | null,"created_at": string,"created_by": string | null,"day_of_month": number | null,"description_md": string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until": string | null,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"start_time": string,"starts_on": string,"title": string,"until_date": string | null,"updated_at": string,"week_of_month": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time": string,"starts_on": string,"title": string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
+                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes": number,"estate_id": string,"frequency": Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time": string,"starts_on": string,"title": string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
                   }
                   Update: {
-                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes"?: number,"estate_id"?: string,"frequency"?: Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time"?: string,"starts_on"?: string,"title"?: string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
+                    "audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"by_weekday"?: (number)[] | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"day_of_month"?: number | null,"description_md"?: string | null,"duration_minutes"?: number,"estate_id"?: string,"frequency"?: Database["public"]['Enums']["series_frequency"],"generated_until"?: string | null,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"start_time"?: string,"starts_on"?: string,"title"?: string,"until_date"?: string | null,"updated_at"?: string,"week_of_month"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "event_series_club_fk"
+      columns: ["estate_id","club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["estate_id","id"]
+    },{
       foreignKeyName: "event_series_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: false
@@ -923,17 +999,23 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "agenda": NonNullable<Json>,"audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"cancel_reason": string | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"created_at": string,"created_by": string | null,"description_md": string | null,"end_at": string,"estate_id": string,"id": string,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"online_url": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"series_id": string | null,"start_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
+                    "agenda": NonNullable<Json>,"audience_roles": (Database["public"]['Enums']["app_role"])[],"audience_rt_ids": (string)[],"audience_type": Database["public"]['Enums']["audience_type"],"cancel_reason": string | null,"capacity": number | null,"category": Database["public"]['Enums']["event_category"],"club_id": string | null,"created_at": string,"created_by": string | null,"description_md": string | null,"end_at": string,"estate_id": string,"id": string,"kind": Database["public"]['Enums']["event_kind"],"location": string | null,"online_url": string | null,"poster_path": string | null,"rsvp_enabled": boolean,"series_id": string | null,"start_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at": string,"estate_id": string,"id"?: string,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"updated_at"?: string
+                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category": Database["public"]['Enums']["event_category"],"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at": string,"estate_id": string,"id"?: string,"kind": Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at"?: string,"estate_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"updated_at"?: string
+                    "agenda"?: NonNullable<Json>,"audience_roles"?: (Database["public"]['Enums']["app_role"])[],"audience_rt_ids"?: (string)[],"audience_type"?: Database["public"]['Enums']["audience_type"],"cancel_reason"?: string | null,"capacity"?: number | null,"category"?: Database["public"]['Enums']["event_category"],"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description_md"?: string | null,"end_at"?: string,"estate_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["event_kind"],"location"?: string | null,"online_url"?: string | null,"poster_path"?: string | null,"rsvp_enabled"?: boolean,"series_id"?: string | null,"start_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "events_club_fk"
+      columns: ["estate_id","club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["estate_id","id"]
+    },{
       foreignKeyName: "events_estate_id_fkey"
       columns: ["estate_id"]
 isOneToOne: false
@@ -2832,6 +2914,11 @@ isOneToOne: false
 "get_audit_filter_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_bill_destinations":
+{ Args: { "p_unit_id": string }; Returns: {
+              "bill_id": string,"cash_account_id": string
+            }[]
+                           },
 "get_bill_summary":
 { Args: { "p_period"?: string,"p_status"?: string }; Returns: Json
                            },
@@ -2951,8 +3038,14 @@ isOneToOne: false
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"join_club":
+{ Args: { "p_club_id": string }; Returns: undefined
+                           },
 "join_panic_response":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"leave_club":
+{ Args: { "p_club_id": string }; Returns: undefined
                            },
 "list_active_ads":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2961,7 +3054,7 @@ isOneToOne: false
                            },
 "list_admin_levies":
 { Args: Record<PropertyKey, never>; Returns: {
-              "amount": number,"approval_level": number,"approvers": (string)[],"audience_rt_ids": (string)[],"description": string,"due_date": string,"id": string,"name": string,"status": Database["public"]['Enums']["publish_status"]
+              "amount": number,"approval_level": number,"approvers": (string)[],"audience_rt_ids": (string)[],"cash_account_id": string,"description": string,"due_date": string,"id": string,"name": string,"status": Database["public"]['Enums']["publish_status"]
             }[]
                            },
 "list_archived_documents":
@@ -3017,6 +3110,16 @@ isOneToOne: false
 "list_cameras_for_admin":
 { Args: Record<PropertyKey, never>; Returns: {
               "app_link": string,"block_id": string,"channel_no": number,"device_serial": string,"id": string,"is_active": boolean,"location_text": string,"name": string,"sort_order": number,"stream_gateway": string,"stream_host": string,"stream_mode": string,"stream_name": string,"stream_path": string,"stream_port": number,"visibility": Database["public"]['Enums']["camera_visibility"],"web_link": string
+            }[]
+                           },
+"list_club_members":
+{ Args: { "p_club_id": string }; Returns: {
+              "full_name": string,"joined_at": string,"user_id": string
+            }[]
+                           },
+"list_clubs":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "description": string,"id": string,"is_active": boolean,"is_member": boolean,"member_count": number,"name": string,"next_event_at": string,"sport": string
             }[]
                            },
 "list_document_years":
@@ -3244,6 +3347,9 @@ isOneToOne: false
                            },
 "release_resident_activation":
 { Args: { "p_token_hash": string }; Returns: undefined
+                           },
+"remove_club_member":
+{ Args: { "p_club_id": string,"p_user_id": string }; Returns: undefined
                            },
 "request_asset_loan":
 { Args: { "p_asset_id": string,"p_end_at": string,"p_event_id"?: string,"p_purpose": string,"p_quantity": number,"p_start_at": string }; Returns: string
