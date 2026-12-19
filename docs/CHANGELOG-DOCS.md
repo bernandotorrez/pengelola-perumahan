@@ -241,3 +241,4 @@ Catat setiap perubahan keputusan/spesifikasi di sini (terbaru di atas). Format: 
 - Cloudflare Turnstile pada masuk/daftar/lupa sandi: CSP `05` §4 diperluas ke `challenges.cloudflare.com`; langkah pengaktifan di `runbooks/setup-lingkungan.md` E.7 (kunci rahasia hanya di Supabase).
 - Rekening tujuan bayar mengikuti jenis iuran (IPL / iuran insidental) — D66; `04` §estate_settings & levies dan `07` `submit_payment` diperbarui.
 - Klub olahraga di kalender kegiatan, push ke anggota — D67; `04` (clubs, club_members, events.club_id) dan `07` (RPC klub) diperbarui.
+- Hapus akun kas hanya bila kosong dan belum dipakai; selain itu dinonaktifkan — D68; `07` diperbarui.

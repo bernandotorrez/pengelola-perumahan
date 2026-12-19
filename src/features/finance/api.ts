@@ -110,6 +110,12 @@ export async function toggleCashCategoryActive(id: string, isActive: boolean) {
   if (error) throw error;
 }
 
+/** Deletes an account that holds nothing; the server refuses one with a balance, transactions or a place in the settings. */
+export async function deleteCashAccount(accountId: string) {
+  const { error } = await supabase.rpc('delete_cash_account', { p_account_id: accountId });
+  if (error) throw error;
+}
+
 export async function updateFinanceSettings(patch: {
   ipl_due_day?: number;
   ipl_issue_day?: number;
